@@ -20,6 +20,7 @@ import type {
   SideLineTagDefinition,
 } from '../types/coverageNotes';
 import { getDescendantIdsInclusive } from '../utils/coverageFilterEngine';
+import { toggleTagWithAutoAncestors } from '../utils/coverageStorage';
 import {
   extractSubPolylineByFraction,
   resolveSideLineFractions,
@@ -206,13 +207,19 @@ function hexToRgbTuple(hex: string): [number, number, number] {
   ];
 }
 
+const tileImageCache = new Map<string, HTMLImageElement>();
+
 function loadTileImage(url: string): Promise<HTMLImageElement | null> {
+  const cached = tileImageCache.get(url);
+  if (cached) return Promise.resolve(cached);
+
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    const timer = window.setTimeout(() => resolve(null), 6500);
+    const timer = window.setTimeout(() => resolve(null), 4500);
     img.onload = () => {
       window.clearTimeout(timer);
+      tileImageCache.set(url, img);
       resolve(img);
     };
     img.onerror = () => {
@@ -221,6 +228,51 @@ function loadTileImage(url: string): Promise<HTMLImageElement | null> {
     };
     img.src = url;
   });
+}
+
+function slicePixelPolylineIntoDashes(
+  pts: Array<[number, number]>,
+  dashLengthPx: number
+): Array<Array<[number, number]>> {
+  if (pts.length < 2) return [];
+  const step = Math.max(4, dashLengthPx);
+  const slices: Array<Array<[number, number]>> = [];
+  let currentSlice: Array<[number, number]> = [pts[0]];
+  let remInCurrentDash = step;
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    let x0 = pts[i][0];
+    let y0 = pts[i][1];
+    const x1 = pts[i + 1][0];
+    const y1 = pts[i + 1][1];
+    let segLen = Math.hypot(x1 - x0, y1 - y0);
+    if (segLen < 1e-6) continue;
+
+    while (segLen >= remInCurrentDash - 1e-6) {
+      const t = remInCurrentDash / segLen;
+      const nx = x0 + (x1 - x0) * t;
+      const ny = y0 + (y1 - y0) * t;
+      currentSlice.push([nx, ny]);
+      if (currentSlice.length >= 2) {
+        slices.push(currentSlice);
+      }
+      currentSlice = [[nx, ny]];
+      x0 = nx;
+      y0 = ny;
+      segLen = Math.hypot(x1 - x0, y1 - y0);
+      remInCurrentDash = step;
+    }
+
+    if (segLen > 1e-6) {
+      currentSlice.push([x1, y1]);
+      remInCurrentDash -= segLen;
+    }
+  }
+
+  if (currentSlice.length >= 2) {
+    slices.push(currentSlice);
+  }
+  return slices;
 }
 
 function offsetPixelPolyline(
@@ -321,8 +373,8 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
   const [showSubdivisionBordersInCountry, setShowSubdivisionBordersInCountry] =
     useState<boolean>(false);
 
-  // Official Coverage Layer Settings
-  const [showOfficialCoverage, setShowOfficialCoverage] = useState<boolean>(false);
+  // Official Coverage Layer Settings (ticked by default)
+  const [showOfficialCoverage, setShowOfficialCoverage] = useState<boolean>(true);
   const [officialCoverageColor, setOfficialCoverageColor] =
     useState<string>('#94a3b8');
   const [officialCoverageOpacity, setOfficialCoverageOpacity] =
@@ -332,8 +384,11 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
   const [officialLegendLabel, setOfficialLegendLabel] =
     useState<string>('Official Coverage');
 
-  // Plotted Road Tags & Custom Color/Label Overrides
+  // Plotted Road Tags & Custom Color/Label Overrides (all tags off by default)
   const [selectedRoadTagIds, setSelectedRoadTagIds] = useState<string[]>([]);
+  const [autoSelectedRoadTagIds, setAutoSelectedRoadTagIds] = useState<
+    string[]
+  >([]);
   const [roadTagColorOverrides, setRoadTagColorOverrides] = useState<
     Record<string, string>
   >({});
@@ -341,15 +396,19 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
     Record<string, string>
   >({});
   const [multiTagMode, setMultiTagMode] =
-    useState<MultiTagRenderMode>('side-by-side');
+    useState<MultiTagRenderMode>('alternating-dash');
+  const [dashLengthPx, setDashLengthPx] = useState<number>(22);
   const [roadStrokeThickness, setRoadStrokeThickness] = useState<number>(4.5);
   const [plotUntaggedRoads, setPlotUntaggedRoads] = useState<boolean>(false);
   const [untaggedRoadColor, setUntaggedRoadColor] = useState<string>('#64748b');
 
-  // Plotted Side Line Tags & Placement Mode
+  // Plotted Side Line Tags & Placement Mode (all tags off by default)
   const [selectedSideLineTagIds, setSelectedSideLineTagIds] = useState<string[]>(
     []
   );
+  const [autoSelectedSideLineTagIds, setAutoSelectedSideLineTagIds] = useState<
+    string[]
+  >([]);
   const [sideLineColorOverrides, setSideLineColorOverrides] = useState<
     Record<string, string>
   >({});
@@ -364,25 +423,29 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
     useState<PlaceNameDensity>('none');
   const [poiPlotMode, setPoiPlotMode] = useState<PoiPlotMode>('none');
   const [selectedPoiTagIds, setSelectedPoiTagIds] = useState<string[]>([]);
+  const [autoSelectedPoiTagIds, setAutoSelectedPoiTagIds] = useState<string[]>(
+    []
+  );
   const [showHighwayNames, setShowHighwayNames] = useState<boolean>(false);
+  const [collapsedModalTagIds, setCollapsedModalTagIds] = useState<
+    Record<string, boolean>
+  >({});
+
+  const toggleModalTagCollapse = useCallback((id: string) => {
+    setCollapsedModalTagIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
 
   // Overpass-fetched extra places & highways for subdivisions / dense mode
   const [overpassPlaces, setOverpassPlaces] = useState<CityEntry[]>([]);
   const [overpassHighways, setOverpassHighways] = useState<HighwayRefLabel[]>([]);
 
-  // Legend, Title & Watermark
+  // Legend, Key Size, Title & Watermark
   const [legendCorner, setLegendCorner] = useState<LegendCorner>('bottom-right');
+  const [legendScale, setLegendScale] = useState<number>(1.0);
   const [mapTitle, setMapTitle] = useState<string>('');
   const [watermarkText, setWatermarkText] = useState<string>('');
   const [isRendering, setIsRendering] = useState<boolean>(false);
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
-
-  // Sync default selected tags on initial open
-  useEffect(() => {
-    if (tagTree.length > 0 && selectedRoadTagIds.length === 0) {
-      setSelectedRoadTagIds(tagTree.map((t) => t.id));
-    }
-  }, [tagTree]);
 
   // Update custom bounds when currentViewportBounds changes
   useEffect(() => {
@@ -722,14 +785,26 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
         }
       };
 
-      // Choose optimal tile zoom Z so tiles match canvas pixel resolution
+      // Choose optimal tile zoom Z so tiles match canvas pixel resolution without excessive tile count
       const rawTileZ = Math.log2(width / (256 * spanX));
-      const tileZ = Math.max(3, Math.min(15, Math.round(rawTileZ)));
-      const numTiles = Math.pow(2, tileZ);
-      const minTileX = Math.max(0, Math.floor(mercMinX * numTiles));
-      const maxTileX = Math.min(numTiles - 1, Math.floor(mercMaxX * numTiles));
-      const minTileY = Math.max(0, Math.floor(mercMinY * numTiles));
-      const maxTileY = Math.min(numTiles - 1, Math.floor(mercMaxY * numTiles));
+      let tileZ = Math.max(3, Math.min(15, Math.round(rawTileZ)));
+      let numTiles = Math.pow(2, tileZ);
+      let minTileX = Math.max(0, Math.floor(mercMinX * numTiles));
+      let maxTileX = Math.min(numTiles - 1, Math.floor(mercMaxX * numTiles));
+      let minTileY = Math.max(0, Math.floor(mercMinY * numTiles));
+      let maxTileY = Math.min(numTiles - 1, Math.floor(mercMaxY * numTiles));
+
+      while (
+        tileZ > 3 &&
+        (maxTileX - minTileX + 1) * (maxTileY - minTileY + 1) > 48
+      ) {
+        tileZ--;
+        numTiles = Math.pow(2, tileZ);
+        minTileX = Math.max(0, Math.floor(mercMinX * numTiles));
+        maxTileX = Math.min(numTiles - 1, Math.floor(mercMaxX * numTiles));
+        minTileY = Math.max(0, Math.floor(mercMinY * numTiles));
+        maxTileY = Math.min(numTiles - 1, Math.floor(mercMaxY * numTiles));
+      }
 
       const drawTileLayerToCtx = async (
         targetCtx: CanvasRenderingContext2D,
@@ -744,11 +819,6 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
             dh: number;
           }>
         > = [];
-
-        // Cap tile count for safety
-        if ((maxTileX - minTileX + 1) * (maxTileY - minTileY + 1) > 120) {
-          return;
-        }
 
         for (let ty = minTileY; ty <= maxTileY; ty++) {
           for (let tx = minTileX; tx <= maxTileX; tx++) {
@@ -800,7 +870,7 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
         await drawTileLayerToCtx(
           ctx,
           (x, y, z) =>
-            `https://mt1.google.com/vt/lyrs=${lyrs}&hl=en&x=${x}&y=${y}&z=${z}`
+            `https://mt${(x + y) % 4}.google.com/vt/lyrs=${lyrs}&hl=en&x=${x}&y=${y}&z=${z}`
         );
       } else {
         const interiorColor =
@@ -813,11 +883,11 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
             ctx.fillRect(0, 0, width, height);
           }
           ctx.save();
+          ctx.fillStyle = interiorColor;
           for (const feat of activeRegionFeatures) {
             traceGeometryPath(ctx, feat.geometry);
+            ctx.fill('evenodd');
           }
-          ctx.fillStyle = interiorColor;
-          ctx.fill('evenodd');
           ctx.restore();
         } else {
           ctx.fillStyle = interiorColor;
@@ -828,12 +898,6 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
       // Optional Subdivision Borders when enabled
       if (showSubdivisionBordersInCountry) {
         ctx.save();
-        if (activeRegionFeatures.length > 0) {
-          for (const feat of activeRegionFeatures) {
-            traceGeometryPath(ctx, feat.geometry);
-          }
-          ctx.clip('evenodd');
-        }
         ctx.strokeStyle =
           baseMapStyle === 'clean-light'
             ? 'rgba(100, 116, 139, 0.42)'
@@ -842,6 +906,12 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
         for (const sr of scopeRegions) {
           const subs = subdivisionsByCountry[sr.countryIso3] || [];
           for (const sub of subs) {
+            if (
+              sr.subdivisionIds.length > 0 &&
+              !sr.subdivisionIds.includes(sub.id)
+            ) {
+              continue;
+            }
             traceGeometryPath(ctx, sub.feature.geometry);
             ctx.stroke();
           }
@@ -859,7 +929,7 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
           await drawTileLayerToCtx(
             svCtx,
             (x, y, z) =>
-              `https://mts1.google.com/vt?pb=!1m4!1m3!1i${z}!2i${x}!3i${y}!2m8!1e2!2ssvv!4m2!1scc!2s*211m3*211e2*212b1*213e2*212b1*214b1!4m2!1ssvl!2s*212b1!3m8!2sen!3sus!5e1105!12m4!1e68!2m2!1sset!2sRoadmap!4e0`
+              `https://mts${(x + y) % 2}.google.com/vt?pb=!1m4!1m3!1i${z}!2i${x}!3i${y}!2m8!1e2!2ssvv!4m2!1scc!2s*211m3*211e2*212b1*213e2*212b1*214b1!4m2!1ssvl!2s*212b1!3m8!2sen!3sus!5e1105!12m4!1e68!2m2!1sset!2sRoadmap!4e0`
           );
           try {
             // Re-tint coverage pixels to officialCoverageColor
@@ -890,14 +960,14 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
         (a) => a.type === 'road-stretch' && a.points && a.points.length >= 2
       );
 
-      // Build lookup for active plotted Road Tags
-      // To prevent a child tag AND its auto-selected parent tag from both plotting on the same road
-      // when both are checked, we check which plotted tags match each road stretch.
-      const plottedRoadTags = tagTree.filter((t) =>
-        selectedRoadTagIds.includes(t.id)
+      // Build lookup for active plotted Road Tags & Side Line Tags (ignoring auto-selected parent categories)
+      const autoRoadSet = new Set(autoSelectedRoadTagIds);
+      const plottedRoadTags = tagTree.filter(
+        (t) => selectedRoadTagIds.includes(t.id) && !autoRoadSet.has(t.id)
       );
-      const plottedSideTags = sideLineTags.filter((t) =>
-        selectedSideLineTagIds.includes(t.id)
+      const autoSideSet = new Set(autoSelectedSideLineTagIds);
+      const plottedSideTags = sideLineTags.filter(
+        (t) => selectedSideLineTagIds.includes(t.id) && !autoSideSet.has(t.id)
       );
 
       const drawSingleRoadPolyline = (
@@ -907,10 +977,10 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
       ) => {
         if (pxPts.length < 2 || colors.length === 0) return;
         ctx.save();
-        ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
         if (colors.length === 1) {
+          ctx.lineCap = 'round';
           ctx.strokeStyle = colors[0];
           ctx.lineWidth = strokeWidth;
           ctx.beginPath();
@@ -920,28 +990,28 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
           });
           ctx.stroke();
         } else if (multiTagMode === 'alternating-dash') {
-          const dashLen = Math.max(10, strokeWidth * 3.2);
-          const gapLen = dashLen * (colors.length - 1);
-          colors.forEach((col, cIdx) => {
-            ctx.save();
-            ctx.strokeStyle = col;
+          const dashSlices = slicePixelPolylineIntoDashes(pxPts, dashLengthPx);
+          ctx.lineCap = 'butt';
+          dashSlices.forEach((slice, sIdx) => {
+            ctx.strokeStyle = colors[sIdx % colors.length];
             ctx.lineWidth = strokeWidth;
-            ctx.setLineDash([dashLen, gapLen]);
-            ctx.lineDashOffset = -cIdx * dashLen;
             ctx.beginPath();
-            pxPts.forEach(([x, y], idx) => {
+            slice.forEach(([x, y], idx) => {
               if (idx === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             });
             ctx.stroke();
-            ctx.restore();
           });
         } else {
-          // 'side-by-side' parallel stripes (default)
-          const subWidth = Math.max(2, strokeWidth * 0.72);
-          const totalSpan = (colors.length - 1) * subWidth;
+          // 'side-by-side' parallel stripes for N >= 2 tags
+          ctx.lineCap = 'round';
+          const subWidth = Math.max(
+            1.8,
+            strokeWidth * Math.min(0.76, 1.85 / colors.length)
+          );
+          const spacing = subWidth * 1.05;
           colors.forEach((col, cIdx) => {
-            const offsetPx = -totalSpan * 0.5 + cIdx * subWidth;
+            const offsetPx = (cIdx - (colors.length - 1) * 0.5) * spacing;
             const shifted = offsetPixelPolyline(pxPts, offsetPx);
             ctx.strokeStyle = col;
             ctx.lineWidth = subWidth;
@@ -1001,74 +1071,132 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
           drawSingleRoadPolyline(pxPts, roadColors, roadStrokeThickness);
         }
 
-        // Render attached Side Lines if selected
+        // Render attached Side Lines if selected (supporting multi-tagged side lines & multiple side lines on same side)
         if (plottedSideTags.length > 0 && rs.sideLines && rs.sideLines.length > 0) {
-          rs.sideLines.forEach((sl, slIdx) => {
-            const matchedSlTag = plottedSideTags.find((st) =>
-              getDescendantIdsInclusive(st.id, sideLineTags).has(
-                sl.sideLineTagId
-              )
-            );
-            if (!matchedSlTag) return;
+          // Group side line colors by (effectiveSide, f0, f1) so multiple tags on the same side line or overlapping side lines use multiTagMode ('alternating-dash' or 'side-by-side')
+          const groupedSideSpans = new Map<
+            string,
+            {
+              side: 'left' | 'right' | 'on-road';
+              f0: number;
+              f1: number;
+              colors: string[];
+            }
+          >();
 
-            const slColor =
-              sl.customColor ||
-              sideLineColorOverrides[matchedSlTag.id] ||
-              matchedSlTag.color;
+          for (const sl of rs.sideLines) {
+            const slTagIds =
+              sl.tagIds && sl.tagIds.length > 0
+                ? sl.tagIds
+                : [sl.sideLineTagId];
+            const slAutoSet = new Set(sl.autoSelectedTagIds || []);
+
+            let matchedSlTags = plottedSideTags.filter((st) => {
+              const desc = getDescendantIdsInclusive(st.id, sideLineTags);
+              return slTagIds.some((id) => desc.has(id));
+            });
+
+            if (matchedSlTags.length > 1) {
+              const mIds = new Set(matchedSlTags.map((t) => t.id));
+              matchedSlTags = matchedSlTags.filter((t) => {
+                const properDesc = Array.from(
+                  getDescendantIdsInclusive(t.id, sideLineTags)
+                ).filter((id) => id !== t.id);
+                const hasMatchedChild = properDesc.some((dId) => mIds.has(dId));
+                if (hasMatchedChild && slAutoSet.has(t.id)) return false;
+                return true;
+              });
+            }
+
+            if (matchedSlTags.length === 0) continue;
+
+            const colorsForSl = sl.customColor
+              ? [sl.customColor]
+              : matchedSlTags.map(
+                  (t) => sideLineColorOverrides[t.id] || t.color
+                );
+
             const [f0, f1] = resolveSideLineFractions(sl, rs.roadPois);
-            const subGeoPts = extractSubPolylineByFraction(rs.points!, f0, f1);
-            if (subGeoPts.length < 2) return;
+            const effectiveSides: Array<'left' | 'right' | 'on-road'> =
+              sideLinePlacement === 'on-road' || sl.side === 'on-road'
+                ? ['on-road']
+                : sl.side === 'both'
+                ? ['left', 'right']
+                : [sl.side];
+
+            for (const effSide of effectiveSides) {
+              const key = `${effSide}:${f0.toFixed(3)}:${f1.toFixed(3)}`;
+              const existing = groupedSideSpans.get(key);
+              if (existing) {
+                for (const c of colorsForSl) {
+                  if (!existing.colors.includes(c)) existing.colors.push(c);
+                }
+              } else {
+                groupedSideSpans.set(key, {
+                  side: effSide,
+                  f0,
+                  f1,
+                  colors: [...colorsForSl],
+                });
+              }
+            }
+          }
+
+          let groupIdx = 0;
+          for (const grp of groupedSideSpans.values()) {
+            const subGeoPts = extractSubPolylineByFraction(
+              rs.points!,
+              grp.f0,
+              grp.f1
+            );
+            if (subGeoPts.length < 2) continue;
 
             const subPxPts = subGeoPts.map(([lat, lng]) =>
               projectLatLngToPx(lat, lng)
             );
 
-            if (sideLinePlacement === 'on-road') {
-              drawSingleRoadPolyline(subPxPts, [slColor], roadStrokeThickness);
+            if (grp.side === 'on-road') {
+              drawSingleRoadPolyline(
+                subPxPts,
+                grp.colors,
+                roadStrokeThickness
+              );
             } else {
-              // Offset to the respective side ('left' or 'right') in screen pixels
-              const sign = sl.side === 'left' ? -1 : 1;
+              const sign = grp.side === 'left' ? -1 : 1;
               const offsetDist =
-                (roadStrokeThickness * 0.9 + 4.5 + (slIdx % 3) * 3.5) * sign;
+                (roadStrokeThickness * 0.9 + 5.0 + (groupIdx % 2) * 3.5) * sign;
               const shiftedPx = offsetPixelPolyline(subPxPts, offsetDist);
               drawSingleRoadPolyline(
                 shiftedPx,
-                [slColor],
-                Math.max(2.5, roadStrokeThickness * 0.78)
+                grp.colors,
+                Math.max(2.5, roadStrokeThickness * 0.8)
               );
+              groupIdx++;
             }
-          });
+          }
         }
       }
 
       // 4. Apply Exterior Region Masking ('blackout' vs 'darken') & Crisp Region Border
       if (activeRegionFeatures.length > 0) {
-        // Create an offscreen mask where exterior is filled using evenodd winding rule
+        // Create an offscreen mask where exterior is filled and each preserved feature is punched out via 'destination-out'
         const maskCanvas = document.createElement('canvas');
         maskCanvas.width = width;
         maskCanvas.height = height;
         const mCtx = maskCanvas.getContext('2d');
         if (mCtx) {
-          mCtx.beginPath();
-          // Outer canvas rectangle
-          mCtx.rect(0, 0, width, height);
-          // Inner polygon rings for all active features
-          for (const feat of activeRegionFeatures) {
-            const rings = getPolygonRings(feat.geometry);
-            for (const ring of rings) {
-              ring.forEach(([lat, lng], idx) => {
-                const [px, py] = projectLatLngToPx(lat, lng);
-                if (idx === 0) mCtx.moveTo(px, py);
-                else mCtx.lineTo(px, py);
-              });
-              mCtx.closePath();
-            }
-          }
           mCtx.fillStyle =
             exteriorMask === 'blackout'
               ? '#050505'
               : 'rgba(14, 18, 20, 0.78)';
-          mCtx.fill('evenodd');
+          mCtx.fillRect(0, 0, width, height);
+          mCtx.globalCompositeOperation = 'destination-out';
+          mCtx.fillStyle = '#000000';
+          for (const feat of activeRegionFeatures) {
+            traceGeometryPath(mCtx, feat.geometry);
+            mCtx.fill('evenodd');
+          }
+          mCtx.globalCompositeOperation = 'source-over';
           ctx.drawImage(maskCanvas, 0, 0);
         }
 
@@ -1469,14 +1597,15 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
 
       if (legendCorner !== 'hidden' && legendItems.length > 0) {
         ctx.save();
-        ctx.font = '700 28px Inter, system-ui, sans-serif';
+        const fontSize = Math.round(28 * legendScale);
+        ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'left';
 
-        const swatchW = 108;
-        const swatchH = 50;
-        const rowGap = 14;
-        const textGap = 18;
+        const swatchW = Math.round(108 * legendScale);
+        const swatchH = Math.round(50 * legendScale);
+        const rowGap = Math.round(14 * legendScale);
+        const textGap = Math.round(18 * legendScale);
         let maxTextW = 0;
         for (const item of legendItems) {
           const w = ctx.measureText(item.label).width;
@@ -1511,10 +1640,17 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
 
         legendItems.forEach((item, idx) => {
           const y = startY + idx * (swatchH + rowGap);
-          drawRoundedRect(ctx, startX, y, swatchW, swatchH, 16);
+          drawRoundedRect(
+            ctx,
+            startX,
+            y,
+            swatchW,
+            swatchH,
+            Math.max(4, Math.round(16 * legendScale))
+          );
           ctx.fillStyle = item.color;
           ctx.fill();
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = Math.max(1.5, 2.5 * legendScale);
           ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
           ctx.stroke();
 
@@ -1525,7 +1661,7 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
             y + swatchH / 2 + 1,
             '#ffffff',
             '#18181b',
-            6.5
+            Math.max(3, 6.5 * legendScale)
           );
         });
         ctx.restore();
@@ -1571,11 +1707,15 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
     activeBounds,
     activeRegionFeatures,
     annotations,
+    autoSelectedRoadTagIds,
+    autoSelectedSideLineTagIds,
     baseMapStyle,
     citiesByIso3,
+    dashLengthPx,
     exteriorMask,
     includeOfficialInLegend,
     legendCorner,
+    legendScale,
     mapTitle,
     multiTagMode,
     officialCoverageColor,
@@ -2226,9 +2366,10 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                 <div className="flex items-center gap-1.5 text-[10px]">
                   <button
                     type="button"
-                    onClick={() =>
-                      setSelectedRoadTagIds(tagTree.map((t) => t.id))
-                    }
+                    onClick={() => {
+                      setSelectedRoadTagIds(tagTree.map((t) => t.id));
+                      setAutoSelectedRoadTagIds([]);
+                    }}
                     className="text-indigo-400 hover:underline cursor-pointer"
                   >
                     All
@@ -2236,7 +2377,10 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                   <span className="text-slate-600">·</span>
                   <button
                     type="button"
-                    onClick={() => setSelectedRoadTagIds([])}
+                    onClick={() => {
+                      setSelectedRoadTagIds([]);
+                      setAutoSelectedRoadTagIds([]);
+                    }}
                     className="text-slate-400 hover:underline cursor-pointer"
                   >
                     None
@@ -2252,6 +2396,17 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
+                    onClick={() => setMultiTagMode('alternating-dash')}
+                    className={`py-1.5 px-2 rounded border text-[11px] font-bold cursor-pointer ${
+                      multiTagMode === 'alternating-dash'
+                        ? 'bg-indigo-600 border-indigo-400 text-white'
+                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Alternating Dashes (Default)
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setMultiTagMode('side-by-side')}
                     className={`py-1.5 px-2 rounded border text-[11px] font-bold cursor-pointer ${
                       multiTagMode === 'side-by-side'
@@ -2261,18 +2416,21 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                   >
                     Side-by-Side Stripes
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setMultiTagMode('alternating-dash')}
-                    className={`py-1.5 px-2 rounded border text-[11px] font-bold cursor-pointer ${
-                      multiTagMode === 'alternating-dash'
-                        ? 'bg-indigo-600 border-indigo-400 text-white'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Alternating Dashes
-                  </button>
                 </div>
+                {multiTagMode === 'alternating-dash' && (
+                  <div className="flex items-center gap-2 text-[11px] text-slate-300 mt-1.5">
+                    <span>Dash Length: {dashLengthPx}px</span>
+                    <input
+                      type="range"
+                      min={8}
+                      max={60}
+                      step={2}
+                      value={dashLengthPx}
+                      onChange={(e) => setDashLengthPx(Number(e.target.value))}
+                      className="flex-1 accent-indigo-500"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-2 text-[11px] text-slate-300">
@@ -2290,59 +2448,111 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                 />
               </div>
 
-              {/* Road Tag Checkboxes + Color & Label Overrides */}
-              <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
+              {/* Road Tag Checkboxes + Color & Label Overrides (Hierarchical Tree) */}
+              <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
                 {tagTree.length === 0 ? (
                   <div className="text-[11px] text-slate-500 py-1">
                     No road tags created yet.
                   </div>
                 ) : (
-                  tagTree.map((t) => {
-                    const checked = selectedRoadTagIds.includes(t.id);
-                    const effColor = roadTagColorOverrides[t.id] || t.color;
-                    const effLabel = roadTagLabelOverrides[t.id] ?? t.name;
-                    return (
-                      <div
-                        key={t.id}
-                        className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            setSelectedRoadTagIds((prev) =>
-                              prev.includes(t.id)
-                                ? prev.filter((id) => id !== t.id)
-                                : [...prev, t.id]
-                            )
-                          }
-                          className="accent-indigo-500 cursor-pointer"
-                        />
-                        <input
-                          type="color"
-                          value={effColor}
-                          onChange={(e) =>
-                            setRoadTagColorOverrides((prev) => ({
-                              ...prev,
-                              [t.id]: e.target.value,
-                            }))
-                          }
-                          className="w-4 h-4 rounded bg-transparent border-0 cursor-pointer shrink-0"
-                        />
-                        <input
-                          type="text"
-                          value={effLabel}
-                          onChange={(e) =>
-                            setRoadTagLabelOverrides((prev) => ({
-                              ...prev,
-                              [t.id]: e.target.value,
-                            }))
-                          }
-                          className="flex-1 bg-transparent text-[11px] text-slate-100 outline-none border-b border-transparent focus:border-slate-600"
-                        />
-                      </div>
-                    );
-                  })
+                  (() => {
+                    const renderRoadTagTree = (
+                      parentId: string | null,
+                      depth: number
+                    ): React.ReactNode => {
+                      const children = tagTree.filter(
+                        (t) => t.parentId === parentId
+                      );
+                      if (children.length === 0) return null;
+                      return children.map((t) => {
+                        const checked = selectedRoadTagIds.includes(t.id);
+                        const isAuto = autoSelectedRoadTagIds.includes(t.id);
+                        const effColor =
+                          roadTagColorOverrides[t.id] || t.color;
+                        const effLabel = roadTagLabelOverrides[t.id] ?? t.name;
+                        const hasChildren = tagTree.some(
+                          (c) => c.parentId === t.id
+                        );
+                        const isCollapsed = !!collapsedModalTagIds[t.id];
+                        return (
+                          <div key={t.id}>
+                            <div
+                              style={{ paddingLeft: `${depth * 14 + 6}px` }}
+                              className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800"
+                            >
+                              {hasChildren ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleModalTagCollapse(t.id);
+                                  }}
+                                  className="w-3.5 h-3.5 flex items-center justify-center rounded hover:bg-slate-800 text-slate-400 hover:text-white text-[9px] shrink-0 cursor-pointer"
+                                  title={
+                                    isCollapsed
+                                      ? 'Expand subtags'
+                                      : 'Collapse subtags'
+                                  }
+                                >
+                                  {isCollapsed ? '▶' : '▼'}
+                                </button>
+                              ) : (
+                                <span className="w-3.5 h-3.5 shrink-0" />
+                              )}
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  const next = toggleTagWithAutoAncestors(
+                                    t.id,
+                                    selectedRoadTagIds,
+                                    autoSelectedRoadTagIds,
+                                    tagTree
+                                  );
+                                  setSelectedRoadTagIds(next.selectedIds);
+                                  setAutoSelectedRoadTagIds(
+                                    next.autoSelectedIds
+                                  );
+                                }}
+                                className="accent-indigo-500 cursor-pointer shrink-0"
+                              />
+                              <input
+                                type="color"
+                                value={effColor}
+                                onChange={(e) =>
+                                  setRoadTagColorOverrides((prev) => ({
+                                    ...prev,
+                                    [t.id]: e.target.value,
+                                  }))
+                                }
+                                className="w-4 h-4 rounded bg-transparent border-0 cursor-pointer shrink-0"
+                              />
+                              <input
+                                type="text"
+                                value={effLabel}
+                                onChange={(e) =>
+                                  setRoadTagLabelOverrides((prev) => ({
+                                    ...prev,
+                                    [t.id]: e.target.value,
+                                  }))
+                                }
+                                className="flex-1 bg-transparent text-[11px] text-slate-100 outline-none border-b border-transparent focus:border-slate-600 min-w-0"
+                              />
+                              {isAuto && (
+                                <span className="text-[9px] px-1 rounded bg-slate-800 text-slate-400 shrink-0">
+                                  auto
+                                </span>
+                              )}
+                            </div>
+                            {hasChildren &&
+                              !isCollapsed &&
+                              renderRoadTagTree(t.id, depth + 1)}
+                          </div>
+                        );
+                      });
+                    };
+                    return renderRoadTagTree(null, 0);
+                  })()
                 )}
               </div>
 
@@ -2373,6 +2583,31 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                     <span className="text-[11px] font-bold text-slate-300">
                       SIDE LINE TAGS TO PLOT
                     </span>
+                    <div className="flex items-center gap-1.5 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSideLineTagIds(
+                            sideLineTags.map((st) => st.id)
+                          );
+                          setAutoSelectedSideLineTagIds([]);
+                        }}
+                        className="text-indigo-400 hover:underline cursor-pointer"
+                      >
+                        All
+                      </button>
+                      <span className="text-slate-600">·</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSideLineTagIds([]);
+                          setAutoSelectedSideLineTagIds([]);
+                        }}
+                        className="text-slate-400 hover:underline cursor-pointer"
+                      >
+                        None
+                      </button>
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
@@ -2399,55 +2634,110 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                     </button>
                   </div>
 
-                  <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
-                    {sideLineTags.map((st) => {
-                      const checked = selectedSideLineTagIds.includes(st.id);
-                      const effColor =
-                        sideLineColorOverrides[st.id] || st.color;
-                      const effLabel =
-                        sideLineLabelOverrides[st.id] ?? st.name;
-                      return (
-                        <div
-                          key={st.id}
-                          className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() =>
-                              setSelectedSideLineTagIds((prev) =>
-                                prev.includes(st.id)
-                                  ? prev.filter((id) => id !== st.id)
-                                  : [...prev, st.id]
-                              )
-                            }
-                            className="accent-indigo-500 cursor-pointer"
-                          />
-                          <input
-                            type="color"
-                            value={effColor}
-                            onChange={(e) =>
-                              setSideLineColorOverrides((prev) => ({
-                                ...prev,
-                                [st.id]: e.target.value,
-                              }))
-                            }
-                            className="w-4 h-4 rounded bg-transparent border-0 cursor-pointer shrink-0"
-                          />
-                          <input
-                            type="text"
-                            value={effLabel}
-                            onChange={(e) =>
-                              setSideLineLabelOverrides((prev) => ({
-                                ...prev,
-                                [st.id]: e.target.value,
-                              }))
-                            }
-                            className="flex-1 bg-transparent text-[11px] text-slate-100 outline-none"
-                          />
-                        </div>
-                      );
-                    })}
+                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                    {(() => {
+                      const renderSideLineTree = (
+                        parentId: string | null | undefined,
+                        depth: number
+                      ): React.ReactNode => {
+                        const children = sideLineTags.filter(
+                          (st) => (st.parentId ?? null) === (parentId ?? null)
+                        );
+                        if (children.length === 0) return null;
+                        return children.map((st) => {
+                          const checked = selectedSideLineTagIds.includes(
+                            st.id
+                          );
+                          const isAuto = autoSelectedSideLineTagIds.includes(
+                            st.id
+                          );
+                          const effColor =
+                            sideLineColorOverrides[st.id] || st.color;
+                          const effLabel =
+                            sideLineLabelOverrides[st.id] ?? st.name;
+                          const hasChildren = sideLineTags.some(
+                            (c) => (c.parentId ?? null) === st.id
+                          );
+                          const isCollapsed = !!collapsedModalTagIds[st.id];
+                          return (
+                            <div key={st.id}>
+                              <div
+                                style={{ paddingLeft: `${depth * 14 + 6}px` }}
+                                className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-slate-800"
+                              >
+                                {hasChildren ? (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleModalTagCollapse(st.id);
+                                    }}
+                                    className="w-3.5 h-3.5 flex items-center justify-center rounded hover:bg-slate-800 text-slate-400 hover:text-white text-[9px] shrink-0 cursor-pointer"
+                                    title={
+                                      isCollapsed
+                                        ? 'Expand subtags'
+                                        : 'Collapse subtags'
+                                    }
+                                  >
+                                    {isCollapsed ? '▶' : '▼'}
+                                  </button>
+                                ) : (
+                                  <span className="w-3.5 h-3.5 shrink-0" />
+                                )}
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => {
+                                    const next = toggleTagWithAutoAncestors(
+                                      st.id,
+                                      selectedSideLineTagIds,
+                                      autoSelectedSideLineTagIds,
+                                      sideLineTags
+                                    );
+                                    setSelectedSideLineTagIds(next.selectedIds);
+                                    setAutoSelectedSideLineTagIds(
+                                      next.autoSelectedIds
+                                    );
+                                  }}
+                                  className="accent-indigo-500 cursor-pointer shrink-0"
+                                />
+                                <input
+                                  type="color"
+                                  value={effColor}
+                                  onChange={(e) =>
+                                    setSideLineColorOverrides((prev) => ({
+                                      ...prev,
+                                      [st.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="w-4 h-4 rounded bg-transparent border-0 cursor-pointer shrink-0"
+                                />
+                                <input
+                                  type="text"
+                                  value={effLabel}
+                                  onChange={(e) =>
+                                    setSideLineLabelOverrides((prev) => ({
+                                      ...prev,
+                                      [st.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="flex-1 bg-transparent text-[11px] text-slate-100 outline-none min-w-0"
+                                />
+                                {isAuto && (
+                                  <span className="text-[9px] px-1 rounded bg-slate-800 text-slate-400 shrink-0">
+                                    auto
+                                  </span>
+                                )}
+                              </div>
+                              {hasChildren &&
+                                !isCollapsed &&
+                                renderSideLineTree(st.id, depth + 1)}
+                            </div>
+                          );
+                        });
+                      };
+                      return renderSideLineTree(null, 0);
+                    })()}
                   </div>
                 </div>
               )}
@@ -2516,36 +2806,90 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                 </div>
 
                 {poiPlotMode === 'by-tag' && (
-                  <div className="mt-1.5 space-y-1 max-h-28 overflow-y-auto bg-slate-900 p-2 rounded border border-slate-800">
+                  <div className="mt-1.5 space-y-1 max-h-32 overflow-y-auto bg-slate-900 p-2 rounded border border-slate-800">
                     {poiTags.length === 0 ? (
                       <div className="text-[10px] text-slate-500">
                         No POI tags created yet. Create POI tags in "Tags & Filters".
                       </div>
                     ) : (
-                      poiTags.map((pt) => (
-                        <label
-                          key={pt.id}
-                          className="flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedPoiTagIds.includes(pt.id)}
-                            onChange={() =>
-                              setSelectedPoiTagIds((prev) =>
-                                prev.includes(pt.id)
-                                  ? prev.filter((id) => id !== pt.id)
-                                  : [...prev, pt.id]
-                              )
-                            }
-                            className="accent-indigo-500"
-                          />
-                          <span
-                            className="w-2.5 h-2.5 rounded-full"
-                            style={{ backgroundColor: pt.color }}
-                          />
-                          <span>{pt.name}</span>
-                        </label>
-                      ))
+                      (() => {
+                        const renderPoiTree = (
+                          parentId: string | null | undefined,
+                          depth: number
+                        ): React.ReactNode => {
+                          const children = poiTags.filter(
+                            (pt) => (pt.parentId ?? null) === (parentId ?? null)
+                          );
+                          if (children.length === 0) return null;
+                          return children.map((pt) => {
+                            const hasChildren = poiTags.some(
+                              (c) => (c.parentId ?? null) === pt.id
+                            );
+                            const isCollapsed = !!collapsedModalTagIds[pt.id];
+                            const isAuto = autoSelectedPoiTagIds.includes(
+                              pt.id
+                            );
+                            return (
+                              <div key={pt.id}>
+                                <div
+                                  style={{ paddingLeft: `${depth * 14}px` }}
+                                  className="flex items-center gap-1.5 text-[11px] text-slate-200 py-0.5"
+                                >
+                                  {hasChildren ? (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleModalTagCollapse(pt.id);
+                                      }}
+                                      className="w-3.5 h-3.5 flex items-center justify-center rounded hover:bg-slate-800 text-slate-400 hover:text-white text-[9px] shrink-0 cursor-pointer"
+                                    >
+                                      {isCollapsed ? '▶' : '▼'}
+                                    </button>
+                                  ) : (
+                                    <span className="w-3.5 h-3.5 shrink-0" />
+                                  )}
+                                  <label className="flex items-center gap-1.5 cursor-pointer flex-1 min-w-0">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedPoiTagIds.includes(
+                                        pt.id
+                                      )}
+                                      onChange={() => {
+                                        const next = toggleTagWithAutoAncestors(
+                                          pt.id,
+                                          selectedPoiTagIds,
+                                          autoSelectedPoiTagIds,
+                                          poiTags
+                                        );
+                                        setSelectedPoiTagIds(next.selectedIds);
+                                        setAutoSelectedPoiTagIds(
+                                          next.autoSelectedIds
+                                        );
+                                      }}
+                                      className="accent-indigo-500 shrink-0"
+                                    />
+                                    <span
+                                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                                      style={{ backgroundColor: pt.color }}
+                                    />
+                                    <span className="truncate">{pt.name}</span>
+                                    {isAuto && (
+                                      <span className="text-[9px] px-1 rounded bg-slate-800 text-slate-400 shrink-0">
+                                        auto
+                                      </span>
+                                    )}
+                                  </label>
+                                </div>
+                                {hasChildren &&
+                                  !isCollapsed &&
+                                  renderPoiTree(pt.id, depth + 1)}
+                              </div>
+                            );
+                          });
+                        };
+                        return renderPoiTree(null, 0);
+                      })()
                     )}
                   </div>
                 )}
@@ -2565,7 +2909,7 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
             {/* 5. Legend Key, Title & Watermark */}
             <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-2">
               <div className="font-bold text-slate-200">
-                5. KEY POSITION & LABELS
+                5. KEY POSITION, SIZE & LABELS
               </div>
               <div>
                 <label className="block text-[10px] text-slate-400 mb-1">
@@ -2585,6 +2929,20 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
                   <option value="hidden">Hidden</option>
                 </select>
               </div>
+              {legendCorner !== 'hidden' && (
+                <div className="flex items-center gap-2 text-[11px] text-slate-300 pt-0.5">
+                  <span>Key Size: {Math.round(legendScale * 100)}%</span>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={1.8}
+                    step={0.05}
+                    value={legendScale}
+                    onChange={(e) => setLegendScale(Number(e.target.value))}
+                    className="flex-1 accent-indigo-500"
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-[10px] text-slate-400 mb-0.5">
                   Optional Map Title

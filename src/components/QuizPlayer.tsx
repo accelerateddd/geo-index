@@ -57,6 +57,7 @@ import {
   clipSubdivisionsAgainstLakes,
   computeBroaderRegionBordersGeoJson,
   computeClosestUnitVectors,
+  computeFeatureAreaEquivalentSpan,
   computeFeatureCollectionBBox,
   computeFeaturesBBox,
   computeSpatialNeighborsMap,
@@ -64,6 +65,7 @@ import {
   featuresToSvgPath,
   filterLakesIntersectingTerritory,
   isLineGeometry,
+  partitionByNaturalGroup,
   partitionIntoRegionalClusters,
   punchIslandHolesInLakes,
 } from '../utils/geometry';
@@ -109,6 +111,37 @@ interface MegaItemMeta {
 
 let cachedLakes: GeoJSON.FeatureCollection | null = null;
 let cachedWorldCountries: GeoJSON.FeatureCollection | null = null;
+const globalGeoJsonCache = new Map<string, GeoJSON.FeatureCollection>();
+const globalInflightGeoJson = new Map<string, Promise<GeoJSON.FeatureCollection | null>>();
+
+async function fetchGeoJsonCached(url: string): Promise<GeoJSON.FeatureCollection | null> {
+  const existing = globalGeoJsonCache.get(url);
+  if (existing) return existing;
+  const inflight = globalInflightGeoJson.get(url);
+  if (inflight) return inflight;
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(resolveAssetUrl(url), {
+        headers: { Accept: 'application/geo+json, application/json, text/plain, */*' },
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (json && Array.isArray(json.features)) {
+        globalGeoJsonCache.set(url, json);
+        return json as GeoJSON.FeatureCollection;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      globalInflightGeoJson.delete(url);
+    }
+  })();
+
+  globalInflightGeoJson.set(url, promise);
+  return promise;
+}
 
 const SURROUNDED_MISSING_DOT_ICON = L.divIcon({
   className: '',
@@ -176,6 +209,7 @@ function MapBoundsController({
           map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 });
           const fittedZoom = map.getBoundsZoom(bounds, false, L.point(24, 24));
           map.setMinZoom(Math.max(1, Math.min(fittedZoom, map.getZoom()) - 1));
+          onZoomChange?.(map.getZoom());
           return;
         }
       }
@@ -188,12 +222,13 @@ function MapBoundsController({
           map.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 });
           const fittedZoom = map.getBoundsZoom(bounds, false, L.point(40, 40));
           map.setMinZoom(Math.max(1, Math.min(fittedZoom, map.getZoom()) - 1));
+          onZoomChange?.(map.getZoom());
         }
       }
     } catch (e) {
       console.warn('Could not fit bounds:', e);
     }
-  }, [geoJsonData, cityPoints, fitTrigger, map]);
+  }, [geoJsonData, cityPoints, fitTrigger, map, onZoomChange]);
 
   useEffect(() => {
     if (!autoZoomTarget) return;
@@ -435,9 +470,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     null
   );
 
-  // Learn Mode States (Flash Reveal + Regional Bunch Sub-Quizzes)
+  // Learn Mode States (Flash Reveal + Multi-Region Selection + Natural Partition Dropdown)
   const [learnFlashReveals, setLearnFlashReveals] = useState<Record<string, number>>({});
-  const [activeLearnClusterIdx, setActiveLearnClusterIdx] = useState<number | null>(null);
+  const [activeLearnClusterIndices, setActiveLearnClusterIndices] = useState<number[]>([]);
+  const [learnPartitionMethod, setLearnPartitionMethod] = useState<'equal-count' | 'natural'>(
+    'equal-count'
+  );
   const [learnSubPracticeMode, setLearnSubPracticeMode] = useState<
     'flash' | 'type-highlighted' | 'click-named' | 'list-all'
   >('flash');
@@ -464,6 +502,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const startTimeRef = useRef<number>(Date.now());
   const accumulatedElapsedRef = useRef<number>(0);
+  const prevLoadedMegaQuizIdRef = useRef<string | null>(null);
+  const prevSlotOverridesRef = useRef<Record<string, string>>({});
   const quizFlagIcon = useMemo(() => getQuizFlagIconUrl(quiz), [quiz]);
 
   useEffect(() => {
@@ -480,7 +520,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     setIsPaused(false);
     setActiveSlotKey(null);
     setPendingAmbiguousMatches(null);
-    setActiveLearnClusterIdx(null);
+    setActiveLearnClusterIndices([]);
+    setLearnPartitionMethod('equal-count');
     setLearnSubPracticeMode('flash');
   }, [quiz.id, isMegaQuiz]);
 
@@ -537,18 +578,122 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     return map;
   }, [quiz, specialCitiesItems]);
 
-  // Load quiz data (including synthesized Mega Quizzes)
+  // Load quiz data (including synthesized Mega Quizzes with incremental slot updates)
   useEffect(() => {
     let cancelled = false;
     async function loadQuizResources() {
-      setLoading(true);
+      const isIncrementalSlotChange =
+        isMegaQuiz &&
+        prevLoadedMegaQuizIdRef.current === quiz.id &&
+        geoJsonData !== null &&
+        quiz.megaSynthesisSlots &&
+        quiz.megaSynthesisSlots.length > 0;
+
+      if (!isIncrementalSlotChange) {
+        setLoading(true);
+      }
       setError(null);
+
       try {
         if (isMegaQuiz && quiz.megaSynthesisSlots && quiz.megaSynthesisSlots.length > 0) {
           const quizLookup = new Map<string, QuizConfig>();
           for (const q of allQuizzes) quizLookup.set(q.id, q);
 
-          const urlFetchCache = new Map<string, GeoJSON.FeatureCollection>();
+          // Fast path: only 1 or a few slots changed in the same Mega Quiz
+          if (isIncrementalSlotChange && geoJsonData) {
+            const changedSlots = quiz.megaSynthesisSlots.filter((slot) => {
+              const prevChoice =
+                prevSlotOverridesRef.current[slot.slotKey] || slot.defaultQuizId;
+              const nextChoice = slotOverrides[slot.slotKey] || slot.defaultQuizId;
+              return prevChoice !== nextChoice;
+            });
+
+            if (changedSlots.length === 0) {
+              prevSlotOverridesRef.current = { ...slotOverrides };
+              return;
+            }
+
+            const changedSlotKeySet = new Set(changedSlots.map((s) => s.slotKey));
+            const newSlotFeatures: GeoJSON.Feature[] = [];
+            const nextMetaMap: Record<string, MegaItemMeta> = {};
+
+            for (const [k, meta] of Object.entries(megaItemMetaMap)) {
+              if (!changedSlotKeySet.has(meta.slotKey)) {
+                nextMetaMap[k] = meta;
+              }
+            }
+
+            await Promise.all(
+              changedSlots.map(async (slot) => {
+                const chosenQuizId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
+                const subQuiz = quizLookup.get(chosenQuizId);
+                if (!subQuiz || !subQuiz.geoJsonUrl) return;
+                const fc = await fetchGeoJsonCached(subQuiz.geoJsonUrl);
+                if (!fc) return;
+
+                let subFeatures = fc.features;
+                if (subQuiz.filterProperty && subQuiz.filterValue) {
+                  const prop = subQuiz.filterProperty;
+                  const val = subQuiz.filterValue.trim().toLowerCase();
+                  subFeatures = subFeatures.filter(
+                    (f) => String(f.properties?.[prop] || '').trim().toLowerCase() === val
+                  );
+                }
+
+                const nameProp = subQuiz.nameProperty || 'name';
+                for (const f of subFeatures) {
+                  const rawName = String(f.properties?.[nameProp] || '').trim();
+                  if (!rawName) continue;
+                  const compositeKey = `${slot.slotKey}::${rawName}`;
+                  nextMetaMap[compositeKey] = {
+                    key: compositeKey,
+                    displayName: rawName,
+                    widerRegion: slot.slotLabel,
+                    slotKey: slot.slotKey,
+                  };
+                  newSlotFeatures.push({
+                    ...f,
+                    properties: {
+                      ...(f.properties || {}),
+                      name: compositeKey,
+                      displayName: rawName,
+                      widerRegion: slot.slotLabel,
+                      slotKey: slot.slotKey,
+                    },
+                  });
+                }
+              })
+            );
+
+            if (!cancelled) {
+              prevSlotOverridesRef.current = { ...slotOverrides };
+              const keptFeatures = geoJsonData.features.filter(
+                (f) => !changedSlotKeySet.has(String(f.properties?.slotKey || ''))
+              );
+              const updatedCollection: GeoJSON.FeatureCollection = {
+                type: 'FeatureCollection',
+                features: [...keptFeatures, ...newSlotFeatures],
+              };
+              setMegaItemMetaMap(nextMetaMap);
+              setGeoJsonData(updatedCollection);
+
+              const allKeys = Object.keys(nextMetaMap);
+              const nextStatuses: Record<string, RegionStatus> = {};
+              for (const k of allKeys) {
+                nextStatuses[k] = regionStatuses[k] || {
+                  name: k,
+                  state: 'pending',
+                  attempts: 0,
+                };
+              }
+              setRegionStatuses(nextStatuses);
+              setQueue(allKeys.filter((k) => nextStatuses[k]?.state === 'pending'));
+              setNamedOrderList((prev) => prev.filter((k) => Boolean(nextMetaMap[k])));
+            }
+            return;
+          }
+
+          // Full Mega Quiz synthesis (uses module-level globalGeoJsonCache)
           const combinedFeatures: GeoJSON.Feature[] = [];
           const metaMap: Record<string, MegaItemMeta> = {};
 
@@ -560,31 +705,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           }
 
           const urlArray = Array.from(uniqueUrls);
-          const batchSize = 20;
+          const batchSize = 48;
           for (let i = 0; i < urlArray.length; i += batchSize) {
             const batch = urlArray.slice(i, i + batchSize);
-            await Promise.all(
-              batch.map(async (url) => {
-                try {
-                  const res = await fetch(resolveAssetUrl(url));
-                  if (res.ok) {
-                    const json = await res.json();
-                    if (json && Array.isArray(json.features)) {
-                      urlFetchCache.set(url, json);
-                    }
-                  }
-                } catch {
-                  // ignore individual fetch error
-                }
-              })
-            );
+            await Promise.all(batch.map((url) => fetchGeoJsonCached(url)));
           }
 
           for (const slot of quiz.megaSynthesisSlots) {
             const chosenQuizId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
             const subQuiz = quizLookup.get(chosenQuizId);
             if (!subQuiz || !subQuiz.geoJsonUrl) continue;
-            const fc = urlFetchCache.get(subQuiz.geoJsonUrl);
+            const fc = globalGeoJsonCache.get(subQuiz.geoJsonUrl);
             if (!fc) continue;
 
             let subFeatures = fc.features;
@@ -626,6 +757,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           };
 
           if (!cancelled) {
+            prevLoadedMegaQuizIdRef.current = quiz.id;
+            prevSlotOverridesRef.current = { ...slotOverrides };
             setMegaItemMetaMap(metaMap);
             setGeoJsonData(finalCollection);
             setBackgroundGeoJson(null);
@@ -656,6 +789,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           }
           return;
         }
+
+        prevLoadedMegaQuizIdRef.current = null;
 
         if (format === 'flag') {
           const names = (quiz.flagItems || []).map((f) => f.name);
@@ -690,8 +825,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           let bgData: GeoJSON.FeatureCollection | null = null;
           const urlToLoad = quiz.backgroundGeoJsonUrl || quiz.geoJsonUrl;
           if (urlToLoad) {
-            const res = await fetch(resolveAssetUrl(urlToLoad));
-            if (res.ok) bgData = await res.json();
+            bgData = await fetchGeoJsonCached(urlToLoad);
           }
           const names = (quiz.cityItems || []).map((c) => c.name);
           if (!cancelled) {
@@ -708,16 +842,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         } else if (quiz.isCustom) {
           data = await loadCustomGeoJson(quiz.id);
         } else if (quiz.geoJsonUrl) {
-          const resolvedUrl = resolveAssetUrl(quiz.geoJsonUrl);
-          const res = await fetch(resolvedUrl, {
-            headers: { Accept: 'application/geo+json, application/json, text/plain, */*' },
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status} loading ${quiz.geoJsonUrl}`);
-          const text = await res.text();
-          try {
-            data = JSON.parse(text);
-          } catch {
-            throw new Error(`Invalid JSON response from ${quiz.geoJsonUrl}`);
+          data = await fetchGeoJsonCached(quiz.geoJsonUrl);
+          if (!data) {
+            throw new Error(`Failed loading GeoJSON from ${quiz.geoJsonUrl}`);
           }
         }
         if (!data || !Array.isArray(data.features)) {
@@ -728,12 +855,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
         let bgData: GeoJSON.FeatureCollection | null = null;
         if (quiz.backgroundGeoJsonUrl) {
-          try {
-            const bgRes = await fetch(resolveAssetUrl(quiz.backgroundGeoJsonUrl));
-            if (bgRes.ok) bgData = await bgRes.json();
-          } catch {
-            // ignore
-          }
+          bgData = await fetchGeoJsonCached(quiz.backgroundGeoJsonUrl);
         }
 
         let filteredFeatures = data.features;
@@ -878,10 +1000,39 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     return map;
   }, [featuresByName, format, quiz.cityItems]);
 
+  // Detect Natural Partition (e.g., 12 Statistical Regions of Slovenia, States in US Counties, etc.)
+  const naturalPartitionInfo = useMemo(() => {
+    const itemKeys = Object.keys(subdivisionCentroids);
+    if (itemKeys.length < 3) return null;
+    const naturalGroupByItem: Record<string, string> = {};
+    let countWithGroup = 0;
+    for (const name of itemKeys) {
+      const feats = featuresByName[name];
+      const p = feats?.[0]?.properties || {};
+      const regionHint =
+        p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || undefined;
+      if (regionHint && String(regionHint).trim().toLowerCase() !== name.toLowerCase()) {
+        naturalGroupByItem[name] = String(regionHint).trim();
+        countWithGroup++;
+      }
+    }
+    if (countWithGroup < itemKeys.length * 0.5) return null;
+    const clusters = partitionByNaturalGroup(itemKeys, subdivisionCentroids, naturalGroupByItem);
+    if (clusters.length < 2 || clusters.length >= itemKeys.length) return null;
+    return {
+      label: `Natural Regions (${clusters.length})`,
+      clusters,
+    };
+  }, [subdivisionCentroids, featuresByName]);
+
   // Regional Groups for Learn Mode
   const learnClusterCount = settings.learnClusterCount || 1;
   const learnClusters = useMemo(() => {
-    if (settings.mode !== 'learn' || learnClusterCount <= 1) return [];
+    if (settings.mode !== 'learn') return [];
+    if (learnPartitionMethod === 'natural' && naturalPartitionInfo) {
+      return naturalPartitionInfo.clusters;
+    }
+    if (learnClusterCount <= 1) return [];
     const itemKeys = Object.keys(subdivisionCentroids);
     if (itemKeys.length === 0 && isFlagQuiz && quiz.flagItems) {
       const total = quiz.flagItems.length;
@@ -891,26 +1042,26 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         const slice = quiz.flagItems!.slice(idx * size, (idx + 1) * size);
         return {
           clusterIndex: idx,
-          label: `Group ${idx + 1} (${slice.length})`,
+          label: `Region ${idx + 1} (${slice.length})`,
           itemKeys: slice.map((s) => s.name),
           center: [0, 0] as [number, number],
         };
       }).filter((c) => c.itemKeys.length > 0);
     }
-    const naturalGroupByItem: Record<string, string> = {};
-    for (const name of itemKeys) {
-      const feats = featuresByName[name];
-      const p = feats?.[0]?.properties || {};
-      const regionHint = p.region || p.widerRegion || undefined;
-      if (regionHint) naturalGroupByItem[name] = String(regionHint);
-    }
     return partitionIntoRegionalClusters(
       itemKeys,
       subdivisionCentroids,
-      learnClusterCount,
-      Object.keys(naturalGroupByItem).length > 0 ? naturalGroupByItem : undefined
+      learnClusterCount
     );
-  }, [settings.mode, learnClusterCount, subdivisionCentroids, featuresByName, isFlagQuiz, quiz.flagItems]);
+  }, [
+    settings.mode,
+    learnPartitionMethod,
+    naturalPartitionInfo,
+    learnClusterCount,
+    subdivisionCentroids,
+    isFlagQuiz,
+    quiz.flagItems,
+  ]);
 
   const featureBBoxesByName = useMemo(() => {
     const boxes: Record<string, ReturnType<typeof computeFeaturesBBox>> = {};
@@ -923,16 +1074,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   // Spatial Neighbor Map & Feature Span Map for Mega Quizzes
   const megaSpatialNeighbors = useMemo(() => {
     if (!isMegaQuiz || Object.keys(featureBBoxesByName).length === 0) return {};
-    return computeSpatialNeighborsMap(featureBBoxesByName, subdivisionCentroids);
-  }, [isMegaQuiz, featureBBoxesByName, subdivisionCentroids]);
+    return computeSpatialNeighborsMap(featureBBoxesByName, subdivisionCentroids, featuresByName);
+  }, [isMegaQuiz, featureBBoxesByName, subdivisionCentroids, featuresByName]);
 
   const featureSpansByName = useMemo(() => {
     const spans: Record<string, number> = {};
-    for (const [name, b] of Object.entries(featureBBoxesByName)) {
-      spans[name] = Math.max(b.maxLat - b.minLat, b.maxLon - b.minLon);
+    for (const [name, feats] of Object.entries(featuresByName)) {
+      spans[name] = computeFeatureAreaEquivalentSpan(feats);
     }
     return spans;
-  }, [featureBBoxesByName]);
+  }, [featuresByName]);
 
   function initializeSessionFromNames(
     allNames: string[],
@@ -1636,11 +1787,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }, 1850);
   }
 
-  function selectLearnBunch(
-    clusterIdx: number | null,
+  function applyLearnClusterSelection(
+    nextIndices: number[],
     practiceMode: 'flash' | 'type-highlighted' | 'click-named' | 'list-all' = learnSubPracticeMode
   ) {
-    setActiveLearnClusterIdx(clusterIdx);
+    setActiveLearnClusterIndices(nextIndices);
     setLearnSubPracticeMode(practiceMode);
     const allNames =
       format === 'flag'
@@ -1648,11 +1799,25 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         : format === 'map-point'
         ? (quiz.cityItems || []).map((c) => c.name)
         : Object.keys(featuresByName);
+
+    const validIndices = nextIndices.filter((idx) => Boolean(learnClusters[idx]));
     const subset =
-      clusterIdx !== null && learnClusters[clusterIdx]
-        ? learnClusters[clusterIdx].itemKeys
+      validIndices.length > 0
+        ? Array.from(new Set(validIndices.flatMap((idx) => learnClusters[idx].itemKeys)))
         : null;
     initializeSessionFromNames(allNames, subset, false);
+  }
+
+  function toggleLearnCluster(clusterIdx: number | null) {
+    if (clusterIdx === null) {
+      applyLearnClusterSelection([], learnSubPracticeMode);
+      return;
+    }
+    const exists = activeLearnClusterIndices.includes(clusterIdx);
+    const nextIndices = exists
+      ? activeLearnClusterIndices.filter((i) => i !== clusterIdx)
+      : [...activeLearnClusterIndices, clusterIdx].sort((a, b) => a - b);
+    applyLearnClusterSelection(nextIndices, learnSubPracticeMode);
   }
 
   function handleTargetClickSelection(clickedName: string) {
@@ -1660,19 +1825,6 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     // Learn Mode (Flash-Check on click)
     if (effectivePlayMode === 'learn') {
-      if (
-        activeLearnClusterIdx !== null &&
-        learnClusters[activeLearnClusterIdx] &&
-        !learnClusters[activeLearnClusterIdx].itemKeys.includes(clickedName)
-      ) {
-        // Clicking an item in another bunch switches to that bunch!
-        const targetBunchIdx = learnClusters.findIndex((c) =>
-          c.itemKeys.includes(clickedName)
-        );
-        if (targetBunchIdx !== -1) {
-          selectLearnBunch(targetBunchIdx, learnSubPracticeMode);
-        }
-      }
       triggerLearnFlashReveal(clickedName);
       return;
     }
@@ -1924,7 +2076,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         settings.mapDisplayStyle !== 'isolated-shape' &&
         settings.mapDisplayStyle !== 'unit-vectors'));
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${activeLearnClusterIdx ?? 'all'}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}`;
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   return (
     <div className="flex flex-col h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 overflow-hidden font-mono">
@@ -2141,25 +2293,41 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       {hasStarted && !isFinished && !loading && settings.mode === 'learn' && (
         <div className="bg-slate-900/95 border-b border-slate-800 px-3 py-1.5 z-10 flex flex-col gap-1.5">
           <div className="max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">
                 <BookOpen className="w-3 h-3" />
                 Learn Mode
               </span>
+              {naturalPartitionInfo && (
+                <select
+                  value={learnPartitionMethod}
+                  onChange={(e) => {
+                    const nextMethod = e.target.value as 'equal-count' | 'natural';
+                    setLearnPartitionMethod(nextMethod);
+                    setActiveLearnClusterIndices([]);
+                  }}
+                  className="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-emerald-300 font-bold focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="equal-count">
+                    Equal-Count Partition ({learnClusterCount} Region{learnClusterCount > 1 ? 's' : ''})
+                  </option>
+                  <option value="natural">{naturalPartitionInfo.label}</option>
+                </select>
+              )}
               <span className="text-slate-400 hidden sm:inline">
                 {learnSubPracticeMode === 'flash'
                   ? 'Click any item to reveal its name for 1.8s'
-                  : `Practicing ${
-                      activeLearnClusterIdx !== null && learnClusters[activeLearnClusterIdx]
-                        ? learnClusters[activeLearnClusterIdx].label
-                        : 'All Items'
-                    }`}
+                  : activeLearnClusterIndices.length > 0
+                  ? `Practicing ${activeLearnClusterIndices.length} selected region${
+                      activeLearnClusterIndices.length > 1 ? 's' : ''
+                    }`
+                  : 'Practicing All Items'}
               </span>
             </div>
 
-            {/* Drill Mode Selector for Current Group */}
+            {/* Drill Mode Selector for Selected Regions */}
             <div className="flex items-center gap-1">
-              <span className="text-[10px] text-slate-500 mr-1">Group Mode:</span>
+              <span className="text-[10px] text-slate-500 mr-1">Practice Mode:</span>
               {(
                 [
                   { id: 'flash', label: 'Flash Click' },
@@ -2171,7 +2339,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => selectLearnBunch(activeLearnClusterIdx, m.id)}
+                  onClick={() => applyLearnClusterSelection(activeLearnClusterIndices, m.id)}
                   className={`px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
                     learnSubPracticeMode === m.id
                       ? 'bg-emerald-600 border-emerald-400 text-white'
@@ -2187,33 +2355,36 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           {learnClusters.length > 1 && (
             <div className="max-w-5xl mx-auto w-full flex items-center gap-1.5 overflow-x-auto pb-0.5">
               <span className="text-[10px] text-slate-500 shrink-0">
-                Regional Groups ({learnClusters.length}):
+                Regions ({learnClusters.length}, click to toggle multiple):
               </span>
               <button
                 type="button"
-                onClick={() => selectLearnBunch(null, learnSubPracticeMode)}
+                onClick={() => toggleLearnCluster(null)}
                 className={`px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
-                  activeLearnClusterIdx === null
+                  activeLearnClusterIndices.length === 0
                     ? 'bg-indigo-600 border-indigo-400 text-white'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
                 All ({Object.keys(subdivisionCentroids).length || totalCount})
               </button>
-              {learnClusters.map((c, idx) => (
-                <button
-                  key={c.clusterIndex}
-                  type="button"
-                  onClick={() => selectLearnBunch(idx, learnSubPracticeMode)}
-                  className={`px-2.5 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
-                    activeLearnClusterIdx === idx
-                      ? 'bg-amber-500/25 border-amber-400 text-amber-200'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  #{idx + 1}: {c.label}
-                </button>
-              ))}
+              {learnClusters.map((c, idx) => {
+                const isSelected = activeLearnClusterIndices.includes(idx);
+                return (
+                  <button
+                    key={c.clusterIndex}
+                    type="button"
+                    onClick={() => toggleLearnCluster(idx)}
+                    className={`px-2.5 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
+                      isSelected
+                        ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    #{idx + 1}: {c.label}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -3225,52 +3396,81 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         )}
                       </div>
 
-                      {/* 2A. Learn Mode Configuration (Flash-Check + Regional Sub-Quiz Partitioning into N Groups) */}
+                      {/* 2A. Learn Mode Configuration (Flash-Check + Equal-Count Contiguous or Natural Partitioning) */}
                       {settings.mode === 'learn' && (
                         <div className="bg-slate-950 border border-emerald-500/30 rounded-lg p-3.5 space-y-3">
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <div>
                               <div className="text-[11px] text-emerald-300 font-bold">
-                                2. Learn Mode & Regional Group Partitioning
+                                2. Learn Mode & Regional Partitioning
                               </div>
                               <div className="text-[11px] text-slate-400 mt-0.5">
-                                Click items to reveal their name for 1.8s, or partition the quiz into N contiguous regional groups and practice each group in Flash, Type, Click, or List mode.
+                                Click items to reveal their name for 1.8s, or partition the quiz into contiguous regional groups (equal subdivision count per partition or natural regions) and select one or multiple regions to practice.
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between gap-4 bg-slate-900 p-3 rounded-lg border border-slate-800">
-                            <div>
-                              <div className="font-bold text-white">
-                                Partition into Regional Groups (N = {learnClusterCount})
+                          {naturalPartitionInfo && (
+                            <div className="flex items-center justify-between gap-4 bg-slate-900 p-3 rounded-lg border border-slate-800">
+                              <div>
+                                <div className="font-bold text-white text-xs">
+                                  Partition Method
+                                </div>
+                                <div className="text-[10px] text-slate-400">
+                                  Choose between equal-count contiguous partitioning or natural administrative regions.
+                                </div>
                               </div>
-                              <div className="text-[10px] text-slate-400">
-                                {learnClusterCount === 1
-                                  ? 'Full quiz together (1 group).'
-                                  : `Divided into ${learnClusterCount} spatially contiguous regional sub-quizzes.`}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="range"
-                                min={1}
-                                max={Math.min(25, Math.max(2, totalCount))}
-                                value={learnClusterCount}
+                              <select
+                                value={learnPartitionMethod}
                                 onChange={(e) => {
-                                  const nextN = Number(e.target.value);
-                                  setSettings((s) => ({
-                                    ...s,
-                                    learnClusterCount: nextN,
-                                  }));
-                                  setActiveLearnClusterIdx(null);
+                                  const nextMethod = e.target.value as 'equal-count' | 'natural';
+                                  setLearnPartitionMethod(nextMethod);
+                                  setActiveLearnClusterIndices([]);
                                 }}
-                                className="w-32 accent-emerald-500 cursor-pointer"
-                              />
-                              <span className="w-7 text-right font-bold text-emerald-300">
-                                {learnClusterCount}
-                              </span>
+                                className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-300 font-bold focus:outline-none focus:border-emerald-500"
+                              >
+                                <option value="equal-count">
+                                  Equal-Count Contiguous ({learnClusterCount} Regions)
+                                </option>
+                                <option value="natural">{naturalPartitionInfo.label}</option>
+                              </select>
                             </div>
-                          </div>
+                          )}
+
+                          {learnPartitionMethod === 'equal-count' && (
+                            <div className="flex items-center justify-between gap-4 bg-slate-900 p-3 rounded-lg border border-slate-800">
+                              <div>
+                                <div className="font-bold text-white">
+                                  Equal-Count Contiguous Regions (N = {learnClusterCount})
+                                </div>
+                                <div className="text-[10px] text-slate-400">
+                                  {learnClusterCount === 1
+                                    ? 'Full quiz together (1 region).'
+                                    : `Divided into ${learnClusterCount} contiguous regions with equal subdivision counts.`}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="range"
+                                  min={1}
+                                  max={Math.min(25, Math.max(2, totalCount))}
+                                  value={learnClusterCount}
+                                  onChange={(e) => {
+                                    const nextN = Number(e.target.value);
+                                    setSettings((s) => ({
+                                      ...s,
+                                      learnClusterCount: nextN,
+                                    }));
+                                    setActiveLearnClusterIndices([]);
+                                  }}
+                                  className="w-32 accent-emerald-500 cursor-pointer"
+                                />
+                                <span className="w-7 text-right font-bold text-emerald-300">
+                                  {learnClusterCount}
+                                </span>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -4185,6 +4385,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
                   if (!feature) return {};
                   const regionName = getFeatureName(feature);
+                  const isExcludedFromSession = regionStatuses[regionName] === undefined;
                   const status = regionStatuses[regionName]?.state;
                   const isFlashed = Boolean(learnFlashReveals[regionName]);
                   const isTarget =
@@ -4193,12 +4394,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     !isFinished &&
                     regionName === currentTargetName;
 
-                  // Learn Mode Bunch Highlighting
+                  // Learn Mode Multi-Region Highlighting
                   const inSelectedBunch =
-                    settings.mode === 'learn' &&
-                    activeLearnClusterIdx !== null &&
-                    learnClusters[activeLearnClusterIdx]
-                      ? learnClusters[activeLearnClusterIdx].itemKeys.includes(regionName)
+                    settings.mode === 'learn' && activeLearnClusterIndices.length > 0
+                      ? activeLearnClusterIndices.some((idx) =>
+                          learnClusters[idx]?.itemKeys.includes(regionName)
+                        )
                       : true;
 
                   // Mega Quiz Active Region Focus Highlighting
@@ -4221,6 +4422,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
                   // River / LineString / Ribbon Styling
                   if (isRiverOrLineQuiz) {
+                    if (isExcludedFromSession) {
+                      return {
+                        color: '#1e293b',
+                        fillColor: '#1e293b',
+                        fillOpacity: 0.2,
+                        weight: 1.1,
+                        opacity: 0.3,
+                      };
+                    }
                     const hidePendingLines =
                       (effectivePlayMode === 'type-highlighted' &&
                         (settings.mapDisplayStyle === 'centroid-dot' ||
@@ -4423,20 +4633,20 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     };
                   }
 
-                  // Dim items outside the selected Learn Bunch
-                  if (settings.mode === 'learn' && !inSelectedBunch) {
+                  // Darken/dim items excluded from session (e.g. non-missed regions when Drilling Missed in List All mode, or unselected regions in Learn Mode)
+                  if (isExcludedFromSession || (settings.mode === 'learn' && !inSelectedBunch)) {
                     return {
-                      fillColor: '#0f172a',
+                      fillColor: '#070b14',
                       fillOpacity: 0.35,
                       color: '#1e293b',
-                      weight: 0.6,
+                      weight: 0.5,
+                      opacity: 0.65,
                     };
                   }
 
-                  // Color-code Regional Bunches in Learn Mode when viewing ALL
+                  // Color-code Regional Partitions in Learn Mode when viewing ALL or multiple selected regions
                   if (
                     settings.mode === 'learn' &&
-                    activeLearnClusterIdx === null &&
                     learnClusters.length > 1
                   ) {
                     const bIdx = learnClusters.findIndex((c) =>
@@ -4457,7 +4667,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     const bColor = bIdx >= 0 ? palette[bIdx % palette.length] : '#1e293b';
                     return {
                       fillColor: bColor,
-                      fillOpacity: 0.35,
+                      fillOpacity: activeLearnClusterIndices.length > 0 ? 0.55 : 0.38,
                       color: '#64748b',
                       weight: 1,
                     };
@@ -4559,10 +4769,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               settings.mapDisplayStyle !== 'centroid-dot' &&
               currentTargetName &&
               subdivisionCentroids[currentTargetName] &&
-              (featureSpansByName[currentTargetName] || 0.2) *
+              (featureSpansByName[currentTargetName] || 0.08) *
                 0.711 *
                 Math.pow(2, mapZoom) <
-                28 && (
+                45 && (
                 <Marker
                   key={`small-target-dot-${currentTargetName}`}
                   position={subdivisionCentroids[currentTargetName]}
@@ -4573,16 +4783,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
             {/* Zoom-Adaptive Indicator Dots for Surrounded Unnamed Items in Mega Quiz List-All Mode (Rendered in markerPane strictly in front of green polygons) */}
             {format === 'map-polygon' &&
-              hasStarted &&
               !isFinished &&
               isMegaQuiz &&
               effectivePlayMode === 'list-all' &&
               Array.from(surroundedUnnamedKeys).map((surroundedKey) => {
                 const center = subdivisionCentroids[surroundedKey];
                 if (!center) return null;
-                const span = featureSpansByName[surroundedKey] || 0.15;
-                // Disappear when zoomed in close enough that the region is large on screen
-                if (span * 0.711 * Math.pow(2, mapZoom) >= 28) return null;
+                const span = featureSpansByName[surroundedKey] || 0.08;
+                // Disappear only when zoomed in close enough that the region itself is clearly visible on screen
+                if (span * 0.711 * Math.pow(2, mapZoom) >= 85) return null;
                 return (
                   <Marker
                     key={`surrounded-dot-${surroundedKey}`}

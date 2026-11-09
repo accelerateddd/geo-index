@@ -268,7 +268,10 @@ function evaluateSingleTerm(term: string, ctx: FilterContext): boolean {
       }
       return (ann.sideLines || []).some(
         (sl) =>
-          allowedIds.has(sl.sideLineTagId) ||
+          (sl.tagIds && sl.tagIds.length > 0
+            ? sl.tagIds
+            : [sl.sideLineTagId]
+          ).some((id) => allowedIds.has(id)) ||
           Boolean(sl.label && sl.label.toLowerCase().includes(val))
       );
     }
@@ -341,7 +344,14 @@ function evaluateSingleTerm(term: string, ctx: FilterContext): boolean {
         allowedIds.add(id);
       }
     }
-    if ((ann.sideLines || []).some((sl) => allowedIds.has(sl.sideLineTagId))) {
+    if (
+      (ann.sideLines || []).some((sl) =>
+        (sl.tagIds && sl.tagIds.length > 0
+          ? sl.tagIds
+          : [sl.sideLineTagId]
+        ).some((id) => allowedIds.has(id))
+      )
+    ) {
       return true;
     }
   }

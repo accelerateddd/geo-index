@@ -49,6 +49,7 @@ import type {
   CoverageAnnotation,
   CoverageNotebook,
   CoverageTagNode,
+  CoverageTagTreePreset,
   CoverageToolId,
   DrivingDirectionMode,
   OfficialStreetViewMetadata,
@@ -62,18 +63,22 @@ import {
   exportNotebookJson,
   fetchOfficialStreetViewAtLatLng,
   fetchSingleClickRoadSection,
+  loadActiveTagTreeId,
   loadCoverageNotebooks,
   loadCoverageTagTree,
   loadNotebookAnnotations,
   loadPoiTags,
   loadSideLineTags,
   loadSvCoverageStylePrefs,
+  loadTagTreePresets,
+  saveActiveTagTreeId,
   saveCoverageNotebooks,
   saveCoverageTagTree,
   saveNotebookAnnotations,
   savePoiTags,
   saveSideLineTags,
   saveSvCoverageStylePrefs,
+  saveTagTreePresets,
   snapPathToOfficialCoveredRoad,
   toggleTagWithAutoAncestors,
   type CoverageExportBundle,
@@ -308,17 +313,169 @@ export const CoverageNotesTab: React.FC = () => {
   const [undoStack, setUndoStack] = useState<CoverageAnnotation[][]>([]);
   const [redoStack, setRedoStack] = useState<CoverageAnnotation[][]>([]);
 
+  // Multiple Named Tag Trees (each preset bundles Road Tags, Side Line Tags & POI Tags)
+  const [tagTreePresets, setTagTreePresets] = useState<CoverageTagTreePreset[]>(
+    () => loadTagTreePresets()
+  );
+  const [activeTagTreeId, setActiveTagTreeId] = useState<string>(() => {
+    const presets = loadTagTreePresets();
+    const savedId = loadActiveTagTreeId(presets);
+    return presets.some((p) => p.id === savedId)
+      ? savedId
+      : presets[0]?.id || 'tt-default';
+  });
+
+  const activeTagTreePreset = useMemo(
+    () =>
+      tagTreePresets.find((p) => p.id === activeTagTreeId) || tagTreePresets[0],
+    [tagTreePresets, activeTagTreeId]
+  );
+
   // Hierarchical Tag Trees: Road Tags, Side Line Tags & POI Tags
-  const [tagTree, setTagTree] = useState<CoverageTagNode[]>(() =>
-    loadCoverageTagTree()
+  const [tagTree, setTagTree] = useState<CoverageTagNode[]>(() => {
+    const presets = loadTagTreePresets();
+    const savedId = loadActiveTagTreeId(presets);
+    const active = presets.find((p) => p.id === savedId) || presets[0];
+    return active ? active.roadTags : loadCoverageTagTree();
+  });
+  const [sideLineTags, setSideLineTags] = useState<SideLineTagDefinition[]>(
+    () => {
+      const presets = loadTagTreePresets();
+      const savedId = loadActiveTagTreeId(presets);
+      const active = presets.find((p) => p.id === savedId) || presets[0];
+      return active ? active.sideLineTags : loadSideLineTags();
+    }
   );
-  const [sideLineTags, setSideLineTags] = useState<SideLineTagDefinition[]>(() =>
-    loadSideLineTags()
-  );
-  const [poiTags, setPoiTags] = useState<PoiTagDefinition[]>(() =>
-    loadPoiTags()
-  );
+  const [poiTags, setPoiTags] = useState<PoiTagDefinition[]>(() => {
+    const presets = loadTagTreePresets();
+    const savedId = loadActiveTagTreeId(presets);
+    const active = presets.find((p) => p.id === savedId) || presets[0];
+    return active ? active.poiTags : loadPoiTags();
+  });
   const [activeSideLineTagId, setActiveSideLineTagId] = useState<string>('');
+  const [collapsedTagIds, setCollapsedTagIds] = useState<Record<string, boolean>>(
+    {}
+  );
+
+  const toggleTagCollapse = useCallback((id: string) => {
+    setCollapsedTagIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const syncActivePresetData = useCallback(
+    (
+      nextRoadTags: CoverageTagNode[],
+      nextSideTags: SideLineTagDefinition[],
+      nextPoiTags: PoiTagDefinition[]
+    ) => {
+      setTagTreePresets((prev) => {
+        const nextPresets = prev.map((p) =>
+          p.id === activeTagTreeId
+            ? {
+                ...p,
+                roadTags: nextRoadTags,
+                sideLineTags: nextSideTags,
+                poiTags: nextPoiTags,
+              }
+            : p
+        );
+        saveTagTreePresets(nextPresets);
+        return nextPresets;
+      });
+    },
+    [activeTagTreeId]
+  );
+
+  const handleSelectTagTreePreset = useCallback(
+    (presetId: string) => {
+      const target = tagTreePresets.find((p) => p.id === presetId);
+      if (!target) return;
+      setActiveTagTreeId(target.id);
+      saveActiveTagTreeId(target.id);
+      setTagTree(target.roadTags);
+      setSideLineTags(target.sideLineTags);
+      setPoiTags(target.poiTags);
+      saveCoverageTagTree(target.roadTags);
+      saveSideLineTags(target.sideLineTags);
+      savePoiTags(target.poiTags);
+      setSelectedFilterTagIds([]);
+      setAutoSelectedFilterTagIds([]);
+      setSelectedFilterPoiTagIds([]);
+      setAutoSelectedFilterPoiTagIds([]);
+      setSelectedFilterSideLineTagId('all');
+    },
+    [tagTreePresets]
+  );
+
+  const handleCreateTagTreePreset = () => {
+    const name = window.prompt('New Tag Tree Name:');
+    if (!name || !name.trim()) return;
+    const newPreset: CoverageTagTreePreset = {
+      id: `tagtree-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      name: name.trim(),
+      roadTags: [],
+      sideLineTags: [],
+      poiTags: [],
+    };
+    const nextPresets = [...tagTreePresets, newPreset];
+    setTagTreePresets(nextPresets);
+    saveTagTreePresets(nextPresets);
+    setActiveTagTreeId(newPreset.id);
+    saveActiveTagTreeId(newPreset.id);
+    setTagTree([]);
+    setSideLineTags([]);
+    setPoiTags([]);
+    saveCoverageTagTree([]);
+    saveSideLineTags([]);
+    savePoiTags([]);
+    setSelectedFilterTagIds([]);
+    setAutoSelectedFilterTagIds([]);
+    setSelectedFilterPoiTagIds([]);
+    setAutoSelectedFilterPoiTagIds([]);
+    setSelectedFilterSideLineTagId('all');
+  };
+
+  const handleRenameActiveTagTreePreset = () => {
+    if (!activeTagTreePreset) return;
+    const name = window.prompt(
+      'Rename Tag Tree:',
+      activeTagTreePreset.name
+    );
+    if (!name || !name.trim()) return;
+    const nextPresets = tagTreePresets.map((p) =>
+      p.id === activeTagTreePreset.id
+        ? { ...p, name: name.trim() }
+        : p
+    );
+    setTagTreePresets(nextPresets);
+    saveTagTreePresets(nextPresets);
+  };
+
+  const handleDeleteActiveTagTreePreset = () => {
+    if (tagTreePresets.length <= 1 || !activeTagTreePreset) return;
+    if (
+      !window.confirm(
+        `Delete tag tree "${activeTagTreePreset.name}"?`
+      )
+    ) {
+      return;
+    }
+    const nextPresets = tagTreePresets.filter(
+      (p) => p.id !== activeTagTreePreset.id
+    );
+    const fallback = nextPresets[0];
+    setTagTreePresets(nextPresets);
+    saveTagTreePresets(nextPresets);
+    if (fallback) {
+      setActiveTagTreeId(fallback.id);
+      saveActiveTagTreeId(fallback.id);
+      setTagTree(fallback.roadTags);
+      setSideLineTags(fallback.sideLineTags);
+      setPoiTags(fallback.poiTags);
+      saveCoverageTagTree(fallback.roadTags);
+      saveSideLineTags(fallback.sideLineTags);
+      savePoiTags(fallback.poiTags);
+    }
+  };
 
   useEffect(() => {
     if (
@@ -761,6 +918,7 @@ export const CoverageNotesTab: React.FC = () => {
       const nextTags = [...sideLineTags, defaultTag];
       setSideLineTags(nextTags);
       saveSideLineTags(nextTags);
+      syncActivePresetData(tagTree, nextTags, poiTags);
       tagId = defaultTag.id;
       setActiveSideLineTagId(tagId);
     }
@@ -850,9 +1008,13 @@ export const CoverageNotesTab: React.FC = () => {
       }
     }
 
+    const autoSel = toggleTagWithAutoAncestors(tagId, [], [], sideLineTags);
+
     const newAttachment: RoadSideLineAttachment = {
       id: `sl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       sideLineTagId: tagId,
+      tagIds: autoSel.selectedIds,
+      autoSelectedTagIds: autoSel.autoSelectedIds,
       side: projStart.side,
       startFrac: Math.round(startFrac * 1000) / 1000,
       endFrac: Math.round(endFrac * 1000) / 1000,
@@ -1316,13 +1478,21 @@ export const CoverageNotesTab: React.FC = () => {
         }> = [];
 
         ann.sideLines.forEach((sl, idx) => {
+          const slTagIds =
+            sl.tagIds && sl.tagIds.length > 0
+              ? sl.tagIds
+              : [sl.sideLineTagId];
           if (
             allowedSideLineTagIds &&
-            !allowedSideLineTagIds.has(sl.sideLineTagId)
+            !slTagIds.some((id) => allowedSideLineTagIds.has(id))
           ) {
             return;
           }
-          const slDef = sideLineTagById.get(sl.sideLineTagId);
+          const explicitLeafIds = slTagIds.filter(
+            (id) => !(sl.autoSelectedTagIds || []).includes(id)
+          );
+          const primaryTagId = explicitLeafIds[0] || sl.sideLineTagId;
+          const slDef = sideLineTagById.get(primaryTagId);
           const color = sl.customColor || slDef?.color || '#f43f5e';
           const [resolvedStart, resolvedEnd] = resolveSideLineFractions(
             sl,
@@ -1335,58 +1505,63 @@ export const CoverageNotesTab: React.FC = () => {
           );
           if (subPts.length < 2) return;
 
-          const offsetPts = offsetPolylinePerpendicular(
-            subPts,
-            sl.side,
-            7 + (idx % 4) * 4.5,
-            mapZoom
-          );
+          const sidesToRender: Array<'left' | 'right' | 'on-road'> =
+            sl.side === 'both' ? ['left', 'right'] : [sl.side];
 
-          if (cardinalDirectionFilter === 'all') {
-            matchingSideSegments.push({
-              id: sl.id,
-              color,
-              label: sl.label,
-              points: offsetPts,
-            });
-            return;
-          }
+          for (const singleSide of sidesToRender) {
+            const offsetPts = offsetPolylinePerpendicular(
+              subPts,
+              singleSide,
+              singleSide === 'on-road' ? 0 : 7 + (idx % 4) * 4.5,
+              mapZoom
+            );
 
-          let currentRun: Array<[number, number]> = [];
-          for (let i = 0; i < subPts.length - 1; i++) {
-            const outwardBearing = computeSideOutwardCompassBearing(
-              subPts[i],
-              subPts[i + 1],
-              sl.side
-            );
-            const matchesCardinal = isAngleWithinCardinalFilter(
-              outwardBearing,
-              cardinalDirectionFilter
-            );
-            if (matchesCardinal) {
-              if (currentRun.length === 0) {
-                currentRun.push(offsetPts[i]);
-              }
-              currentRun.push(offsetPts[i + 1]);
-            } else if (currentRun.length >= 2) {
+            if (cardinalDirectionFilter === 'all') {
               matchingSideSegments.push({
-                id: `${sl.id}-${i}`,
+                id: `${sl.id}-${singleSide}`,
+                color,
+                label: sl.label,
+                points: offsetPts,
+              });
+              continue;
+            }
+
+            let currentRun: Array<[number, number]> = [];
+            for (let i = 0; i < subPts.length - 1; i++) {
+              const outwardBearing = computeSideOutwardCompassBearing(
+                subPts[i],
+                subPts[i + 1],
+                singleSide
+              );
+              const matchesCardinal = isAngleWithinCardinalFilter(
+                outwardBearing,
+                cardinalDirectionFilter
+              );
+              if (matchesCardinal) {
+                if (currentRun.length === 0) {
+                  currentRun.push(offsetPts[i]);
+                }
+                currentRun.push(offsetPts[i + 1]);
+              } else if (currentRun.length >= 2) {
+                matchingSideSegments.push({
+                  id: `${sl.id}-${singleSide}-${i}`,
+                  color,
+                  label: sl.label,
+                  points: currentRun,
+                });
+                currentRun = [];
+              } else {
+                currentRun = [];
+              }
+            }
+            if (currentRun.length >= 2) {
+              matchingSideSegments.push({
+                id: `${sl.id}-${singleSide}-end`,
                 color,
                 label: sl.label,
                 points: currentRun,
               });
-              currentRun = [];
-            } else {
-              currentRun = [];
             }
-          }
-          if (currentRun.length >= 2) {
-            matchingSideSegments.push({
-              id: `${sl.id}-end`,
-              color,
-              label: sl.label,
-              points: currentRun,
-            });
           }
         });
 
@@ -1446,6 +1621,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = [...tagTree, node];
     setTagTree(next);
     saveCoverageTagTree(next);
+    syncActivePresetData(next, sideLineTags, poiTags);
     setNewTagName('');
   };
 
@@ -1456,6 +1632,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = tagTree.map((t) => (t.id === tagId ? { ...t, ...patch } : t));
     setTagTree(next);
     saveCoverageTagTree(next);
+    syncActivePresetData(next, sideLineTags, poiTags);
   };
 
   const handleDeleteTagNode = (tagId: string) => {
@@ -1463,6 +1640,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = tagTree.filter((t) => !toRemove.has(t.id));
     setTagTree(next);
     saveCoverageTagTree(next);
+    syncActivePresetData(next, sideLineTags, poiTags);
     setSelectedFilterTagIds((prev) => prev.filter((id) => !toRemove.has(id)));
   };
 
@@ -1479,6 +1657,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = [...sideLineTags, def];
     setSideLineTags(next);
     saveSideLineTags(next);
+    syncActivePresetData(tagTree, next, poiTags);
     setActiveSideLineTagId(def.id);
     setNewSideLineTagName('');
   };
@@ -1492,6 +1671,7 @@ export const CoverageNotesTab: React.FC = () => {
     );
     setSideLineTags(next);
     saveSideLineTags(next);
+    syncActivePresetData(tagTree, next, poiTags);
   };
 
   const handleDeleteSideLineTag = (id: string) => {
@@ -1499,6 +1679,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = sideLineTags.filter((t) => !toRemove.has(t.id));
     setSideLineTags(next);
     saveSideLineTags(next);
+    syncActivePresetData(tagTree, next, poiTags);
     if (toRemove.has(selectedFilterSideLineTagId)) {
       setSelectedFilterSideLineTagId('all');
     }
@@ -1517,6 +1698,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = [...poiTags, def];
     setPoiTags(next);
     savePoiTags(next);
+    syncActivePresetData(tagTree, sideLineTags, next);
     setNewPoiTagName('');
   };
 
@@ -1527,6 +1709,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = poiTags.map((t) => (t.id === id ? { ...t, ...patch } : t));
     setPoiTags(next);
     savePoiTags(next);
+    syncActivePresetData(tagTree, sideLineTags, next);
   };
 
   const handleDeletePoiTag = (id: string) => {
@@ -1534,6 +1717,7 @@ export const CoverageNotesTab: React.FC = () => {
     const next = poiTags.filter((t) => !toRemove.has(t.id));
     setPoiTags(next);
     savePoiTags(next);
+    syncActivePresetData(tagTree, sideLineTags, next);
     setSelectedFilterPoiTagIds((prev) =>
       prev.filter((tid) => !toRemove.has(tid))
     );
@@ -1619,18 +1803,28 @@ export const CoverageNotesTab: React.FC = () => {
         if (Array.isArray(parsed.annotations)) {
           commitAnnotations(parsed.annotations);
         }
+        const nextRoad = Array.isArray(parsed.tagTree)
+          ? parsed.tagTree
+          : tagTree;
+        const nextSide = Array.isArray(parsed.sideLineTags)
+          ? parsed.sideLineTags
+          : sideLineTags;
+        const nextPoi = Array.isArray(parsed.poiTags)
+          ? parsed.poiTags
+          : poiTags;
         if (Array.isArray(parsed.tagTree)) {
-          setTagTree(parsed.tagTree);
-          saveCoverageTagTree(parsed.tagTree);
+          setTagTree(nextRoad);
+          saveCoverageTagTree(nextRoad);
         }
         if (Array.isArray(parsed.sideLineTags)) {
-          setSideLineTags(parsed.sideLineTags);
-          saveSideLineTags(parsed.sideLineTags);
+          setSideLineTags(nextSide);
+          saveSideLineTags(nextSide);
         }
         if (Array.isArray(parsed.poiTags)) {
-          setPoiTags(parsed.poiTags);
-          savePoiTags(parsed.poiTags);
+          setPoiTags(nextPoi);
+          savePoiTags(nextPoi);
         }
+        syncActivePresetData(nextRoad, nextSide, nextPoi);
       } catch {
         window.alert('Invalid Coverage Notes JSON file.');
       }
@@ -1644,7 +1838,7 @@ export const CoverageNotesTab: React.FC = () => {
     [svLineColor]
   );
 
-  // Recursive Road Tag Tree Renderer with Auto-Selected Ancestor Propagation + Inline Re-color & Rename
+  // Recursive Road Tag Tree Renderer with Auto-Selected Ancestor Propagation + Collapsible Parent Toggle + Inline Re-color & Rename
   const renderTagTreeNodes = (
     parentId: string | null,
     depth: number,
@@ -1654,6 +1848,8 @@ export const CoverageNotesTab: React.FC = () => {
     if (children.length === 0) return null;
 
     return children.map((node) => {
+      const hasChildren = tagTree.some((t) => t.parentId === node.id);
+      const isCollapsed = Boolean(collapsedTagIds[node.id]);
       const currentSelected =
         mode === 'filter'
           ? selectedFilterTagIds
@@ -1674,6 +1870,18 @@ export const CoverageNotesTab: React.FC = () => {
         >
           <div className="flex items-center justify-between gap-1.5 py-0.5 px-1.5 rounded hover:bg-slate-800/70">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={() => toggleTagCollapse(node.id)}
+                  title={isCollapsed ? 'Expand subtags' : 'Collapse subtags'}
+                  className="w-3.5 h-3.5 flex items-center justify-center rounded text-[9px] text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                >
+                  {isCollapsed ? '▶' : '▼'}
+                </button>
+              ) : (
+                <span className="w-3.5 shrink-0" />
+              )}
               <input
                 type="checkbox"
                 checked={isChecked}
@@ -1771,16 +1979,18 @@ export const CoverageNotesTab: React.FC = () => {
               </div>
             )}
           </div>
-          {renderTagTreeNodes(node.id, depth + 1, mode)}
+          {!isCollapsed && renderTagTreeNodes(node.id, depth + 1, mode)}
         </div>
       );
     });
   };
 
-  // Recursive Side Line Tag Tree Renderer with Inline Re-color & Rename
+  // Recursive Side Line Tag Tree Renderer with Auto-Selected Ancestor Propagation + Collapsible Parent Toggle
   const renderSideLineTagTreeNodes = (
     parentId: string | null,
-    depth: number
+    depth: number,
+    mode: 'filter' | 'assign-sideline' = 'filter',
+    targetSideLine?: RoadSideLineAttachment
   ): React.ReactNode => {
     const children = sideLineTags.filter(
       (t) => (t.parentId || null) === parentId
@@ -1788,7 +1998,30 @@ export const CoverageNotesTab: React.FC = () => {
     if (children.length === 0) return null;
 
     return children.map((node) => {
-      const isFiltered = selectedFilterSideLineTagId === node.id;
+      const hasChildren = sideLineTags.some((t) => t.parentId === node.id);
+      const isCollapsed = Boolean(collapsedTagIds[node.id]);
+
+      const currentSelected =
+        mode === 'assign-sideline' && targetSideLine
+          ? targetSideLine.tagIds && targetSideLine.tagIds.length > 0
+            ? targetSideLine.tagIds
+            : targetSideLine.sideLineTagId
+            ? [targetSideLine.sideLineTagId]
+            : []
+          : selectedFilterSideLineTagId === node.id
+          ? [node.id]
+          : [];
+      const currentAuto =
+        mode === 'assign-sideline' && targetSideLine
+          ? targetSideLine.autoSelectedTagIds || []
+          : [];
+
+      const isChecked =
+        mode === 'assign-sideline'
+          ? currentSelected.includes(node.id)
+          : selectedFilterSideLineTagId === node.id;
+      const isAutoAncestor = currentAuto.includes(node.id);
+
       return (
         <div
           key={node.id}
@@ -1797,77 +2030,156 @@ export const CoverageNotesTab: React.FC = () => {
         >
           <div className="flex items-center justify-between gap-1.5 py-0.5 px-1.5 rounded hover:bg-slate-800/70 text-[11px]">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={() => toggleTagCollapse(node.id)}
+                  title={isCollapsed ? 'Expand subtags' : 'Collapse subtags'}
+                  className="w-3.5 h-3.5 flex items-center justify-center rounded text-[9px] text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                >
+                  {isCollapsed ? '▶' : '▼'}
+                </button>
+              ) : (
+                <span className="w-3.5 shrink-0" />
+              )}
               <input
                 type="checkbox"
-                checked={isFiltered}
-                onChange={() =>
-                  setSelectedFilterSideLineTagId((prev) =>
-                    prev === node.id ? 'all' : node.id
-                  )
+                checked={isChecked}
+                onChange={() => {
+                  if (mode === 'filter') {
+                    setSelectedFilterSideLineTagId((prev) =>
+                      prev === node.id ? 'all' : node.id
+                    );
+                  } else if (
+                    mode === 'assign-sideline' &&
+                    targetSideLine &&
+                    selectedAnnotation
+                  ) {
+                    const res = toggleTagWithAutoAncestors(
+                      node.id,
+                      currentSelected,
+                      currentAuto,
+                      sideLineTags
+                    );
+                    const explicitLeafIds = res.selectedIds.filter(
+                      (id) => !res.autoSelectedIds.includes(id)
+                    );
+                    const primaryId =
+                      explicitLeafIds[0] ||
+                      res.selectedIds[0] ||
+                      targetSideLine.sideLineTagId;
+                    const nextSideLines = (
+                      selectedAnnotation.sideLines || []
+                    ).map((item) =>
+                      item.id === targetSideLine.id
+                        ? {
+                            ...item,
+                            sideLineTagId: primaryId,
+                            tagIds: res.selectedIds,
+                            autoSelectedTagIds: res.autoSelectedIds,
+                          }
+                        : item
+                    );
+                    updateSelectedAnnotation({ sideLines: nextSideLines });
+                  }
+                }}
+                title={
+                  mode === 'filter'
+                    ? 'Filter map by this side line tag'
+                    : 'Assign side line tag'
                 }
-                title="Filter map by this side line tag"
                 className="accent-emerald-500 cursor-pointer"
               />
-              <input
-                type="color"
-                value={node.color}
-                onChange={(e) =>
-                  handleUpdateSideLineTag(node.id, { color: e.target.value })
-                }
-                title="Change side line tag color"
-                className="w-3.5 h-3.5 rounded bg-transparent border-0 cursor-pointer shrink-0"
-              />
-              <input
-                type="text"
-                value={node.name}
-                onChange={(e) =>
-                  handleUpdateSideLineTag(node.id, { name: e.target.value })
-                }
-                className={`bg-transparent text-[11px] outline-none border-b border-transparent focus:border-slate-600 flex-1 min-w-0 ${
-                  isFiltered ? 'text-emerald-300 font-bold' : 'text-slate-200'
-                }`}
-              />
+              {mode === 'filter' ? (
+                <input
+                  type="color"
+                  value={node.color}
+                  onChange={(e) =>
+                    handleUpdateSideLineTag(node.id, { color: e.target.value })
+                  }
+                  title="Change side line tag color"
+                  className="w-3.5 h-3.5 rounded bg-transparent border-0 cursor-pointer shrink-0"
+                />
+              ) : (
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: node.color }}
+                />
+              )}
+              {mode === 'filter' ? (
+                <input
+                  type="text"
+                  value={node.name}
+                  onChange={(e) =>
+                    handleUpdateSideLineTag(node.id, { name: e.target.value })
+                  }
+                  className={`bg-transparent text-[11px] outline-none border-b border-transparent focus:border-slate-600 flex-1 min-w-0 ${
+                    isChecked ? 'text-emerald-300 font-bold' : 'text-slate-200'
+                  }`}
+                />
+              ) : (
+                <span
+                  className={`truncate ${
+                    isAutoAncestor ? 'text-slate-400 italic' : 'text-slate-100'
+                  }`}
+                >
+                  {node.name}
+                </span>
+              )}
+              {isAutoAncestor && (
+                <span className="text-[9px] px-1 rounded bg-slate-800 text-slate-400">
+                  auto
+                </span>
+              )}
             </div>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                title="Insert into Boolean Query"
-                onClick={() =>
-                  insertTokenIntoBooleanQuery(
-                    `sideline:${
-                      node.name.includes(' ') ? `"${node.name}"` : node.name
-                    }`
-                  )
-                }
-                className="px-1 text-[9px] rounded bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white cursor-pointer"
-              >
-                +Expr
-              </button>
-              <button
-                type="button"
-                title={`Add subtag under "${node.name}"`}
-                onClick={() => setNewSideLineTagParentId(node.id)}
-                className="px-1 text-[10px] rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white cursor-pointer"
-              >
-                +Sub
-              </button>
-              <button
-                type="button"
-                title="Delete side line tag"
-                onClick={() => handleDeleteSideLineTag(node.id)}
-                className="text-slate-500 hover:text-rose-400 cursor-pointer"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </div>
+            {mode === 'filter' && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Insert into Boolean Query"
+                  onClick={() =>
+                    insertTokenIntoBooleanQuery(
+                      `sideline:${
+                        node.name.includes(' ') ? `"${node.name}"` : node.name
+                      }`
+                    )
+                  }
+                  className="px-1 text-[9px] rounded bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white cursor-pointer"
+                >
+                  +Expr
+                </button>
+                <button
+                  type="button"
+                  title={`Add subtag under "${node.name}"`}
+                  onClick={() => setNewSideLineTagParentId(node.id)}
+                  className="px-1 text-[10px] rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white cursor-pointer"
+                >
+                  +Sub
+                </button>
+                <button
+                  type="button"
+                  title="Delete side line tag"
+                  onClick={() => handleDeleteSideLineTag(node.id)}
+                  className="text-slate-500 hover:text-rose-400 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
           </div>
-          {renderSideLineTagTreeNodes(node.id, depth + 1)}
+          {!isCollapsed &&
+            renderSideLineTagTreeNodes(
+              node.id,
+              depth + 1,
+              mode,
+              targetSideLine
+            )}
         </div>
       );
     });
   };
 
-  // Recursive POI Tag Tree Renderer (with Auto-Selected Ancestor Propagation)
+  // Recursive POI Tag Tree Renderer (with Auto-Selected Ancestor Propagation + Collapsible Parent Toggle)
   const renderPoiTagTreeNodes = (
     parentId: string | null,
     depth: number,
@@ -1878,6 +2190,8 @@ export const CoverageNotesTab: React.FC = () => {
     if (children.length === 0) return null;
 
     return children.map((node) => {
+      const hasChildren = poiTags.some((t) => t.parentId === node.id);
+      const isCollapsed = Boolean(collapsedTagIds[node.id]);
       const currentSelected =
         mode === 'filter'
           ? selectedFilterPoiTagIds
@@ -1902,6 +2216,18 @@ export const CoverageNotesTab: React.FC = () => {
         >
           <div className="flex items-center justify-between gap-1.5 py-0.5 px-1.5 rounded hover:bg-slate-800/70 text-[11px]">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={() => toggleTagCollapse(node.id)}
+                  title={isCollapsed ? 'Expand subtags' : 'Collapse subtags'}
+                  className="w-3.5 h-3.5 flex items-center justify-center rounded text-[9px] text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                >
+                  {isCollapsed ? '▶' : '▼'}
+                </button>
+              ) : (
+                <span className="w-3.5 shrink-0" />
+              )}
               <input
                 type="checkbox"
                 checked={isChecked}
@@ -2016,7 +2342,8 @@ export const CoverageNotesTab: React.FC = () => {
               </div>
             )}
           </div>
-          {renderPoiTagTreeNodes(node.id, depth + 1, mode, targetPoi)}
+          {!isCollapsed &&
+            renderPoiTagTreeNodes(node.id, depth + 1, mode, targetPoi)}
         </div>
       );
     });
@@ -2108,6 +2435,54 @@ export const CoverageNotesTab: React.FC = () => {
             >
               <FolderPlus className="w-3.5 h-3.5" />
             </button>
+          </div>
+
+          {/* High-Level Active Tag Tree Selector */}
+          <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1">
+            <GitBranch className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-[10px] text-slate-400 font-bold">Tag Tree:</span>
+            <select
+              value={activeTagTreeId}
+              onChange={(e) => handleSelectTagTreePreset(e.target.value)}
+              className="bg-transparent text-xs font-bold text-emerald-300 outline-none cursor-pointer"
+              title="Select Active Tag Tree (used across Road Tagging, Side Lines, POIs, Filters & Image Generator)"
+            >
+              {tagTreePresets.map((preset) => (
+                <option
+                  key={preset.id}
+                  value={preset.id}
+                  className="bg-slate-900 text-white"
+                >
+                  {preset.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleCreateTagTreePreset}
+              title="Create a new separate Tag Tree"
+              className="px-1.5 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 text-[10px] font-bold cursor-pointer"
+            >
+              +Tree
+            </button>
+            <button
+              type="button"
+              onClick={handleRenameActiveTagTreePreset}
+              title="Rename active Tag Tree"
+              className="px-1 py-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white text-[10px] cursor-pointer"
+            >
+              Rename
+            </button>
+            {tagTreePresets.length > 1 && (
+              <button
+                type="button"
+                onClick={handleDeleteActiveTagTreePreset}
+                title="Delete active Tag Tree"
+                className="p-0.5 rounded hover:bg-slate-800 text-slate-500 hover:text-rose-400 cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            )}
           </div>
 
           <form onSubmit={handlePlaceSearch} className="relative">
@@ -2670,35 +3045,39 @@ export const CoverageNotesTab: React.FC = () => {
                       ? []
                       : matchingSideSegments !== null
                       ? matchingSideSegments
-                      : ((ann.sideLines || [])
-                          .map((sl, idx) => {
-                            const def = sideLineTagById.get(sl.sideLineTagId);
-                            const [resolvedStart, resolvedEnd] =
-                              resolveSideLineFractions(sl, ann.roadPois);
-                            const subPts = extractSubPolylineByFraction(
-                              ann.points!,
-                              resolvedStart,
-                              resolvedEnd
-                            );
-                            if (subPts.length < 2) return null;
-                            return {
-                              id: sl.id,
-                              color: sl.customColor || def?.color || '#f43f5e',
-                              label: sl.label,
-                              points: offsetPolylinePerpendicular(
-                                subPts,
-                                sl.side,
-                                7 + (idx % 4) * 4.5,
-                                mapZoom
-                              ),
-                            };
-                          })
-                          .filter(Boolean) as Array<{
-                          id: string;
-                          color: string;
-                          label?: string;
-                          points: Array<[number, number]>;
-                        }>);
+                      : (ann.sideLines || []).flatMap((sl, idx) => {
+                          const slTagIds =
+                            sl.tagIds && sl.tagIds.length > 0
+                              ? sl.tagIds
+                              : [sl.sideLineTagId];
+                          const explicitLeafIds = slTagIds.filter(
+                            (id) => !(sl.autoSelectedTagIds || []).includes(id)
+                          );
+                          const primaryTagId =
+                            explicitLeafIds[0] || sl.sideLineTagId;
+                          const def = sideLineTagById.get(primaryTagId);
+                          const [resolvedStart, resolvedEnd] =
+                            resolveSideLineFractions(sl, ann.roadPois);
+                          const subPts = extractSubPolylineByFraction(
+                            ann.points!,
+                            resolvedStart,
+                            resolvedEnd
+                          );
+                          if (subPts.length < 2) return [];
+                          const sides: Array<'left' | 'right' | 'on-road'> =
+                            sl.side === 'both' ? ['left', 'right'] : [sl.side];
+                          return sides.map((singleSide) => ({
+                            id: `${sl.id}-${singleSide}`,
+                            color: sl.customColor || def?.color || '#f43f5e',
+                            label: sl.label,
+                            points: offsetPolylinePerpendicular(
+                              subPts,
+                              singleSide,
+                              singleSide === 'on-road' ? 0 : 7 + (idx % 4) * 4.5,
+                              mapZoom
+                            ),
+                          }));
+                        });
 
                     return (
                       <React.Fragment key={ann.id}>
@@ -3092,7 +3471,7 @@ export const CoverageNotesTab: React.FC = () => {
               />
             )}
 
-            {/* Active Coverage Sphere + Live Rotating Headlight Cone */}
+            {/* Active Coverage Sphere + Live Rotating Headlight Cone (Cone only shown in Custom 360° viewer; Google Embed shows only the location dot) */}
             {svMeta && (
               <Marker
                 position={[svMeta.lat, svMeta.lng]}
@@ -3100,9 +3479,13 @@ export const CoverageNotesTab: React.FC = () => {
                   className: 'coverage-clean-text-icon',
                   html: `<div style="position:relative;width:64px;height:64px;transform:translate(-32px,-32px);pointer-events:none;">
                     <svg width="64" height="64" viewBox="-32 -32 64 64">
-                      <g transform="rotate(${svViewHeading - 90})">
-                        <polygon points="0,0 30,-14 30,14" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5" />
-                      </g>
+                      ${
+                        !useIframeFallback
+                          ? `<g transform="rotate(${svViewHeading - 90})">
+                              <polygon points="0,0 30,-14 30,14" fill="#f59e0b" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1.5" />
+                            </g>`
+                          : ''
+                      }
                       <circle cx="0" cy="0" r="7" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5" />
                     </svg>
                   </div>`,
@@ -4217,64 +4600,68 @@ export const CoverageNotesTab: React.FC = () => {
                       {/* Road Stretch Side Lines Manager */}
                       {selectedAnnotation.type === 'road-stretch' && (
                         <div className="space-y-2 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between flex-wrap gap-1">
                             <span className="text-[11px] font-bold text-slate-300">
                               SIDE LINES ({(selectedAnnotation.sideLines || []).length})
                             </span>
                             {sideLineTags.length > 0 && (
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const tagId =
-                                      activeSideLineTagId || sideLineTags[0].id;
-                                    const nextSl: RoadSideLineAttachment = {
-                                      id: `sl-${Date.now()}`,
-                                      sideLineTagId: tagId,
-                                      side: 'left',
-                                      startFrac: 0,
-                                      endFrac: 1,
-                                    };
-                                    updateSelectedAnnotation({
-                                      sideLines: [
-                                        ...(selectedAnnotation.sideLines || []),
-                                        nextSl,
-                                      ],
-                                    });
-                                  }}
-                                  className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer"
-                                >
-                                  +Left Side
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const tagId =
-                                      activeSideLineTagId || sideLineTags[0].id;
-                                    const nextSl: RoadSideLineAttachment = {
-                                      id: `sl-${Date.now()}`,
-                                      sideLineTagId: tagId,
-                                      side: 'right',
-                                      startFrac: 0,
-                                      endFrac: 1,
-                                    };
-                                    updateSelectedAnnotation({
-                                      sideLines: [
-                                        ...(selectedAnnotation.sideLines || []),
-                                        nextSl,
-                                      ],
-                                    });
-                                  }}
-                                  className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer"
-                                >
-                                  +Right Side
-                                </button>
+                              <div className="flex items-center gap-1 flex-wrap">
+                                {(
+                                  [
+                                    { side: 'left', label: '+Left' },
+                                    { side: 'right', label: '+Right' },
+                                    { side: 'both', label: '+Both Sides' },
+                                    { side: 'on-road', label: '+Along Road' },
+                                  ] as const
+                                ).map((btn) => (
+                                  <button
+                                    key={btn.side}
+                                    type="button"
+                                    onClick={() => {
+                                      const tagId =
+                                        activeSideLineTagId || sideLineTags[0].id;
+                                      const autoSel = toggleTagWithAutoAncestors(
+                                        tagId,
+                                        [],
+                                        [],
+                                        sideLineTags
+                                      );
+                                      const nextSl: RoadSideLineAttachment = {
+                                        id: `sl-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+                                        sideLineTagId: tagId,
+                                        tagIds: autoSel.selectedIds,
+                                        autoSelectedTagIds: autoSel.autoSelectedIds,
+                                        side: btn.side,
+                                        startFrac: 0,
+                                        endFrac: 1,
+                                      };
+                                      updateSelectedAnnotation({
+                                        sideLines: [
+                                          ...(selectedAnnotation.sideLines || []),
+                                          nextSl,
+                                        ],
+                                      });
+                                    }}
+                                    className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer"
+                                  >
+                                    {btn.label}
+                                  </button>
+                                ))}
                               </div>
                             )}
                           </div>
 
                           {(selectedAnnotation.sideLines || []).map((sl) => {
-                            const def = sideLineTagById.get(sl.sideLineTagId);
+                            const slTagIds =
+                              sl.tagIds && sl.tagIds.length > 0
+                                ? sl.tagIds
+                                : [sl.sideLineTagId];
+                            const explicitLeafIds = slTagIds.filter(
+                              (id) => !(sl.autoSelectedTagIds || []).includes(id)
+                            );
+                            const primaryTagId =
+                              explicitLeafIds[0] || sl.sideLineTagId;
+                            const def = sideLineTagById.get(primaryTagId);
                             const effectiveColor =
                               sl.customColor || def?.color || '#ffffff';
                             const pois = selectedAnnotation.roadPois || [];
@@ -4287,68 +4674,68 @@ export const CoverageNotesTab: React.FC = () => {
                               <div
                                 key={sl.id}
                                 className="p-2 rounded bg-slate-900 border border-slate-800 space-y-2 text-[11px]"
+                                style={{
+                                  borderLeft: `4px solid ${effectiveColor}`,
+                                }}
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <select
-                                    value={sl.sideLineTagId}
-                                    onChange={(e) => {
+                                  <div className="inline-flex rounded bg-slate-950 p-0.5 border border-slate-800 text-[10px]">
+                                    {(
+                                      [
+                                        { id: 'left', label: 'Left' },
+                                        { id: 'right', label: 'Right' },
+                                        { id: 'both', label: 'Both Sides' },
+                                        { id: 'on-road', label: 'Along Road' },
+                                      ] as const
+                                    ).map((sOpt) => (
+                                      <button
+                                        key={sOpt.id}
+                                        type="button"
+                                        onClick={() => {
+                                          const next = (
+                                            selectedAnnotation.sideLines || []
+                                          ).map((item) =>
+                                            item.id === sl.id
+                                              ? { ...item, side: sOpt.id }
+                                              : item
+                                          );
+                                          updateSelectedAnnotation({
+                                            sideLines: next,
+                                          });
+                                        }}
+                                        className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
+                                          sl.side === sOpt.id
+                                            ? 'bg-indigo-600 text-white'
+                                            : 'text-slate-400 hover:text-white'
+                                        }`}
+                                      >
+                                        {sOpt.label}
+                                      </button>
+                                    ))}
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
                                       const next = (
                                         selectedAnnotation.sideLines || []
-                                      ).map((item) =>
-                                        item.id === sl.id
-                                          ? { ...item, sideLineTagId: e.target.value }
-                                          : item
-                                      );
+                                      ).filter((item) => item.id !== sl.id);
                                       updateSelectedAnnotation({ sideLines: next });
                                     }}
-                                    className="bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-white font-bold flex-1 min-w-0"
-                                    style={{
-                                      borderLeft: `4px solid ${effectiveColor}`,
-                                    }}
+                                    className="text-slate-500 hover:text-rose-400 cursor-pointer shrink-0"
                                   >
-                                    {sideLineTags.map((t) => (
-                                      <option key={t.id} value={t.id}>
-                                        {formatSideLineHierarchicalLabel(t)}
-                                      </option>
-                                    ))}
-                                  </select>
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
 
-                                  <div className="flex items-center gap-1 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const next = (
-                                          selectedAnnotation.sideLines || []
-                                        ).map((item) =>
-                                          item.id === sl.id
-                                            ? {
-                                                ...item,
-                                                side:
-                                                  item.side === 'left'
-                                                    ? ('right' as const)
-                                                    : ('left' as const),
-                                              }
-                                            : item
-                                        );
-                                        updateSelectedAnnotation({ sideLines: next });
-                                      }}
-                                      className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px] cursor-pointer"
-                                    >
-                                      Side: {sl.side.toUpperCase()}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const next = (
-                                          selectedAnnotation.sideLines || []
-                                        ).filter((item) => item.id !== sl.id);
-                                        updateSelectedAnnotation({ sideLines: next });
-                                      }}
-                                      className="text-slate-500 hover:text-rose-400 cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  </div>
+                                {/* Side Line Tag Tree Checkboxes (unified with Road Tags) */}
+                                <div className="bg-slate-950 p-1.5 rounded border border-slate-800 max-h-32 overflow-y-auto space-y-0.5">
+                                  {renderSideLineTagTreeNodes(
+                                    null,
+                                    0,
+                                    'assign-sideline',
+                                    sl
+                                  )}
                                 </div>
 
                                 {/* Custom Name / Label & Custom Colour Override for this Side Line */}

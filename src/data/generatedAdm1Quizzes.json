@@ -1548,8 +1548,8 @@
     "title": "Burkina Faso: Regions (13)",
     "category": "subdivisions",
     "countryOrRegion": "Burkina Faso",
-    "geoJsonUrl": "/data/adm1/bfa.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/bfa-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       12.2359,
       -1.5662
@@ -3354,8 +3354,8 @@
     "title": "France: Regions (18)",
     "category": "subdivisions",
     "countryOrRegion": "France",
-    "geoJsonUrl": "/data/adm1/fra.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/fra-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       14.8583,
       -2.9717
@@ -4531,8 +4531,8 @@
     "title": "Ireland: Counties (26)",
     "category": "subdivisions",
     "countryOrRegion": "Ireland",
-    "geoJsonUrl": "/data/adm1/irl.geojson",
-    "nameProperty": "region_sub",
+    "geoJsonUrl": "/data/adm1/irl-counties.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       53.416,
       -8.2358
@@ -5159,8 +5159,8 @@
     "title": "Italy: Regions (20)",
     "category": "subdivisions",
     "countryOrRegion": "Italy",
-    "geoJsonUrl": "/data/adm1/ita.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/ita-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       41.2872,
       12.56
@@ -6061,8 +6061,8 @@
     "title": "Latvia: Planning Regions (5)",
     "category": "subdivisions",
     "countryOrRegion": "Latvia",
-    "geoJsonUrl": "/data/adm1/lva.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/lva-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       56.871,
       24.593
@@ -8173,8 +8173,8 @@
     "title": "Philippines: Regions (17)",
     "category": "subdivisions",
     "countryOrRegion": "Philippines",
-    "geoJsonUrl": "/data/adm1/phl.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/phl-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       12.889,
       121.7863
@@ -9718,8 +9718,8 @@
     "title": "Slovenia: Statistical Regions (12)",
     "category": "subdivisions",
     "countryOrRegion": "Slovenia",
-    "geoJsonUrl": "/data/adm1/svn.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/svn-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       46.1438,
       14.9403
@@ -9951,8 +9951,8 @@
     "title": "Spain: Autonomous Communities (19)",
     "category": "subdivisions",
     "countryOrRegion": "Spain",
-    "geoJsonUrl": "/data/adm1/esp.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/esp-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       35.7178,
       -6.9151
@@ -11056,8 +11056,8 @@
     "title": "United Kingdom: Constituent Countries (4)",
     "category": "subdivisions",
     "countryOrRegion": "United Kingdom",
-    "geoJsonUrl": "/data/adm1/gbr.geojson",
-    "nameProperty": "geonunit",
+    "geoJsonUrl": "/data/adm1/gbr-countries.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       55.3787,
       -5.96
@@ -11232,8 +11232,8 @@
     "title": "United Kingdom: Regions (16)",
     "category": "subdivisions",
     "countryOrRegion": "United Kingdom",
-    "geoJsonUrl": "/data/adm1/gbr.geojson",
-    "nameProperty": "region",
+    "geoJsonUrl": "/data/adm1/gbr-regions.geojson",
+    "nameProperty": "name",
     "defaultCenter": [
       55.3787,
       -5.96

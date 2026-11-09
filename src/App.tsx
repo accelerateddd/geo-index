@@ -30,10 +30,12 @@ import {
   loadOwnerUnlocked,
   saveAttempt,
   saveCachedGlobalConfig,
+  saveOwnerCustomPassword,
   saveOwnerGithubToken,
   saveOwnerUnlocked,
   syncGlobalConfigToGitHub,
   toggleQuizEnrollment,
+  verifyOwnerPassword,
   type GlobalSiteConfig,
 } from './utils/storage';
 import { getQuizFlagIconUrl } from './utils/flagIcons';
@@ -43,6 +45,8 @@ import { IndexMapView } from './components/IndexMapView';
 import { CoverageNotesTab } from './components/CoverageNotesTab';
 
 type ActiveTab = 'revision' | 'explore' | 'coverage';
+
+const EMPTY_MEGA_OVERRIDES: Record<string, string> = {};
 
 const PRIMARY_TYPE_TAGS = [
   '1st-level-divisions',
@@ -78,6 +82,10 @@ export function App() {
   );
   const [isOwnerMode, setIsOwnerMode] = useState<boolean>(() => loadOwnerUnlocked());
   const [showOwnerModal, setShowOwnerModal] = useState<boolean>(false);
+  const [ownerPasswordInput, setOwnerPasswordInput] = useState<string>('');
+  const [ownerPasswordError, setOwnerPasswordError] = useState<string | null>(null);
+  const [customPasswordInput, setCustomPasswordInput] = useState<string>('');
+  const [pendingCoverageUnlock, setPendingCoverageUnlock] = useState<boolean>(false);
   const [ownerTokenInput, setOwnerTokenInput] = useState<string>(() =>
     loadOwnerGithubToken()
   );
@@ -162,15 +170,13 @@ export function App() {
   async function publishOrSaveGlobalConfig(nextConfig: GlobalSiteConfig) {
     setGlobalConfig(nextConfig);
     saveCachedGlobalConfig(nextConfig);
-    if (loadOwnerGithubToken()) {
-      const res = await syncGlobalConfigToGitHub(nextConfig);
-      if (res.ok) {
-        setSyncStatusMsg('Synced to GitHub (live for all visitors)');
-      } else {
-        setSyncStatusMsg(`Saved locally (${res.message})`);
-      }
-      setTimeout(() => setSyncStatusMsg(null), 3500);
+    const res = await syncGlobalConfigToGitHub(nextConfig);
+    if (res.ok) {
+      setSyncStatusMsg(res.message);
+    } else {
+      setSyncStatusMsg(`Saved locally (${res.message})`);
     }
+    setTimeout(() => setSyncStatusMsg(null), 3500);
   }
 
   function handleToggleVerified(quizId: string) {
@@ -199,6 +205,24 @@ export function App() {
       },
     };
     publishOrSaveGlobalConfig(nextConfig);
+  }
+
+  function handleOwnerPasswordSubmit(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (verifyOwnerPassword(ownerPasswordInput)) {
+      setIsOwnerMode(true);
+      saveOwnerUnlocked(true);
+      setOwnerPasswordInput('');
+      setOwnerPasswordError(null);
+      if (pendingCoverageUnlock) {
+        setPendingCoverageUnlock(false);
+        setActiveQuizSession(null);
+        setActiveTab('coverage');
+        setShowOwnerModal(false);
+      }
+    } else {
+      setOwnerPasswordError('Incorrect owner password.');
+    }
   }
 
   const filteredExploreQuizzes = useMemo(() => {
@@ -277,6 +301,12 @@ export function App() {
 
           <button
             onClick={() => {
+              if (!isOwnerMode) {
+                setPendingCoverageUnlock(true);
+                setOwnerPasswordError(null);
+                setShowOwnerModal(true);
+                return;
+              }
               setActiveQuizSession(null);
               setActiveTab('coverage');
             }}
@@ -286,7 +316,11 @@ export function App() {
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
             }`}
           >
-            <Navigation className="w-3.5 h-3.5 shrink-0" />
+            {!isOwnerMode ? (
+              <Lock className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+            ) : (
+              <Navigation className="w-3.5 h-3.5 shrink-0" />
+            )}
             <span>
               <span className="hidden sm:inline">COVERAGE NOTES</span>
               <span className="sm:hidden">COVERAGE</span>
@@ -294,8 +328,12 @@ export function App() {
           </button>
 
           <button
-            onClick={() => setShowOwnerModal((v) => !v)}
-            title="Owner Data Verification & Global Defaults Control"
+            onClick={() => {
+              setPendingCoverageUnlock(false);
+              setOwnerPasswordError(null);
+              setShowOwnerModal((v) => !v);
+            }}
+            title="Owner Password Lock (Coverage Notes & Data Verification)"
             className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer shrink-0 ${
               isOwnerMode
                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
@@ -314,73 +352,144 @@ export function App() {
         </nav>
       </header>
 
-      {/* Owner Verification & Global Sync Modal */}
+      {/* Owner Password Lock & Global Sync Modal */}
       {showOwnerModal && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 text-xs shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
               <div className="flex items-center gap-2 font-bold text-white text-sm">
                 <KeyRound className="w-4 h-4 text-emerald-400" />
-                OWNER VERIFICATION CONTROLS
+                {isOwnerMode ? 'OWNER CONTROLS (UNLOCKED)' : 'OWNER PASSWORD REQUIRED'}
               </div>
               <button
-                onClick={() => setShowOwnerModal(false)}
+                onClick={() => {
+                  setShowOwnerModal(false);
+                  setPendingCoverageUnlock(false);
+                  setOwnerPasswordError(null);
+                }}
                 className="px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
               >
                 CLOSE
               </button>
             </div>
 
-            <p className="text-slate-400 leading-relaxed">
-              When <strong>Owner Mode</strong> is enabled on your browser, you can click any{' '}
-              <span className="text-amber-300 font-bold">UNVERIFIED DATA</span> badge to mark a
-              quiz as <span className="text-emerald-300 font-bold">VERIFIED DATA</span>, or set
-              global default sub-quizzes on Mega Quizzes.
-            </p>
-
-            <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
-              <div>
-                <div className="font-bold text-white">OWNER EDITING MODE</div>
-                <div className="text-[11px] text-slate-500">
-                  Allows toggling Verified Data badges across the site
+            {!isOwnerMode ? (
+              <form onSubmit={handleOwnerPasswordSubmit} className="space-y-3">
+                <p className="text-slate-400 leading-relaxed">
+                  {pendingCoverageUnlock
+                    ? 'Coverage Notes is locked to the owner. Enter the owner password to unlock Coverage Notes and global data verification controls.'
+                    : 'Enter the owner password to unlock Coverage Notes, toggle Verified Data badges, and save global Mega Quiz defaults.'}
+                </p>
+                <div>
+                  <label className="block font-bold text-slate-300 mb-1">
+                    Owner Password
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      autoFocus
+                      value={ownerPasswordInput}
+                      onChange={(e) => {
+                        setOwnerPasswordInput(e.target.value);
+                        setOwnerPasswordError(null);
+                      }}
+                      placeholder="Enter password..."
+                      className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white outline-none focus:border-indigo-500"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer"
+                    >
+                      UNLOCK
+                    </button>
+                  </div>
+                  {ownerPasswordError && (
+                    <p className="text-rose-400 text-[11px] font-bold mt-1.5">
+                      {ownerPasswordError}
+                    </p>
+                  )}
                 </div>
-              </div>
-              <button
-                onClick={() => {
-                  const next = !isOwnerMode;
-                  setIsOwnerMode(next);
-                  saveOwnerUnlocked(next);
-                }}
-                className={`px-3 py-1.5 rounded font-bold cursor-pointer ${
-                  isOwnerMode
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                }`}
-              >
-                {isOwnerMode ? 'ENABLED' : 'ENABLE OWNER MODE'}
-              </button>
-            </div>
+              </form>
+            ) : (
+              <>
+                <p className="text-slate-400 leading-relaxed">
+                  <strong>Owner Mode</strong> is active. You can access{' '}
+                  <strong className="text-indigo-300">Coverage Notes</strong>, click any{' '}
+                  <span className="text-amber-300 font-bold">UNVERIFIED DATA</span> badge to mark
+                  a quiz as <span className="text-emerald-300 font-bold">VERIFIED DATA</span>, or
+                  set global default sub-quizzes on Mega Quizzes.
+                </p>
 
-            <div className="space-y-1.5">
-              <label className="block font-bold text-slate-300">
-                GitHub Personal Access Token (Optional — for instant live publishing to all users)
-              </label>
-              <input
-                type="password"
-                value={ownerTokenInput}
-                onChange={(e) => {
-                  setOwnerTokenInput(e.target.value);
-                  saveOwnerGithubToken(e.target.value);
-                }}
-                placeholder="ghp_... or github_pat_..."
-                className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-white outline-none focus:border-indigo-500"
-              />
-              <p className="text-[10px] text-slate-500">
-                If provided, clicking Verify automatically commits{' '}
-                <code>public/data/global-config.json</code> to your GitHub repo so every visitor
-                sees your verification immediately.
-              </p>
-            </div>
+                <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+                  <div>
+                    <div className="font-bold text-emerald-300">OWNER SESSION UNLOCKED</div>
+                    <div className="text-[11px] text-slate-500">
+                      All global changes save locally and sync on updates
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsOwnerMode(false);
+                      saveOwnerUnlocked(false);
+                      if (activeTab === 'coverage') {
+                        setActiveTab('explore');
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 font-bold cursor-pointer"
+                  >
+                    LOCK SESSION
+                  </button>
+                </div>
+
+                <div className="space-y-1.5 pt-1 border-t border-slate-800">
+                  <label className="block font-bold text-slate-300">
+                    Set Custom Owner Password (Optional)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={customPasswordInput}
+                      onChange={(e) => setCustomPasswordInput(e.target.value)}
+                      placeholder="New custom password (default: geoindex)"
+                      className="flex-1 px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-white outline-none focus:border-indigo-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveOwnerCustomPassword(customPasswordInput);
+                        setCustomPasswordInput('');
+                        setSyncStatusMsg('Updated custom owner password');
+                        setTimeout(() => setSyncStatusMsg(null), 2500);
+                      }}
+                      className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer"
+                    >
+                      SAVE
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-1 border-t border-slate-800">
+                  <label className="block font-bold text-slate-300">
+                    GitHub Personal Access Token (Optional — for direct live commits)
+                  </label>
+                  <input
+                    type="password"
+                    value={ownerTokenInput}
+                    onChange={(e) => {
+                      setOwnerTokenInput(e.target.value);
+                      saveOwnerGithubToken(e.target.value);
+                    }}
+                    placeholder="ghp_... or github_pat_..."
+                    className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-white outline-none focus:border-indigo-500"
+                  />
+                  <p className="text-[10px] text-slate-500">
+                    Global changes are automatically written to{' '}
+                    <code>public/data/global-config.json</code> locally and committed to GitHub
+                    when a token is provided.
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -401,7 +510,8 @@ export function App() {
             isOwnerMode={isOwnerMode}
             onToggleVerified={handleToggleVerified}
             globalMegaDefaultOverrides={
-              globalConfig.megaQuizDefaultOverrides[activeQuizSession.quiz.id] || {}
+              globalConfig.megaQuizDefaultOverrides[activeQuizSession.quiz.id] ||
+              EMPTY_MEGA_OVERRIDES
             }
             onSaveGlobalMegaDefaultOverrides={handleSaveGlobalMegaDefaultOverrides}
             onComplete={handleQuizComplete}
@@ -439,7 +549,26 @@ export function App() {
             nowTimestamp={simulatedNow}
           />
         ) : activeTab === 'coverage' ? (
-          <CoverageNotesTab />
+          isOwnerMode ? (
+            <CoverageNotesTab />
+          ) : (
+            <div className="max-w-md mx-auto mt-16 bg-slate-900 border border-slate-800 rounded-xl p-6 text-center space-y-4">
+              <Lock className="w-8 h-8 text-amber-400 mx-auto" />
+              <div className="text-sm font-bold text-white">COVERAGE NOTES LOCKED</div>
+              <p className="text-xs text-slate-400">
+                Enter the owner password in the lock menu to access Coverage Notes.
+              </p>
+              <button
+                onClick={() => {
+                  setPendingCoverageUnlock(true);
+                  setShowOwnerModal(true);
+                }}
+                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+              >
+                UNLOCK WITH PASSWORD
+              </button>
+            </div>
+          )
         ) : (
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
             {/* Technical Category, LIST/MAP Toggle, Search, Verification Filter & Tag Filter Bar */}

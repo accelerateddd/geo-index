@@ -71,13 +71,14 @@ export const StreetViewSphericalViewer: React.FC<{
     let cancelled = false;
     setTilesLoaded(0);
 
-    const fullH = worldSize?.[0] ?? 6656;
     const fullW = worldSize?.[1] ?? 13312;
-    const isGen1 = fullW <= 3584;
     const zoomLevel = 3;
-    const scaleDown = isGen1 ? 1 : Math.pow(2, 5 - zoomLevel); // 4 for Gen 2/3/4
-    const panoW = Math.max(2048, Math.round(fullW / scaleDown));
-    const panoH = Math.max(1024, Math.round(fullH / scaleDown));
+    // At zoom=3, Google's equirectangular grid is always 8x4 tiles:
+    // 416-base cameras (Gen 1/2/3: 3328, 6656, 13312) have active image 3328x1664
+    // 512-base cameras (Gen 4: 4096, 8192, 16384) have active image 4096x2048
+    const is416Base = fullW % 416 === 0;
+    const panoW = is416Base ? 3328 : 4096;
+    const panoH = is416Base ? 1664 : 2048;
     const cols = Math.ceil(panoW / 512);
     const rows = Math.ceil(panoH / 512);
 
@@ -484,10 +485,11 @@ export function computeCompassBearing(
 export function computeSideOutwardCompassBearing(
   pt1: [number, number],
   pt2: [number, number],
-  side: 'left' | 'right'
+  side: 'left' | 'right' | 'both' | 'on-road'
 ): number {
   const roadBearing = computeCompassBearing(pt1[0], pt1[1], pt2[0], pt2[1]);
-  return side === 'left'
+  if (side === 'on-road') return roadBearing;
+  return side === 'left' || side === 'both'
     ? (roadBearing - 90 + 360) % 360
     : (roadBearing + 90) % 360;
 }
@@ -622,11 +624,13 @@ export function extractSubPolylineByFraction(
 
 export function offsetPolylinePerpendicular(
   points: Array<[number, number]>,
-  side: 'left' | 'right',
+  side: 'left' | 'right' | 'on-road',
   offsetPixels: number,
   zoom: number
 ): Array<[number, number]> {
-  if (points.length < 2) return points;
+  if (points.length < 2 || side === 'on-road' || Math.abs(offsetPixels) < 1e-6) {
+    return points;
+  }
   const degPerPixelLng = 360 / (256 * Math.pow(2, zoom));
   const sign = side === 'left' ? -1 : 1;
 

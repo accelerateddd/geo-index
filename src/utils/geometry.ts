@@ -599,19 +599,51 @@ export interface RegionalCluster {
 }
 
 /**
- * Partitions a quiz's items into N contiguous regional clusters ("bunches") for Learn Mode.
- * If N matches the number of natural parent regions (e.g., 12 statistical regions of Slovenia),
- * uses the exact natural regions; otherwise uses deterministic K-Means++ spatial clustering.
+ * Groups items into their natural parent regions (e.g., 12 Statistical Regions of Slovenia,
+ * 18 Regions of France, States for US Counties, etc.).
+ */
+export function partitionByNaturalGroup(
+  itemKeys: string[],
+  centroids: Record<string, [number, number]>,
+  naturalGroupByItem: Record<string, string>
+): RegionalCluster[] {
+  const validKeys = itemKeys.filter((k) => centroids[k] !== undefined);
+  const groups: Record<string, string[]> = {};
+  for (const key of validKeys) {
+    const g = (naturalGroupByItem[key] || 'Other').trim();
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(key);
+  }
+  const groupEntries = Object.entries(groups).filter(([, keys]) => keys.length > 0);
+  return groupEntries
+    .map(([gName, keys], idx) => {
+      const lat = keys.reduce((s, x) => s + centroids[x][0], 0) / keys.length;
+      const lng = keys.reduce((s, x) => s + centroids[x][1], 0) / keys.length;
+      return {
+        clusterIndex: idx,
+        label: `${gName} (${keys.length})`,
+        itemKeys: keys,
+        center: [lat, lng] as [number, number],
+      };
+    })
+    .sort((a, b) => b.center[0] - a.center[0] || a.center[1] - b.center[1])
+    .map((c, idx) => ({ ...c, clusterIndex: idx }));
+}
+
+/**
+ * Partitions a quiz's items into K contiguous regional clusters for Learn Mode,
+ * prioritizing equal subdivision counts per partition (sizes differ by at most 1)
+ * while maintaining spatial contiguity via Capacitated K-Means + 2-opt boundary swaps.
  */
 export function partitionIntoRegionalClusters(
   itemKeys: string[],
   centroids: Record<string, [number, number]>,
-  numClusters: number,
-  naturalGroupByItem?: Record<string, string>
+  numClusters: number
 ): RegionalCluster[] {
   const validKeys = itemKeys.filter((k) => centroids[k] !== undefined);
-  const k = Math.max(1, Math.min(numClusters, validKeys.length));
-  if (k <= 1 || validKeys.length === 0) {
+  const n = validKeys.length;
+  const k = Math.max(1, Math.min(numClusters, n));
+  if (k <= 1 || n === 0) {
     return [
       {
         clusterIndex: 0,
@@ -622,40 +654,12 @@ export function partitionIntoRegionalClusters(
     ];
   }
 
-  // Check if natural groupings exist and match k
-  if (naturalGroupByItem) {
-    const groups: Record<string, string[]> = {};
-    for (const key of validKeys) {
-      const g = naturalGroupByItem[key];
-      if (g) {
-        if (!groups[g]) groups[g] = [];
-        groups[g].push(key);
-      }
-    }
-    const groupEntries = Object.entries(groups);
-    if (groupEntries.length === k) {
-      return groupEntries
-        .map(([gName, keys], idx) => {
-          const lat = keys.reduce((s, x) => s + centroids[x][0], 0) / keys.length;
-          const lng = keys.reduce((s, x) => s + centroids[x][1], 0) / keys.length;
-          return {
-            clusterIndex: idx,
-            label: `${gName} (${keys.length})`,
-            itemKeys: keys,
-            center: [lat, lng] as [number, number],
-          };
-        })
-        .sort((a, b) => b.center[0] - a.center[0] || a.center[1] - b.center[1])
-        .map((c, idx) => ({ ...c, clusterIndex: idx }));
-    }
-  }
-
-  // Deterministic K-Means++ on projected [lat, lng * cosLat]
   const meanLat =
-    validKeys.reduce((s, key) => s + centroids[key][0], 0) / validKeys.length;
+    validKeys.reduce((s, key) => s + centroids[key][0], 0) / n;
   const cosLat = Math.max(0.2, Math.cos((meanLat * Math.PI) / 180));
 
-  const pts = validKeys.map((key) => ({
+  const pts = validKeys.map((key, idx) => ({
+    idx,
     key,
     y: centroids[key][0],
     x: centroids[key][1] * cosLat,
@@ -663,7 +667,14 @@ export function partitionIntoRegionalClusters(
     rawLng: centroids[key][1],
   }));
 
-  // Sort pts deterministically North-West to South-East to seed K-Means++
+  // Exact target capacities so every partition has an equal number of subdivisions (differing by at most 1)
+  const baseCap = Math.floor(n / k);
+  const rem = n % k;
+  const capacities = Array.from({ length: k }, (_, cIdx) =>
+    cIdx < rem ? baseCap + 1 : baseCap
+  );
+
+  // Seed centers deterministically using quantile slices along the principal spatial axis
   const sortedPts = [...pts].sort((a, b) => b.y - a.y || a.x - b.x);
   const centers: Array<{ x: number; y: number }> = [
     { x: sortedPts[0].x, y: sortedPts[0].y },
@@ -686,32 +697,81 @@ export function partitionIntoRegionalClusters(
     centers.push({ x: bestPt.x, y: bestPt.y });
   }
 
-  const assignments = new Array<number>(pts.length).fill(0);
-  for (let iter = 0; iter < 18; iter++) {
-    let changed = false;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      let bestC = 0;
-      let bestD = Infinity;
-      for (let cIdx = 0; cIdx < k; cIdx++) {
-        const d = (p.x - centers[cIdx].x) ** 2 + (p.y - centers[cIdx].y) ** 2;
-        if (d < bestD) {
-          bestD = d;
-          bestC = cIdx;
+  const assignments = new Array<number>(n).fill(0);
+
+  // Capacitated K-Means iterations: assign points in order of "regret" (difference between 2nd best and best available cluster)
+  for (let iter = 0; iter < 16; iter++) {
+    // Sort centers North-to-South, West-to-East so capacities stay consistent
+    centers.sort((a, b) => b.y - a.y || a.x - b.x);
+    const counts = new Array<number>(k).fill(0);
+    const unassigned = new Set<number>(pts.map((p) => p.idx));
+
+    while (unassigned.size > 0) {
+      let bestPointIdx = -1;
+      let bestClusterIdx = -1;
+      let maxRegret = -Infinity;
+
+      for (const i of unassigned) {
+        const p = pts[i];
+        let d1 = Infinity;
+        let d2 = Infinity;
+        let c1 = -1;
+        for (let cIdx = 0; cIdx < k; cIdx++) {
+          if (counts[cIdx] >= capacities[cIdx]) continue;
+          const d = (p.x - centers[cIdx].x) ** 2 + (p.y - centers[cIdx].y) ** 2;
+          if (d < d1) {
+            d2 = d1;
+            d1 = d;
+            c1 = cIdx;
+          } else if (d < d2) {
+            d2 = d;
+          }
+        }
+        const regret = d2 === Infinity ? 1e9 - d1 : d2 - d1;
+        if (regret > maxRegret) {
+          maxRegret = regret;
+          bestPointIdx = i;
+          bestClusterIdx = c1;
         }
       }
-      if (assignments[i] !== bestC) {
-        assignments[i] = bestC;
-        changed = true;
-      }
-    }
-    if (!changed) break;
 
+      if (bestPointIdx === -1 || bestClusterIdx === -1) break;
+      assignments[bestPointIdx] = bestClusterIdx;
+      counts[bestClusterIdx]++;
+      unassigned.delete(bestPointIdx);
+    }
+
+    // 2-opt boundary swap refinement: swap pairs of points between clusters if it strictly reduces sum of squared distances to cluster centers (enforces linear separation / contiguity)
+    for (let pass = 0; pass < 4; pass++) {
+      let swapped = false;
+      for (let i = 0; i < n; i++) {
+        const ci = assignments[i];
+        const pi = pts[i];
+        const diCurrent = (pi.x - centers[ci].x) ** 2 + (pi.y - centers[ci].y) ** 2;
+        for (let j = i + 1; j < n; j++) {
+          const cj = assignments[j];
+          if (ci === cj) continue;
+          const pj = pts[j];
+          const djCurrent = (pj.x - centers[cj].x) ** 2 + (pj.y - centers[cj].y) ** 2;
+          const diSwapped = (pi.x - centers[cj].x) ** 2 + (pi.y - centers[cj].y) ** 2;
+          const djSwapped = (pj.x - centers[ci].x) ** 2 + (pj.y - centers[ci].y) ** 2;
+          if (diSwapped + djSwapped + 1e-9 < diCurrent + djCurrent) {
+            assignments[i] = cj;
+            assignments[j] = ci;
+            swapped = true;
+            break;
+          }
+        }
+      }
+      if (!swapped) break;
+    }
+
+    // Recompute centroids
     for (let cIdx = 0; cIdx < k; cIdx++) {
       let sx = 0;
       let sy = 0;
       let cnt = 0;
-      for (let i = 0; i < pts.length; i++) {
+      for (let i = 0; i < n; i++) {
         if (assignments[i] === cIdx) {
           sx += pts[i].x;
           sy += pts[i].y;
@@ -725,7 +785,7 @@ export function partitionIntoRegionalClusters(
   }
 
   const buckets: Map<number, string[]> = new Map();
-  for (let i = 0; i < pts.length; i++) {
+  for (let i = 0; i < n; i++) {
     const cIdx = assignments[i];
     if (!buckets.has(cIdx)) buckets.set(cIdx, []);
     buckets.get(cIdx)!.push(pts[i].key);
@@ -749,17 +809,54 @@ export function partitionIntoRegionalClusters(
   return rawClusters.map((c, idx) => ({
     ...c,
     clusterIndex: idx,
-    label: `Group ${idx + 1} (${c.itemKeys.length})`,
+    label: `Region ${idx + 1} (${c.itemKeys.length})`,
   }));
+}
+
+/**
+ * Computes the area-equivalent degree span sqrt(sum of polygon areas) for a feature or list of features.
+ * Unlike bounding box span, this stays small for scattered small island chains or multi-polygons,
+ * ensuring red dots remain visible when small regions are surrounded.
+ */
+export function computeFeatureAreaEquivalentSpan(
+  features: GeoJSON.Feature | GeoJSON.Feature[]
+): number {
+  function ringArea(ring: number[][]): number {
+    if (!ring || ring.length < 3) return 0;
+    let sum = 0;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      sum += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+    }
+    return Math.abs(sum) * 0.5;
+  }
+
+  const list = Array.isArray(features) ? features : [features];
+  let totalArea = 0;
+  for (const f of list) {
+    const g = f?.geometry;
+    if (!g) continue;
+    if (g.type === 'Polygon') {
+      if (g.coordinates[0]) totalArea += ringArea(g.coordinates[0]);
+    } else if (g.type === 'MultiPolygon') {
+      for (const poly of g.coordinates) {
+        if (poly[0]) totalArea += ringArea(poly[0]);
+      }
+    }
+  }
+  if (totalArea <= 0) return 0.005;
+  return Math.sqrt(totalArea);
 }
 
 /**
  * Computes a spatial neighbor adjacency list for each item key so that in 'list-all' mode,
  * we can detect when all items surrounding an unnamed item have been named.
+ * Uses true shared boundary vertices (quantized to ~0.003 deg) + enclave containment when polygon
+ * features are provided, preventing false neighbors across concave/L-shaped bounding boxes.
  */
 export function computeSpatialNeighborsMap(
   bboxesByKey: Record<string, BBox>,
-  centroidsByKey: Record<string, [number, number]>
+  centroidsByKey: Record<string, [number, number]>,
+  featuresByKey?: Record<string, GeoJSON.Feature[]>
 ): Record<string, string[]> {
   const keys = Object.keys(centroidsByKey);
   const result: Record<string, string[]> = {};
@@ -768,7 +865,78 @@ export function computeSpatialNeighborsMap(
     return result;
   }
 
-  // Bucket by 2-degree spatial grid for fast O(N) neighbor lookup even on 3,500+ Mega Quiz items
+  const neighborSets: Record<string, Set<string>> = {};
+  for (const k of keys) neighborSets[k] = new Set<string>();
+
+  // 1. Exact topological boundary vertex sharing (quantized to 0.003 deg and 0.012 deg grids)
+  if (featuresByKey) {
+    const vertexGridFine = new Map<string, Set<string>>();
+    const vertexGridCoarse = new Map<string, Set<string>>();
+
+    for (const k of keys) {
+      const feats = featuresByKey[k];
+      if (!feats) continue;
+      for (const f of feats) {
+        const g = f?.geometry;
+        if (!g) continue;
+        const rings: number[][][] =
+          g.type === 'Polygon'
+            ? g.coordinates
+            : g.type === 'MultiPolygon'
+            ? g.coordinates.flat()
+            : [];
+        for (const ring of rings) {
+          const step = ring.length > 300 ? Math.ceil(ring.length / 300) : 1;
+          for (let i = 0; i < ring.length; i += step) {
+            const pt = ring[i];
+            if (!pt || pt.length < 2) continue;
+            const qFine = `${Math.round(pt[0] * 300)},${Math.round(pt[1] * 300)}`;
+            let setF = vertexGridFine.get(qFine);
+            if (!setF) {
+              setF = new Set();
+              vertexGridFine.set(qFine, setF);
+            }
+            setF.add(k);
+
+            const qCoarse = `${Math.round(pt[0] * 80)},${Math.round(pt[1] * 80)}`;
+            let setC = vertexGridCoarse.get(qCoarse);
+            if (!setC) {
+              setC = new Set();
+              vertexGridCoarse.set(qCoarse, setC);
+            }
+            setC.add(k);
+          }
+        }
+      }
+    }
+
+    for (const owners of vertexGridFine.values()) {
+      if (owners.size < 2 || owners.size > 12) continue;
+      const arr = Array.from(owners);
+      for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+          neighborSets[arr[i]].add(arr[j]);
+          neighborSets[arr[j]].add(arr[i]);
+        }
+      }
+    }
+
+    // For keys that didn't find fine boundary neighbors (e.g. slightly simplified borders), check coarse vertex sharing
+    for (const owners of vertexGridCoarse.values()) {
+      if (owners.size < 2 || owners.size > 10) continue;
+      const arr = Array.from(owners);
+      for (let i = 0; i < arr.length; i++) {
+        for (let j = i + 1; j < arr.length; j++) {
+          if (neighborSets[arr[i]].size === 0 || neighborSets[arr[j]].size === 0) {
+            neighborSets[arr[i]].add(arr[j]);
+            neighborSets[arr[j]].add(arr[i]);
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Enclave / BBox fallback for items that still have 0 topological boundary neighbors
   const cellSize = 2.0;
   const grid = new Map<string, string[]>();
 
@@ -793,10 +961,10 @@ export function computeSpatialNeighborsMap(
   }
 
   for (const k of keys) {
+    const neighbors = neighborSets[k];
     const b = bboxesByKey[k];
-    const neighbors = new Set<string>();
-    if (b) {
-      const span = Math.max(0.02, Math.min(0.25, Math.max(b.maxLon - b.minLon, b.maxLat - b.minLat) * 0.18));
+    if (neighbors.size === 0 && b) {
+      const span = Math.max(0.01, Math.min(0.15, Math.max(b.maxLon - b.minLon, b.maxLat - b.minLat) * 0.12));
       const x0 = Math.floor((b.minLon - span) / cellSize);
       const x1 = Math.floor((b.maxLon + span) / cellSize);
       const y0 = Math.floor((b.minLat - span) / cellSize);
@@ -817,32 +985,26 @@ export function computeSpatialNeighborsMap(
       }
     }
 
-    // If an island or isolated point has fewer than 2 touching bbox neighbors, link its 3 closest centroids
-    if (neighbors.size < 2) {
+    // If an island or isolated micro-state still has 0 neighbors, link its 2 closest centroids
+    if (neighbors.size === 0) {
       const [lat0, lon0] = centroidsByKey[k];
       const cosLat = Math.max(0.2, Math.cos((lat0 * Math.PI) / 180));
       let best1 = { key: '', d: Infinity };
       let best2 = { key: '', d: Infinity };
-      let best3 = { key: '', d: Infinity };
 
       for (const other of keys) {
         if (other === k) continue;
         const [lat1, lon1] = centroidsByKey[other];
         const d = ((lon1 - lon0) * cosLat) ** 2 + (lat1 - lat0) ** 2;
         if (d < best1.d) {
-          best3 = best2;
           best2 = best1;
           best1 = { key: other, d };
         } else if (d < best2.d) {
-          best3 = best2;
           best2 = { key: other, d };
-        } else if (d < best3.d) {
-          best3 = { key: other, d };
         }
       }
       if (best1.key) neighbors.add(best1.key);
       if (best2.key) neighbors.add(best2.key);
-      if (best3.key) neighbors.add(best3.key);
     }
 
     result[k] = Array.from(neighbors);

@@ -4,6 +4,7 @@ import type {
   CoverageNotebook,
   CoverageSeason,
   CoverageTagNode,
+  CoverageTagTreePreset,
   OfficialStreetViewMetadata,
   PoiTagDefinition,
   RoadAutoMetaSpan,
@@ -15,6 +16,8 @@ const ANNOTATIONS_PREFIX = 'geo_coverage_annotations_v2_';
 const TAG_TREE_KEY = 'geo_coverage_tag_tree_v1';
 const SIDE_LINE_TAGS_KEY = 'geo_coverage_side_line_tags_v1';
 const POI_TAGS_KEY = 'geo_coverage_poi_tags_v1';
+const TAG_TREE_PRESETS_KEY = 'geo_coverage_tag_tree_presets_v1';
+const ACTIVE_TAG_TREE_ID_KEY = 'geo_coverage_active_tag_tree_id_v1';
 const SV_STYLE_KEY = 'geo_coverage_sv_style_v1';
 
 const DEFAULT_NOTEBOOKS: CoverageNotebook[] = [
@@ -141,6 +144,65 @@ export function savePoiTags(tags: PoiTagDefinition[]): void {
   }
 }
 
+export function loadTagTreePresets(): CoverageTagTreePreset[] {
+  try {
+    const raw = localStorage.getItem(TAG_TREE_PRESETS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as CoverageTagTreePreset[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((p) => ({
+          id: p.id,
+          name: p.name || 'Tag Tree',
+          roadTags: Array.isArray(p.roadTags) ? p.roadTags : [],
+          sideLineTags: Array.isArray(p.sideLineTags) ? p.sideLineTags : [],
+          poiTags: Array.isArray(p.poiTags) ? p.poiTags : [],
+        }));
+      }
+    }
+  } catch {
+    // ignore
+  }
+  const initialPreset: CoverageTagTreePreset = {
+    id: 'tt-default',
+    name: 'Default Tag Tree',
+    roadTags: loadCoverageTagTree(),
+    sideLineTags: loadSideLineTags(),
+    poiTags: loadPoiTags(),
+  };
+  try {
+    localStorage.setItem(TAG_TREE_PRESETS_KEY, JSON.stringify([initialPreset]));
+  } catch {
+    // ignore
+  }
+  return [initialPreset];
+}
+
+export function saveTagTreePresets(presets: CoverageTagTreePreset[]): void {
+  try {
+    localStorage.setItem(TAG_TREE_PRESETS_KEY, JSON.stringify(presets));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadActiveTagTreeId(presets: CoverageTagTreePreset[]): string {
+  try {
+    const saved = localStorage.getItem(ACTIVE_TAG_TREE_ID_KEY);
+    if (saved && presets.some((p) => p.id === saved)) return saved;
+  } catch {
+    // ignore
+  }
+  return presets[0]?.id || 'tt-default';
+}
+
+export function saveActiveTagTreeId(id: string): void {
+  try {
+    localStorage.setItem(ACTIVE_TAG_TREE_ID_KEY, id);
+  } catch {
+    // ignore
+  }
+}
+
 export function loadCoverageNotebooks(): CoverageNotebook[] {
   try {
     const raw = localStorage.getItem(NOTEBOOKS_KEY);
@@ -197,6 +259,8 @@ export interface CoverageExportBundle {
   tagTree?: CoverageTagNode[];
   sideLineTags?: SideLineTagDefinition[];
   poiTags?: PoiTagDefinition[];
+  tagTreePresets?: CoverageTagTreePreset[];
+  activeTagTreeId?: string;
 }
 
 export function exportNotebookJson(
@@ -204,7 +268,9 @@ export function exportNotebookJson(
   annotations: CoverageAnnotation[],
   tagTree: CoverageTagNode[],
   sideLineTags: SideLineTagDefinition[],
-  poiTags: PoiTagDefinition[]
+  poiTags: PoiTagDefinition[],
+  tagTreePresets?: CoverageTagTreePreset[],
+  activeTagTreeId?: string
 ): string {
   const bundle: CoverageExportBundle = {
     version: 2,
@@ -214,6 +280,8 @@ export function exportNotebookJson(
     tagTree,
     sideLineTags,
     poiTags,
+    tagTreePresets,
+    activeTagTreeId,
   };
   return JSON.stringify(bundle, null, 2);
 }
@@ -356,19 +424,20 @@ export function toggleTagWithAutoAncestors(
 export async function fetchOfficialStreetViewAtLatLng(
   lat: number,
   lng: number,
-  radiusMeters: number = 250
+  radiusMeters: number = 250,
+  skipClosestRefinement: boolean = false
 ): Promise<OfficialStreetViewMetadata | null> {
   const url =
     'https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/SingleImageSearch';
-  // Pass official source filter [[[2, true, 2]]] in slot [2][10] so user photospheres are ignored
-  const body = JSON.stringify([
-    ['apiv3'],
-    [[null, null, lat, lng], radiusMeters],
-    [null, ['en', 'US'], null, null, null, null, null, null, [1], null, [[[2, true, 2]]]],
-    [[1, 2, 3, 4, 5, 6, 8]],
-  ]);
 
-  try {
+  const runSearchAtRadius = async (r: number) => {
+    // Pass official source filter [[[2, true, 2]]] in slot [2][10] so user photospheres are ignored
+    const body = JSON.stringify([
+      ['apiv3'],
+      [[null, null, lat, lng], r],
+      [null, ['en', 'US'], null, null, null, null, null, null, [1], null, [[[2, true, 2]]]],
+      [[1, 2, 3, 4, 5, 6, 8]],
+    ]);
     const res = await fetch(url, {
       method: 'POST',
       headers: {
@@ -378,17 +447,28 @@ export async function fetchOfficialStreetViewAtLatLng(
     });
     if (!res.ok) return null;
     const data = await res.json();
-
     if (!Array.isArray(data) || data[0]?.[0] !== 0 || !data[1]) {
       return null;
     }
-
     const meta = data[1];
-    // Strictly verify official Street View imagery (type 2 = official Google Street View)
-    if (meta?.[2]?.[0] !== 2) {
+    if (meta?.[2]?.[0] !== 2 || !meta?.[1]?.[1]) {
       return null;
     }
+    return data;
+  };
 
+  try {
+    // Query with a tight radius first (30m) so clicking an intersection doesn't jump 50m down a road segment
+    let data =
+      radiusMeters > 35 && !skipClosestRefinement
+        ? await runSearchAtRadius(30)
+        : null;
+    if (!data) {
+      data = await runSearchAtRadius(radiusMeters);
+    }
+    if (!data) return null;
+
+    const meta = data[1];
     const panoId: string | undefined = meta?.[1]?.[1];
     if (!panoId) return null;
 
@@ -407,11 +487,11 @@ export async function fetchOfficialStreetViewAtLatLng(
     const carHeadingDeg: number = locationBlock?.[2]?.[0] ?? 0;
     const pitchDeg: number | undefined = locationBlock?.[2]?.[1];
     const rollDeg: number | undefined = locationBlock?.[2]?.[2];
-    const panoNorthDeg: number = data?.[2]?.[0] ?? carHeadingDeg;
+    // In Google's equirectangular tile space, the center column (u = 0.5) is always aligned with the car's heading
+    const panoNorthDeg: number = carHeadingDeg;
     const countryCode: string | undefined = locationBlock?.[4];
 
     // Parse address lines from meta[3][2]
-    // Usually [["Road Name", "en"], ["Locality, Region", "en"]] or [["Locality, Region", "en"]]
     const addrLines = meta?.[3]?.[2];
     let description: string | undefined;
     let roadName: string | undefined;
@@ -502,6 +582,36 @@ export async function fetchOfficialStreetViewAtLatLng(
             carHeadingDeg: pHead,
           });
         }
+      }
+    }
+
+    // If another panorama in roadSequence is strictly closer to the clicked [lat, lng], refine to that exact panorama
+    if (!skipClosestRefinement && roadSequence.length > 1) {
+      const cosLat = Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+      const distSqToClicked = (aLat: number, aLng: number) =>
+        (aLat - lat) ** 2 + ((aLng - lng) * cosLat) ** 2;
+
+      const currentDistSq = distSqToClicked(foundLat, foundLng);
+      let closestTarget: { panoId: string; lat: number; lng: number } | null = null;
+      let minDistSq = currentDistSq;
+
+      for (const seqPano of roadSequence) {
+        if (seqPano.panoId === panoId) continue;
+        const dSq = distSqToClicked(seqPano.lat, seqPano.lng);
+        if (dSq + 1e-10 < minDistSq) {
+          minDistSq = dSq;
+          closestTarget = seqPano;
+        }
+      }
+
+      if (closestTarget) {
+        const refined = await fetchOfficialStreetViewAtLatLng(
+          closestTarget.lat,
+          closestTarget.lng,
+          12,
+          true
+        );
+        if (refined) return refined;
       }
     }
 

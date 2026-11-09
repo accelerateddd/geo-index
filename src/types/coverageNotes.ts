@@ -49,6 +49,14 @@ export interface PoiTagDefinition {
   color: string;
 }
 
+export interface CoverageTagTreePreset {
+  id: string;
+  name: string;
+  roadTags: CoverageTagNode[];
+  sideLineTags: SideLineTagDefinition[];
+  poiTags: PoiTagDefinition[];
+}
+
 export interface RoadPointOfInterest {
   id: string;
   label: string;
@@ -67,12 +75,16 @@ export interface RoadPointOfInterest {
 export interface RoadSideLineAttachment {
   id: string;
   sideLineTagId: string;
+  /** Hierarchical Side Line tag IDs assigned to this side line (union of explicit + auto ancestors) */
+  tagIds?: string[];
+  /** Side Line tag IDs that were auto-selected because a lower-level child tag was selected */
+  autoSelectedTagIds?: string[];
   /** Optional custom name/label for this specific road side line */
   label?: string;
   /** Optional custom color override for this specific road side line */
   customColor?: string;
-  /** 'left' or 'right' looking along the road stretch from start (0) to end (1) */
-  side: 'left' | 'right';
+  /** Placement relative to the road stretch from start (0) to end (1) */
+  side: 'left' | 'right' | 'both' | 'on-road';
   /** Normalized arc-length start along the road stretch [0..1] */
   startFrac: number;
   /** Normalized arc-length end along the road stretch [0..1] */

@@ -11,7 +11,8 @@ const CUSTOM_QUIZZES_META_KEY = 'geoquiz_custom_quizzes_meta_v1';
 const ENROLLED_REVISION_IDS_KEY = 'geoquiz_enrolled_revision_ids_v1';
 const TRACKED_PRESETS_KEY = 'geoquiz_tracked_presets_v1';
 const GLOBAL_CONFIG_CACHE_KEY = 'geoquiz_global_config_cache_v2';
-const OWNER_UNLOCKED_KEY = 'geoquiz_owner_unlocked_v1';
+const OWNER_UNLOCKED_KEY = 'geoquiz_owner_unlocked_v2';
+const OWNER_CUSTOM_PASSWORD_KEY = 'geoquiz_owner_custom_pwd_v1';
 const OWNER_GITHUB_TOKEN_KEY = 'geoquiz_owner_gh_token_v1';
 const USER_MEGA_OVERRIDES_KEY = 'geoquiz_user_mega_overrides_v1';
 const MEGA_PROGRESS_PREFIX = 'geoquiz_mega_progress_v1_';
@@ -236,17 +237,17 @@ export async function fetchLiveGlobalConfig(): Promise<GlobalSiteConfig> {
     if (res.ok) {
       const remote = (await res.json()) as Partial<GlobalSiteConfig>;
       const local = loadCachedGlobalConfig();
-      // If owner has unlocked mode locally, merge verified sets so unsynced local owner changes aren't lost
-      const isOwner = loadOwnerUnlocked();
+      // Always merge local owner verified changes so local changes are preserved and pushed on updates
+      const hasLocalCache = localStorage.getItem(GLOBAL_CONFIG_CACHE_KEY) !== null;
       const verifiedSet = new Set<string>([
         ...(remote.verifiedQuizIds || []),
-        ...(isOwner ? local.verifiedQuizIds : []),
+        ...(hasLocalCache ? local.verifiedQuizIds : []),
       ]);
       const merged: GlobalSiteConfig = {
         verifiedQuizIds: Array.from(verifiedSet),
         megaQuizDefaultOverrides: {
           ...(remote.megaQuizDefaultOverrides || {}),
-          ...(isOwner ? local.megaQuizDefaultOverrides : {}),
+          ...(hasLocalCache ? local.megaQuizDefaultOverrides : {}),
         },
       };
       saveCachedGlobalConfig(merged);
@@ -266,6 +267,26 @@ export function saveOwnerUnlocked(unlocked: boolean): void {
   localStorage.setItem(OWNER_UNLOCKED_KEY, unlocked ? 'true' : 'false');
 }
 
+export function verifyOwnerPassword(input: string): boolean {
+  const trimmed = input.trim();
+  if (!trimmed) return false;
+  const customPwd = localStorage.getItem(OWNER_CUSTOM_PASSWORD_KEY);
+  if (customPwd && trimmed === customPwd) return true;
+  const savedToken = loadOwnerGithubToken();
+  if (savedToken && trimmed === savedToken) return true;
+  // Default owner password
+  return trimmed === 'geoindex' || trimmed === 'accelerateddd';
+}
+
+export function saveOwnerCustomPassword(newPwd: string): void {
+  const trimmed = newPwd.trim();
+  if (trimmed) {
+    localStorage.setItem(OWNER_CUSTOM_PASSWORD_KEY, trimmed);
+  } else {
+    localStorage.removeItem(OWNER_CUSTOM_PASSWORD_KEY);
+  }
+}
+
 export function loadOwnerGithubToken(): string {
   return localStorage.getItem(OWNER_GITHUB_TOKEN_KEY) || '';
 }
@@ -275,19 +296,37 @@ export function saveOwnerGithubToken(token: string): void {
 }
 
 /**
- * Commits the updated GlobalSiteConfig directly to `public/data/global-config.json` in
- * `accelerateddd/geo-index` via the GitHub Contents API if the owner has configured a GitHub PAT,
- * so that verification and default mega-quiz changes automatically publish for all visitors.
+ * Persists GlobalSiteConfig locally, writes it to `public/data/global-config.json` when running
+ * the local dev server (so `git commit && git push` pushes it globally), and commits it directly
+ * to `accelerateddd/geo-index` via the GitHub Contents API if a GitHub PAT is configured.
  */
 export async function syncGlobalConfigToGitHub(
   config: GlobalSiteConfig
 ): Promise<{ ok: boolean; message: string }> {
   saveCachedGlobalConfig(config);
+
+  // Attempt to write directly to public/data/global-config.json on local dev server
+  let wroteLocalDisk = false;
+  try {
+    const localRes = await fetch('/__api/save-global-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config),
+    });
+    if (localRes.ok) {
+      wroteLocalDisk = true;
+    }
+  } catch {
+    // Not on local dev server
+  }
+
   const token = loadOwnerGithubToken();
   if (!token) {
     return {
-      ok: false,
-      message: 'Saved locally in Owner Cache (Add GitHub PAT in Owner Panel to auto-publish to all users).',
+      ok: wroteLocalDisk,
+      message: wroteLocalDisk
+        ? 'Saved to local cache & public/data/global-config.json (ready for global git push)'
+        : 'Saved locally in Owner Cache (Add GitHub PAT in Owner Panel to auto-publish to GitHub).',
     };
   }
 
