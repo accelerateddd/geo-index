@@ -162,7 +162,7 @@ function MapBoundsController({
   cityPoints,
   targetFeature,
   targetLatLng,
-  autoZoomTarget,
+  autoCameraMode,
   fitTrigger,
   onZoomChange,
 }: {
@@ -170,7 +170,7 @@ function MapBoundsController({
   cityPoints?: Array<{ lat: number; lng: number }>;
   targetFeature: GeoJSON.Feature | null;
   targetLatLng: [number, number] | null;
-  autoZoomTarget: boolean;
+  autoCameraMode: 'off' | 'center' | 'zoom';
   fitTrigger: number;
   onZoomChange?: (z: number) => void;
 }) {
@@ -179,8 +179,10 @@ function MapBoundsController({
   useEffect(() => {
     const reportZoom = () => onZoomChange?.(map.getZoom());
     reportZoom();
+    map.on('zoom', reportZoom);
     map.on('zoomend', reportZoom);
     return () => {
+      map.off('zoom', reportZoom);
       map.off('zoomend', reportZoom);
     };
   }, [map, onZoomChange]);
@@ -231,8 +233,21 @@ function MapBoundsController({
   }, [geoJsonData, cityPoints, fitTrigger, map, onZoomChange]);
 
   useEffect(() => {
-    if (!autoZoomTarget) return;
+    if (autoCameraMode === 'off') return;
     try {
+      if (autoCameraMode === 'center') {
+        if (targetLatLng) {
+          map.panTo(targetLatLng, { animate: true, duration: 0.35 });
+        } else if (targetFeature) {
+          const layer = L.geoJSON(targetFeature);
+          const bounds = layer.getBounds();
+          if (bounds.isValid()) {
+            map.panTo(bounds.getCenter(), { animate: true, duration: 0.35 });
+          }
+        }
+        return;
+      }
+
       if (targetFeature) {
         const layer = L.geoJSON(targetFeature);
         const bounds = layer.getBounds();
@@ -245,7 +260,7 @@ function MapBoundsController({
     } catch {
       // ignore
     }
-  }, [targetFeature, targetLatLng, autoZoomTarget, map]);
+  }, [targetFeature, targetLatLng, autoCameraMode, map]);
 
   return null;
 }
@@ -495,7 +510,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [autoZoomTarget, setAutoZoomTarget] = useState(false);
+  const [autoCameraMode, setAutoCameraMode] = useState<'off' | 'center' | 'zoom'>('off');
   const [fitTrigger, setFitTrigger] = useState(0);
   const [sessionSeed, setSessionSeed] = useState<number>(() => Date.now());
 
@@ -1144,16 +1159,41 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       return;
     }
 
+    // Preserve active Learn Mode sub-region selection on restart unless an explicit subset (like Drill Missed) was provided
+    let effectiveSubset = subset;
+    if (
+      (!effectiveSubset || effectiveSubset.length === 0) &&
+      settings.mode === 'learn' &&
+      activeLearnClusterIndices.length > 0
+    ) {
+      const validIndices = activeLearnClusterIndices.filter((idx) =>
+        Boolean(learnClusters[idx])
+      );
+      if (validIndices.length > 0) {
+        effectiveSubset = Array.from(
+          new Set(validIndices.flatMap((idx) => learnClusters[idx].itemKeys))
+        );
+      }
+    }
+
     if (format === 'flag') {
-      initializeSessionFromNames((quiz.flagItems || []).map((f) => f.name), subset, true);
+      initializeSessionFromNames(
+        (quiz.flagItems || []).map((f) => f.name),
+        effectiveSubset,
+        true
+      );
     } else if (format === 'special-country-cities') {
       initializeSessionFromNames(
         specialCitiesItems.map((i) => i.countryName),
-        subset,
+        effectiveSubset,
         true
       );
     } else if (format === 'map-point') {
-      initializeSessionFromNames((quiz.cityItems || []).map((c) => c.name), subset, true);
+      initializeSessionFromNames(
+        (quiz.cityItems || []).map((c) => c.name),
+        effectiveSubset,
+        true
+      );
     } else if (geoJsonData) {
       const uniqueNames = Array.from(
         new Set(
@@ -1162,7 +1202,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             .filter((name) => name.length > 0)
         )
       );
-      initializeSessionFromNames(uniqueNames, subset, true);
+      initializeSessionFromNames(uniqueNames, effectiveSubset, true);
     }
   }
 
@@ -1225,12 +1265,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         : learnSubPracticeMode
       : settings.mode;
 
-  // Enforce Autozoom ONLY in type-highlighted mode
+  // Enforce Auto-Centre / Auto-Zoom ONLY in type-highlighted mode
   useEffect(() => {
-    if (effectivePlayMode !== 'type-highlighted' && autoZoomTarget) {
-      setAutoZoomTarget(false);
+    if (effectivePlayMode !== 'type-highlighted' && autoCameraMode !== 'off') {
+      setAutoCameraMode('off');
     }
-  }, [effectivePlayMode, autoZoomTarget]);
+  }, [effectivePlayMode, autoCameraMode]);
 
   const currentTargetName = queue[currentIndex] || null;
 
@@ -2233,18 +2273,31 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 </button>
               )}
 
-              {/* AUTO-ZOOM is strictly restricted to type-highlighted mode where the target location is already given */}
+              {/* AUTO-CENTRE / AUTO-ZOOM is strictly restricted to type-highlighted mode where the target location is already given */}
               {effectivePlayMode === 'type-highlighted' && (
                 <button
-                  onClick={() => setAutoZoomTarget((v) => !v)}
+                  onClick={() =>
+                    setAutoCameraMode((prev) =>
+                      prev === 'off' ? 'center' : prev === 'center' ? 'zoom' : 'off'
+                    )
+                  }
+                  title="Cycle camera assist: Off → Auto-Centre → Auto-Zoom"
                   className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
-                    autoZoomTarget
+                    autoCameraMode === 'center'
+                      ? 'bg-sky-500/20 border-sky-500/50 text-sky-300'
+                      : autoCameraMode === 'zoom'
                       ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300'
                       : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <Focus className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">Auto-Zoom</span>
+                  <span className="hidden md:inline">
+                    {autoCameraMode === 'center'
+                      ? 'Auto-Centre'
+                      : autoCameraMode === 'zoom'
+                      ? 'Auto-Zoom'
+                      : 'Auto-Zoom'}
+                  </span>
                 </button>
               )}
 
@@ -2304,7 +2357,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   onChange={(e) => {
                     const nextMethod = e.target.value as 'equal-count' | 'natural';
                     setLearnPartitionMethod(nextMethod);
-                    setActiveLearnClusterIndices([]);
+                    applyLearnClusterSelection([], learnSubPracticeMode);
                   }}
                   className="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-emerald-300 font-bold focus:outline-none focus:border-emerald-500"
                 >
@@ -4298,6 +4351,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             center={quiz.defaultCenter || [20, 0]}
             zoom={quiz.defaultZoom || 4}
             minZoom={1}
+            zoomSnap={0}
+            zoomDelta={0.25}
+            wheelPxPerZoomLevel={120}
             className="w-full h-full z-0"
             zoomControl={true}
             attributionControl={false}
@@ -4308,7 +4364,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               cityPoints={quiz.cityItems}
               targetFeature={targetFeature}
               targetLatLng={targetLatLng}
-              autoZoomTarget={effectivePlayMode === 'type-highlighted' && autoZoomTarget}
+              autoCameraMode={effectivePlayMode === 'type-highlighted' ? autoCameraMode : 'off'}
               fitTrigger={fitTrigger}
               onZoomChange={setMapZoom}
             />
@@ -4741,17 +4797,25 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             {Object.keys(learnFlashReveals).map((flashedName) => {
               const center = subdivisionCentroids[flashedName];
               if (!center) return null;
+              const latRad = (center[0] * Math.PI) / 180;
+              const screenSpanPx =
+                ((featureSpansByName[flashedName] || 0.08) /
+                  Math.sqrt(Math.max(0.15, Math.cos(latRad)))) *
+                0.71111 *
+                Math.pow(2, mapZoom);
+              const showSmallDot = format === 'map-polygon' && screenSpanPx < 11;
               return (
                 <CircleMarker
                   key={`flash-${flashedName}`}
                   center={center}
                   pane="markerPane"
-                  radius={6}
+                  radius={showSmallDot ? 6 : 1}
                   pathOptions={{
                     fillColor: '#f59e0b',
-                    fillOpacity: 1,
+                    fillOpacity: showSmallDot ? 1 : 0,
                     color: '#ffffff',
-                    weight: 2,
+                    opacity: showSmallDot ? 1 : 0,
+                    weight: showSmallDot ? 2 : 0,
                   }}
                 >
                   <Tooltip permanent direction="top" className="region-tooltip font-bold">
@@ -4761,7 +4825,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               );
             })}
 
-            {/* Zoom-Adaptive Indicator Dot for Small Current Target in Type Mode (Rendered in markerPane above green polygons) */}
+            {/* Zoom-Adaptive Indicator Dot for Small Current Target in Type Mode (Only shown when region is smaller on screen than the dot itself, < 11px) */}
             {format === 'map-polygon' &&
               hasStarted &&
               !isFinished &&
@@ -4769,10 +4833,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               settings.mapDisplayStyle !== 'centroid-dot' &&
               currentTargetName &&
               subdivisionCentroids[currentTargetName] &&
-              (featureSpansByName[currentTargetName] || 0.08) *
-                0.711 *
-                Math.pow(2, mapZoom) <
-                45 && (
+              (() => {
+                const center = subdivisionCentroids[currentTargetName];
+                const latRad = (center[0] * Math.PI) / 180;
+                const screenSpanPx =
+                  ((featureSpansByName[currentTargetName] || 0.08) /
+                    Math.sqrt(Math.max(0.15, Math.cos(latRad)))) *
+                  0.71111 *
+                  Math.pow(2, mapZoom);
+                return screenSpanPx < 11;
+              })() && (
                 <Marker
                   key={`small-target-dot-${currentTargetName}`}
                   position={subdivisionCentroids[currentTargetName]}

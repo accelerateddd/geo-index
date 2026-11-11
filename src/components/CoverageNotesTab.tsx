@@ -2961,6 +2961,9 @@ export const CoverageNotesTab: React.FC = () => {
             zoom={activeNotebook.defaultZoom}
             minZoom={2}
             maxZoom={20}
+            zoomSnap={0.25}
+            zoomDelta={0.25}
+            wheelPxPerZoomLevel={120}
             zoomControl={true}
             className="w-full h-full bg-slate-900"
           >

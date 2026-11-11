@@ -184,6 +184,9 @@ export const IndexMapView: React.FC<IndexMapViewProps> = ({
             zoom={2}
             minZoom={2}
             maxZoom={10}
+            zoomSnap={0}
+            zoomDelta={0.25}
+            wheelPxPerZoomLevel={120}
             className="w-full h-full z-0"
             attributionControl={false}
           >

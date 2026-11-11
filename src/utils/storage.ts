@@ -275,7 +275,11 @@ export function verifyOwnerPassword(input: string): boolean {
   const savedToken = loadOwnerGithubToken();
   if (savedToken && trimmed === savedToken) return true;
   // Default owner password
-  return trimmed === 'geoindex' || trimmed === 'accelerateddd';
+  return (
+    trimmed === 'geoindex' ||
+    trimmed === 'accelerateddd' ||
+    trimmed === 'geo2026'
+  );
 }
 
 export function saveOwnerCustomPassword(newPwd: string): void {
