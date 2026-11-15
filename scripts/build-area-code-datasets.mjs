@@ -495,6 +495,18 @@ async function buildUsaAreaCodes() {
       aliases[canonicalName] = Array.from(itemAliases);
     }
 
+    // Dissolve any internal sub-polygons within the same feature so there are never self-overlapping tint borders
+    const rawMp = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    let unifiedGeom = f.geometry;
+    if (rawMp.length > 1) {
+      try {
+        const u = polygonClipping.union(...rawMp.map((p) => [p]));
+        unifiedGeom = u.length === 1 ? { type: 'Polygon', coordinates: u[0] } : { type: 'MultiPolygon', coordinates: u };
+      } catch {
+        unifiedGeom = f.geometry;
+      }
+    }
+
     features.push({
       type: 'Feature',
       properties: {
@@ -504,9 +516,74 @@ async function buildUsaAreaCodes() {
         code3: primaryCode,
         widerRegion: stateName,
       },
-      geometry: cleanGeometry(f.geometry, 4),
+      geometry: cleanGeometry(unifiedGeom, 4, 0.00005),
     });
   }
+
+  // Remove any parent/child or boundary polygon overlaps between distinct USA area codes
+  const getMp = (geom) => (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates);
+  const getGeomArea = (geom) => {
+    let a = 0;
+    for (const poly of getMp(geom)) {
+      a += ringAbsArea(poly[0]);
+      for (let k = 1; k < poly.length; k++) a -= ringAbsArea(poly[k]);
+    }
+    return Math.max(0, a);
+  };
+  const getBbox = (geom) => {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const poly of getMp(geom)) {
+      for (const pt of poly[0]) {
+        if (pt[0] < minX) minX = pt[0];
+        if (pt[0] > maxX) maxX = pt[0];
+        if (pt[1] < minY) minY = pt[1];
+        if (pt[1] > maxY) maxY = pt[1];
+      }
+    }
+    return [minX, minY, maxX, maxY];
+  };
+
+  // Sort features from smallest area to largest area so split-off child area codes are subtracted from larger parent polygons
+  const indexed = features.map((f, idx) => ({
+    idx,
+    area: getGeomArea(f.geometry),
+    bbox: getBbox(f.geometry),
+  }));
+  indexed.sort((a, b) => a.area - b.area);
+
+  let subtractedPairs = 0;
+  for (let i = 0; i < indexed.length; i++) {
+    for (let j = i + 1; j < indexed.length; j++) {
+      const smallIdx = indexed[i].idx;
+      const largeIdx = indexed[j].idx;
+      const b1 = getBbox(features[smallIdx].geometry);
+      const b2 = getBbox(features[largeIdx].geometry);
+      if (b1[2] <= b2[0] || b2[2] <= b1[0] || b1[3] <= b2[1] || b2[3] <= b1[1]) continue;
+
+      const mpSmall = getMp(features[smallIdx].geometry);
+      const mpLarge = getMp(features[largeIdx].geometry);
+      try {
+        const inter = polygonClipping.intersection(mpSmall, mpLarge);
+        if (inter && inter.length > 0) {
+          let interArea = 0;
+          for (const poly of inter) interArea += ringAbsArea(poly[0]);
+          if (interArea > 0.00001) {
+            const diff = polygonClipping.difference(mpLarge, mpSmall);
+            if (diff && diff.length > 0) {
+              const rawDiffGeom = diff.length === 1
+                ? { type: 'Polygon', coordinates: diff[0] }
+                : { type: 'MultiPolygon', coordinates: diff };
+              features[largeIdx].geometry = cleanGeometry(rawDiffGeom, 4, 0.0001);
+              subtractedPairs++;
+            }
+          }
+        }
+      } catch {
+        // ignore topological edge case
+      }
+    }
+  }
+  console.log(`Resolved ${subtractedPairs} overlapping USA area code polygon pairs.`);
 
   features.sort((a, b) => a.properties.code3.localeCompare(b.properties.code3));
 
@@ -524,6 +601,7 @@ async function buildUsaAreaCodes() {
     format: 'map-polygon',
     countryOrRegion: 'United States',
     geoJsonUrl: '/data/area-codes/usa-area-codes.geojson',
+    backgroundGeoJsonUrl: '/data/us-states.geojson',
     nameProperty: 'name',
     aliases,
     defaultCenter: [39.5, -98.35],
@@ -538,16 +616,22 @@ async function buildUsaAreaCodes() {
 // 5. BRAZILIAN AREA CODES (bra-area-codes.geojson)
 // ============================================================================
 const BRA_DDD_STATE_MAP = {
-  '11': 'SP', '12': 'SP', '13': 'SP', '14': 'SP', '15': 'SP', '16': 'SP', '17': 'SP', '18': 'SP', '19': 'SP',
-  '21': 'RJ', '22': 'RJ', '24': 'RJ', '27': 'ES', '28': 'ES',
-  '31': 'MG', '32': 'MG', '33': 'MG', '34': 'MG', '35': 'MG', '37': 'MG', '38': 'MG',
-  '41': 'PR', '42': 'PR', '43': 'PR', '44': 'PR', '45': 'PR', '46': 'PR',
-  '47': 'SC', '48': 'SC', '49': 'SC',
-  '51': 'RS', '53': 'RS', '54': 'RS', '55': 'RS',
-  '61': 'DF/GO', '62': 'GO', '63': 'TO', '64': 'GO', '65': 'MT', '66': 'MT', '67': 'MS', '68': 'AC', '69': 'RO',
-  '71': 'BA', '73': 'BA', '74': 'BA', '75': 'BA', '77': 'BA', '79': 'SE',
-  '81': 'PE', '82': 'AL', '83': 'PB', '84': 'RN', '85': 'CE', '86': 'PI', '87': 'PE', '88': 'CE', '89': 'PI',
-  '91': 'PA', '92': 'AM', '93': 'PA', '94': 'PA', '95': 'RR', '96': 'AP', '97': 'AM', '98': 'MA', '99': 'MA',
+  '11': 'São Paulo', '12': 'São Paulo', '13': 'São Paulo', '14': 'São Paulo', '15': 'São Paulo',
+  '16': 'São Paulo', '17': 'São Paulo', '18': 'São Paulo', '19': 'São Paulo',
+  '21': 'Rio de Janeiro', '22': 'Rio de Janeiro', '24': 'Rio de Janeiro',
+  '27': 'Espírito Santo', '28': 'Espírito Santo',
+  '31': 'Minas Gerais', '32': 'Minas Gerais', '33': 'Minas Gerais', '34': 'Minas Gerais',
+  '35': 'Minas Gerais', '37': 'Minas Gerais', '38': 'Minas Gerais',
+  '41': 'Paraná', '42': 'Paraná', '43': 'Paraná', '44': 'Paraná', '45': 'Paraná', '46': 'Paraná',
+  '47': 'Santa Catarina', '48': 'Santa Catarina', '49': 'Santa Catarina',
+  '51': 'Rio Grande do Sul', '53': 'Rio Grande do Sul', '54': 'Rio Grande do Sul', '55': 'Rio Grande do Sul',
+  '61': 'Distrito Federal / Goiás', '62': 'Goiás', '63': 'Tocantins', '64': 'Goiás',
+  '65': 'Mato Grosso', '66': 'Mato Grosso', '67': 'Mato Grosso do Sul', '68': 'Acre', '69': 'Rondônia',
+  '71': 'Bahia', '73': 'Bahia', '74': 'Bahia', '75': 'Bahia', '77': 'Bahia', '79': 'Sergipe',
+  '81': 'Pernambuco', '82': 'Alagoas', '83': 'Paraíba', '84': 'Rio Grande do Norte',
+  '85': 'Ceará', '86': 'Piauí', '87': 'Pernambuco', '88': 'Ceará', '89': 'Piauí',
+  '91': 'Pará', '92': 'Amazonas', '93': 'Pará', '94': 'Pará',
+  '95': 'Roraima', '96': 'Amapá', '97': 'Amazonas', '98': 'Maranhão', '99': 'Maranhão',
 };
 
 async function buildBrazilAreaCodes() {
@@ -585,8 +669,7 @@ async function buildBrazilAreaCodes() {
     if (!rawGeom) continue;
     const geom = cleanGeometry(rawGeom, 4, 0.0001);
     const code1 = ddd[0];
-    const stCode = BRA_DDD_STATE_MAP[ddd] || '';
-    const widerRegion = `Region ${code1} (${stCode})`;
+    const widerRegion = BRA_DDD_STATE_MAP[ddd] || `Region ${code1}`;
 
     aliases[ddd] = [`DDD ${ddd}`, `0${ddd}`];
 
@@ -618,6 +701,7 @@ async function buildBrazilAreaCodes() {
     format: 'map-polygon',
     countryOrRegion: 'Brazil',
     geoJsonUrl: '/data/area-codes/bra-area-codes.geojson',
+    backgroundGeoJsonUrl: '/data/adm1/bra.geojson',
     nameProperty: 'name',
     aliases,
     defaultCenter: [-14.2, -51.9],
@@ -760,12 +844,14 @@ async function buildMexicoAreaCodes() {
       }
     }
     const st = normMexState(stFeat?.properties?.name || '');
+    const stDisplayName = String(stFeat?.properties?.name || 'Ciudad de México').trim();
     const munNorm = normMex(f.properties.shapeName || '');
     return {
       idx,
       feature: f,
       centroid: c, // [lon, lat]
       st,
+      stDisplayName,
       munNorm,
       assignedLada: null,
     };
@@ -825,14 +911,19 @@ async function buildMexicoAreaCodes() {
     m.assignedLada = bestLada || '55';
   }
 
-  // Group municipality geometries by assignedLada and dissolve using polygon-clipping
+  // Group municipality geometries and track dominant state by assignedLada
   const polysByLada = new Map();
+  const stateCountByLada = new Map();
   for (const m of munItems) {
     const lada = m.assignedLada;
     if (!polysByLada.has(lada)) polysByLada.set(lada, []);
     const g = m.feature.geometry;
     if (g.type === 'Polygon') polysByLada.get(lada).push([g.coordinates]);
     else if (g.type === 'MultiPolygon') polysByLada.get(lada).push(g.coordinates);
+
+    if (!stateCountByLada.has(lada)) stateCountByLada.set(lada, new Map());
+    const sc = stateCountByLada.get(lada);
+    sc.set(m.stDisplayName, (sc.get(m.stDisplayName) || 0) + 1);
   }
 
   const aliases = {};
@@ -845,7 +936,19 @@ async function buildMexicoAreaCodes() {
     const code1 = lada[0];
     const code2 = lada.slice(0, 2);
     const code3 = lada;
-    const widerRegion = `Zone ${code1}xx`;
+
+    let bestState = `Zone ${code1}xx`;
+    const sc = stateCountByLada.get(lada);
+    if (sc && sc.size > 0) {
+      let maxCnt = -1;
+      for (const [stName, cnt] of sc.entries()) {
+        if (cnt > maxCnt) {
+          maxCnt = cnt;
+          bestState = stName;
+        }
+      }
+    }
+    const widerRegion = bestState;
 
     aliases[lada] = [`LADA ${lada}`, `NIR ${lada}`];
 
@@ -878,6 +981,7 @@ async function buildMexicoAreaCodes() {
     format: 'map-polygon',
     countryOrRegion: 'Mexico',
     geoJsonUrl: '/data/area-codes/mex-area-codes.geojson',
+    backgroundGeoJsonUrl: '/data/adm1/mex.geojson',
     nameProperty: 'name',
     aliases,
     defaultCenter: [23.6, -102.5],
@@ -901,6 +1005,14 @@ async function main() {
     fs.unlinkSync(tempPath);
   } else if (fs.existsSync(outQuizFile)) {
     adm2Quizzes = JSON.parse(fs.readFileSync(outQuizFile, 'utf8')).slice(0, 3);
+  }
+  const adm2BgMap = {
+    'tur-districts': '/data/adm1/tur.geojson',
+    'idn-kabupaten': '/data/adm1/idn.geojson',
+    'deu-landkreise': '/data/adm1/deu.geojson',
+  };
+  for (const q of adm2Quizzes) {
+    if (adm2BgMap[q.id]) q.backgroundGeoJsonUrl = adm2BgMap[q.id];
   }
   const allNewQuizzes = [...adm2Quizzes, q4, q5, q6];
   fs.writeFileSync(outQuizFile, JSON.stringify(allNewQuizzes, null, 2) + '\n', 'utf8');

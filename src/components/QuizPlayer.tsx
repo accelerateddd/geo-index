@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { MapContainer, GeoJSON, CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import confetti from 'canvas-confetti';
 import {
@@ -17,10 +17,12 @@ import {
   Eye,
   FastForward,
   Focus,
+  Globe,
   Layers,
   Pause,
   Play,
   RotateCcw,
+  Search,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
@@ -60,8 +62,10 @@ import {
   computeFeatureAreaEquivalentSpan,
   computeFeatureCollectionBBox,
   computeFeaturesBBox,
+  computeGraphColoringForClusters,
   computeSpatialNeighborsMap,
   computeSubdivisionCentroid,
+  dissolveFeaturesByItemName,
   featuresToSvgPath,
   filterLakesIntersectingTerritory,
   isLineGeometry,
@@ -157,6 +161,21 @@ const SMALL_TARGET_DOT_ICON = L.divIcon({
   iconAnchor: [7.5, 7.5],
 });
 
+const LEARN_CLUSTER_PALETTE = [
+  '#3b82f6', // Vivid Blue
+  '#f59e0b', // Vivid Amber/Gold
+  '#10b981', // Emerald Green
+  '#f43f5e', // Rose/Crimson
+  '#8b5cf6', // Vivid Violet
+  '#06b6d4', // Bright Cyan
+  '#f97316', // Deep Orange
+  '#84cc16', // Vivid Lime
+  '#ec4899', // Hot Pink
+  '#eab308', // Bright Yellow
+  '#6366f1', // Indigo
+  '#14b8a6', // Teal
+];
+
 function MapBoundsController({
   geoJsonData,
   cityPoints,
@@ -179,37 +198,11 @@ function MapBoundsController({
   useEffect(() => {
     const reportZoom = () => onZoomChange?.(map.getZoom());
     reportZoom();
-    map.on('zoom', reportZoom);
     map.on('zoomend', reportZoom);
     return () => {
-      map.off('zoom', reportZoom);
       map.off('zoomend', reportZoom);
     };
   }, [map, onZoomChange]);
-
-  useEffect(() => {
-    const container = map.getContainer();
-    const handleWheel = (e: WheelEvent) => {
-      e.stopPropagation();
-      e.preventDefault();
-      if (e.deltaY === 0) return;
-      const currentZoom = map.getZoom();
-      const minZ = map.getMinZoom();
-      const maxZ = map.getMaxZoom() || 18;
-      const rawPx =
-        e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
-      // Continuous proportional zoom step: 1 standard wheel notch (~100px) = 0.25 zoom levels, trackpad = silky continuous
-      const zoomStep = -rawPx / 400;
-      const nextZoom = Math.max(minZ, Math.min(maxZ, currentZoom + zoomStep));
-      if (Math.abs(nextZoom - currentZoom) < 0.001) return;
-      const mouseLatLng = map.mouseEventToLatLng(e as unknown as MouseEvent);
-      map.setZoomAround(mouseLatLng, nextZoom, { animate: false });
-    };
-    container.addEventListener('wheel', handleWheel, { capture: true, passive: false });
-    return () => {
-      container.removeEventListener('wheel', handleWheel, { capture: true });
-    };
-  }, [map]);
 
   useEffect(() => {
     try {
@@ -504,6 +497,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   const [learnSubPracticeMode, setLearnSubPracticeMode] = useState<
     'flash' | 'type-highlighted' | 'click-named' | 'list-all'
   >('flash');
+  const [showLearnClusterDropdown, setShowLearnClusterDropdown] = useState<boolean>(false);
+  const [learnClusterSearch, setLearnClusterSearch] = useState<string>('');
+  const [quizBaseTileLayer, setQuizBaseTileLayer] = useState<'none' | 'roadmap' | 'hybrid'>('none');
 
   const [inputValue, setInputValue] = useState('');
   const [feedbackBanner, setFeedbackBanner] = useState<{
@@ -1021,16 +1017,28 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const effectiveGeoJsonData = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (!geoJsonData) return null;
-    if (!showHydroOverlay || !localWaterLakes || isRiverOrLineQuiz || format !== 'map-polygon') {
-      return geoJsonData;
+    let baseFc = geoJsonData;
+    if (
+      format === 'map-polygon' &&
+      maxAreaCodeDigits &&
+      activeDigitLevel &&
+      activeDigitLevel < maxAreaCodeDigits
+    ) {
+      baseFc = dissolveFeaturesByItemName(geoJsonData, (f) => getFeatureName(f, activeDigitLevel));
     }
-    if (geoJsonData.features.length > 1200) return geoJsonData;
-    const lakesWithIslandHoles = punchIslandHolesInLakes(localWaterLakes, geoJsonData);
-    return clipSubdivisionsAgainstLakes(geoJsonData, lakesWithIslandHoles);
-  }, [geoJsonData, showHydroOverlay, localWaterLakes, isRiverOrLineQuiz, format]);
+    if (!showHydroOverlay || !localWaterLakes || isRiverOrLineQuiz || format !== 'map-polygon') {
+      return baseFc;
+    }
+    if (baseFc.features.length > 1200) return baseFc;
+    const lakesWithIslandHoles = punchIslandHolesInLakes(localWaterLakes, baseFc);
+    return clipSubdivisionsAgainstLakes(baseFc, lakesWithIslandHoles);
+  }, [geoJsonData, showHydroOverlay, localWaterLakes, isRiverOrLineQuiz, format, maxAreaCodeDigits, activeDigitLevel]);
 
-  // Exact sub-quiz outlines derived directly from the quiz's own polygon edges (e.g. States in US Counties, Countries in World Subdivisions, LGAs in Sydney Suburbs, or parent Regions)
+  // Exact sub-quiz outlines (State division lines from backgroundGeoJson when available, or dissolved broader region borders)
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
+    if (backgroundGeoJson && countryOutlineGeoJson && countryOutlineGeoJson.features.length > 1) {
+      return countryOutlineGeoJson;
+    }
     const derived = computeBroaderRegionBordersGeoJson(effectiveGeoJsonData);
     if (derived) return derived;
     return backgroundGeoJson ? countryOutlineGeoJson : null;
@@ -1061,31 +1069,6 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
     return map;
   }, [featuresByName, format, quiz.cityItems]);
-
-  // Detect Natural Partition (e.g., 12 Statistical Regions of Slovenia, States in US Counties, etc.)
-  const naturalPartitionInfo = useMemo(() => {
-    const itemKeys = Object.keys(subdivisionCentroids);
-    if (itemKeys.length < 3) return null;
-    const naturalGroupByItem: Record<string, string> = {};
-    let countWithGroup = 0;
-    for (const name of itemKeys) {
-      const feats = featuresByName[name];
-      const p = feats?.[0]?.properties || {};
-      const regionHint =
-        p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || undefined;
-      if (regionHint && String(regionHint).trim().toLowerCase() !== name.toLowerCase()) {
-        naturalGroupByItem[name] = String(regionHint).trim();
-        countWithGroup++;
-      }
-    }
-    if (countWithGroup < itemKeys.length * 0.5) return null;
-    const clusters = partitionByNaturalGroup(itemKeys, subdivisionCentroids, naturalGroupByItem);
-    if (clusters.length < 2 || clusters.length >= itemKeys.length) return null;
-    return {
-      label: `Natural Regions (${clusters.length})`,
-      clusters,
-    };
-  }, [subdivisionCentroids, featuresByName]);
 
   // Area Code Prefix Partitions (1st digit code1 and 2-digit code2) for Learn Mode
   const code1PartitionInfo = useMemo(() => {
@@ -1129,6 +1112,46 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       clusters,
     };
   }, [maxAreaCodeDigits, activeDigitLevel, subdivisionCentroids, featuresByName]);
+
+  // Detect Natural Partition (e.g., 12 Statistical Regions of Slovenia, States in US Counties/Area Codes, etc.)
+  // Suppresses Natural Partition if its cluster groupings are redundant with code1 or code2.
+  const naturalPartitionInfo = useMemo(() => {
+    const itemKeys = Object.keys(subdivisionCentroids);
+    if (itemKeys.length < 3) return null;
+    const naturalGroupByItem: Record<string, string> = {};
+    let countWithGroup = 0;
+    for (const name of itemKeys) {
+      const feats = featuresByName[name];
+      const p = feats?.[0]?.properties || {};
+      const regionHint =
+        p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || undefined;
+      if (regionHint && String(regionHint).trim().toLowerCase() !== name.toLowerCase()) {
+        naturalGroupByItem[name] = String(regionHint).trim();
+        countWithGroup++;
+      }
+    }
+    if (countWithGroup < itemKeys.length * 0.5) return null;
+    const clusters = partitionByNaturalGroup(itemKeys, subdivisionCentroids, naturalGroupByItem);
+    if (clusters.length < 2 || clusters.length >= itemKeys.length) return null;
+
+    const getPartitionSignature = (cls: typeof clusters) =>
+      cls
+        .map((c) => [...c.itemKeys].sort().join(','))
+        .sort()
+        .join('||');
+    const natSig = getPartitionSignature(clusters);
+    if (code1PartitionInfo && getPartitionSignature(code1PartitionInfo.clusters) === natSig) {
+      return null;
+    }
+    if (code2PartitionInfo && getPartitionSignature(code2PartitionInfo.clusters) === natSig) {
+      return null;
+    }
+
+    return {
+      label: maxAreaCodeDigits ? `States / Regions (${clusters.length})` : `Natural Regions (${clusters.length})`,
+      clusters,
+    };
+  }, [subdivisionCentroids, featuresByName, code1PartitionInfo, code2PartitionInfo, maxAreaCodeDigits]);
 
   // Regional Groups for Learn Mode
   const learnClusterCount = settings.learnClusterCount || 1;
@@ -1183,6 +1206,28 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
     return boxes;
   }, [featuresByName]);
+
+  // Strict graph coloring for Learn Mode partitions so no two adjacent regions share the same or similar colors
+  const learnClusterColors = useMemo(() => {
+    if (settings.mode !== 'learn' || learnClusters.length <= 1) return [];
+    return computeGraphColoringForClusters(
+      learnClusters,
+      featuresByName,
+      featureBBoxesByName,
+      LEARN_CLUSTER_PALETTE
+    );
+  }, [settings.mode, learnClusters, featuresByName, featureBBoxesByName]);
+
+  const itemToLearnClusterIndex = useMemo(() => {
+    const map = new Map<string, number>();
+    if (settings.mode !== 'learn' || learnClusters.length <= 1) return map;
+    for (let idx = 0; idx < learnClusters.length; idx++) {
+      for (const ik of learnClusters[idx].itemKeys) {
+        map.set(ik, idx);
+      }
+    }
+    return map;
+  }, [settings.mode, learnClusters]);
 
   // Spatial Neighbor Map & Feature Span Map for Mega Quizzes
   const megaSpatialNeighbors = useMemo(() => {
@@ -2214,7 +2259,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         settings.mapDisplayStyle !== 'isolated-shape' &&
         settings.mapDisplayStyle !== 'unit-vectors'));
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   return (
     <div className="flex flex-col h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 overflow-hidden font-mono">
@@ -2359,6 +2404,32 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
           {showInteractiveMap && (
             <>
+              {/* Translucent Google Map / Satellite Base Overlay Toggle */}
+              <button
+                onClick={() =>
+                  setQuizBaseTileLayer((prev) =>
+                    prev === 'none' ? 'roadmap' : prev === 'roadmap' ? 'hybrid' : 'none'
+                  )
+                }
+                title="Cycle Map Background: Solid Dark → Translucent Google Map → Translucent Google Satellite"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                  quizBaseTileLayer === 'roadmap'
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold'
+                    : quizBaseTileLayer === 'hybrid'
+                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold'
+                    : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">
+                  {quizBaseTileLayer === 'roadmap'
+                    ? 'Google Map'
+                    : quizBaseTileLayer === 'hybrid'
+                    ? 'Satellite'
+                    : 'Base Map'}
+                </span>
+              </button>
+
               {Boolean(subQuizOutlinesGeoJson) && !isRiverOrLineQuiz && (
                 <button
                   onClick={() =>
@@ -2367,10 +2438,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       showBroaderRegionBorders: !Boolean(s.showBroaderRegionBorders),
                     }))
                   }
-                  title="Toggle Sub-Quiz Outlines (States, Countries, LGAs, Regions)"
+                  title="Toggle State / Broader Region Division Lines"
                   className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
                     Boolean(settings.showBroaderRegionBorders)
-                      ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300'
+                      ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300 font-bold'
                       : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -2482,6 +2553,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       | 'code1'
                       | 'code2';
                     setLearnPartitionMethod(nextMethod);
+                    setLearnClusterSearch('');
                     applyLearnClusterSelection([], learnSubPracticeMode);
                   }}
                   className="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-emerald-300 font-bold focus:outline-none focus:border-emerald-500"
@@ -2539,38 +2611,198 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           </div>
 
           {learnClusters.length > 1 && (
-            <div className="max-w-5xl mx-auto w-full flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              <span className="text-[10px] text-slate-500 shrink-0">
-                Regions ({learnClusters.length}, click to toggle multiple):
-              </span>
-              <button
-                type="button"
-                onClick={() => toggleLearnCluster(null)}
-                className={`px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
-                  activeLearnClusterIndices.length === 0
-                    ? 'bg-indigo-600 border-indigo-400 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                All ({Object.keys(subdivisionCentroids).length || totalCount})
-              </button>
-              {learnClusters.map((c, idx) => {
-                const isSelected = activeLearnClusterIndices.includes(idx);
-                return (
+            <div className="max-w-5xl mx-auto w-full flex flex-wrap items-center gap-1.5 pb-0.5 relative">
+              {learnClusters.length > 6 ? (
+                <>
+                  {/* Searchable Multi-Select Dropdown for Large Partition Sets */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowLearnClusterDropdown((v) => !v)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950 hover:bg-slate-900 border border-indigo-500/50 text-[11px] font-bold text-indigo-200 cursor-pointer"
+                    >
+                      <Search className="w-3 h-3 text-indigo-400" />
+                      <span>
+                        {activeLearnClusterIndices.length === 0
+                          ? `Select Regions (All ${learnClusters.length} Active)`
+                          : `${activeLearnClusterIndices.length} of ${learnClusters.length} Regions Selected`}
+                      </span>
+                      {showLearnClusterDropdown ? (
+                        <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </button>
+
+                    {showLearnClusterDropdown && (
+                      <div className="absolute left-0 top-full mt-1 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-50 space-y-2">
+                        <div className="flex items-center gap-1.5">
+                          <div className="relative flex-1">
+                            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="text"
+                              value={learnClusterSearch}
+                              onChange={(e) => setLearnClusterSearch(e.target.value)}
+                              placeholder="Search region, state, or prefix..."
+                              className="w-full bg-slate-950 border border-slate-800 rounded pl-7 pr-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500"
+                              autoFocus
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toggleLearnCluster(null);
+                            }}
+                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0"
+                            title="Reset to All Regions"
+                          >
+                            All
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowLearnClusterDropdown(false)}
+                            className="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-[10px] font-bold text-white cursor-pointer shrink-0"
+                          >
+                            Done
+                          </button>
+                        </div>
+
+                        <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
+                          {learnClusters
+                            .map((c, idx) => ({ c, idx }))
+                            .filter(({ c, idx }) => {
+                              if (!learnClusterSearch.trim()) return true;
+                              const q = learnClusterSearch.trim().toLowerCase();
+                              return (
+                                c.label.toLowerCase().includes(q) ||
+                                `#${idx + 1}`.includes(q) ||
+                                c.itemKeys.some((ik) => ik.toLowerCase().includes(q))
+                              );
+                            })
+                            .map(({ c, idx }) => {
+                              const isSelected = activeLearnClusterIndices.includes(idx);
+                              const swatchColor =
+                                learnClusterColors[idx] ||
+                                LEARN_CLUSTER_PALETTE[idx % LEARN_CLUSTER_PALETTE.length];
+                              return (
+                                <button
+                                  key={c.clusterIndex}
+                                  type="button"
+                                  onClick={() => toggleLearnCluster(idx)}
+                                  className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded text-left text-[11px] font-bold border transition cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                                      : 'bg-slate-950/90 border-slate-800 text-slate-300 hover:bg-slate-800'
+                                  }`}
+                                >
+                                  <span className="flex items-center gap-2 truncate">
+                                    <span
+                                      className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/40"
+                                      style={{ backgroundColor: swatchColor }}
+                                    />
+                                    <span className="truncate">
+                                      #{idx + 1}: {c.label}
+                                    </span>
+                                  </span>
+                                  <span
+                                    className={`px-1.5 py-0.2 rounded text-[10px] shrink-0 ${
+                                      isSelected
+                                        ? 'bg-amber-400 text-slate-950 font-extrabold'
+                                        : 'bg-slate-800 text-slate-400'
+                                    }`}
+                                  >
+                                    {isSelected ? 'SELECTED' : 'Select'}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <button
-                    key={c.clusterIndex}
                     type="button"
-                    onClick={() => toggleLearnCluster(idx)}
-                    className={`px-2.5 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                    onClick={() => toggleLearnCluster(null)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
+                      activeLearnClusterIndices.length === 0
+                        ? 'bg-indigo-600 border-indigo-400 text-white'
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                     }`}
                   >
-                    #{idx + 1}: {c.label}
+                    All ({Object.keys(subdivisionCentroids).length || totalCount})
                   </button>
-                );
-              })}
+
+                  {/* Show active selected region chips for quick 1-click removal */}
+                  {activeLearnClusterIndices.map((idx) => {
+                    const c = learnClusters[idx];
+                    if (!c) return null;
+                    const swatchColor =
+                      learnClusterColors[idx] ||
+                      LEARN_CLUSTER_PALETTE[idx % LEARN_CLUSTER_PALETTE.length];
+                    return (
+                      <button
+                        key={c.clusterIndex}
+                        type="button"
+                        onClick={() => toggleLearnCluster(idx)}
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/25 border border-amber-400 text-amber-200 cursor-pointer"
+                        title="Click to remove from selection"
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: swatchColor }}
+                        />
+                        <span>
+                          #{idx + 1}: {c.label} ×
+                        </span>
+                      </button>
+                    );
+                  })}
+                </>
+              ) : (
+                <>
+                  <span className="text-[10px] text-slate-500 shrink-0">
+                    Regions ({learnClusters.length}, click to toggle):
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleLearnCluster(null)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
+                      activeLearnClusterIndices.length === 0
+                        ? 'bg-indigo-600 border-indigo-400 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    All ({Object.keys(subdivisionCentroids).length || totalCount})
+                  </button>
+                  {learnClusters.map((c, idx) => {
+                    const isSelected = activeLearnClusterIndices.includes(idx);
+                    const swatchColor =
+                      learnClusterColors[idx] ||
+                      LEARN_CLUSTER_PALETTE[idx % LEARN_CLUSTER_PALETTE.length];
+                    return (
+                      <button
+                        key={c.clusterIndex}
+                        type="button"
+                        onClick={() => toggleLearnCluster(idx)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
+                          isSelected
+                            ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: swatchColor }}
+                        />
+                        <span>
+                          #{idx + 1}: {c.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -4530,16 +4762,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         {/* 4. INTERACTIVE MAP VIEW */}
         {showInteractiveMap && (
           <MapContainer
+            key={`map-container-${quiz.id}-${isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120}`}
             center={quiz.defaultCenter || [20, 0]}
             zoom={quiz.defaultZoom || 4}
             minZoom={1}
-            zoomSnap={0}
-            zoomDelta={0.25}
-            wheelPxPerZoomLevel={120}
+            zoomSnap={0.25}
+            zoomDelta={0.5}
+            wheelPxPerZoomLevel={85}
+            wheelDebounceTime={35}
             className="w-full h-full z-0"
             zoomControl={true}
             attributionControl={false}
-            preferCanvas={isMegaQuiz}
+            preferCanvas={isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120}
           >
             <MapBoundsController
               geoJsonData={effectiveGeoJsonData}
@@ -4550,6 +4784,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               fitTrigger={fitTrigger}
               onZoomChange={setMapZoom}
             />
+
+            {/* Optional Translucent Google Map / Satellite Base Tile Layer */}
+            {quizBaseTileLayer !== 'none' && (
+              <TileLayer
+                key={`quiz-base-tiles-${quizBaseTileLayer}`}
+                url={
+                  quizBaseTileLayer === 'roadmap'
+                    ? 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
+                    : 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
+                }
+                maxZoom={20}
+              />
+            )}
 
             {/* Background Country/Continent Border for River Quizzes, Centroid-Dot, Single-Outline-In-Country, Minefield Click Mode, and Borderless Reveal List Mode */}
             {(isRiverOrLineQuiz ||
@@ -4567,8 +4814,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   interactive={false}
                   style={() => ({
                     fillColor: '#1e293b',
-                    fillOpacity: 0.55,
-                    color: '#475569',
+                    fillOpacity: quizBaseTileLayer !== 'none' ? 0.18 : 0.55,
+                    color: quizBaseTileLayer !== 'none' ? '#94a3b8' : '#475569',
                     weight: isRiverOrLineQuiz ? 1.2 : 2,
                   })}
                 />
@@ -4582,7 +4829,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 interactive={false}
                 style={() => ({
                   fillColor: '#071426',
-                  fillOpacity: 0.96,
+                  fillOpacity: quizBaseTileLayer !== 'none' ? 0.65 : 0.96,
                   color: '#0ea5e9',
                   weight: 1.4,
                   fillRule: 'evenodd',
@@ -4595,6 +4842,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 key={`subdivisions-${mapLayerSyncKey}`}
                 data={effectiveGeoJsonData}
                 style={(feature) => {
+                  const hasBaseTiles = quizBaseTileLayer !== 'none';
                   if (format === 'map-point') {
                     if (
                       (effectivePlayMode === 'click-named' &&
@@ -4608,15 +4856,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                           : true;
                       return {
                         fillColor: '#1e293b',
-                        fillOpacity: countryOutlineGeoJson || !showOuter ? 0 : 0.45,
-                        color: '#334155',
+                        fillOpacity:
+                          countryOutlineGeoJson || !showOuter ? 0 : hasBaseTiles ? 0.16 : 0.45,
+                        color: hasBaseTiles ? '#64748b' : '#334155',
                         weight: countryOutlineGeoJson || !showOuter ? 0 : 1,
                       };
                     }
                     return {
                       fillColor: '#1e293b',
-                      fillOpacity: 0.45,
-                      color: '#334155',
+                      fillOpacity: hasBaseTiles ? 0.16 : 0.45,
+                      color: hasBaseTiles ? '#64748b' : '#334155',
                       weight: 1,
                     };
                   }
@@ -4652,7 +4901,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   if (isFlashed) {
                     return {
                       fillColor: '#f59e0b',
-                      fillOpacity: 0.85,
+                      fillOpacity: hasBaseTiles ? 0.62 : 0.85,
                       color: '#fde68a',
                       weight: 2.2,
                     };
@@ -4759,7 +5008,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     if (status === 'correct') {
                       return {
                         fillColor: '#10b981',
-                        fillOpacity: 0.6,
+                        fillOpacity: hasBaseTiles ? 0.45 : 0.6,
                         color: '#059669',
                         weight: 1.2,
                         opacity: 1,
@@ -4768,7 +5017,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     if (status === 'missed') {
                       return {
                         fillColor: '#f43f5e',
-                        fillOpacity: 0.6,
+                        fillOpacity: hasBaseTiles ? 0.48 : 0.6,
                         color: '#fda4af',
                         weight: 1.4,
                         opacity: 1,
@@ -4791,7 +5040,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     if (status === 'correct') {
                       return {
                         fillColor: '#10b981',
-                        fillOpacity: 0.55,
+                        fillOpacity: hasBaseTiles ? 0.42 : 0.55,
                         color: '#059669',
                         weight: 1.1,
                       };
@@ -4799,14 +5048,14 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     if (status === 'missed') {
                       return {
                         fillColor: '#f43f5e',
-                        fillOpacity: 0.6,
+                        fillOpacity: hasBaseTiles ? 0.48 : 0.6,
                         color: '#fda4af',
                         weight: 1.4,
                       };
                     }
                     return {
                       fillColor: '#1e293b',
-                      fillOpacity: countryOutlineGeoJson ? 0.01 : 0.55,
+                      fillOpacity: countryOutlineGeoJson ? 0.01 : hasBaseTiles ? 0.18 : 0.55,
                       color: '#1e293b',
                       weight: countryOutlineGeoJson ? 0 : 0.8,
                       opacity: countryOutlineGeoJson ? 0 : 1,
@@ -4819,7 +5068,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   ) {
                     return {
                       fillColor: '#1e293b',
-                      fillOpacity: countryOutlineGeoJson ? 0 : 0.55,
+                      fillOpacity: countryOutlineGeoJson ? 0 : hasBaseTiles ? 0.18 : 0.55,
                       color: '#1e293b',
                       weight: countryOutlineGeoJson ? 0 : 1,
                       opacity: countryOutlineGeoJson ? 0 : 1,
@@ -4830,14 +5079,14 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     if (isTarget) {
                       return {
                         fillColor: '#facc15',
-                        fillOpacity: 0.88,
+                        fillOpacity: hasBaseTiles ? 0.55 : 0.88,
                         color: '#ffffff',
                         weight: 2.2,
                       };
                     }
                     return {
                       fillColor: '#1e293b',
-                      fillOpacity: countryOutlineGeoJson ? 0 : 0.45,
+                      fillOpacity: countryOutlineGeoJson ? 0 : hasBaseTiles ? 0.16 : 0.45,
                       color: '#1e293b',
                       weight: 0,
                       opacity: 0,
@@ -4847,7 +5096,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   if (isTarget) {
                     return {
                       fillColor: '#facc15',
-                      fillOpacity: 0.88,
+                      fillOpacity: hasBaseTiles ? 0.58 : 0.88,
                       color: '#ffffff',
                       weight: 2.2,
                     };
@@ -4856,7 +5105,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   if (status === 'correct') {
                     return {
                       fillColor: '#10b981',
-                      fillOpacity: 0.55,
+                      fillOpacity: hasBaseTiles ? 0.44 : 0.55,
                       color: '#059669',
                       weight: 1.1,
                     };
@@ -4865,7 +5114,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   if (status === 'missed') {
                     return {
                       fillColor: '#f43f5e',
-                      fillOpacity: 0.6,
+                      fillOpacity: hasBaseTiles ? 0.48 : 0.6,
                       color: '#fda4af',
                       weight: 1.4,
                     };
@@ -4875,38 +5124,34 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   if (isExcludedFromSession || (settings.mode === 'learn' && !inSelectedBunch)) {
                     return {
                       fillColor: '#070b14',
-                      fillOpacity: 0.35,
+                      fillOpacity: hasBaseTiles ? 0.2 : 0.35,
                       color: '#1e293b',
                       weight: 0.5,
                       opacity: 0.65,
                     };
                   }
 
-                  // Color-code Regional Partitions in Learn Mode when viewing ALL or multiple selected regions
+                  // Color-code Regional Partitions in Learn Mode using strict graph coloring (no adjacent same or similar colors)
                   if (
                     settings.mode === 'learn' &&
                     learnClusters.length > 1
                   ) {
-                    const bIdx = learnClusters.findIndex((c) =>
-                      c.itemKeys.includes(regionName)
-                    );
-                    const palette = [
-                      '#3b82f6',
-                      '#10b981',
-                      '#f59e0b',
-                      '#ec4899',
-                      '#8b5cf6',
-                      '#06b6d4',
-                      '#84cc16',
-                      '#f97316',
-                      '#6366f1',
-                      '#14b8a6',
-                    ];
-                    const bColor = bIdx >= 0 ? palette[bIdx % palette.length] : '#1e293b';
+                    const bIdx = itemToLearnClusterIndex.get(regionName) ?? -1;
+                    const bColor =
+                      bIdx >= 0
+                        ? learnClusterColors[bIdx] ||
+                          LEARN_CLUSTER_PALETTE[bIdx % LEARN_CLUSTER_PALETTE.length]
+                        : '#1e293b';
                     return {
                       fillColor: bColor,
-                      fillOpacity: activeLearnClusterIndices.length > 0 ? 0.55 : 0.38,
-                      color: '#64748b',
+                      fillOpacity: hasBaseTiles
+                        ? activeLearnClusterIndices.length > 0
+                          ? 0.44
+                          : 0.34
+                        : activeLearnClusterIndices.length > 0
+                        ? 0.55
+                        : 0.42,
+                      color: hasBaseTiles ? '#e2e8f0' : '#64748b',
                       weight: 1,
                     };
                   }
@@ -4914,17 +5159,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   if (inActiveMegaSlot) {
                     return {
                       fillColor: '#312e81',
-                      fillOpacity: 0.85,
+                      fillOpacity: hasBaseTiles ? 0.45 : 0.85,
                       color: '#818cf8',
                       weight: 1.3,
                     };
                   }
 
                   return {
-                    fillColor: '#1e293b',
-                    fillOpacity: 0.86,
-                    color: '#475569',
-                    weight: isMegaQuiz ? 0.6 : 1,
+                    fillColor: hasBaseTiles ? '#0f172a' : '#1e293b',
+                    fillOpacity: hasBaseTiles ? 0.22 : 0.86,
+                    color: hasBaseTiles ? '#38bdf8' : '#475569',
+                    weight: isMegaQuiz ? 0.6 : hasBaseTiles ? 1.35 : 1,
                   };
                 }}
                 onEachFeature={(feature, layer) => {
@@ -4953,7 +5198,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               />
             )}
 
-            {/* Exact Sub-Quiz Outlines (States in US Counties, Countries in World Subdivisions, LGAs in Sydney Suburbs, Regions — Off by default) */}
+            {/* Exact Sub-Quiz Outlines (States in US Counties / Area Codes, Countries in World Subdivisions, LGAs in Sydney Suburbs, Regions) */}
             {Boolean(settings.showBroaderRegionBorders) &&
               !isRiverOrLineQuiz &&
               subQuizOutlinesGeoJson &&
@@ -4968,9 +5213,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   style={() => ({
                     fillColor: 'transparent',
                     fillOpacity: 0,
-                    color: '#cbd5e1',
-                    weight: 1.85,
-                    opacity: 0.85,
+                    color: quizBaseTileLayer !== 'none' ? '#fde047' : '#cbd5e1',
+                    weight: 1.9,
+                    opacity: 0.9,
                   })}
                 />
               )}

@@ -2081,7 +2081,8 @@
       "TUR",
       "2nd-level-divisions",
       "tur-districts"
-    ]
+    ],
+    "backgroundGeoJsonUrl": "/data/adm1/tur.geojson"
   },
   {
     "id": "idn-kabupaten",
@@ -5592,7 +5593,8 @@
       "IDN",
       "2nd-level-divisions",
       "idn-kabupaten"
-    ]
+    ],
+    "backgroundGeoJsonUrl": "/data/adm1/idn.geojson"
   },
   {
     "id": "deu-landkreise",
@@ -8448,7 +8450,8 @@
       "DEU",
       "2nd-level-divisions",
       "deu-landkreise"
-    ]
+    ],
+    "backgroundGeoJsonUrl": "/data/adm1/deu.geojson"
   },
   {
     "id": "usa-area-codes",
@@ -8457,6 +8460,7 @@
     "format": "map-polygon",
     "countryOrRegion": "United States",
     "geoJsonUrl": "/data/area-codes/usa-area-codes.geojson",
+    "backgroundGeoJsonUrl": "/data/us-states.geojson",
     "nameProperty": "name",
     "aliases": {
       "207": [
@@ -9872,6 +9876,7 @@
     "format": "map-polygon",
     "countryOrRegion": "Brazil",
     "geoJsonUrl": "/data/area-codes/bra-area-codes.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/bra.geojson",
     "nameProperty": "name",
     "aliases": {
       "11": [
@@ -10163,6 +10168,7 @@
     "format": "map-polygon",
     "countryOrRegion": "Mexico",
     "geoJsonUrl": "/data/area-codes/mex-area-codes.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/mex.geojson",
     "nameProperty": "name",
     "aliases": {
       "33": [

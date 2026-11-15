@@ -1013,11 +1013,43 @@ export function computeSpatialNeighborsMap(
   return result;
 }
 
+function ringSignedAbsArea(ring: number[][]): number {
+  if (!ring || ring.length < 4) return 0;
+  let sum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    sum += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  }
+  return Math.abs(sum) * 0.5;
+}
+
+function unionMultiPolygonsChunked(multiPolyList: polygonClipping.MultiPolygon[]): polygonClipping.MultiPolygon {
+  if (multiPolyList.length === 0) return [];
+  if (multiPolyList.length === 1) return multiPolyList[0];
+  let current = multiPolyList;
+  while (current.length > 1) {
+    const next: polygonClipping.MultiPolygon[] = [];
+    for (let i = 0; i < current.length; i += 25) {
+      const chunk = current.slice(i, i + 25);
+      if (chunk.length === 1) {
+        next.push(chunk[0]);
+      } else {
+        try {
+          next.push(polygonClipping.union(chunk[0], ...chunk.slice(1)));
+        } catch {
+          next.push(chunk.flat(1));
+        }
+      }
+    }
+    current = next;
+  }
+  return current[0] || [];
+}
+
 /**
  * Computes exact exterior sub-quiz outlines (e.g. State outlines in US Counties,
  * Country outlines in World Subdivisions, LGA outlines in Sydney Suburbs, or Region outlines)
- * directly from the quiz's own polygon vertices by cancelling interior edges shared within
- * the same sub-quiz group. Avoids superimposing a mismatched external dataset.
+ * by dissolving each group's polygons with polygonClipping.union and removing any internal
+ * boundary sliver holes so internal subdivision borders never produce white dots.
  */
 export function computeBroaderRegionBordersGeoJson(
   fc: GeoJSON.FeatureCollection | null
@@ -1039,57 +1071,56 @@ export function computeBroaderRegionBordersGeoJson(
 
   if (byGroup.size < 2) return null;
 
-  const fmtPt = (pt: number[]) => `${pt[0].toFixed(4)},${pt[1].toFixed(4)}`;
   const outlineFeatures: GeoJSON.Feature[] = [];
 
   for (const [group, feats] of byGroup.entries()) {
-    const edgeCounts = new Map<string, { count: number; seg: [number[], number[]] }>();
-
-    const processRing = (ring: number[][]) => {
-      if (!ring || ring.length < 3) return;
-      for (let i = 0; i < ring.length - 1; i++) {
-        const a = ring[i];
-        const b = ring[i + 1];
-        if (!a || !b) continue;
-        const ka = fmtPt(a);
-        const kb = fmtPt(b);
-        if (ka === kb) continue;
-        const edgeKey = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
-        const existing = edgeCounts.get(edgeKey);
-        if (existing) {
-          existing.count++;
-        } else {
-          edgeCounts.set(edgeKey, { count: 1, seg: [a, b] });
-        }
-      }
-    };
-
+    const mps: polygonClipping.MultiPolygon[] = [];
     for (const f of feats) {
       const g = f.geometry;
       if (!g) continue;
       if (g.type === 'Polygon') {
-        for (const ring of g.coordinates) processRing(ring);
+        mps.push([g.coordinates as unknown as polygonClipping.Polygon]);
       } else if (g.type === 'MultiPolygon') {
-        for (const poly of g.coordinates) {
-          for (const ring of poly) processRing(ring);
+        mps.push(g.coordinates as unknown as polygonClipping.MultiPolygon);
+      }
+    }
+    if (mps.length === 0) continue;
+
+    const unioned = unionMultiPolygonsChunked(mps);
+    if (unioned.length === 0) continue;
+
+    // Sort outer rings by area descending so the primary polygon is always retained
+    const sortedPolys = [...unioned].sort(
+      (a, b) => ringSignedAbsArea(b[0] as unknown as number[][]) - ringSignedAbsArea(a[0] as unknown as number[][])
+    );
+
+    const exteriorRings: number[][][] = [];
+    for (let i = 0; i < sortedPolys.length; i++) {
+      const poly = sortedPolys[i];
+      const outer = poly[0] as unknown as number[][];
+      if (!outer || outer.length < 4) continue;
+      const outerArea = ringSignedAbsArea(outer);
+      // Drop microscopic self-intersection pinch slivers (< 0.0004 sq deg) while keeping real islands
+      if (i > 0 && outerArea < 0.0004) continue;
+      exteriorRings.push(outer);
+
+      // Keep only genuine large interior enclave holes (area >= 0.05 sq deg, e.g. Lesotho inside South Africa);
+      // drop all internal subdivision sliver gaps (< 0.05 sq deg) that previously caused white border dots.
+      for (let k = 1; k < poly.length; k++) {
+        const hole = poly[k] as unknown as number[][];
+        if (hole && hole.length >= 4 && ringSignedAbsArea(hole) >= 0.05) {
+          exteriorRings.push(hole);
         }
       }
     }
 
-    const exteriorSegments: number[][][] = [];
-    for (const { count, seg } of edgeCounts.values()) {
-      if (count === 1) {
-        exteriorSegments.push(seg);
-      }
-    }
-
-    if (exteriorSegments.length > 0) {
+    if (exteriorRings.length > 0) {
       outlineFeatures.push({
         type: 'Feature',
         properties: { name: group },
         geometry: {
           type: 'MultiLineString',
-          coordinates: exteriorSegments,
+          coordinates: exteriorRings,
         },
       });
     }
@@ -1100,4 +1131,389 @@ export function computeBroaderRegionBordersGeoJson(
     type: 'FeatureCollection',
     features: outlineFeatures,
   };
+}
+
+/**
+ * Dissolves features that share the same resolved item name (e.g. when practicing 1-digit or 2-digit
+ * Area Codes or Postal Codes) into unified borderless polygons so internal boundaries and overlapping
+ * tint borders within the same prefix group disappear cleanly.
+ */
+export function dissolveFeaturesByItemName(
+  fc: GeoJSON.FeatureCollection,
+  getItemName: (f: GeoJSON.Feature) => string
+): GeoJSON.FeatureCollection {
+  const byName = new Map<string, GeoJSON.Feature[]>();
+  const ungrouped: GeoJSON.Feature[] = [];
+
+  for (const f of fc.features) {
+    const name = getItemName(f);
+    if (!name) {
+      ungrouped.push(f);
+      continue;
+    }
+    let list = byName.get(name);
+    if (!list) {
+      list = [];
+      byName.set(name, list);
+    }
+    list.push(f);
+  }
+
+  // If every item already has a single feature, return as-is
+  let needsDissolve = false;
+  for (const list of byName.values()) {
+    if (list.length > 1) {
+      needsDissolve = true;
+      break;
+    }
+  }
+  if (!needsDissolve) return fc;
+
+  const dissolvedFeatures: GeoJSON.Feature[] = [...ungrouped];
+
+  for (const [name, list] of byName.entries()) {
+    if (list.length === 1) {
+      dissolvedFeatures.push(list[0]);
+      continue;
+    }
+    const mps: polygonClipping.MultiPolygon[] = [];
+    for (const f of list) {
+      const g = f.geometry;
+      if (!g) continue;
+      if (g.type === 'Polygon') {
+        mps.push([g.coordinates as unknown as polygonClipping.Polygon]);
+      } else if (g.type === 'MultiPolygon') {
+        mps.push(g.coordinates as unknown as polygonClipping.MultiPolygon);
+      }
+    }
+    if (mps.length === 0) continue;
+
+    const unioned = unionMultiPolygonsChunked(mps);
+    const cleanedPolys: number[][][][] = [];
+    const sorted = [...unioned].sort(
+      (a, b) => ringSignedAbsArea(b[0] as unknown as number[][]) - ringSignedAbsArea(a[0] as unknown as number[][])
+    );
+
+    for (let i = 0; i < sorted.length; i++) {
+      const poly = sorted[i];
+      const outer = poly[0] as unknown as number[][];
+      if (!outer || outer.length < 4) continue;
+      if (i > 0 && ringSignedAbsArea(outer) < 0.0001) continue;
+      const holes: number[][][] = [];
+      for (let k = 1; k < poly.length; k++) {
+        const hole = poly[k] as unknown as number[][];
+        if (hole && hole.length >= 4 && ringSignedAbsArea(hole) >= 0.005) {
+          holes.push(hole);
+        }
+      }
+      cleanedPolys.push([outer, ...holes]);
+    }
+
+    if (cleanedPolys.length === 0) {
+      dissolvedFeatures.push(list[0]);
+      continue;
+    }
+
+    const baseProps = { ...(list[0].properties || {}), name };
+    dissolvedFeatures.push({
+      type: 'Feature',
+      properties: baseProps,
+      geometry:
+        cleanedPolys.length === 1
+          ? { type: 'Polygon', coordinates: cleanedPolys[0] }
+          : { type: 'MultiPolygon', coordinates: cleanedPolys },
+    });
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features: dissolvedFeatures,
+  };
+}
+
+function hexToPerceptualLab(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const rl = toLinear(r);
+  const gl = toLinear(g);
+  const bl = toLinear(b);
+  const x = (rl * 0.4124 + gl * 0.3576 + bl * 0.1805) / 0.95047;
+  const y = (rl * 0.2126 + gl * 0.7152 + bl * 0.0722) / 1.0;
+  const z = (rl * 0.0193 + gl * 0.1192 + bl * 0.9505) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx = f(x);
+  const fy = f(y);
+  const fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+function perceptualColorDist(hexA: string, hexB: string): number {
+  if (hexA.toLowerCase() === hexB.toLowerCase()) return 0;
+  const [l1, a1, b1] = hexToPerceptualLab(hexA);
+  const [l2, a2, b2] = hexToPerceptualLab(hexB);
+  // Weight chroma differences strongly so hues on dark maps look maximally distinct
+  return Math.sqrt((l1 - l2) ** 2 + 1.35 * (a1 - a2) ** 2 + 1.35 * (b1 - b2) ** 2);
+}
+
+/**
+ * Computes a strict graph coloring for Learn Mode regional clusters so that:
+ * 1. No two spatially adjacent partitions EVER share the same color.
+ * 2. Adjacent partitions are assigned colors with maximum perceptual CIE-LAB color distance
+ *    (so adjacent regions never have similar colors either).
+ */
+export function computeGraphColoringForClusters(
+  clusters: RegionalCluster[],
+  featuresByKey: Record<string, GeoJSON.Feature[]>,
+  bboxesByKey: Record<string, BBox>,
+  palette: string[]
+): string[] {
+  const k = clusters.length;
+  if (k === 0) return [];
+  if (k === 1) return [palette[0]];
+
+  const itemToCluster = new Map<string, number>();
+  for (let cIdx = 0; cIdx < k; cIdx++) {
+    for (const itemKey of clusters[cIdx].itemKeys) {
+      itemToCluster.set(itemKey, cIdx);
+    }
+  }
+
+  const adj: Array<Set<number>> = Array.from({ length: k }, () => new Set<number>());
+
+  // 1. Detect topological boundary sharing between clusters via quantized vertex grids (fine + medium)
+  const gridFine = new Map<string, Set<number>>();
+  const gridMed = new Map<string, Set<number>>();
+
+  for (let cIdx = 0; cIdx < k; cIdx++) {
+    for (const itemKey of clusters[cIdx].itemKeys) {
+      const feats = featuresByKey[itemKey];
+      if (!feats) continue;
+      for (const f of feats) {
+        const g = f?.geometry;
+        if (!g) continue;
+        const rings: number[][][] =
+          g.type === 'Polygon'
+            ? g.coordinates
+            : g.type === 'MultiPolygon'
+            ? g.coordinates.flat()
+            : [];
+        for (const ring of rings) {
+          const step = ring.length > 250 ? Math.ceil(ring.length / 250) : 1;
+          for (let i = 0; i < ring.length; i += step) {
+            const pt = ring[i];
+            if (!pt || pt.length < 2) continue;
+            const qf = `${Math.round(pt[0] * 150)},${Math.round(pt[1] * 150)}`;
+            let sf = gridFine.get(qf);
+            if (!sf) {
+              sf = new Set();
+              gridFine.set(qf, sf);
+            }
+            sf.add(cIdx);
+
+            const qm = `${Math.round(pt[0] * 35)},${Math.round(pt[1] * 35)}`;
+            let sm = gridMed.get(qm);
+            if (!sm) {
+              sm = new Set();
+              gridMed.set(qm, sm);
+            }
+            sm.add(cIdx);
+          }
+        }
+      }
+    }
+  }
+
+  for (const owners of gridFine.values()) {
+    if (owners.size < 2) continue;
+    const arr = Array.from(owners);
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        adj[arr[i]].add(arr[j]);
+        adj[arr[j]].add(arr[i]);
+      }
+    }
+  }
+  for (const owners of gridMed.values()) {
+    if (owners.size < 2) continue;
+    const arr = Array.from(owners);
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        adj[arr[i]].add(arr[j]);
+        adj[arr[j]].add(arr[i]);
+      }
+    }
+  }
+
+  // 2. Also check item bounding box proximity between clusters
+  const clusterBboxes: BBox[] = clusters.map((c) => {
+    let minLon = 180, maxLon = -180, minLat = 90, maxLat = -90;
+    for (const ik of c.itemKeys) {
+      const b = bboxesByKey[ik];
+      if (!b) continue;
+      if (b.minLon < minLon) minLon = b.minLon;
+      if (b.maxLon > maxLon) maxLon = b.maxLon;
+      if (b.minLat < minLat) minLat = b.minLat;
+      if (b.maxLat > maxLat) maxLat = b.maxLat;
+    }
+    return { minLon, maxLon, minLat, maxLat };
+  });
+
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      if (adj[i].has(j)) continue;
+      if (!bboxesIntersect(clusterBboxes[i], clusterBboxes[j], 0.08)) continue;
+      // Check if any item bbox in cluster i touches/overlaps any item bbox in cluster j
+      let touches = false;
+      for (const ikA of clusters[i].itemKeys) {
+        const bA = bboxesByKey[ikA];
+        if (!bA) continue;
+        for (const ikB of clusters[j].itemKeys) {
+          const bB = bboxesByKey[ikB];
+          if (bB && bboxesIntersect(bA, bB, 0.04)) {
+            touches = true;
+            break;
+          }
+        }
+        if (touches) break;
+      }
+      if (touches) {
+        adj[i].add(j);
+        adj[j].add(i);
+      }
+    }
+  }
+
+  // Ensure every cluster has at least its 2 nearest centroid neighbors in a secondary proximity set
+  const nearAdj: Array<Set<number>> = Array.from({ length: k }, () => new Set<number>());
+  for (let i = 0; i < k; i++) {
+    const [lat0, lon0] = clusters[i].center;
+    const cosLat = Math.max(0.2, Math.cos((lat0 * Math.PI) / 180));
+    const dists: Array<{ j: number; d: number }> = [];
+    for (let j = 0; j < k; j++) {
+      if (i === j) continue;
+      const [lat1, lon1] = clusters[j].center;
+      const d = ((lon1 - lon0) * cosLat) ** 2 + (lat1 - lat0) ** 2;
+      dists.push({ j, d });
+    }
+    dists.sort((a, b) => a.d - b.d);
+    for (const { j } of dists.slice(0, 3)) {
+      if (adj[i].size === 0) {
+        adj[i].add(j);
+        adj[j].add(i);
+      } else {
+        nearAdj[i].add(j);
+        nearAdj[j].add(i);
+      }
+    }
+  }
+
+  // Precompute pairwise perceptual color distances for the palette
+  const m = palette.length;
+  const distMatrix: number[][] = Array.from({ length: m }, (_, a) =>
+    Array.from({ length: m }, (__, b) => perceptualColorDist(palette[a], palette[b]))
+  );
+
+  // DSATUR coloring with perceptual color distance maximization
+  const assignedColorIdx = new Array<number>(k).fill(-1);
+  const colorUsageCount = new Array<number>(m).fill(0);
+
+  for (let step = 0; step < k; step++) {
+    // Pick uncolored vertex with highest saturation degree (number of distinct neighbor colors), tie-break by adj degree
+    let bestNode = -1;
+    let bestSat = -1;
+    let bestDeg = -1;
+    for (let u = 0; u < k; u++) {
+      if (assignedColorIdx[u] !== -1) continue;
+      const usedNeighborColors = new Set<number>();
+      for (const v of adj[u]) {
+        if (assignedColorIdx[v] !== -1) usedNeighborColors.add(assignedColorIdx[v]);
+      }
+      const sat = usedNeighborColors.size;
+      const deg = adj[u].size;
+      if (sat > bestSat || (sat === bestSat && deg > bestDeg)) {
+        bestSat = sat;
+        bestDeg = deg;
+        bestNode = u;
+      }
+    }
+    if (bestNode === -1) break;
+
+    const coloredAdj: number[] = [];
+    for (const v of adj[bestNode]) {
+      if (assignedColorIdx[v] !== -1) coloredAdj.push(assignedColorIdx[v]);
+    }
+    const coloredNear: number[] = [];
+    for (const v of nearAdj[bestNode]) {
+      if (assignedColorIdx[v] !== -1) coloredNear.push(assignedColorIdx[v]);
+    }
+
+    let bestCol = 0;
+    let bestScore = -Infinity;
+
+    for (let c = 0; c < m; c++) {
+      let minAdjDist = 200;
+      let sumAdjDist = 0;
+      for (const nc of coloredAdj) {
+        const d = distMatrix[c][nc];
+        if (d < minAdjDist) minAdjDist = d;
+        sumAdjDist += d;
+      }
+      let minNearDist = 150;
+      for (const nc of coloredNear) {
+        const d = distMatrix[c][nc];
+        if (d < minNearDist) minNearDist = d;
+      }
+
+      // Strongly penalize any color collision (d === 0) and maximize minimum perceptual distance to adjacent clusters
+      const avgAdjDist = coloredAdj.length > 0 ? sumAdjDist / coloredAdj.length : 100;
+      const score =
+        minAdjDist * 1000 +
+        avgAdjDist * 25 +
+        minNearDist * 15 -
+        colorUsageCount[c] * 18;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestCol = c;
+      }
+    }
+
+    assignedColorIdx[bestNode] = bestCol;
+    colorUsageCount[bestCol]++;
+  }
+
+  // Local 2-opt refinement: if swapping colors or reassigning a single node's color increases its min adjacent color distance, apply it
+  for (let pass = 0; pass < 3; pass++) {
+    let improved = false;
+    for (let u = 0; u < k; u++) {
+      if (adj[u].size === 0) continue;
+      const curCol = assignedColorIdx[u];
+      let curMinDist = Infinity;
+      for (const v of adj[u]) {
+        const d = distMatrix[curCol][assignedColorIdx[v]];
+        if (d < curMinDist) curMinDist = d;
+      }
+      for (let c = 0; c < m; c++) {
+        if (c === curCol) continue;
+        let candMinDist = Infinity;
+        for (const v of adj[u]) {
+          const d = distMatrix[c][assignedColorIdx[v]];
+          if (d < candMinDist) candMinDist = d;
+        }
+        if (candMinDist > curMinDist + 4) {
+          colorUsageCount[curCol]--;
+          colorUsageCount[c]++;
+          assignedColorIdx[u] = c;
+          curMinDist = candMinDist;
+          improved = true;
+        }
+      }
+    }
+    if (!improved) break;
+  }
+
+  return assignedColorIdx.map((cIdx) => palette[cIdx % m]);
 }

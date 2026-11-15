@@ -12,6 +12,7 @@ import L from 'leaflet';
 import {
   ArrowUpRight,
   Bookmark,
+  Check,
   ChevronDown,
   ChevronUp,
   Compass,
@@ -148,25 +149,39 @@ const MONTH_LABELS = [
 const MapInteractionController: React.FC<{
   activeTool: CoverageToolId;
   roadSnapSubMode: RoadSnapSubMode;
+  boxSelectMode: boolean;
   onZoomChange: (zoom: number) => void;
   onBoundsChange: (bounds: MapViewportBounds) => void;
-  onMapSingleClick: (lat: number, lng: number, altOrRight: boolean) => void;
+  onMapSingleClick: (lat: number, lng: number, altOrRight: boolean, shiftKey?: boolean) => void;
   onMapDoubleClick: () => void;
   onFinishDragStroke: (pts: Array<[number, number]>) => void;
   onUpdateLiveDrag: (pts: Array<[number, number]>) => void;
+  onUpdateBoxSelectRect: (rect: [[number, number], [number, number]] | null) => void;
+  onFinishBoxSelectRect: (
+    rect: [[number, number], [number, number]],
+    additive: boolean
+  ) => void;
 }> = ({
   activeTool,
   roadSnapSubMode,
+  boxSelectMode,
   onZoomChange,
   onBoundsChange,
   onMapSingleClick,
   onMapDoubleClick,
   onFinishDragStroke,
   onUpdateLiveDrag,
+  onUpdateBoxSelectRect,
+  onFinishBoxSelectRect,
 }) => {
   const map = useMap();
   const isDraggingStrokeRef = useRef(false);
   const strokePtsRef = useRef<Array<[number, number]>>([]);
+  const isDraggingBoxRef = useRef(false);
+  const boxStartPtRef = useRef<[number, number] | null>(null);
+  const boxCurrPtRef = useRef<[number, number] | null>(null);
+  const boxAdditiveRef = useRef(false);
+  const suppressNextClickRef = useRef(false);
 
   // Automatically invalidate Leaflet map size whenever the map container changes dimensions
   // (e.g. when the right sidebar opens, closes, or changes width), preventing unrendered black areas.
@@ -199,18 +214,23 @@ const MapInteractionController: React.FC<{
     activeTool === 'side-line' ||
     (activeTool === 'road-stretch' && roadSnapSubMode === 'freedraw-snap');
 
+  const isBoxDragActive = activeTool === 'select' && boxSelectMode;
+
   useEffect(() => {
-    if (isDragDrawingMode) {
+    if (isDragDrawingMode || isBoxDragActive) {
       map.dragging.disable();
       map.doubleClickZoom.disable();
+      if (map.boxZoom) map.boxZoom.disable();
     } else if (activeTool === 'road-stretch') {
       map.dragging.enable();
       map.doubleClickZoom.disable();
+      if (map.boxZoom) map.boxZoom.disable();
     } else {
       map.dragging.enable();
       map.doubleClickZoom.enable();
+      if (map.boxZoom) map.boxZoom.disable();
     }
-  }, [map, activeTool, isDragDrawingMode]);
+  }, [map, activeTool, isDragDrawingMode, isBoxDragActive]);
 
   useMapEvents({
     zoomend: () => {
@@ -233,17 +253,22 @@ const MapInteractionController: React.FC<{
       });
     },
     click: (e) => {
+      if (suppressNextClickRef.current) {
+        suppressNextClickRef.current = false;
+        return;
+      }
       const orig = e.originalEvent as MouseEvent;
       if (isDragDrawingMode) return;
       onMapSingleClick(
         e.latlng.lat,
         e.latlng.lng,
-        orig.altKey || orig.button === 2
+        orig.altKey || orig.button === 2,
+        orig.shiftKey || orig.ctrlKey || orig.metaKey
       );
     },
     contextmenu: (e) => {
       e.originalEvent.preventDefault();
-      onMapSingleClick(e.latlng.lat, e.latlng.lng, true);
+      onMapSingleClick(e.latlng.lat, e.latlng.lng, true, false);
     },
     dblclick: () => {
       if (activeTool === 'road-stretch' && roadSnapSubMode === 'point-to-point') {
@@ -252,13 +277,30 @@ const MapInteractionController: React.FC<{
     },
     mousedown: (e) => {
       const orig = e.originalEvent as MouseEvent;
-      if (orig.button !== 0 || orig.altKey || !isDragDrawingMode) return;
+      if (orig.button !== 0 || orig.altKey) return;
+      if (activeTool === 'select' && (boxSelectMode || orig.shiftKey)) {
+        map.dragging.disable();
+        isDraggingBoxRef.current = true;
+        boxAdditiveRef.current = Boolean(orig.shiftKey || orig.ctrlKey || orig.metaKey);
+        const startPt: [number, number] = [e.latlng.lat, e.latlng.lng];
+        boxStartPtRef.current = startPt;
+        boxCurrPtRef.current = startPt;
+        onUpdateBoxSelectRect([startPt, startPt]);
+        return;
+      }
+      if (!isDragDrawingMode) return;
       isDraggingStrokeRef.current = true;
       const startPt: [number, number] = [e.latlng.lat, e.latlng.lng];
       strokePtsRef.current = [startPt];
       onUpdateLiveDrag([startPt]);
     },
     mousemove: (e) => {
+      if (isDraggingBoxRef.current && boxStartPtRef.current) {
+        const currPt: [number, number] = [e.latlng.lat, e.latlng.lng];
+        boxCurrPtRef.current = currPt;
+        onUpdateBoxSelectRect([boxStartPtRef.current, currPt]);
+        return;
+      }
       if (!isDraggingStrokeRef.current) return;
       const nextPt: [number, number] = [e.latlng.lat, e.latlng.lng];
       const prev = strokePtsRef.current[strokePtsRef.current.length - 1];
@@ -271,6 +313,26 @@ const MapInteractionController: React.FC<{
       }
     },
     mouseup: () => {
+      if (isDraggingBoxRef.current) {
+        isDraggingBoxRef.current = false;
+        const p1 = boxStartPtRef.current;
+        const p2 = boxCurrPtRef.current;
+        boxStartPtRef.current = null;
+        boxCurrPtRef.current = null;
+        onUpdateBoxSelectRect(null);
+        if (!boxSelectMode) {
+          map.dragging.enable();
+        }
+        if (
+          p1 &&
+          p2 &&
+          (Math.abs(p1[0] - p2[0]) > 0.00005 || Math.abs(p1[1] - p2[1]) > 0.00005)
+        ) {
+          suppressNextClickRef.current = true;
+          onFinishBoxSelectRect([p1, p2], boxAdditiveRef.current);
+        }
+        return;
+      }
       if (!isDraggingStrokeRef.current) return;
       isDraggingStrokeRef.current = false;
       const pts = [...strokePtsRef.current];
@@ -557,6 +619,14 @@ export const CoverageNotesTab: React.FC = () => {
   const [selectedAnnotationId, setSelectedAnnotationId] = useState<
     string | null
   >(null);
+  const [selectedAnnotationIds, setSelectedAnnotationIds] = useState<string[]>(
+    []
+  );
+  const [boxSelectMode, setBoxSelectMode] = useState<boolean>(false);
+  const [liveBoxSelectRect, setLiveBoxSelectRect] = useState<
+    [[number, number], [number, number]] | null
+  >(null);
+  const [bulkTagIdToApply, setBulkTagIdToApply] = useState<string>('');
 
   // Split-Screen Street View Panorama States & Customizable / Auto-Expanding Panel Size
   // Default to Google Embed (`useIframeFallback = true`) as preferred by user
@@ -684,10 +754,46 @@ export const CoverageNotesTab: React.FC = () => {
     [annotations, selectedAnnotationId]
   );
 
+  const effectiveSelectedIds = useMemo(() => {
+    const set = new Set<string>(selectedAnnotationIds);
+    if (selectedAnnotationId) set.add(selectedAnnotationId);
+    return Array.from(set);
+  }, [selectedAnnotationId, selectedAnnotationIds]);
+
+  const selectedAnnotationsList = useMemo(() => {
+    if (effectiveSelectedIds.length === 0) return [];
+    const set = new Set(effectiveSelectedIds);
+    return annotations.filter((a) => set.has(a.id));
+  }, [annotations, effectiveSelectedIds]);
+
+  const handleSelectAnnotationClick = useCallback(
+    (id: string, origEvent?: MouseEvent) => {
+      if (origEvent && (origEvent.shiftKey || origEvent.ctrlKey || origEvent.metaKey)) {
+        setSelectedAnnotationIds((prev) => {
+          const base = new Set(prev);
+          if (selectedAnnotationId) base.add(selectedAnnotationId);
+          if (base.has(id)) {
+            base.delete(id);
+          } else {
+            base.add(id);
+          }
+          const arr = Array.from(base);
+          setSelectedAnnotationId(arr.length === 1 ? arr[0] : arr[arr.length - 1] || null);
+          return arr;
+        });
+      } else {
+        setSelectedAnnotationId(id);
+        setSelectedAnnotationIds([id]);
+      }
+    },
+    [selectedAnnotationId]
+  );
+
   const updateSelectedAnnotation = (patch: Partial<CoverageAnnotation>) => {
-    if (!selectedAnnotationId) return;
+    if (effectiveSelectedIds.length === 0) return;
+    const idSet = new Set(effectiveSelectedIds);
     const next = annotations.map((a) =>
-      a.id === selectedAnnotationId
+      idSet.has(a.id)
         ? { ...a, ...patch, updatedAt: Date.now() }
         : a
     );
@@ -700,7 +806,150 @@ export const CoverageNotesTab: React.FC = () => {
     if (selectedAnnotationId === id) {
       setSelectedAnnotationId(null);
     }
+    setSelectedAnnotationIds((prev) => prev.filter((item) => item !== id));
   };
+
+  const deleteSelectedAnnotations = useCallback(() => {
+    if (effectiveSelectedIds.length === 0) return;
+    const idSet = new Set(effectiveSelectedIds);
+    const next = annotations.filter((a) => !idSet.has(a.id));
+    commitAnnotations(next);
+    setSelectedAnnotationId(null);
+    setSelectedAnnotationIds([]);
+  }, [effectiveSelectedIds, annotations, commitAnnotations]);
+
+  const deleteAllAutoScannerItems = useCallback(() => {
+    const isAutoPin = (a: CoverageAnnotation) =>
+      a.id.startsWith('pin-auto-') ||
+      a.id.startsWith('pin-scan-') ||
+      Boolean(a.autoCarColor);
+    const autoPinCount = annotations.filter(isAutoPin).length;
+    const autoRoadTagSet = new Set(
+      tagTree
+        .filter((t) => t.id.startsWith('tag-auto-') || t.name.startsWith('Car: ') || t.name.startsWith('AI: '))
+        .map((t) => t.id)
+    );
+    const autoPoiTagSet = new Set(
+      poiTags
+        .filter((t) => t.id.startsWith('ptag-auto-') || t.name.startsWith('Car: ') || t.name.startsWith('AI: '))
+        .map((t) => t.id)
+    );
+    const taggedRoadsCount = annotations.filter(
+      (a) =>
+        (a.tagIds || []).some((id) => autoRoadTagSet.has(id)) ||
+        (a.poiTagIds || []).some((id) => autoPoiTagSet.has(id))
+    ).length;
+
+    if (
+      autoPinCount === 0 &&
+      taggedRoadsCount === 0 &&
+      autoRoadTagSet.size === 0 &&
+      autoPoiTagSet.size === 0
+    ) {
+      window.alert('No Auto-Scanner pins or auto-tags found in this notebook.');
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `Remove ${autoPinCount} Auto-Scanner pin(s), strip auto-tags from ${taggedRoadsCount} road(s)/item(s), and delete ${
+          autoRoadTagSet.size + autoPoiTagSet.size
+        } auto-created tag definition(s)?`
+      )
+    ) {
+      return;
+    }
+
+    const nextAnnotations = annotations
+      .filter((a) => !isAutoPin(a))
+      .map((a) => {
+        const nextTagIds = (a.tagIds || []).filter((id) => !autoRoadTagSet.has(id));
+        const nextAutoTagIds = (a.autoSelectedTagIds || []).filter(
+          (id) => !autoRoadTagSet.has(id)
+        );
+        const nextPoiTagIds = (a.poiTagIds || []).filter((id) => !autoPoiTagSet.has(id));
+        const nextAutoPoiTagIds = (a.autoSelectedPoiTagIds || []).filter(
+          (id) => !autoPoiTagSet.has(id)
+        );
+        return {
+          ...a,
+          tagIds: nextTagIds,
+          autoSelectedTagIds: nextAutoTagIds,
+          poiTagIds: nextPoiTagIds,
+          autoSelectedPoiTagIds: nextAutoPoiTagIds,
+        };
+      });
+
+    commitAnnotations(nextAnnotations);
+
+    let nextTree = tagTree;
+    let nextPoi = poiTags;
+    if (autoRoadTagSet.size > 0) {
+      nextTree = tagTree.filter((t) => !autoRoadTagSet.has(t.id));
+      setTagTree(nextTree);
+      saveCoverageTagTree(nextTree);
+    }
+    if (autoPoiTagSet.size > 0) {
+      nextPoi = poiTags.filter((t) => !autoPoiTagSet.has(t.id));
+      setPoiTags(nextPoi);
+      savePoiTags(nextPoi);
+    }
+    if (autoRoadTagSet.size > 0 || autoPoiTagSet.size > 0) {
+      syncActivePresetData(nextTree, sideLineTags, nextPoi);
+    }
+    setSelectedAnnotationId(null);
+    setSelectedAnnotationIds([]);
+  }, [annotations, tagTree, sideLineTags, poiTags, commitAnnotations]);
+
+  const bulkApplyTagToSelected = useCallback(
+    (tagId: string) => {
+      if (!tagId || effectiveSelectedIds.length === 0) return;
+      const idSet = new Set(effectiveSelectedIds);
+      const tagDef = tagTree.find((t) => t.id === tagId);
+      const next = annotations.map((a) => {
+        if (!idSet.has(a.id)) return a;
+        const alreadyHas = (a.tagIds || []).includes(tagId) && !(a.autoSelectedTagIds || []).includes(tagId);
+        const { selectedIds, autoSelectedIds } = alreadyHas
+          ? {
+              selectedIds: a.tagIds || [],
+              autoSelectedIds: a.autoSelectedTagIds || [],
+            }
+          : toggleTagWithAutoAncestors(
+              tagId,
+              a.tagIds || [],
+              a.autoSelectedTagIds || [],
+              tagTree
+            );
+        return {
+          ...a,
+          tagIds: selectedIds,
+          autoSelectedTagIds: autoSelectedIds,
+          color: tagDef?.color || a.color,
+          updatedAt: Date.now(),
+        };
+      });
+      commitAnnotations(next);
+    },
+    [effectiveSelectedIds, annotations, tagTree, commitAnnotations]
+  );
+
+  const bulkClearTagsOnSelected = useCallback(() => {
+    if (effectiveSelectedIds.length === 0) return;
+    const idSet = new Set(effectiveSelectedIds);
+    const next = annotations.map((a) =>
+      idSet.has(a.id)
+        ? {
+            ...a,
+            tagIds: [],
+            autoSelectedTagIds: [],
+            poiTagIds: [],
+            autoSelectedPoiTagIds: [],
+            updatedAt: Date.now(),
+          }
+        : a
+    );
+    commitAnnotations(next);
+  }, [effectiveSelectedIds, annotations, commitAnnotations]);
 
   // Close Street View and automatically restore previous panel width if it was auto-expanded
   const closeTemporaryStreetView = useCallback(() => {
@@ -1232,13 +1481,15 @@ export const CoverageNotesTab: React.FC = () => {
         createSnappedRoadStretch(draftPoints);
       } else if (
         (e.key === 'Delete' || e.key === 'Backspace') &&
-        selectedAnnotationId
+        effectiveSelectedIds.length > 0
       ) {
         e.preventDefault();
-        deleteAnnotationById(selectedAnnotationId);
+        deleteSelectedAnnotations();
       } else if (e.key === 'Escape') {
         setDraftPoints([]);
         setSelectedAnnotationId(null);
+        setSelectedAnnotationIds([]);
+        setBoxSelectMode(false);
         closeTemporaryStreetView();
       }
     };
@@ -1249,7 +1500,8 @@ export const CoverageNotesTab: React.FC = () => {
     handleRedo,
     activeTool,
     draftPoints,
-    selectedAnnotationId,
+    effectiveSelectedIds,
+    deleteSelectedAnnotations,
     closeTemporaryStreetView,
   ]);
 
@@ -1640,6 +1892,50 @@ export const CoverageNotesTab: React.FC = () => {
     filterCarColor,
     filterAnnotationType,
   ]);
+
+  const handleFinishBoxSelectRect = useCallback(
+    (rect: [[number, number], [number, number]], additive: boolean) => {
+      const minLat = Math.min(rect[0][0], rect[1][0]);
+      const maxLat = Math.max(rect[0][0], rect[1][0]);
+      const minLng = Math.min(rect[0][1], rect[1][1]);
+      const maxLng = Math.max(rect[0][1], rect[1][1]);
+
+      if (maxLat - minLat < 0.00001 && maxLng - minLng < 0.00001) return;
+
+      const isPtInside = (pt: [number, number]) =>
+        pt[0] >= minLat &&
+        pt[0] <= maxLat &&
+        pt[1] >= minLng &&
+        pt[1] <= maxLng;
+
+      const hitIds: string[] = [];
+      for (const { ann } of filteredRenderItems) {
+        if (ann.position && isPtInside(ann.position)) {
+          hitIds.push(ann.id);
+          continue;
+        }
+        if (ann.points && ann.points.some(isPtInside)) {
+          hitIds.push(ann.id);
+        }
+      }
+
+      setSelectedAnnotationIds((prev) => {
+        const nextSet = additive ? new Set(prev) : new Set<string>();
+        if (additive && selectedAnnotationId) nextSet.add(selectedAnnotationId);
+        for (const id of hitIds) nextSet.add(id);
+        const arr = Array.from(nextSet);
+        setSelectedAnnotationId(arr.length === 1 ? arr[0] : arr[arr.length - 1] || null);
+        return arr;
+      });
+    },
+    [filteredRenderItems, selectedAnnotationId]
+  );
+
+  const selectAllFilteredAnnotations = useCallback(() => {
+    const allIds = filteredRenderItems.map((item) => item.ann.id);
+    setSelectedAnnotationIds(allIds);
+    setSelectedAnnotationId(allIds.length === 1 ? allIds[0] : allIds[allIds.length - 1] || null);
+  }, [filteredRenderItems]);
 
   const handleAddTagNode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -2383,7 +2679,10 @@ export const CoverageNotesTab: React.FC = () => {
   };
 
   const showRightSidebar =
-    showTagManagerPanel || showStreetViewPanel || Boolean(selectedAnnotation);
+    showTagManagerPanel ||
+    showStreetViewPanel ||
+    Boolean(selectedAnnotation) ||
+    effectiveSelectedIds.length > 0;
 
   const sidebarWidthClass =
     sidebarSize === 'compact'
@@ -2785,6 +3084,69 @@ export const CoverageNotesTab: React.FC = () => {
 
         {/* Sub-options for the active tool */}
         <div className="flex items-center gap-2 flex-wrap">
+          {activeTool === 'select' && (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setBoxSelectMode((v) => !v)}
+                title="Drag a selection rectangle on the map (or hold Shift + Drag anytime in Select mode)"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-bold cursor-pointer ${
+                  boxSelectMode
+                    ? 'bg-sky-500/20 border-sky-400 text-sky-300 shadow'
+                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+                }`}
+              >
+                <Maximize2 className="w-3 h-3" />
+                <span>Box Select: {boxSelectMode ? 'ON (Drag)' : 'Off'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={selectAllFilteredAnnotations}
+                disabled={filteredRenderItems.length === 0}
+                title="Select all currently visible / filtered annotations on the map"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 text-[11px] font-bold cursor-pointer"
+              >
+                <Check className="w-3 h-3 text-emerald-400" />
+                <span>Select All Shown ({filteredRenderItems.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={deleteAllAutoScannerItems}
+                title="Remove all Auto-Scanner pins and strip auto-created car/AI tags from roads"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 text-[11px] font-bold cursor-pointer"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>Strip Auto-Tags / Pins</span>
+              </button>
+
+              {effectiveSelectedIds.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={deleteSelectedAnnotations}
+                    title="Delete all selected items (Delete / Backspace)"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shadow cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete Selected ({effectiveSelectedIds.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedAnnotationId(null);
+                      setSelectedAnnotationIds([]);
+                    }}
+                    className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-white text-[11px] font-bold cursor-pointer"
+                  >
+                    Clear Selection
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           {activeTool === 'road-stretch' && (
             <>
               <div className="inline-flex items-center rounded bg-slate-950 p-0.5 border border-slate-800 text-[11px]">
@@ -2926,7 +3288,7 @@ export const CoverageNotesTab: React.FC = () => {
                 title={c.label}
                 onClick={() => {
                   setActiveColor(c.id);
-                  if (selectedAnnotation) {
+                  if (effectiveSelectedIds.length > 0) {
                     updateSelectedAnnotation({ color: c.id });
                   }
                 }}
@@ -2943,7 +3305,7 @@ export const CoverageNotesTab: React.FC = () => {
               onChange={(e) => {
                 const w = Number(e.target.value);
                 setActiveStrokeWidth(w);
-                if (selectedAnnotation) {
+                if (effectiveSelectedIds.length > 0) {
                   updateSelectedAnnotation({ strokeWidth: w });
                 }
               }}
@@ -3015,12 +3377,15 @@ export const CoverageNotesTab: React.FC = () => {
             <MapInteractionController
               activeTool={activeTool}
               roadSnapSubMode={roadSnapSubMode}
+              boxSelectMode={boxSelectMode}
               onZoomChange={setMapZoom}
               onBoundsChange={setCurrentViewportBounds}
               onMapSingleClick={handleMapSingleClick}
               onMapDoubleClick={() => createSnappedRoadStretch(draftPoints)}
               onFinishDragStroke={handleFinishDragStroke}
               onUpdateLiveDrag={setLiveDragPoints}
+              onUpdateBoxSelectRect={setLiveBoxSelectRect}
+              onFinishBoxSelectRect={handleFinishBoxSelectRect}
             />
 
             {baseLayer === 'roadmap' && (
@@ -3063,7 +3428,9 @@ export const CoverageNotesTab: React.FC = () => {
             {!hideAllAnnotations &&
               filteredRenderItems.map(
                 ({ ann, matchingRoadSubPolylines, matchingSideSegments }) => {
-                  const isSelected = ann.id === selectedAnnotationId;
+                  const isSelected =
+                    ann.id === selectedAnnotationId ||
+                    selectedAnnotationIds.includes(ann.id);
 
                   if (
                     (ann.type === 'road-stretch' || ann.type === 'freehand') &&
@@ -3179,7 +3546,7 @@ export const CoverageNotesTab: React.FC = () => {
                                     e.latlng.lng
                                   );
                                 } else {
-                                  setSelectedAnnotationId(ann.id);
+                                  handleSelectAnnotationClick(ann.id, orig);
                                 }
                               },
                             }}
@@ -3373,11 +3740,12 @@ export const CoverageNotesTab: React.FC = () => {
                         })}
                         eventHandlers={{
                           click: (e) => {
+                            const orig = e.originalEvent as MouseEvent;
                             L.DomEvent.stopPropagation(e);
                             if (activeTool === 'eraser') {
                               deleteAnnotationById(ann.id);
                             } else {
-                              setSelectedAnnotationId(ann.id);
+                              handleSelectAnnotationClick(ann.id, orig);
                             }
                           },
                         }}
@@ -3488,11 +3856,12 @@ export const CoverageNotesTab: React.FC = () => {
                           }}
                           eventHandlers={{
                             click: (e) => {
+                              const orig = e.originalEvent as MouseEvent;
                               L.DomEvent.stopPropagation(e);
                               if (activeTool === 'eraser') {
                                 deleteAnnotationById(ann.id);
                               } else {
-                                setSelectedAnnotationId(ann.id);
+                                handleSelectAnnotationClick(ann.id, orig);
                               }
                             },
                           }}
@@ -3504,6 +3873,28 @@ export const CoverageNotesTab: React.FC = () => {
                   return null;
                 }
               )}
+
+            {/* Live Box-Select Drag Rectangle */}
+            {liveBoxSelectRect && (
+              <Polyline
+                positions={[
+                  [liveBoxSelectRect[0][0], liveBoxSelectRect[0][1]],
+                  [liveBoxSelectRect[0][0], liveBoxSelectRect[1][1]],
+                  [liveBoxSelectRect[1][0], liveBoxSelectRect[1][1]],
+                  [liveBoxSelectRect[1][0], liveBoxSelectRect[0][1]],
+                  [liveBoxSelectRect[0][0], liveBoxSelectRect[0][1]],
+                ]}
+                pathOptions={{
+                  color: '#38bdf8',
+                  weight: 2,
+                  dashArray: '6 4',
+                  fill: true,
+                  fillColor: '#38bdf8',
+                  fillOpacity: 0.14,
+                }}
+                interactive={false}
+              />
+            )}
 
             {/* Point-to-point Draft Preview */}
             {draftPoints.length >= 1 && (
@@ -4431,8 +4822,136 @@ export const CoverageNotesTab: React.FC = () => {
               </div>
             )}
 
+            {/* Section C-Multi: Bulk Multi-Selection Inspector */}
+            {selectedAnnotationsList.length > 1 && (
+              <div className="p-3 space-y-3 text-xs border-b border-slate-800 bg-slate-950/60">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <div className="font-bold text-sky-300 uppercase flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>
+                      MULTI-SELECT ({selectedAnnotationsList.length} ITEMS)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={deleteSelectedAnnotations}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shadow cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete All ({selectedAnnotationsList.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAnnotationId(null);
+                        setSelectedAnnotationIds([]);
+                      }}
+                      className="p-1 rounded bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bulk Colour & Stroke Width */}
+                <div className="space-y-1.5 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  <div className="text-[11px] font-bold text-slate-300">
+                    Bulk Colour & Direction
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {ANNOTATION_COLORS.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        title={`Set all selected to ${c.label}`}
+                        onClick={() => updateSelectedAnnotation({ color: c.id })}
+                        className="w-5 h-5 rounded-full border border-slate-700 hover:scale-110 transition cursor-pointer"
+                        style={{ backgroundColor: c.id }}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      defaultValue={activeColor}
+                      onChange={(e) =>
+                        updateSelectedAnnotation({ color: e.target.value })
+                      }
+                      title="Custom colour for all selected"
+                      className="w-6 h-6 rounded bg-transparent border-0 cursor-pointer"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-1 pt-1">
+                    {(
+                      [
+                        { id: 'forward', label: 'A → B' },
+                        { id: 'reverse', label: 'B ← A' },
+                        { id: 'both', label: 'A ↔ B' },
+                        { id: 'none', label: 'No Arrow' },
+                      ] as const
+                    ).map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() =>
+                          updateSelectedAnnotation({ direction: d.id })
+                        }
+                        className="py-1 rounded font-bold text-[10px] border bg-slate-900 border-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bulk Tag Assignment & Strip Tags */}
+                <div className="space-y-1.5 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                  <div className="text-[11px] font-bold text-slate-300">
+                    Bulk Tagging ({selectedAnnotationsList.length} selected)
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={bulkTagIdToApply}
+                      onChange={(e) => setBulkTagIdToApply(e.target.value)}
+                      className="flex-1 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white text-[11px] outline-none"
+                    >
+                      <option value="">Choose Road Tag to apply...</option>
+                      {tagTree.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!bulkTagIdToApply}
+                      onClick={() => bulkApplyTagToSelected(bulkTagIdToApply)}
+                      className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Apply Tag
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      onClick={bulkClearTagsOnSelected}
+                      className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-[10px] font-bold cursor-pointer"
+                    >
+                      Clear All Tags on Selected
+                    </button>
+                    <button
+                      type="button"
+                      onClick={deleteAllAutoScannerItems}
+                      className="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[10px] font-bold cursor-pointer"
+                    >
+                      Strip Auto-Scanner Tags/Pins
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Section C: Selected Annotation Inspector */}
-            {selectedAnnotation && (
+            {selectedAnnotation && selectedAnnotationsList.length <= 1 && (
               <div className="p-3 space-y-3 text-xs">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                   <div className="font-bold text-white uppercase">

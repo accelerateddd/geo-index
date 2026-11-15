@@ -247,33 +247,43 @@ function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
   return [h, s, v];
 }
 
-function loadTileCrossOrigin(url: string): Promise<HTMLImageElement | null> {
+function loadTileCrossOrigin(
+  primaryUrl: string,
+  fallbackUrl?: string
+): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    let triedFallback = false;
     const timeout = window.setTimeout(() => resolve(null), 6500);
     img.onload = () => {
       window.clearTimeout(timeout);
       resolve(img);
     };
     img.onerror = () => {
+      if (!triedFallback && fallbackUrl) {
+        triedFallback = true;
+        img.src = fallbackUrl;
+        return;
+      }
       window.clearTimeout(timeout);
       resolve(null);
     };
-    img.src = url;
+    img.src = primaryUrl;
   });
 }
 
 /**
- * Fetches only the bottom nadir tiles of a Street View panorama (zoom=2, y=1),
- * aligns the view with the Google car's driving axis (front hood at top, rear bumper/bed at bottom,
- * road surface on left/right), extracts a 128x128 thumbnail and a 24-D visual feature vector,
- * and runs Mode A zero-training car colour classification.
+ * Fetches the bottom nadir tiles of an official Google Street View panorama (zoom=2, y=1),
+ * accurately resolves Gen 2/3 (`1664×832`, 416-base) vs Gen 4 (`2048×1024`, 512-base) active pixel bounds
+ * so black tile padding is never sampled, aligns the view with the Google car's driving axis
+ * (front hood at top `u=0.5`, rear pickup bed/bumper at bottom `u=0.0/1.0`, road surface on left/right `u=0.25/0.75`),
+ * extracts a 128×128 nadir car crop + 22-D visual feature vector, and runs Mode A zero-training car colour classification.
  */
 async function extractNadirCarCropAndFeatures(
   panoId: string,
-  carHeadingDeg: number,
-  panoNorthDeg: number,
+  _carHeadingDeg: number,
+  _panoNorthDeg: number,
   worldSize?: [number, number]
 ): Promise<{
   nadirCropDataUrl: string;
@@ -284,21 +294,18 @@ async function extractNadirCarCropAndFeatures(
 }> {
   const zoom = 2;
   const cols = 4;
-  // Load bottom row tiles (y = 1 covers horizon 0° down to nadir -90°)
+  // Load bottom row tiles (y = 1) from Google's primary tactile Street View tile service with cbk0 fallback
   const tilePromises = [0, 1, 2, 3].map((x) =>
     loadTileCrossOrigin(
+      `https://streetviewpixels-pa.googleapis.com/v1/tile?cb_client=maps_sv.tactile&panoid=${encodeURIComponent(
+        panoId
+      )}&x=${x}&y=1&zoom=${zoom}&nbt=1&fover=2`,
       `https://cbk0.google.com/cbk?output=tile&panoid=${encodeURIComponent(
         panoId
       )}&zoom=${zoom}&x=${x}&y=1`
     )
   );
   const tiles = await Promise.all(tilePromises);
-
-  // Assemble the bottom hemisphere strip onto a temporary canvas
-  const fullW = worldSize ? Math.min(2048, Math.round(worldSize[0] / 4)) : 2048;
-  const fullH = worldSize ? Math.min(1024, Math.round(worldSize[1] / 4)) : 1024;
-  const stripW = Math.max(1024, Math.min(2048, fullW));
-  const stripH = Math.max(256, Math.min(512, Math.round(fullH / 2)));
 
   const stripCanvas = document.createElement('canvas');
   stripCanvas.width = 2048;
@@ -312,10 +319,59 @@ async function extractNadirCarCropAndFeatures(
       }
     }
   }
-  const stripData = stripCtx?.getImageData(0, 0, stripW, stripH);
+  const fullStripData = stripCtx?.getImageData(0, 0, 2048, 512);
 
-  // Render an upright 128x128 Nadir Gnonomic/Azimuthal projection centered at pitch = -90°
-  // where UP (y < 64) is car front (carHeadingDeg) and DOWN (y > 64) is car rear (carHeadingDeg + 180°)
+  // Determine whether this panorama uses 416-base (Gen 2 / Gen 3 -> 1664x832 at zoom=2, so row y=1 ends at sy=320)
+  // or 512-base (Gen 4 -> 2048x1024 at zoom=2, so row y=1 ends at sy=512).
+  let is416Base = Boolean(
+    worldSize &&
+      (worldSize[0] % 416 === 0 ||
+        worldSize[1] % 416 === 0 ||
+        worldSize[0] === 6656 ||
+        worldSize[1] === 13312)
+  );
+
+  if (!is416Base && fullStripData) {
+    // Auto-probe bottom padding region (sy = 360..490, sx = 120..1450) vs upper region (sy = 60..260)
+    let bottomLumaSum = 0;
+    let bottomSamples = 0;
+    let upperLumaSum = 0;
+    for (let sy = 365; sy <= 485; sy += 30) {
+      for (let sx = 128; sx <= 1408; sx += 160) {
+        const idx = (sy * 2048 + sx) * 4;
+        bottomLumaSum +=
+          fullStripData.data[idx] +
+          fullStripData.data[idx + 1] +
+          fullStripData.data[idx + 2];
+        bottomSamples++;
+      }
+    }
+    for (let sy = 70; sy <= 250; sy += 45) {
+      for (let sx = 128; sx <= 1408; sx += 160) {
+        const idx = (sy * 2048 + sx) * 4;
+        upperLumaSum +=
+          fullStripData.data[idx] +
+          fullStripData.data[idx + 1] +
+          fullStripData.data[idx + 2];
+      }
+    }
+    if (
+      bottomSamples > 0 &&
+      bottomLumaSum / bottomSamples < 6 &&
+      upperLumaSum / bottomSamples > 30
+    ) {
+      is416Base = true;
+    }
+  }
+
+  const activeW = is416Base ? 1664 : 2048;
+  const activeH = is416Base ? 832 : 1024;
+  const maxValidSrcY = activeH - 512 - 1; // 319 for Gen 3, 511 for Gen 4
+
+  // Render an upright 128x128 Nadir Azimuthal projection centered at pitch = -90°
+  // where UP (py < 64) is car front (u = 0.5 in Google equirectangular tiles),
+  // DOWN (py > 64) is car rear (u = 0.0 / 1.0 in Google tiles),
+  // and LEFT / RIGHT are the road surfaces perpendicular to the Google car (u = 0.25 / 0.75).
   const outSize = 128;
   const outCanvas = document.createElement('canvas');
   outCanvas.width = outSize;
@@ -323,25 +379,10 @@ async function extractNadirCarCropAndFeatures(
   const outCtx = outCanvas.getContext('2d')!;
   const outImgData = outCtx.createImageData(outSize, outSize);
 
-  const carRelYawRad =
-    ((((carHeadingDeg - panoNorthDeg) % 360) + 360) % 360) * (Math.PI / 180);
+  const maxFovDeg = 60; // Covers pitch -90° (center) up to -30° (outer edge)
 
-  // Accumulators for Car Body Zone (front/back along car axis, radius 0.22..0.72)
-  // vs Road Surface Zone (left/right perpendicular to car axis, radius 0.50..0.92)
-  // vs Inner Blur Disc (radius 0..0.22)
-  let carCount = 0;
-  let carR = 0,
-    carG = 0,
-    carB = 0,
-    carS = 0,
-    carV = 0;
-  let bucketWhite = 0,
-    bucketBlack = 0,
-    bucketSilver = 0,
-    bucketRed = 0,
-    bucketBlue = 0,
-    bucketYellow = 0;
-
+  // First pass: render the 128x128 nadir image and compute the surrounding Road Reference colour
+  // (left & right road wedges perpendicular to the car axis: absCos <= 0.42, rNorm in [0.42, 0.88])
   let roadCount = 0;
   let roadR = 0,
     roadG = 0,
@@ -351,19 +392,15 @@ async function extractNadirCarCropAndFeatures(
 
   let innerCount = 0;
   let innerV = 0;
-  let edgeContrastSum = 0;
-
-  const maxFovDeg = 52; // Covers pitch -90° up to -38° around the nadir
 
   for (let py = 0; py < outSize; py++) {
     for (let px = 0; px < outSize; px++) {
-      // Normalized [-1, 1] where (0,0) is nadir, (0,-1) is forward, (0,+1) is backward
       const nx = (px - outSize / 2) / (outSize / 2);
       const ny = (py - outSize / 2) / (outSize / 2);
       const rNorm = Math.hypot(nx, ny);
       const outIdx = (py * outSize + px) * 4;
 
-      if (rNorm > 1.0 || !stripData) {
+      if (rNorm > 1.0 || !fullStripData) {
         outImgData.data[outIdx] = 15;
         outImgData.data[outIdx + 1] = 23;
         outImgData.data[outIdx + 2] = 42;
@@ -371,122 +408,234 @@ async function extractNadirCarCropAndFeatures(
         continue;
       }
 
-      // Angle around nadir: atan2(nx, -ny) = 0 when pointing straight UP (forward)
+      // localAngleRad = 0 straight UP (car front -> u = 0.5), PI straight DOWN (car rear -> u = 0.0)
       const localAngleRad = Math.atan2(nx, -ny);
-      const panoYawRad =
-        (((carRelYawRad + localAngleRad) % (2 * Math.PI)) + 2 * Math.PI) %
-        (2 * Math.PI);
+      const u = (((0.5 + localAngleRad / (2 * Math.PI)) % 1) + 1) % 1;
 
-      // Pitch from nadir: rNorm = 0 -> pitch -90° (bottom of stripH); rNorm = 1 -> pitch -(90 - maxFovDeg)
       const degFromNadir = rNorm * maxFovDeg;
-      const pitchBelowHorizonDeg = Math.max(2, Math.min(89.8, 90 - degFromNadir));
+      const pitchBelowHorizonDeg = Math.max(
+        22,
+        Math.min(89.6, 90 - degFromNadir)
+      );
+      const v = 0.5 + 0.5 * (pitchBelowHorizonDeg / 90);
 
       const srcX = Math.min(
-        stripW - 1,
-        Math.max(0, Math.floor((panoYawRad / (2 * Math.PI)) * stripW))
+        activeW - 1,
+        Math.max(0, Math.floor(u * activeW))
       );
       const srcY = Math.min(
-        stripH - 1,
-        Math.max(0, Math.floor((pitchBelowHorizonDeg / 90) * stripH))
+        maxValidSrcY,
+        Math.max(0, Math.floor(v * activeH - 512))
       );
 
-      const srcIdx = (srcY * stripW + srcX) * 4;
-      const r = stripData.data[srcIdx];
-      const g = stripData.data[srcIdx + 1];
-      const b = stripData.data[srcIdx + 2];
+      const srcIdx = (srcY * 2048 + srcX) * 4;
+      const r = fullStripData.data[srcIdx];
+      const g = fullStripData.data[srcIdx + 1];
+      const b = fullStripData.data[srcIdx + 2];
 
       outImgData.data[outIdx] = r;
       outImgData.data[outIdx + 1] = g;
       outImgData.data[outIdx + 2] = b;
       outImgData.data[outIdx + 3] = 255;
 
-      const [h, s, v] = rgbToHsv(r, g, b);
-      const absCos = Math.abs(Math.cos(localAngleRad)); // 1 along car front/back axis, 0 along left/right road
+      const [, s, val] = rgbToHsv(r, g, b);
+      const absCos = Math.abs(Math.cos(localAngleRad));
 
       if (rNorm < 0.22) {
         innerCount++;
-        innerV += v;
-      } else if (rNorm >= 0.22 && rNorm <= 0.74 && absCos >= 0.62) {
-        // Car front/rear bumper, pickup bed, or roof rack zone
-        carCount++;
-        carR += r / 255;
-        carG += g / 255;
-        carB += b / 255;
-        carS += s;
-        carV += v;
-
-        if (v > 0.71 && s < 0.21) {
-          bucketWhite++;
-        } else if (v < 0.23) {
-          bucketBlack++;
-        } else if (v >= 0.23 && v <= 0.71 && s < 0.17) {
-          bucketSilver++;
-        } else if (s >= 0.2 && (h <= 26 || h >= 335)) {
-          bucketRed++;
-        } else if (s >= 0.18 && h >= 185 && h <= 258) {
-          bucketBlue++;
-        } else if (s >= 0.2 && h > 26 && h <= 68) {
-          bucketYellow++;
-        }
-
-        if (px > 0 && py > 0) {
-          const prevIdx = (py * outSize + (px - 1)) * 4;
-          const dr = Math.abs(r - outImgData.data[prevIdx]) / 255;
-          edgeContrastSum += dr;
-        }
-      } else if (rNorm >= 0.52 && rNorm <= 0.92 && absCos < 0.42) {
-        // Road surface left/right of the car
+        innerV += val;
+      } else if (rNorm >= 0.42 && rNorm <= 0.88 && absCos <= 0.42) {
         roadCount++;
         roadR += r / 255;
         roadG += g / 255;
         roadB += b / 255;
         roadS += s;
-        roadV += v;
+        roadV += val;
+      }
+    }
+  }
+
+  const rN = Math.max(1, roadCount);
+  const iN = Math.max(1, innerCount);
+  const meanRoadR = roadR / rN;
+  const meanRoadG = roadG / rN;
+  const meanRoadB = roadB / rN;
+  const meanRoadS = roadS / rN;
+  const meanRoadV = roadV / rN;
+
+  // Second pass: evaluate Front Car Wedge (ny < 0) and Rear Car Wedge (ny > 0) along the vehicle axis
+  // (rNorm in [0.22, 0.78], absCos >= 0.58), weighting pixels that deviate from the surrounding road surface
+  interface WedgeStats {
+    weightSum: number;
+    rawCount: number;
+    r: number;
+    g: number;
+    b: number;
+    s: number;
+    v: number;
+    white: number;
+    black: number;
+    silver: number;
+    red: number;
+    blue: number;
+    yellow: number;
+    edgeSum: number;
+    roadDiffSum: number;
+  }
+
+  const makeEmptyWedge = (): WedgeStats => ({
+    weightSum: 0,
+    rawCount: 0,
+    r: 0,
+    g: 0,
+    b: 0,
+    s: 0,
+    v: 0,
+    white: 0,
+    black: 0,
+    silver: 0,
+    red: 0,
+    blue: 0,
+    yellow: 0,
+    edgeSum: 0,
+    roadDiffSum: 0,
+  });
+
+  const frontWedge = makeEmptyWedge();
+  const rearWedge = makeEmptyWedge();
+
+  for (let py = 1; py < outSize - 1; py++) {
+    for (let px = 1; px < outSize - 1; px++) {
+      const nx = (px - outSize / 2) / (outSize / 2);
+      const ny = (py - outSize / 2) / (outSize / 2);
+      const rNorm = Math.hypot(nx, ny);
+      if (rNorm < 0.22 || rNorm > 0.78) continue;
+
+      const localAngleRad = Math.atan2(nx, -ny);
+      const absCos = Math.abs(Math.cos(localAngleRad));
+      if (absCos < 0.58) continue;
+
+      const outIdx = (py * outSize + px) * 4;
+      const r = outImgData.data[outIdx];
+      const g = outImgData.data[outIdx + 1];
+      const b = outImgData.data[outIdx + 2];
+      const rf = r / 255;
+      const gf = g / 255;
+      const bf = b / 255;
+
+      const [h, s, v] = rgbToHsv(r, g, b);
+
+      const prevXIdx = (py * outSize + (px - 1)) * 4;
+      const prevYIdx = ((py - 1) * outSize + px) * 4;
+      const grad =
+        (Math.abs(r - outImgData.data[prevXIdx]) +
+          Math.abs(g - outImgData.data[prevXIdx + 1]) +
+          Math.abs(b - outImgData.data[prevXIdx + 2]) +
+          Math.abs(r - outImgData.data[prevYIdx]) +
+          Math.abs(g - outImgData.data[prevYIdx + 1]) +
+          Math.abs(b - outImgData.data[prevYIdx + 2])) /
+        (255 * 6);
+
+      const distFromRoad = Math.hypot(
+        rf - meanRoadR,
+        gf - meanRoadG,
+        bf - meanRoadB
+      );
+
+      // Weight pixels that stand out from the road surface or have structural edges (car hood/bed/rack/bumper)
+      const w =
+        distFromRoad > 0.08 || grad > 0.025
+          ? 1.0 + Math.min(2.5, distFromRoad * 5 + grad * 12)
+          : 0.25;
+
+      const target = ny < 0 ? frontWedge : rearWedge;
+      target.rawCount++;
+      target.weightSum += w;
+      target.r += rf * w;
+      target.g += gf * w;
+      target.b += bf * w;
+      target.s += s * w;
+      target.v += v * w;
+      target.edgeSum += grad;
+      target.roadDiffSum += distFromRoad;
+
+      if (v > 0.68 && s < 0.22) {
+        target.white += w;
+      } else if (v < 0.25) {
+        target.black += w;
+      } else if (v >= 0.25 && v <= 0.68 && s < 0.18) {
+        target.silver += w;
+      } else if (s >= 0.18 && (h <= 26 || h >= 334)) {
+        target.red += w;
+      } else if (s >= 0.16 && h >= 182 && h <= 260) {
+        target.blue += w;
+      } else if (s >= 0.19 && h > 26 && h <= 68) {
+        target.yellow += w;
       }
     }
   }
 
   outCtx.putImageData(outImgData, 0, 0);
 
-  // Draw subtle driving direction arrow & car zone guide on thumbnail edge
-  outCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+  // Draw subtle driving direction arrow (UP = Car Front) & car inspection ring on thumbnail
+  outCtx.strokeStyle = 'rgba(255,255,255,0.24)';
   outCtx.lineWidth = 1;
   outCtx.beginPath();
   outCtx.arc(outSize / 2, outSize / 2, outSize * 0.36, 0, Math.PI * 2);
   outCtx.stroke();
 
-  const cN = Math.max(1, carCount);
-  const rN = Math.max(1, roadCount);
-  const iN = Math.max(1, innerCount);
+  // Pick whichever end of the car (Front vs Rear) has stronger visual presence against the road,
+  // while still blending 25% of the opposite end so roof racks + beds both contribute
+  const frontSignal =
+    frontWedge.rawCount > 0
+      ? frontWedge.roadDiffSum / frontWedge.rawCount +
+        (frontWedge.edgeSum / frontWedge.rawCount) * 2.2
+      : 0;
+  const rearSignal =
+    rearWedge.rawCount > 0
+      ? rearWedge.roadDiffSum / rearWedge.rawCount +
+        (rearWedge.edgeSum / rearWedge.rawCount) * 2.2
+      : 0;
 
-  const fWhite = bucketWhite / cN;
-  const fBlack = bucketBlack / cN;
-  const fSilver = bucketSilver / cN;
-  const fRed = bucketRed / cN;
-  const fBlue = bucketBlue / cN;
-  const fYellow = bucketYellow / cN;
-  const avgEdge = edgeContrastSum / cN;
+  const primaryW = rearSignal >= frontSignal ? rearWedge : frontWedge;
+  const secondaryW = rearSignal >= frontSignal ? frontWedge : rearWedge;
 
-  const meanCarR = carR / cN;
-  const meanCarG = carG / cN;
-  const meanCarB = carB / cN;
-  const meanRoadR = roadR / rN;
-  const meanRoadG = roadG / rN;
-  const meanRoadB = roadB / rN;
+  const totalW = Math.max(
+    0.001,
+    primaryW.weightSum * 0.78 + secondaryW.weightSum * 0.22
+  );
+  const blend = (a: number, b: number) => (a * 0.78 + b * 0.22) / totalW;
 
-  // Difference between Car Zone and surrounding Road Zone (low diff means full blur showing only road)
-  const carRoadDiff = Math.hypot(
-    meanCarR - meanRoadR,
-    meanCarG - meanRoadG,
-    meanCarB - meanRoadB
+  const meanCarR = blend(primaryW.r, secondaryW.r);
+  const meanCarG = blend(primaryW.g, secondaryW.g);
+  const meanCarB = blend(primaryW.b, secondaryW.b);
+  const meanCarS = blend(primaryW.s, secondaryW.s);
+  const meanCarV = blend(primaryW.v, secondaryW.v);
+
+  const fWhite = blend(primaryW.white, secondaryW.white);
+  const fBlack = blend(primaryW.black, secondaryW.black);
+  const fSilver = blend(primaryW.silver, secondaryW.silver);
+  const fRed = blend(primaryW.red, secondaryW.red);
+  const fBlue = blend(primaryW.blue, secondaryW.blue);
+  const fYellow = blend(primaryW.yellow, secondaryW.yellow);
+
+  const avgEdge =
+    primaryW.rawCount > 0 ? primaryW.edgeSum / primaryW.rawCount : 0;
+  const maxEndRoadDiff = Math.max(
+    primaryW.rawCount > 0 ? primaryW.roadDiffSum / primaryW.rawCount : 0,
+    Math.hypot(
+      meanCarR - meanRoadR,
+      meanCarG - meanRoadG,
+      meanCarB - meanRoadB
+    )
   );
 
   const featureVector = [
     meanCarR,
     meanCarG,
     meanCarB,
-    carS / cN,
-    carV / cN,
+    meanCarS,
+    meanCarV,
     fWhite,
     fBlack,
     fSilver,
@@ -498,35 +647,48 @@ async function extractNadirCarCropAndFeatures(
     meanRoadR,
     meanRoadG,
     meanRoadB,
-    roadS / rN,
-    roadV / rN,
-    carRoadDiff * 2,
+    meanRoadS,
+    meanRoadV,
+    maxEndRoadDiff * 2,
   ];
 
   // Mode A Zero-Training Decision Rule
   let modeAColorId = 'blur';
-  let modeAConfidence = 0.65;
+  let modeAConfidence = 0.68;
 
-  if (carRoadDiff < 0.055 && avgEdge < 0.025) {
+  // Only classify as "Full Blur / No Car Edge" if neither front nor rear deviates from the road AND edge contrast is very low
+  if (
+    maxEndRoadDiff < 0.042 &&
+    avgEdge < 0.014 &&
+    fRed < 0.08 &&
+    fBlue < 0.1 &&
+    fWhite < 0.18
+  ) {
     modeAColorId = 'blur';
-    modeAConfidence = Math.min(0.96, 0.7 + (0.06 - carRoadDiff) * 4);
+    modeAConfidence = Math.min(0.95, 0.72 + (0.045 - maxEndRoadDiff) * 5);
   } else {
+    // Penalize road-matching neutral buckets if the road itself is bright grey/white or dark asphalt
+    const whiteBoost = meanCarV - meanRoadV > 0.12 ? 1.45 : 1.15;
+    const blackBoost = meanRoadV - meanCarV > 0.12 ? 1.4 : 1.1;
+    const silverPenalty =
+      maxEndRoadDiff < 0.065 && avgEdge < 0.02 ? 0.55 : 0.95;
+
     const scores: Array<{ id: string; score: number }> = [
-      { id: 'white', score: fWhite * 1.35 },
-      { id: 'black', score: fBlack * 1.25 },
-      { id: 'silver', score: fSilver * 1.0 },
-      { id: 'red', score: fRed * 2.2 },
-      { id: 'blue', score: fBlue * 2.0 },
-      { id: 'yellow', score: fYellow * 2.1 },
+      { id: 'white', score: fWhite * whiteBoost },
+      { id: 'black', score: fBlack * blackBoost },
+      { id: 'silver', score: fSilver * silverPenalty },
+      { id: 'red', score: fRed * 2.4 },
+      { id: 'blue', score: fBlue * 2.15 },
+      { id: 'yellow', score: fYellow * 2.2 },
     ];
     scores.sort((a, b) => b.score - a.score);
     const best = scores[0];
     const second = scores[1];
-    if (best.score > 0.14) {
+    if (best.score > 0.1) {
       modeAColorId = best.id;
       modeAConfidence = Math.min(
         0.98,
-        Math.max(0.52, 0.55 + (best.score - second.score) * 0.9)
+        Math.max(0.56, 0.58 + (best.score - second.score) * 0.95)
       );
     }
   }
@@ -536,7 +698,7 @@ async function extractNadirCarCropAndFeatures(
     MODE_A_COLOR_DEFINITIONS[0];
 
   return {
-    nadirCropDataUrl: outCanvas.toDataURL('image/jpeg', 0.82),
+    nadirCropDataUrl: outCanvas.toDataURL('image/jpeg', 0.85),
     featureVector,
     modeAColorId: def.id,
     modeALabel: def.label,
@@ -616,6 +778,8 @@ export const CoverageAutoScannerModal: React.FC<
   const [newClassName, setNewClassName] = useState('');
   const [newClassColor, setNewClassColor] = useState('#10b981');
   const [autoCreateTagsOnCommit, setAutoCreateTagsOnCommit] = useState(true);
+  const [showPasteCoordsDrawer, setShowPasteCoordsDrawer] = useState(false);
+  const [pasteCoordsText, setPasteCoordsText] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -869,7 +1033,7 @@ export const CoverageAutoScannerModal: React.FC<
       );
 
       return {
-        id: `pin-scan-${it.panoId}-${Math.random().toString(36).slice(2, 6)}`,
+        id: `pin-auto-${it.panoId}-${Math.random().toString(36).slice(2, 6)}`,
         notebookId,
         type: 'pin',
         position: [it.lat, it.lng],
@@ -974,12 +1138,29 @@ export const CoverageAutoScannerModal: React.FC<
           : Array.isArray(parsed)
           ? parsed
           : [];
-        const imported: ScannedPanoItem[] = rawList
-          .filter(
-            (r: any) =>
-              typeof r.lat === 'number' && typeof r.lng === 'number'
-          )
-          .map((r: any, idx: number) => ({
+        const validCoords = rawList.filter(
+          (r: any) => typeof r.lat === 'number' && typeof r.lng === 'number'
+        );
+        if (validCoords.length === 0) {
+          window.alert('No valid {lat, lng} coordinates found in JSON.');
+          return;
+        }
+        const hasPrecomputedCrops = validCoords.some(
+          (r: any) =>
+            r.extra?.nadirCropDataUrl &&
+            Array.isArray(r.extra?.featureVector) &&
+            r.extra.featureVector.length >= 10
+        );
+        if (!hasPrecomputedCrops) {
+          // Raw GeoGuessr Map JSON: automatically scan live Street View tiles for up to 50 coordinates
+          const coordsToScan: Array<[number, number]> = validCoords
+            .slice(0, 50)
+            .map((r: any) => [Number(r.lat), Number(r.lng)]);
+          runScanCoordinates(coordsToScan, file.name);
+          return;
+        }
+        const imported: ScannedPanoItem[] = validCoords.map(
+          (r: any, idx: number) => ({
             id: `imp-${idx}-${Date.now()}`,
             panoId: r.panoId || `imp-pano-${idx}`,
             lat: r.lat,
@@ -1001,7 +1182,8 @@ export const CoverageAutoScannerModal: React.FC<
             manualSeedClassId: r.extra?.manualSeedClassId,
             modeBPredictedClassId: r.extra?.modeBPredictedClassId,
             modeBConfidence: r.extra?.modeBConfidence,
-          }));
+          })
+        );
         setScannedItems((prev) => [...prev, ...imported]);
       } catch {
         window.alert('Invalid JSON file.');
@@ -1009,6 +1191,171 @@ export const CoverageAutoScannerModal: React.FC<
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleScanPastedCoordinates = async () => {
+    const raw = pasteCoordsText.trim();
+    if (!raw) return;
+    const coords: Array<[number, number]> = [];
+    try {
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed.customCoordinates)
+        ? parsed.customCoordinates
+        : Array.isArray(parsed)
+        ? parsed
+        : [];
+      for (const item of list) {
+        if (typeof item?.lat === 'number' && typeof item?.lng === 'number') {
+          coords.push([item.lat, item.lng]);
+        } else if (
+          Array.isArray(item) &&
+          typeof item[0] === 'number' &&
+          typeof item[1] === 'number'
+        ) {
+          coords.push([item[0], item[1]]);
+        }
+      }
+    } catch {
+      // Parse plain text lines with lat, lng pairs
+      const lines = raw.split(/[\r\n;]+/);
+      for (const line of lines) {
+        const nums = line.match(/-?\d+(?:\.\d+)?/g);
+        if (nums && nums.length >= 2) {
+          const lat = Number(nums[0]);
+          const lng = Number(nums[1]);
+          if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+            coords.push([lat, lng]);
+          }
+        }
+      }
+    }
+
+    if (coords.length === 0) {
+      window.alert(
+        'Could not find valid coordinates. Paste GeoGuessr JSON ({"customCoordinates":[...]}) or lat, lng lines.'
+      );
+      return;
+    }
+
+    setShowPasteCoordsDrawer(false);
+    onFlyToLocation(coords[0][0], coords[0][1], 7);
+    await runScanCoordinates(coords.slice(0, 50), 'Custom Coordinates');
+  };
+
+  /**
+   * 1-Click Auto-Seeder for Mode B:
+   * Automatically picks 1–2 representative archetype panoramas for each Mode B class
+   * using class-name semantic alignment + K-Means++ farthest-point diversity in 19-D feature space,
+   * so the user can immediately test Mode B active-learning classification with a single click!
+   */
+  const handleAutoSeedModeB = () => {
+    if (scannedItems.length === 0 || modeBClasses.length === 0) return;
+
+    const usedIds = new Set<string>();
+    const seedAssignments: Record<string, string> = {};
+
+    // Score how well a scanned item's 19-D feature vector matches a Mode B class name/colour hint
+    const scoreItemForClass = (item: ScannedPanoItem, cls: ModeBCustomClass) => {
+      const name = cls.name.toLowerCase();
+      const fv = item.featureVector;
+      // fv indices: 5=white, 6=black, 7=silver, 8=red, 9=blue, 10=yellow, 11=edge*4, 16=roadS, 17=roadV, 18=carRoadDiff*2
+      let score = 0;
+      if (name.includes('white') || name.includes('pickup')) {
+        score += (fv[5] || 0) * 3.0 + (fv[18] || 0) * 1.2;
+      }
+      if (name.includes('black') || name.includes('dark') || name.includes('tape')) {
+        score += (fv[6] || 0) * 3.0 + (fv[11] || 0) * 1.2;
+      }
+      if (name.includes('silver') || name.includes('grey') || name.includes('bar') || name.includes('tent')) {
+        score += (fv[7] || 0) * 2.5 + (fv[11] || 0) * 1.4;
+      }
+      if (name.includes('red')) {
+        score += (fv[8] || 0) * 4.0;
+      }
+      if (name.includes('blue') || name.includes('gen 4')) {
+        score += (fv[9] || 0) * 3.2 + (item.cameraGen === 'Gen 4' ? 1.5 : 0);
+      }
+      if (name.includes('sand') || name.includes('yellow') || name.includes('verge') || name.includes('dirt')) {
+        score += (fv[10] || 0) * 2.5 + (fv[16] || 0) * 2.5 + (fv[13] || 0) * 1.5;
+      }
+      if (name.includes('blur') || name.includes('clean') || name.includes('no rack')) {
+        score += (1 - Math.min(1, fv[18] || 0)) * 2.5;
+      }
+      return score;
+    };
+
+    // First pass: pick the strongest archetype seed for each Mode B class
+    for (const cls of modeBClasses) {
+      let bestItem: ScannedPanoItem | null = null;
+      let bestScore = -Infinity;
+      for (const item of scannedItems) {
+        if (usedIds.has(item.id)) continue;
+        const sc = scoreItemForClass(item, cls);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestItem = item;
+        }
+      }
+      if (!bestItem) {
+        // Fallback: farthest point in feature space from already chosen seeds
+        let maxMinDist = -1;
+        for (const item of scannedItems) {
+          if (usedIds.has(item.id)) continue;
+          let minDist = Infinity;
+          for (const uid of usedIds) {
+            const other = scannedItems.find((x) => x.id === uid);
+            if (other) {
+              minDist = Math.min(
+                minDist,
+                euclideanDistance(item.featureVector, other.featureVector)
+              );
+            }
+          }
+          if (minDist > maxMinDist) {
+            maxMinDist = minDist;
+            bestItem = item;
+          }
+        }
+      }
+      if (bestItem) {
+        usedIds.add(bestItem.id);
+        seedAssignments[bestItem.id] = cls.id;
+      }
+    }
+
+    // If we have >= 8 scanned items, pick a 2nd supporting seed for each class
+    if (scannedItems.length >= modeBClasses.length * 3) {
+      for (const cls of modeBClasses) {
+        const primarySeed = scannedItems.find(
+          (it) => seedAssignments[it.id] === cls.id
+        );
+        if (!primarySeed) continue;
+        let bestSecond: ScannedPanoItem | null = null;
+        let bestDist = Infinity;
+        for (const item of scannedItems) {
+          if (usedIds.has(item.id)) continue;
+          const d = euclideanDistance(
+            item.featureVector,
+            primarySeed.featureVector
+          );
+          if (d < bestDist) {
+            bestDist = d;
+            bestSecond = item;
+          }
+        }
+        if (bestSecond) {
+          usedIds.add(bestSecond.id);
+          seedAssignments[bestSecond.id] = cls.id;
+        }
+      }
+    }
+
+    setScannedItems((prev) =>
+      prev.map((item) => ({
+        ...item,
+        manualSeedClassId: seedAssignments[item.id] || undefined,
+      }))
+    );
   };
 
   if (!isOpen) return null;
@@ -1198,6 +1545,13 @@ export const CoverageAutoScannerModal: React.FC<
                     />
                     <span>Scan Current Map View</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowPasteCoordsDrawer((v) => !v)}
+                    className="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold text-[11px] border border-slate-700 cursor-pointer"
+                  >
+                    Paste JSON/Coords
+                  </button>
                   {isScanning && (
                     <button
                       type="button"
@@ -1211,6 +1565,29 @@ export const CoverageAutoScannerModal: React.FC<
                     </button>
                   )}
                 </div>
+
+                {showPasteCoordsDrawer && (
+                  <div className="p-2 rounded bg-slate-900 border border-slate-700 space-y-1.5">
+                    <div className="text-[10px] text-slate-300 font-bold">
+                      Paste GeoGuessr JSON (customCoordinates) or lat, lng lines:
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={pasteCoordsText}
+                      onChange={(e) => setPasteCoordsText(e.target.value)}
+                      placeholder={'{"customCoordinates":[{"lat":-24.628,"lng":25.923}]} or -24.628, 25.923'}
+                      className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[11px] text-white font-mono outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={isScanning || !pasteCoordsText.trim()}
+                      onClick={handleScanPastedCoordinates}
+                      className="w-full py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      Scan Pasted Coordinates
+                    </button>
+                  </div>
+                )}
               </div>
 
               {scanProgress.status && (
@@ -1301,9 +1678,37 @@ export const CoverageAutoScannerModal: React.FC<
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-400 leading-relaxed">
-                  1. Select a class below as your active brush.
+                  1. Click <strong className="text-emerald-300">Auto-Seed & Classify</strong> below for an instant demo, OR select a class brush and click 2–4 car crops on the right.
                   <br />
-                  2. Click 2–4 car crops on the right to mark them as training seeds. All other panos classify automatically!
+                  2. All other panoramas classify automatically by 19-D visual similarity!
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={scannedItems.length === 0}
+                    onClick={handleAutoSeedModeB}
+                    className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer shadow"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Auto-Seed & Classify ({scannedItems.length} Panos)</span>
+                  </button>
+                  {seedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setScannedItems((prev) =>
+                          prev.map((it) => ({
+                            ...it,
+                            manualSeedClassId: undefined,
+                          }))
+                        )
+                      }
+                      className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold cursor-pointer"
+                    >
+                      Clear Seeds
+                    </button>
+                  )}
                 </div>
 
                 <div className="space-y-1">
@@ -1612,6 +2017,49 @@ export const CoverageAutoScannerModal: React.FC<
                               item.regionName ||
                               `${item.lat.toFixed(3)}, ${item.lng.toFixed(3)}`}
                           </div>
+                          {activeMode === 'mode-b' && (
+                            <div
+                              className="flex items-center gap-1 pt-1 border-t border-slate-800/80 flex-wrap"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {modeBClasses.map((cls, cIdx) => {
+                                const isThisSeed =
+                                  item.manualSeedClassId === cls.id;
+                                return (
+                                  <button
+                                    key={cls.id}
+                                    type="button"
+                                    title={`Mark as training seed for "${cls.name}"`}
+                                    onClick={() => {
+                                      setScannedItems((prev) =>
+                                        prev.map((p) =>
+                                          p.id === item.id
+                                            ? {
+                                                ...p,
+                                                manualSeedClassId: isThisSeed
+                                                  ? undefined
+                                                  : cls.id,
+                                              }
+                                            : p
+                                        )
+                                      );
+                                    }}
+                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold border cursor-pointer transition ${
+                                      isThisSeed
+                                        ? 'bg-emerald-600 border-emerald-400 text-white'
+                                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    <span
+                                      className="inline-block w-1.5 h-1.5 rounded-full mr-1"
+                                      style={{ backgroundColor: cls.color }}
+                                    />
+                                    C{cIdx + 1}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
