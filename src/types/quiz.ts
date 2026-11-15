@@ -77,6 +77,8 @@ export interface QuizPlaySettings {
   scaleCitiesByPopulation?: boolean; // Legacy compatibility flag
   showScaleReference?: boolean; // Show corner non-country geographical reference silhouette at matching scale
   showBroaderRegionBorders?: boolean; // Slightly highlight borders of broader sub-regions (enabled by default)
+  /** Selected digit prefix level for Area Code quizzes (1 = 1st digit e.g. 9s, 2 = 2 digits, 3 = 3 digits) */
+  areaCodeDigitLevel?: 1 | 2 | 3;
 }
 
 export type QuizFormat =
@@ -177,6 +179,8 @@ export interface QuizConfig {
   isMegaQuiz?: boolean;
   /** Synthesis slots defining which existing quizzes compose this Mega Quiz */
   megaSynthesisSlots?: MegaSynthesisSlot[];
+  /** Maximum digit level for telephone area code quizzes (e.g. 2 for Brazil DDD, 3 for USA/Mexico) */
+  maxDigitLevel?: 1 | 2 | 3;
 }
 
 export interface QuizAttempt {

@@ -34,6 +34,7 @@ export interface AutoMetadataSummary {
   cameraGens: CameraGeneration[];
   countries: string[];
   regions: string[];
+  carColors: string[];
 }
 
 export function collectAvailableAutoMetadata(
@@ -45,8 +46,18 @@ export function collectAvailableAutoMetadata(
   const cameraGens = new Set<CameraGeneration>();
   const countries = new Set<string>();
   const regions = new Set<string>();
+  const carColors = new Set<string>();
 
   for (const ann of annotations) {
+    if (ann.year !== undefined && Number.isFinite(ann.year)) {
+      years.add(ann.year);
+    }
+    if (ann.month !== undefined && Number.isFinite(ann.month)) {
+      months.add(ann.month);
+    }
+    if (ann.season) {
+      seasons.add(ann.season);
+    }
     if (ann.captureDate) {
       const [yStr, mStr] = ann.captureDate.split('-');
       const y = Number(yStr);
@@ -59,6 +70,7 @@ export function collectAvailableAutoMetadata(
     }
     if (ann.countryCode) countries.add(ann.countryCode);
     if (ann.regionName) regions.add(ann.regionName);
+    if (ann.autoCarColor) carColors.add(ann.autoCarColor);
 
     for (const span of ann.autoMetaSpans || []) {
       if (span.year !== undefined) years.add(span.year);
@@ -82,6 +94,7 @@ export function collectAvailableAutoMetadata(
     cameraGens: Array.from(cameraGens),
     countries: Array.from(countries).sort(),
     regions: Array.from(regions).sort(),
+    carColors: Array.from(carColors).sort(),
   };
 }
 
@@ -187,7 +200,7 @@ function evaluateSingleTerm(term: string, ctx: FilterContext): boolean {
           Boolean(span.historicalYears?.includes(targetYear))
         );
       }
-      if (ann.captureDate?.startsWith(`${targetYear}-`)) return true;
+      if (ann.year === targetYear || ann.captureDate?.startsWith(`${targetYear}-`)) return true;
       return (ann.autoMetaSpans || []).some(
         (s) => s.year === targetYear || s.historicalYears?.includes(targetYear)
       );
@@ -214,14 +227,27 @@ function evaluateSingleTerm(term: string, ctx: FilterContext): boolean {
         if (mIdx >= 0) targetMonth = mIdx + 1;
       }
       if (span) return span.month === targetMonth;
+      if (ann.month === targetMonth) return true;
       return (ann.autoMetaSpans || []).some((s) => s.month === targetMonth);
     }
 
     if (prefix === 'season') {
       if (span) return (span.season || '').toLowerCase() === val;
+      if ((ann.season || '').toLowerCase() === val) return true;
       return (ann.autoMetaSpans || []).some(
         (s) => (s.season || '').toLowerCase() === val
       );
+    }
+
+    if (prefix === 'car' || prefix === 'carcolor' || prefix === 'vehicle') {
+      return (
+        Boolean(ann.autoCarColor?.toLowerCase().includes(val)) ||
+        Boolean(ann.autoCarLabel?.toLowerCase().includes(val))
+      );
+    }
+
+    if (prefix === 'type') {
+      return ann.type.toLowerCase().includes(val);
     }
 
     if (prefix === 'gen' || prefix === 'cam') {
@@ -356,8 +382,33 @@ function evaluateSingleTerm(term: string, ctx: FilterContext): boolean {
     }
   }
 
+  const poiTree = ctx.poiTags || [];
+  const matchedPoiNodes = poiTree.filter(
+    (t) => t.name.toLowerCase() === lower || t.id.toLowerCase() === lower
+  );
+  if (matchedPoiNodes.length > 0) {
+    const allowedIds = new Set<string>();
+    for (const mn of matchedPoiNodes) {
+      for (const id of getDescendantIdsInclusive(mn.id, poiTree)) {
+        allowedIds.add(id);
+      }
+    }
+    if ((ann.poiTagIds || []).some((id) => allowedIds.has(id))) {
+      return true;
+    }
+    if (
+      (ann.roadPois || []).some((p) =>
+        (p.tagIds || []).some((id) => allowedIds.has(id))
+      )
+    ) {
+      return true;
+    }
+  }
+
   if (ann.label?.toLowerCase().includes(lower)) return true;
   if (ann.notes?.toLowerCase().includes(lower)) return true;
+  if (ann.autoCarColor?.toLowerCase().includes(lower)) return true;
+  if (ann.autoCarLabel?.toLowerCase().includes(lower)) return true;
   if (span?.regionName?.toLowerCase().includes(lower)) return true;
   if (span?.captureDate?.toLowerCase().includes(lower)) return true;
 
@@ -462,6 +513,8 @@ export interface StructuredAutoMetaFilters {
   region: string;
   sideLineTagId: string;
   cardinalDirection: CardinalDirectionFilter;
+  carColor?: string;
+  annotationType?: 'all' | 'road-stretch' | 'pin' | 'sphere' | string;
 }
 
 export function doesSpanMatchAutoMetaFilters(
@@ -469,6 +522,20 @@ export function doesSpanMatchAutoMetaFilters(
   span: RoadAutoMetaSpan | undefined,
   filters: StructuredAutoMetaFilters
 ): boolean {
+  if (filters.annotationType && filters.annotationType !== 'all') {
+    if (filters.annotationType === 'pin') {
+      if (ann.type !== 'pin' && ann.type !== 'sphere') return false;
+    } else if (ann.type !== filters.annotationType) {
+      return false;
+    }
+  }
+
+  if (filters.carColor && filters.carColor !== 'all') {
+    if ((ann.autoCarColor || '').toLowerCase() !== filters.carColor.toLowerCase()) {
+      return false;
+    }
+  }
+
   if (filters.year !== 'all') {
     const targetYear = Number(filters.year);
     if (span) {
@@ -478,7 +545,10 @@ export function doesSpanMatchAutoMetaFilters(
       ) {
         return false;
       }
-    } else if (!ann.captureDate?.startsWith(`${targetYear}-`)) {
+    } else if (
+      ann.year !== targetYear &&
+      !ann.captureDate?.startsWith(`${targetYear}-`)
+    ) {
       return false;
     }
   }
@@ -488,6 +558,7 @@ export function doesSpanMatchAutoMetaFilters(
     if (span) {
       if (span.month !== targetMonth) return false;
     } else if (
+      ann.month !== targetMonth &&
       !ann.captureDate?.endsWith(`-${String(targetMonth).padStart(2, '0')}`)
     ) {
       return false;
@@ -495,7 +566,8 @@ export function doesSpanMatchAutoMetaFilters(
   }
 
   if (filters.season !== 'all') {
-    if (!span || span.season !== filters.season) return false;
+    const effSeason = span?.season || ann.season;
+    if (effSeason !== filters.season) return false;
   }
 
   if (filters.cameraGen !== 'all') {

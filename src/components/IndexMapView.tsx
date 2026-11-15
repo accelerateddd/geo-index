@@ -30,10 +30,19 @@ function ZoomTracker({ onZoomChange }: { onZoomChange: (z: number) => void }) {
   useEffect(() => {
     const container = map.getContainer();
     const handleWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && map.getZoom() <= map.getMinZoom() + 0.01) {
-        e.stopPropagation();
-        e.preventDefault();
-      }
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.deltaY === 0) return;
+      const currentZoom = map.getZoom();
+      const minZ = map.getMinZoom();
+      const maxZ = map.getMaxZoom() || 18;
+      const rawPx =
+        e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
+      const zoomStep = -rawPx / 400;
+      const nextZoom = Math.max(minZ, Math.min(maxZ, currentZoom + zoomStep));
+      if (Math.abs(nextZoom - currentZoom) < 0.001) return;
+      const mouseLatLng = map.mouseEventToLatLng(e as unknown as MouseEvent);
+      map.setZoomAround(mouseLatLng, nextZoom, { animate: false });
     };
     container.addEventListener('wheel', handleWheel, { capture: true, passive: false });
     return () => {

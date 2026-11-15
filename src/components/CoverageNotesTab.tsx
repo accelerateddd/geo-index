@@ -109,6 +109,7 @@ import {
   CoverageMapGeneratorModal,
   type MapViewportBounds,
 } from './CoverageMapGeneratorModal';
+import { CoverageAutoScannerModal } from './CoverageAutoScannerModal';
 
 const GOOGLE_ROADMAP_TILES =
   'https://mt1.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}';
@@ -576,8 +577,10 @@ export const CoverageNotesTab: React.FC = () => {
   >(null);
   const isResizingSidebarRef = useRef<boolean>(false);
 
-  // Meta Map Image Generator Modal State
+  // Meta Map Image Generator Modal & Auto-Scanner Modal State
   const [showImageGeneratorModal, setShowImageGeneratorModal] =
+    useState<boolean>(false);
+  const [showAutoScannerModal, setShowAutoScannerModal] =
     useState<boolean>(false);
 
   // Tags & Filters Panel + Boolean Expression + Auto-Meta Filters
@@ -606,6 +609,9 @@ export const CoverageNotesTab: React.FC = () => {
   const [filterCameraGen, setFilterCameraGen] = useState<string>('all');
   const [filterCountry, setFilterCountry] = useState<string>('all');
   const [filterRegion, setFilterRegion] = useState<string>('all');
+  const [filterCarColor, setFilterCarColor] = useState<string>('all');
+  const [filterAnnotationType, setFilterAnnotationType] =
+    useState<string>('all');
   const [selectedFilterSideLineTagId, setSelectedFilterSideLineTagId] =
     useState<string>('all');
   const [cardinalDirectionFilter, setCardinalDirectionFilter] =
@@ -1164,16 +1170,33 @@ export const CoverageNotesTab: React.FC = () => {
     }
 
     if (activeTool === 'pin') {
+      setSnapStatusMsg('Checking nearby official Street View metadata for Pin...');
+      const sv = await fetchOfficialStreetViewAtLatLng(lat, lng, 120);
+      setSnapStatusMsg(null);
+      const pinPos: [number, number] = sv ? [sv.lat, sv.lng] : [lat, lng];
       const newPin: CoverageAnnotation = {
         id: `pin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         notebookId: activeNotebookId,
         type: 'pin',
-        position: [lat, lng],
+        position: pinPos,
         color: activeColor,
-        label: '',
+        label: sv?.description || '',
         notes: '',
         tagIds: [],
         autoSelectedTagIds: [],
+        poiTagIds: [],
+        autoSelectedPoiTagIds: [],
+        panoId: sv?.panoId,
+        carHeadingDeg: sv?.carHeadingDeg,
+        captureDate: sv?.captureDate,
+        year: sv?.year,
+        month: sv?.month,
+        season: sv?.season,
+        cameraGen: sv?.cameraGen,
+        countryCode: sv?.countryCode,
+        regionName: sv?.regionName,
+        roadName: sv?.description,
+        elevationMeters: sv?.elevationMeters,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
@@ -1300,6 +1323,8 @@ export const CoverageNotesTab: React.FC = () => {
       cameraGen: filterCameraGen,
       country: filterCountry,
       region: filterRegion,
+      carColor: filterCarColor,
+      annotationType: filterAnnotationType,
       sideLineTagId: selectedFilterSideLineTagId,
       cardinalDirection: cardinalDirectionFilter,
     }),
@@ -1310,6 +1335,8 @@ export const CoverageNotesTab: React.FC = () => {
       filterCameraGen,
       filterCountry,
       filterRegion,
+      filterCarColor,
+      filterAnnotationType,
       selectedFilterSideLineTagId,
       cardinalDirectionFilter,
     ]
@@ -1325,6 +1352,8 @@ export const CoverageNotesTab: React.FC = () => {
     filterCameraGen !== 'all' ||
     filterCountry !== 'all' ||
     filterRegion !== 'all' ||
+    filterCarColor !== 'all' ||
+    filterAnnotationType !== 'all' ||
     selectedFilterSideLineTagId !== 'all' ||
     cardinalDirectionFilter !== 'all';
 
@@ -1348,7 +1377,9 @@ export const CoverageNotesTab: React.FC = () => {
       filterSeason !== 'all' ||
       filterCameraGen !== 'all' ||
       filterCountry !== 'all' ||
-      filterRegion !== 'all';
+      filterRegion !== 'all' ||
+      filterCarColor !== 'all' ||
+      filterAnnotationType !== 'all';
 
     return annotations
       .map((ann) => {
@@ -1606,6 +1637,8 @@ export const CoverageNotesTab: React.FC = () => {
     filterCameraGen,
     filterCountry,
     filterRegion,
+    filterCarColor,
+    filterAnnotationType,
   ]);
 
   const handleAddTagNode = (e: React.FormEvent) => {
@@ -2583,6 +2616,17 @@ export const CoverageNotesTab: React.FC = () => {
             )}
           </button>
 
+          {/* Auto-Scanner (Car Colour / Blur & Meta AI) Button */}
+          <button
+            type="button"
+            onClick={() => setShowAutoScannerModal(true)}
+            title="Google Car & Coverage Meta Auto-Scanner (Mode A Zero-Training Car Classifier + Mode B Interactive Visual Classifier)"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-indigo-500/50 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-[11px] font-bold cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Auto-Scanner</span>
+          </button>
+
           {/* Meta Map / Infographic Image Generator Button */}
           <button
             type="button"
@@ -3399,28 +3443,61 @@ export const CoverageNotesTab: React.FC = () => {
                   }
 
                   if (ann.type === 'pin' && ann.position) {
+                    const explicitRoadLeafIds = (ann.tagIds || []).filter(
+                      (id) => !(ann.autoSelectedTagIds || []).includes(id)
+                    );
+                    const explicitPoiLeafIds = (ann.poiTagIds || []).filter(
+                      (id) => !(ann.autoSelectedPoiTagIds || []).includes(id)
+                    );
+                    const pinTagColors: string[] = [];
+                    for (const tid of explicitRoadLeafIds) {
+                      const tNode = tagTree.find((t) => t.id === tid);
+                      if (tNode?.color) pinTagColors.push(tNode.color);
+                    }
+                    for (const pid of explicitPoiLeafIds) {
+                      const pNode = poiTags.find((t) => t.id === pid);
+                      if (pNode?.color) pinTagColors.push(pNode.color);
+                    }
+                    const primaryPinColor =
+                      pinTagColors[0] || ann.color || '#dc2626';
+                    const secondaryPinColor = pinTagColors[1];
+
                     return (
-                      <CircleMarker
-                        key={ann.id}
-                        center={ann.position}
-                        radius={isSelected ? 9 : 7}
-                        pathOptions={{
-                          fillColor: ann.color || '#dc2626',
-                          fillOpacity: 0.95,
-                          color: isSelected ? '#38bdf8' : '#ffffff',
-                          weight: 2,
-                        }}
-                        eventHandlers={{
-                          click: (e) => {
-                            L.DomEvent.stopPropagation(e);
-                            if (activeTool === 'eraser') {
-                              deleteAnnotationById(ann.id);
-                            } else {
-                              setSelectedAnnotationId(ann.id);
-                            }
-                          },
-                        }}
-                      />
+                      <React.Fragment key={ann.id}>
+                        {secondaryPinColor && (
+                          <CircleMarker
+                            center={ann.position}
+                            radius={isSelected ? 12 : 10}
+                            pathOptions={{
+                              fillColor: secondaryPinColor,
+                              fillOpacity: 0.9,
+                              color: isSelected ? '#38bdf8' : '#0f172a',
+                              weight: 1.5,
+                            }}
+                            interactive={false}
+                          />
+                        )}
+                        <CircleMarker
+                          center={ann.position}
+                          radius={isSelected ? 8.5 : 6.5}
+                          pathOptions={{
+                            fillColor: primaryPinColor,
+                            fillOpacity: 0.96,
+                            color: isSelected ? '#38bdf8' : '#ffffff',
+                            weight: 2,
+                          }}
+                          eventHandlers={{
+                            click: (e) => {
+                              L.DomEvent.stopPropagation(e);
+                              if (activeTool === 'eraser') {
+                                deleteAnnotationById(ann.id);
+                              } else {
+                                setSelectedAnnotationId(ann.id);
+                              }
+                            },
+                          }}
+                        />
+                      </React.Fragment>
                     );
                   }
 
@@ -3587,6 +3664,8 @@ export const CoverageNotesTab: React.FC = () => {
                     setFilterCameraGen('all');
                     setFilterCountry('all');
                     setFilterRegion('all');
+                    setFilterCarColor('all');
+                    setFilterAnnotationType('all');
                     setSelectedFilterSideLineTagId('all');
                     setCardinalDirectionFilter('all');
                   }}
@@ -3775,6 +3854,40 @@ export const CoverageNotesTab: React.FC = () => {
                             {r}
                           </option>
                         ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] text-slate-400 mb-0.5">
+                        Car / Blur Meta
+                      </label>
+                      <select
+                        value={filterCarColor}
+                        onChange={(e) => setFilterCarColor(e.target.value)}
+                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white"
+                      >
+                        <option value="all">All Car Types</option>
+                        {availableAutoMeta.carColors.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] text-slate-400 mb-0.5">
+                        Annotation Type
+                      </label>
+                      <select
+                        value={filterAnnotationType}
+                        onChange={(e) => setFilterAnnotationType(e.target.value)}
+                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white"
+                      >
+                        <option value="all">All Items (Roads + Pins)</option>
+                        <option value="road-stretch">Road Stretches Only</option>
+                        <option value="pin">Location Pins Only</option>
+                        <option value="sphere">Marked Spheres Only</option>
                       </select>
                     </div>
                   </div>
@@ -4978,9 +5091,89 @@ export const CoverageNotesTab: React.FC = () => {
                         </div>
                       )}
 
-                      {/* Sketch Canvas & POI Tags for Pins */}
+                      {/* Auto-Pre-Tags, Nadir Crop, Sketch Canvas & POI Tags for Pins */}
                       {selectedAnnotation.type === 'pin' && (
                         <>
+                          <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[10px] font-bold text-indigo-300 uppercase">
+                                Auto-Detected Coverage Pre-Tags
+                              </span>
+                              {selectedAnnotation.position && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openStreetViewAt(
+                                      selectedAnnotation.position![0],
+                                      selectedAnnotation.position![1]
+                                    )
+                                  }
+                                  className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer"
+                                >
+                                  Open Street View
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                              {selectedAnnotation.cameraGen && (
+                                <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold">
+                                  {selectedAnnotation.cameraGen}
+                                </span>
+                              )}
+                              {selectedAnnotation.captureDate && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">
+                                  {selectedAnnotation.captureDate}
+                                  {selectedAnnotation.season
+                                    ? ` · ${selectedAnnotation.season}`
+                                    : ''}
+                                </span>
+                              )}
+                              {selectedAnnotation.carHeadingDeg !== undefined && (
+                                <span className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold">
+                                  Car: {formatCompassDirection(selectedAnnotation.carHeadingDeg)}
+                                </span>
+                              )}
+                              {(selectedAnnotation.autoCarLabel ||
+                                selectedAnnotation.autoCarColor) && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">
+                                  {selectedAnnotation.autoCarLabel ||
+                                    selectedAnnotation.autoCarColor}
+                                </span>
+                              )}
+                              {(selectedAnnotation.regionName ||
+                                selectedAnnotation.countryCode) && (
+                                <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">
+                                  {[
+                                    selectedAnnotation.regionName,
+                                    selectedAnnotation.countryCode,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ')}
+                                </span>
+                              )}
+                            </div>
+
+                            {selectedAnnotation.nadirCropDataUrl && (
+                              <div className="flex items-center gap-2 pt-1">
+                                <img
+                                  src={selectedAnnotation.nadirCropDataUrl}
+                                  alt="Car Nadir"
+                                  className="w-12 h-12 rounded border border-slate-700 object-cover"
+                                />
+                                <div className="text-[10px] text-slate-400">
+                                  <div>Car-Aligned Nadir Crop (128×128)</div>
+                                  {selectedAnnotation.autoCarConfidence !== undefined && (
+                                    <div className="text-emerald-400 font-bold">
+                                      Confidence:{' '}
+                                      {Math.round(selectedAnnotation.autoCarConfidence * 100)}%
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
                           <PinSketchCanvas
                             value={selectedAnnotation.sketchDataUrl}
                             onChange={(dataUrl) =>
@@ -5078,6 +5271,67 @@ export const CoverageNotesTab: React.FC = () => {
         sideLineTags={sideLineTags}
         poiTags={poiTags}
         currentViewportBounds={currentViewportBounds}
+      />
+
+      {/* Google Car & Coverage Meta Auto-Scanner Modal */}
+      <CoverageAutoScannerModal
+        isOpen={showAutoScannerModal}
+        onClose={() => setShowAutoScannerModal(false)}
+        notebookId={activeNotebookId}
+        tagTree={tagTree}
+        poiTags={poiTags}
+        currentViewportBounds={currentViewportBounds}
+        onFlyToLocation={(lat, lng, zoom) => {
+          setFlyTarget({
+            center: [lat, lng],
+            zoom: zoom || 7,
+            seq: Date.now(),
+          });
+        }}
+        onInspectPanoOnMap={(lat, lng) => {
+          openStreetViewAt(lat, lng);
+        }}
+        onCommitScannedAnnotations={(newPins, newTagsToCreate) => {
+          let nextTree = [...tagTree];
+          const tagIdByName = new Map<string, string>();
+          for (const t of nextTree) {
+            tagIdByName.set(t.name.toLowerCase(), t.id);
+          }
+          if (newTagsToCreate.length > 0) {
+            for (const nt of newTagsToCreate) {
+              const key = nt.name.toLowerCase();
+              if (!tagIdByName.has(key)) {
+                const createdId = `tag-auto-${Date.now()}-${Math.random()
+                  .toString(36)
+                  .slice(2, 6)}`;
+                nextTree.push({
+                  id: createdId,
+                  name: nt.name,
+                  parentId: null,
+                  color: nt.color,
+                });
+                tagIdByName.set(key, createdId);
+              }
+            }
+            setTagTree(nextTree);
+            saveCoverageTagTree(nextTree);
+            syncActivePresetData(nextTree, sideLineTags, poiTags);
+          }
+          if (newPins.length > 0) {
+            const linkedPins = newPins.map((p) => {
+              const labelKey = (p.autoCarLabel || p.label || '').toLowerCase();
+              const matchedTagId = tagIdByName.get(labelKey);
+              if (matchedTagId && !(p.tagIds || []).includes(matchedTagId)) {
+                return {
+                  ...p,
+                  tagIds: [...(p.tagIds || []), matchedTagId],
+                };
+              }
+              return p;
+            });
+            commitAnnotations([...annotations, ...linkedPins]);
+          }
+        }}
       />
     </div>
   );

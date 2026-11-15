@@ -545,41 +545,28 @@
     "geoJsonUrl": "/data/adm1/aut.geojson",
     "nameProperty": "name",
     "aliases": {
+      "Carinthia": [
+        "Kärnten",
+        "Karnten"
+      ],
       "Lower Austria": [
         "Niederösterreich",
-        "Baixa-Áustria",
-        "Baja Austria",
-        "Niederdonau",
-        "Österreich unter der Enns"
+        "Niederoesterreich",
+        "Niederosterreich"
       ],
-      "Upper Austria": [
-        "Oberösterreich",
-        "Alta-Áustria",
-        "Alta Austria",
-        "Österreich ober der Enns"
-      ],
-      "Burgenland": [
-        "Burgenlândia"
+      "Styria": [
+        "Steiermark"
       ],
       "Tyrol": [
         "Tirol"
       ],
-      "Salzburg": [
-        "Salzburgo"
-      ],
-      "Carinthia": [
-        "Kärnten",
-        "Caríntia",
-        "Carintia"
-      ],
-      "Styria": [
-        "Steiermark",
-        "Est¡ria",
-        "Estiria"
+      "Upper Austria": [
+        "Oberösterreich",
+        "Oberoesterreich",
+        "Oberosterreich"
       ],
       "Vienna": [
-        "Wien",
-        "Viena"
+        "Wien"
       ]
     },
     "defaultCenter": [
@@ -947,53 +934,53 @@
   },
   {
     "id": "bel-adm1",
-    "title": "Belgium: Provinces (11)",
+    "title": "Belgium: Provinces & Brussels (11)",
     "category": "subdivisions",
     "countryOrRegion": "Belgium",
     "geoJsonUrl": "/data/adm1/bel.geojson",
     "nameProperty": "name",
     "aliases": {
-      "West Flanders": [
-        "West-Vlaanderen"
+      "Antwerp": [
+        "Antwerpen",
+        "Anvers"
+      ],
+      "Brussels": [
+        "Bruxelles",
+        "Brussel",
+        "Brussels-Capital Region"
+      ],
+      "East Flanders": [
+        "Oost-Vlaanderen",
+        "Flandre-Orientale"
+      ],
+      "Flemish Brabant": [
+        "Vlaams-Brabant",
+        "Brabant flamand"
       ],
       "Hainaut": [
         "Henegouwen"
       ],
-      "Namur": [
-        "Namen"
+      "Liège": [
+        "Liege",
+        "Luik",
+        "Lüttich"
+      ],
+      "Limburg": [
+        "Limbourg"
       ],
       "Luxembourg": [
         "Luxemburg"
       ],
-      "Liège": [
-        "Liege",
-        "Luik"
-      ],
-      "East Flanders": [
-        "Oost-Vlaanderen",
-        "Ostflandern",
-        "Falndre orientale"
-      ],
-      "Antwerp": [
-        "Antwerpen"
-      ],
-      "Brussels Capital": [
-        "Brussels",
-        "Bruselas",
-        "Brussel Hoofstadt",
-        "Brusselse Hoofdstedelijke Gewest",
-        "Brüssel",
-        "Bruxelas",
-        "Région de Bruxelles-Capitale"
-      ],
-      "Flemish Brabant": [
-        "Vlaams Brabant",
-        "Flamish-Brabant",
-        "Brabant flamand"
+      "Namur": [
+        "Namen"
       ],
       "Walloon Brabant": [
         "Waals-Brabant",
-        "Brabant Wallon"
+        "Brabant wallon"
+      ],
+      "West Flanders": [
+        "West-Vlaanderen",
+        "Flandre-Occidentale"
       ]
     },
     "defaultCenter": [
@@ -1407,100 +1394,94 @@
   },
   {
     "id": "bgr-adm1",
-    "title": "Bulgaria: Provinces (27)",
+    "title": "Bulgaria: Provinces (28)",
     "category": "subdivisions",
     "countryOrRegion": "Bulgaria",
     "geoJsonUrl": "/data/adm1/bgr.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Burgas": [
-        "Bourgas"
-      ],
-      "Yambol": [
-        "Jambol",
-        "Jamboli"
-      ],
-      "Haskovo": [
-        "Khaskovo"
-      ],
-      "Sofia": [
-        "Grad Sofiya"
-      ],
-      "Montana": [
-        "Mikhaylovgrad",
-        "Mihailovgrad"
-      ],
-      "Kyustendil": [
-        "Keustendil",
-        "Kjustendil"
-      ],
       "Blagoevgrad": [
         "Gorna Cumaya",
         "Cuma-i Bala",
         "Gorna Djumaya",
         "Gorna Dzhumaya"
       ],
-      "Ruse": [
-        "Russe",
-        "Ruščuk",
-        "Rustchuk"
+      "Burgas": [
+        "Bourgas"
       ],
       "Dobrich": [
         "Tolbukhin"
       ],
-      "Vratsa": [
-        "Vraca"
+      "Haskovo": [
+        "Khaskovo"
+      ],
+      "Kardzhali": [
+        "Kurdzhali",
+        "Kardjali"
+      ],
+      "Kyustendil": [
+        "Keustendil",
+        "Kjustendil"
+      ],
+      "Lovech": [
+        "Loveč"
+      ],
+      "Montana": [
+        "Mikhaylovgrad"
+      ],
+      "Pazardzhik": [
+        "Pazardjik"
       ],
       "Pleven": [
         "Plevila",
         "Plevna",
         "Plyeven"
       ],
-      "Veliko Tarnovo": [
-        "Veliko Turnovo",
-        "Gorna Oryahovitsa",
-        "Gorna Orjahovica",
-        "Turnovo",
-        "Tirnovo",
-        "Trnova"
-      ],
-      "Kardzhali": [
-        "Kurdjali",
-        "Kârdžali",
-        "Kirjali"
-      ],
-      "Smolyan": [
-        "Smoljan"
-      ],
-      "Varna": [
-        "Stalin"
-      ],
       "Plovdiv": [
         "Philippopolis"
       ],
-      "Sliven": [
-        "Slivno"
+      "Ruse": [
+        "Russe",
+        "Ruščuk",
+        "Rustchuk"
       ],
       "Shumen": [
         "Kolarovgrad",
         "Šumla",
         "Šumen"
       ],
+      "Sliven": [
+        "Slivno"
+      ],
+      "Smolyan": [
+        "Smoljan"
+      ],
+      "Sofia": [
+        "Sofia Province",
+        "Sofiyska",
+        "Sofiyska oblast"
+      ],
+      "Sofia City": [
+        "Sofia-Grad",
+        "Grad Sofiya",
+        "Sofiya-Grad",
+        "Stolichna"
+      ],
       "Targovishte": [
-        "Torgovishte",
-        "Tâgovište"
+        "Turgovishte"
       ],
-      "Pazardzhik": [
-        "Pazardjik",
-        "Tatar Pazardžik",
-        "Bazargic",
-        "Bazardzhik",
-        "Dobritch",
-        "Dobrici",
-        "Hagi Oglu"
+      "Varna": [
+        "Stalin"
       ],
-      "Lovech": [
-        "Loveč"
+      "Veliko Tarnovo": [
+        "Veliko Turnovo"
+      ],
+      "Vratsa": [
+        "Vraca"
+      ],
+      "Yambol": [
+        "Jambol",
+        "Jamboli"
       ]
     },
     "defaultCenter": [
@@ -1508,7 +1489,7 @@
       25.4742
     ],
     "defaultZoom": 6,
-    "totalItems": 27,
+    "totalItems": 28,
     "tags": [
       "BGR",
       "1st-level-divisions"
@@ -1899,7 +1880,7 @@
   },
   {
     "id": "chn-adm1",
-    "title": "China: Provinces (32)",
+    "title": "China: Provinces (31)",
     "category": "subdivisions",
     "countryOrRegion": "China",
     "geoJsonUrl": "/data/adm1/chn.geojson",
@@ -2007,7 +1988,7 @@
       104.1875
     ],
     "defaultZoom": 3,
-    "totalItems": 32,
+    "totalItems": 31,
     "tags": [
       "CHN",
       "1st-level-divisions"
@@ -2151,81 +2132,103 @@
   },
   {
     "id": "hrv-adm1",
-    "title": "Croatia: Counties (20)",
+    "title": "Croatia: Counties (21)",
     "category": "subdivisions",
     "countryOrRegion": "Croatia",
     "geoJsonUrl": "/data/adm1/hrv.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Međimurje": [
-        "Medimurska",
-        "Medimurje"
-      ],
-      "Virovitica-Podravina": [
-        "Viroviticko-Podravska"
-      ],
-      "Koprivnica-Križevci": [
-        "Koprivničko-Križevačka"
-      ],
-      "Osijek-Baranja": [
-        "Osjecko-Baranjska"
-      ],
-      "Istria": [
-        "Istarska",
-        "Istra"
-      ],
-      "Dubrovnik-Neretva": [
-        "Dubrovacko-Neretvanska"
-      ],
-      "Sisak-Moslavina": [
-        "Sisacko-Moslavacka"
+      "Bjelovar-Bilogora": [
+        "Bjelovarsko-bilogorska",
+        "Bjelovar Bilogora"
       ],
       "Brod-Posavina": [
-        "Brodsko-Posavska",
-        "Slavonski Brod-Posavina"
+        "Brodsko-posavska",
+        "Brod Posavina"
+      ],
+      "Dubrovnik-Neretva": [
+        "Dubrovačko-neretvanska",
+        "Dubrovnik Neretva"
+      ],
+      "Istria": [
+        "Istra",
+        "Istarska"
       ],
       "Karlovac": [
-        "Karlovacka"
+        "Karlovačka"
       ],
-      "Zadar": [
-        "Zadarska",
-        "Zadar-Knin"
-      ],
-      "Vukovar-Syrmia": [
-        "Vukovarsko-Srijemska",
-        "Vukovar-Srijem"
-      ],
-      "Split-Dalmatia": [
-        "Splitsko-Dalmatinska",
-        "Split-Dalmacia"
-      ],
-      "Varaždin": [
-        "Varaždinska",
-        "Varasd"
+      "Koprivnica-Križevci": [
+        "Koprivnica-Krizevci",
+        "Koprivničko-križevačka",
+        "Koprivnica Križevci",
+        "Koprivnica Krizevci"
       ],
       "Krapina-Zagorje": [
-        "Krapinsko-Zagorska"
-      ],
-      "Zagreb": [
-        "Grad Zagreb"
-      ],
-      "Primorje-Gorski": [
-        "Primorsko-Goranska",
-        "Primorje-Gorski Kotar"
-      ],
-      "Šibenik-Knin": [
-        "Šibensko-Kninska",
-        "Šibenik"
+        "Krapinsko-zagorska",
+        "Krapina Zagorje"
       ],
       "Lika-Senj": [
-        "Licko-Senjska"
+        "Ličko-senjska",
+        "Lika Senj"
       ],
-      "Bjelovar-Bilogora": [
-        "Bjelovarsko-bilogorska"
+      "Međimurje": [
+        "Medjimurje",
+        "Medimurje",
+        "Međimurska"
+      ],
+      "Osijek-Baranja": [
+        "Osječko-baranjska",
+        "Osijek Baranja"
       ],
       "Požega-Slavonia": [
-        "Brodsko-Posavska",
-        "Slavonski Brod-Posavina"
+        "Pozega-Slavonia",
+        "Požeško-slavonska",
+        "Požega Slavonia",
+        "Pozega Slavonia"
+      ],
+      "Primorje-Gorski Kotar": [
+        "Primorje-Gorski",
+        "Primorsko-goranska",
+        "Primorje Gorski Kotar"
+      ],
+      "Šibenik-Knin": [
+        "Sibenik-Knin",
+        "Šibensko-kninska",
+        "Šibenik Knin",
+        "Sibenik Knin"
+      ],
+      "Sisak-Moslavina": [
+        "Sisačko-moslavačka",
+        "Sisak Moslavina"
+      ],
+      "Split-Dalmatia": [
+        "Splitsko-dalmatinska",
+        "Split Dalmatia"
+      ],
+      "Varaždin": [
+        "Varazdin",
+        "Varaždinska"
+      ],
+      "Virovitica-Podravina": [
+        "Virovitičko-podravska",
+        "Virovitica Podravina"
+      ],
+      "Vukovar-Syrmia": [
+        "Vukovar-Srijem",
+        "Vukovarsko-srijemska",
+        "Vukovar Syrmia"
+      ],
+      "Zadar": [
+        "Zadar County",
+        "Zadarska"
+      ],
+      "Zagreb City": [
+        "City of Zagreb",
+        "Grad Zagreb"
+      ],
+      "Zagreb County": [
+        "Zagrebačka",
+        "Zagreb"
       ]
     },
     "defaultCenter": [
@@ -2233,7 +2236,7 @@
       16.4547
     ],
     "defaultZoom": 6,
-    "totalItems": 20,
+    "totalItems": 21,
     "tags": [
       "HRV",
       "1st-level-divisions"
@@ -2291,74 +2294,89 @@
     "geoJsonUrl": "/data/adm1/cze.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Ústí nad Labem": [
-        "Ústecký",
-        "Ústí nad Labem Region",
-        "Ústecký kraj"
+      "Central Bohemian": [
+        "Central Bohemia",
+        "Středočeský",
+        "Stredocesky",
+        "Středočeský kraj"
       ],
-      "Liberec": [
-        "Liberecký",
-        "Reichenberg"
+      "Hradec Králové": [
+        "Hradec Kralove",
+        "Královéhradecký",
+        "Kralovehradecky",
+        "Královéhradecký kraj"
       ],
       "Karlovy Vary": [
         "Karlovarský",
+        "Karlovarsky",
+        "Karlovarský kraj",
         "Carlsbad"
       ],
-      "Plzeň-": [
-        "Plzeňský",
-        "Plzeň Region",
-        "Plzeňský kraj"
+      "Liberec": [
+        "Liberecký",
+        "Liberecky",
+        "Liberecký kraj"
       ],
-      "South Bohemian": [
-        "Jihočeský",
-        "Budweis",
-        "Budejovický",
-        "Ceskobudejovický"
-      ],
-      "Hradec Králové": [
-        "Královéhradecký",
-        "Königsgrätz"
+      "Moravian-Silesian": [
+        "Moravia-Silesia",
+        "Moravskoslezský",
+        "Moravskoslezsky",
+        "Moravskoslezský kraj",
+        "Ostrava",
+        "Moravian Silesian"
       ],
       "Olomouc": [
         "Olomoucký",
-        "Olomouc Region",
+        "Olomoucky",
         "Olomoucký kraj"
       ],
       "Pardubice": [
         "Pardubický",
-        "Pardubice Region",
+        "Pardubicky",
         "Pardubický kraj"
       ],
-      "Moravian-Silesian": [
-        "Moravskoslezský",
-        "Mährisch-Ostrau",
-        "Mähren",
-        "Morava",
-        "Moravie",
-        "Mor via",
-        "Ostravský"
-      ],
-      "South Moravian": [
-        "Jihomoravský",
-        "South Moravian Region",
-        "Jihomoravský kraj"
-      ],
-      "Zlín": [
-        "Zlínský",
-        "Zlín Region",
-        "Zlínský kraj"
-      ],
-      "Vysočina": [
-        "Iglau",
-        "Jihlavský",
-        "Vysocina"
-      ],
-      "Central Bohemian": [
-        "Středočeský"
+      "Plzeň": [
+        "Plzen",
+        "Pilsen",
+        "Plzeňský",
+        "Plzensky",
+        "Plzeňský kraj"
       ],
       "Prague": [
-        "Prag",
+        "Praha",
         "Hlavní město Praha"
+      ],
+      "South Bohemian": [
+        "South Bohemia",
+        "Jihočeský",
+        "Jihocesky",
+        "Jihočeský kraj",
+        "České Budějovice"
+      ],
+      "South Moravian": [
+        "South Moravia",
+        "Jihomoravský",
+        "Jihomoravsky",
+        "Jihomoravský kraj",
+        "Brno"
+      ],
+      "Ústí nad Labem": [
+        "Usti nad Labem",
+        "Ústecký",
+        "Ustecky",
+        "Ústecký kraj",
+        "Usti"
+      ],
+      "Vysočina": [
+        "Vysocina",
+        "Kraj Vysočina",
+        "Jihlava"
+      ],
+      "Zlín": [
+        "Zlin",
+        "Zlínský",
+        "Zlinsky",
+        "Zlínský kraj"
       ]
     },
     "defaultCenter": [
@@ -2400,23 +2418,29 @@
     "aliases": {
       "Southern Denmark": [
         "Syddanmark",
-        "Southern"
+        "South Denmark"
       ],
       "Central Denmark": [
         "Midtjylland",
-        "Central"
+        "Central Jutland"
       ],
       "North Denmark": [
         "Nordjylland",
-        "North"
+        "North Jutland"
       ],
       "Zealand": [
-        "Sjaælland",
+        "Sjælland",
         "Sjaelland"
       ],
       "Denmark": [
         "Hovedstaden",
         "Capital Region"
+      ],
+      "Capital Region of Denmark": [
+        "Hovedstaden",
+        "Capital Region",
+        "Copenhagen",
+        "Denmark"
       ]
     },
     "defaultCenter": [
@@ -2930,38 +2954,25 @@
     "geoJsonUrl": "/data/adm1/est.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Viljandi": [
-        "Viljandimaa",
-        "Viljandi maakond",
-        "Vilyandi"
+      "Harju": [
+        "Harjumaa",
+        "Harju maakond"
       ],
-      "Pärnu": [
-        "Paernu",
-        "Pärnumaa",
-        "Pärnu maakond"
-      ],
-      "Valga": [
-        "Valgamaa",
-        "Valga maakond"
-      ],
-      "Võru": [
-        "Voru",
-        "Võrumaa",
-        "Võru maakond"
+      "Hiiu": [
+        "Hiiumaa",
+        "Hiiu maakond",
+        "Dagö"
       ],
       "Ida-Viru": [
         "Ida-Virumaa",
-        "Ida-Viru maakond"
+        "Ida-Viru maakond",
+        "Ida Viru"
       ],
-      "Põlva": [
-        "Polva",
-        "Põlvamaa",
-        "Põlva maakond"
-      ],
-      "Tartu": [
-        "Tartumaa",
-        "Tartu maakond",
-        "Dorpat"
+      "Järva": [
+        "Jaerva",
+        "Järvamaa",
+        "Järva maakond",
+        "Jarva"
       ],
       "Jõgeva": [
         "Jogeva",
@@ -2971,35 +2982,55 @@
       "Lääne": [
         "Laeaene",
         "Läänemaa",
-        "Lääne maakond"
-      ],
-      "Harju": [
-        "Harjumaa",
-        "Harju maakond"
+        "Lääne maakond",
+        "Laane"
       ],
       "Lääne-Viru": [
         "Laeaene-Viru",
         "Lääne-Virumaa",
-        "Lääne-Viru maakond"
+        "Lääne-Viru maakond",
+        "Laane-Viru",
+        "Lääne Viru",
+        "Laane Viru"
+      ],
+      "Pärnu": [
+        "Paernu",
+        "Pärnumaa",
+        "Pärnu maakond",
+        "Parnu"
+      ],
+      "Põlva": [
+        "Polva",
+        "Põlvamaa",
+        "Põlva maakond"
+      ],
+      "Rapla": [
+        "Raplamaa",
+        "Rapla maakond"
       ],
       "Saare": [
         "Saaremaa",
         "Saare maakond",
         "Ösel"
       ],
-      "Hiiu": [
-        "Hiiumaa",
-        "Hiiu maakond",
-        "Dagö"
+      "Tartu": [
+        "Tartumaa",
+        "Tartu maakond",
+        "Dorpat"
       ],
-      "Rapla": [
-        "Raplamaa",
-        "Rapla maakond"
+      "Valga": [
+        "Valgamaa",
+        "Valga maakond"
       ],
-      "Järva": [
-        "Jaerva",
-        "Järvamaa",
-        "Järva maakond"
+      "Viljandi": [
+        "Viljandimaa",
+        "Viljandi maakond",
+        "Vilyandi"
+      ],
+      "Võru": [
+        "Voru",
+        "Võrumaa",
+        "Võru maakond"
       ]
     },
     "defaultCenter": [
@@ -4029,7 +4060,7 @@
   },
   {
     "id": "hun-counties",
-    "title": "Hungary: Counties & Capital (19)",
+    "title": "Hungary: Counties & Capital (20)",
     "category": "subdivisions",
     "countryOrRegion": "Hungary",
     "geoJsonUrl": "/data/adm1/hun-adm1-clean.geojson",
@@ -4039,11 +4070,65 @@
       19.4858
     ],
     "defaultZoom": 7,
-    "totalItems": 19,
+    "totalItems": 20,
     "tags": [
       "HUN",
       "1st-level-divisions"
-    ]
+    ],
+    "aliases": {
+      "Bács-Kiskun": [
+        "Bacs-Kiskun",
+        "Bács Kiskun",
+        "Bacs Kiskun"
+      ],
+      "Békés": [
+        "Bekes"
+      ],
+      "Borsod-Abaúj-Zemplén": [
+        "Borsod-Abauj-Zemplen",
+        "Borsod Abaúj Zemplén",
+        "Borsod Abauj Zemplen"
+      ],
+      "Csongrád-Csanád": [
+        "Csongrad-Csanad",
+        "Csongrád Csanád",
+        "Csongrad Csanad"
+      ],
+      "Fejér": [
+        "Fejer"
+      ],
+      "Győr-Moson-Sopron": [
+        "Gyor-Moson-Sopron",
+        "Győr Moson Sopron",
+        "Gyor Moson Sopron"
+      ],
+      "Hajdú-Bihar": [
+        "Hajdu-Bihar",
+        "Hajdú Bihar",
+        "Hajdu Bihar"
+      ],
+      "Jász-Nagykun-Szolnok": [
+        "Jasz-Nagykun-Szolnok",
+        "Jász Nagykun Szolnok",
+        "Jasz Nagykun Szolnok"
+      ],
+      "Komárom-Esztergom": [
+        "Komarom-Esztergom",
+        "Komárom Esztergom",
+        "Komarom Esztergom"
+      ],
+      "Nógrád": [
+        "Nograd"
+      ],
+      "Szabolcs-Szatmár-Bereg": [
+        "Szabolcs-Szatmar-Bereg",
+        "Szabolcs Szatmár Bereg",
+        "Szabolcs Szatmar Bereg"
+      ],
+      "Veszprém": [
+        "Veszprem"
+      ]
+    }
   },
   {
     "id": "isl-adm1",
@@ -4542,7 +4627,16 @@
     "tags": [
       "IRL",
       "1st-level-divisions"
-    ]
+    ],
+    "aliases": {
+      "Laois": [
+        "Laoighis",
+        "Leix"
+      ],
+      "Monaghan": [
+        "County Monaghan"
+      ]
+    }
   },
   {
     "id": "isr-adm1",
@@ -5141,6 +5235,9 @@
         "Tuscany",
         "Toscane",
         "Toskana"
+      ],
+      "Genoa": [
+        "Genova"
       ]
     },
     "defaultCenter": [
@@ -5553,41 +5650,155 @@
   },
   {
     "id": "kos-adm1",
-    "title": "Kosovo: Districts (30)",
+    "title": "Kosovo: Municipalities (38)",
     "category": "subdivisions",
     "countryOrRegion": "Kosovo",
     "geoJsonUrl": "/data/adm1/kos.geojson",
     "nameProperty": "name",
     "aliases": {
+      "Deçan": [
+        "Decan",
+        "Dečani",
+        "Decani"
+      ],
+      "Dragash": [
+        "Dragaš"
+      ],
+      "Drenas": [
+        "Glogovac",
+        "Gllogoc"
+      ],
+      "Ferizaj": [
+        "Uroševac",
+        "Urosevac"
+      ],
+      "Fushë Kosovë": [
+        "Fushe Kosove",
+        "Kosovo Polje"
+      ],
       "Gjakova": [
-        "Đakovica"
+        "Gjakovë",
+        "Đakovica",
+        "Djakovica"
       ],
-      "Plužine": [
-        "Prizren"
+      "Gjilan": [
+        "Gnjilane"
       ],
-      "Viti/Vitina": [
-        "Vitina"
+      "Graçanica": [
+        "Gracanica",
+        "Gračanica"
       ],
-      "Podujevo/Podujeva": [
-        "Podujevo"
+      "Hani i Elezit": [
+        "Han i Elezit",
+        "Elez Han",
+        "Đeneral Janković",
+        "Djeneral Jankovic"
       ],
-      "Kosovo and Metohija": [
-        "Priština"
+      "Istog": [
+        "Istok",
+        "Burim"
       ],
-      "Kosovo-Pomoravlje": [
-        "Kosovska Kamenica"
+      "Kaçanik": [
+        "Kacanik",
+        "Kačanik"
       ],
-      "Peja": [
-        "Peć"
+      "Kamenica": [
+        "Kamenicë",
+        "Kosovska Kamenica",
+        "Dardana"
       ],
-      "Skenderaj/Srbica": [
-        "Srbica"
+      "Klina": [
+        "Klinë"
       ],
-      "Uroševac/ferizaj": [
-        "Uroševac"
+      "Kllokot": [
+        "Klokot"
+      ],
+      "Leposaviq": [
+        "Leposavić",
+        "Leposavic"
+      ],
+      "Lipjan": [
+        "Lipljan"
+      ],
+      "Malisheva": [
+        "Malishevë",
+        "Mališevo",
+        "Malisevo"
+      ],
+      "Mamusha": [
+        "Mamushë",
+        "Mamuša"
+      ],
+      "Mitrovica": [
+        "Mitrovicë",
+        "Kosovska Mitrovica",
+        "South Mitrovica"
+      ],
+      "North Mitrovica": [
+        "Severna Kosovska Mitrovica",
+        "Mitrovica Veriore"
+      ],
+      "Novobërdë": [
+        "Novoberde",
+        "Novo Brdo",
+        "Artana"
       ],
       "Obiliq": [
-        "Obilić"
+        "Obilić",
+        "Obilic",
+        "Kastriot"
+      ],
+      "Partesh": [
+        "Parteš"
+      ],
+      "Peja": [
+        "Pejë",
+        "Peć",
+        "Pec"
+      ],
+      "Podujeva": [
+        "Podujevë",
+        "Podujevo",
+        "Besiana"
+      ],
+      "Pristina": [
+        "Prishtina",
+        "Prishtinë",
+        "Priština"
+      ],
+      "Rahovec": [
+        "Orahovac"
+      ],
+      "Ranillug": [
+        "Ranilug"
+      ],
+      "Shtërpcë": [
+        "Shterpce",
+        "Štrpce",
+        "Strpce"
+      ],
+      "Shtime": [
+        "Štimlje",
+        "Stimlje"
+      ],
+      "Skenderaj": [
+        "Srbica"
+      ],
+      "Suhareka": [
+        "Suharekë",
+        "Suva Reka",
+        "Theranda"
+      ],
+      "Viti": [
+        "Vitia",
+        "Vitina"
+      ],
+      "Vushtrri": [
+        "Vučitrn",
+        "Vucitrn"
+      ],
+      "Zveçan": [
+        "Zvecan"
       ]
     },
     "defaultCenter": [
@@ -5595,7 +5806,7 @@
       20.8988
     ],
     "defaultZoom": 7,
-    "totalItems": 30,
+    "totalItems": 38,
     "tags": [
       "KOS",
       "1st-level-divisions"
@@ -5788,261 +5999,212 @@
   },
   {
     "id": "lva-adm2-names",
-    "title": "Latvia: Municipalities (94)",
+    "title": "Latvia: Municipalities (43)",
     "category": "niche-subdivisions",
     "countryOrRegion": "Latvia",
     "geoJsonUrl": "/data/adm1/lva.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Valmiera": [
-        "Ligatnes",
-        "Wolmar"
+      "Ādažu novads": [
+        "Ādažu",
+        "Adazu",
+        "Ādažu Municipality",
+        "Adazu Municipality",
+        "Adazu novads"
       ],
-      "Aloja": [
-        "Alojas"
+      "Aizkraukles novads": [
+        "Aizkraukles",
+        "Aizkraukles Municipality"
       ],
-      "Salacgrīva": [
-        "Salacgrivas"
+      "Alūksnes novads": [
+        "Alūksnes",
+        "Aluksnes",
+        "Alūksnes Municipality",
+        "Aluksnes Municipality",
+        "Aluksnes novads"
       ],
-      "Valka": [
-        "Valkas",
-        "Valgamaa",
-        "Valga maakond"
+      "Augšdaugavas novads": [
+        "Augšdaugavas",
+        "Augsdaugavas",
+        "Augšdaugavas Municipality",
+        "Augsdaugavas Municipality",
+        "Augsdaugavas novads"
       ],
-      "Alūksne": [
-        "Aluksne"
+      "Balvu novads": [
+        "Balvu",
+        "Balvu Municipality"
       ],
-      "Viļaka": [
-        "Vilakas"
+      "Bauskas novads": [
+        "Bauskas",
+        "Bauskas Municipality"
       ],
-      "Baltinava": [
-        "Baltinavas"
+      "Cēsu novads": [
+        "Cēsu",
+        "Cesu",
+        "Cēsu Municipality",
+        "Cesu Municipality",
+        "Cesu novads"
       ],
-      "Kārsava": [
-        "Karsavas"
+      "Dienvidkurzemes novads": [
+        "Dienvidkurzemes",
+        "Dienvidkurzemes Municipality"
       ],
-      "Cibla": [
-        "Ciblas"
+      "Dobeles novads": [
+        "Dobeles",
+        "Dobeles Municipality"
       ],
-      "Ludza": [
-        "Ludzas",
-        "Ludsen"
+      "Gulbenes novads": [
+        "Gulbenes",
+        "Gulbenes Municipality"
       ],
-      "Zilupe": [
-        "Zilupes"
+      "Jēkabpils novads": [
+        "Jēkabpils",
+        "Jekabpils",
+        "Jēkabpils Municipality",
+        "Jekabpils Municipality",
+        "Jekabpils novads"
       ],
-      "Nereta": [
-        "Neretas"
-      ],
-      "Viesīte": [
-        "Viesites"
-      ],
-      "Vecumnieki": [
-        "Vecumnieku"
-      ],
-      "Rucava": [
-        "Rucavas"
-      ],
-      "Priekule": [
-        "Priekules"
-      ],
-      "Vaiņode": [
-        "Vainodes"
-      ],
-      "Auce": [
-        "Auces"
-      ],
-      "Tērvete": [
-        "Tervetes"
-      ],
-      "Rundāle": [
-        "Rundales"
-      ],
-      "Aknīste": [
-        "Aknistes"
-      ],
-      "Ilūkste": [
-        "Ilukstes"
-      ],
-      "Daugavpils": [
-        "Dünaburg",
-        "Dvinsk"
-      ],
-      "Dagda": [
-        "Dagdas"
-      ],
-      "Krāslava": [
-        "Kraslavas"
-      ],
-      "Nīca": [
-        "Nicas"
-      ],
-      "Grobiņa": [
-        "Grobinas"
-      ],
-      "Pāvilosta": [
-        "Pavilostas"
-      ],
-      "Ventspils": [
-        "Windau"
-      ],
-      "Dundaga": [
-        "Dundagas"
-      ],
-      "Roja": [
-        "Rojas"
-      ],
-      "Talsi": [
-        "Talsen"
-      ],
-      "Mērsrags": [
-        "Mersraga"
-      ],
-      "Engure": [
-        "Engures"
+      "Jelgavas novads": [
+        "Jelgavas",
+        "Jelgavas Municipality"
       ],
       "Jūrmala": [
         "Jurmala"
       ],
-      "Carnikava": [
-        "Carnikavas"
+      "Ķekavas novads": [
+        "Ķekavas",
+        "Kekavas",
+        "Ķekavas Municipality",
+        "Kekavas Municipality",
+        "Kekavas novads"
       ],
-      "Saulkrasti": [
-        "Saulkrastu"
+      "Krāslavas novads": [
+        "Krāslavas",
+        "Kraslavas",
+        "Krāslavas Municipality",
+        "Kraslavas Municipality",
+        "Kraslavas novads"
       ],
-      "Limbaži": [
-        "Limbazi"
+      "Kuldīgas novads": [
+        "Kuldīgas",
+        "Kuldigas",
+        "Kuldīgas Municipality",
+        "Kuldigas Municipality",
+        "Kuldigas novads"
       ],
-      "Balvi": [
-        "Balvu"
+      "Liepāja": [
+        "Liepaja"
+      ],
+      "Limbažu novads": [
+        "Limbažu",
+        "Limbazu",
+        "Limbažu Municipality",
+        "Limbazu Municipality",
+        "Limbazu novads"
+      ],
+      "Līvānu novads": [
+        "Līvānu",
+        "Livanu",
+        "Līvānu Municipality",
+        "Livanu Municipality",
+        "Livanu novads"
+      ],
+      "Ludzas novads": [
+        "Ludzas",
+        "Ludzas Municipality"
+      ],
+      "Madonas novads": [
+        "Madonas",
+        "Madonas Municipality"
+      ],
+      "Mārupes novads": [
+        "Mārupes",
+        "Marupes",
+        "Mārupes Municipality",
+        "Marupes Municipality",
+        "Marupes novads"
+      ],
+      "Ogres novads": [
+        "Ogres",
+        "Ogres Municipality"
+      ],
+      "Olaines novads": [
+        "Olaines",
+        "Olaines Municipality"
+      ],
+      "Preiļu novads": [
+        "Preiļu",
+        "Preilu",
+        "Preiļu Municipality",
+        "Preilu Municipality",
+        "Preilu novads"
       ],
       "Rēzekne": [
         "Rezekne"
       ],
-      "Krimulda": [
-        "Krimuldas"
+      "Rēzeknes novads": [
+        "Rēzeknes",
+        "Rezeknes",
+        "Rēzeknes Municipality",
+        "Rezeknes Municipality",
+        "Rezeknes novads"
       ],
-      "Rugāji": [
-        "Rugaju"
+      "Rīga": [
+        "Riga"
       ],
-      "Aglona": [
-        "Aglonas"
+      "Ropažu novads": [
+        "Ropažu",
+        "Ropazu",
+        "Ropažu Municipality",
+        "Ropazu Municipality",
+        "Ropazu novads"
       ],
-      "Riebiņi": [
-        "Riebinu"
+      "Salaspils novads": [
+        "Salaspils",
+        "Salaspils Municipality"
       ],
-      "Viļāni": [
-        "Vilanu"
+      "Saldus novads": [
+        "Saldus",
+        "Saldus Municipality"
       ],
-      "Babīte": [
-        "Babites"
+      "Saulkrastu novads": [
+        "Saulkrastu",
+        "Saulkrastu Municipality"
       ],
-      "Garkalne": [
-        "Garkalnes"
+      "Siguldas novads": [
+        "Siguldas",
+        "Siguldas Municipality"
       ],
-      "Ķekava": [
-        "Kekavas"
+      "Smiltenes novads": [
+        "Smiltenes",
+        "Smiltenes Municipality"
       ],
-      "Mārupe": [
-        "Marupes"
+      "Talsu novads": [
+        "Talsu",
+        "Talsu Municipality"
       ],
-      "Olaine": [
-        "Olaines"
+      "Tukuma novads": [
+        "Tukuma",
+        "Tukuma Municipality"
       ],
-      "Stopiņi": [
-        "Stopinu"
+      "Valkas novads": [
+        "Valkas",
+        "Valkas Municipality"
       ],
-      "Sēja": [
-        "Sejas"
+      "Valmieras novads": [
+        "Valmieras",
+        "Valmieras Municipality"
       ],
-      "Mālpils": [
-        "Malpils"
+      "Varakļānu novads": [
+        "Varakļānu",
+        "Varaklanu",
+        "Varakļānu Municipality",
+        "Varaklanu Municipality",
+        "Varaklanu novads"
       ],
-      "Sigulda": [
-        "Siguldas"
-      ],
-      "Ropaži": [
-        "Ropazu"
-      ],
-      "Ikskile": [
-        "Ikskiles"
-      ],
-      "Baldone": [
-        "Baldones"
-      ],
-      "Ķegums": [
-        "Keguma"
-      ],
-      "Iecava": [
-        "Iecavas"
-      ],
-      "Pļaviņas": [
-        "Plavinu"
-      ],
-      "Koknese": [
-        "Kokneses"
-      ],
-      "Aizkraukle": [
-        "Aizkraukles"
-      ],
-      "Skrīveri": [
-        "Skriveru"
-      ],
-      "Lielvārde": [
-        "Lielvardes"
-      ],
-      "Jaunjelgava": [
-        "Jaunjelgavas"
-      ],
-      "Preiļi": [
-        "Preilu"
-      ],
-      "Līvāni": [
-        "Livanu"
-      ],
-      "Vārkava": [
-        "Varkavas"
-      ],
-      "Jēkabpils": [
-        "Jekabpils",
-        "Jakobstadt"
-      ],
-      "Sala": [
-        "Salas"
-      ],
-      "Aizpute": [
-        "Aizputes"
-      ],
-      "Kuldīga": [
-        "Kuldigas"
-      ],
-      "Alsunga": [
-        "Alsungas"
-      ],
-      "Skrunda": [
-        "Skrundas"
-      ],
-      "Kandava": [
-        "Kandavas"
-      ],
-      "Tukums": [
-        "Tukkum"
-      ],
-      "Brocēni": [
-        "Brocenu"
-      ],
-      "Ozolnieki": [
-        "Ozolnieku"
-      ],
-      "Durbe": [
-        "Durbes"
-      ],
-      "Inčukalns": [
-        "Incukalna"
-      ],
-      "Cēsis": [
-        "Cesu",
-        "Wenden"
+      "Ventspils novads": [
+        "Ventspils",
+        "Ventspils Municipality"
       ]
     },
     "defaultCenter": [
@@ -6050,7 +6212,7 @@
       24.593
     ],
     "defaultZoom": 6,
-    "totalItems": 94,
+    "totalItems": 43,
     "tags": [
       "LVA",
       "2nd-level-divisions"
@@ -6291,6 +6453,49 @@
     "geoJsonUrl": "/data/adm1/ltu.geojson",
     "nameProperty": "name",
     "aliases": {
+      "Alytus": [
+        "Alytaus",
+        "Olita",
+        "Alitus"
+      ],
+      "Kaunas": [
+        "Kauno",
+        "Kowno",
+        "Kovno"
+      ],
+      "Klaipėda": [
+        "Klaipedos",
+        "Memel",
+        "Klaipeda"
+      ],
+      "Marijampolė": [
+        "Marijampoles",
+        "Mariampol",
+        "Marijampole"
+      ],
+      "Panevėžys": [
+        "Panevezio",
+        "Ponewiesch",
+        "Ponewjesh",
+        "Poneviezli",
+        "Panevezys"
+      ],
+      "Šiauliai": [
+        "Schaulen",
+        "Shavli",
+        "Siauliai"
+      ],
+      "Tauragė": [
+        "Taurages",
+        "Tauroggen",
+        "Taurage"
+      ],
+      "Telšiai": [
+        "Telsche",
+        "Telschi",
+        "Telshe",
+        "Telsiai"
+      ],
       "Utena": [
         "Utenos"
       ],
@@ -6299,43 +6504,6 @@
         "Wilna",
         "Vilna",
         "Vilnious"
-      ],
-      "Alytus": [
-        "Alytaus",
-        "Olita",
-        "Alitus"
-      ],
-      "Panevėžys": [
-        "Panevezio",
-        "Ponewiesch",
-        "Ponewjesh",
-        "Poneviezli"
-      ],
-      "Telšiai": [
-        "Telsche",
-        "Telschi",
-        "Telshe"
-      ],
-      "Klaipėda": [
-        "Klaipedos",
-        "Memel"
-      ],
-      "Šiauliai": [
-        "Schaulen",
-        "Shavli"
-      ],
-      "Marijampolė": [
-        "Marijampoles",
-        "Mariampol"
-      ],
-      "Tauragė": [
-        "Taurages",
-        "Tauroggen"
-      ],
-      "Kaunas": [
-        "Kauno",
-        "Kowno",
-        "Kovno"
       ]
     },
     "defaultCenter": [
@@ -6387,48 +6555,17 @@
   },
   {
     "id": "mwi-adm2-districts",
-    "title": "Malawi: Districts (27)",
+    "title": "Malawi: Districts (28)",
     "category": "niche-subdivisions",
     "countryOrRegion": "Malawi",
     "geoJsonUrl": "/data/adm1/mwi-adm2.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Rumphi": [
-        "Rumpi"
+      "Likoma": [
+        "Likoma Island"
       ],
       "Nkhata Bay": [
-        "Chinteche"
-      ],
-      "Mchinji": [
-        "Fort Manning"
-      ],
-      "Nkhotakota": [
-        "Kota Kota"
-      ],
-      "Mangochi": [
-        "Mangoche",
-        "Fort Johnston"
-      ],
-      "Machinga": [
-        "Kasupe",
-        "Kasupi",
-        "Liwonde"
-      ],
-      "Nsanje": [
-        "Port Herald"
-      ],
-      "Ntcheu": [
-        "Ncheu"
-      ],
-      "Mulanje": [
-        "Mlange",
-        "Mlanje"
-      ],
-      "Thyolo": [
-        "Cholo"
-      ],
-      "Ntchisi": [
-        "Nchisi"
+        "Nkhata"
       ]
     },
     "defaultCenter": [
@@ -6436,7 +6573,7 @@
       34.2838
     ],
     "defaultZoom": 6,
-    "totalItems": 27,
+    "totalItems": 28,
     "tags": [
       "MWI",
       "2nd-level-divisions"
@@ -6872,10 +7009,22 @@
     "nameProperty": "name",
     "aliases": {
       "State of Mexico": [
-        "México"
+        "México",
+        "Mexico",
+        "Estado de México",
+        "Estado de Mexico",
+        "Edomex"
       ],
       "Mexico": [
         "Distrito Federal"
+      ],
+      "Mexico City": [
+        "Ciudad de México",
+        "Ciudad de Mexico",
+        "CDMX",
+        "Distrito Federal",
+        "Federal District",
+        "DF"
       ]
     },
     "defaultCenter": [
@@ -7153,14 +7302,30 @@
   },
   {
     "id": "mne-adm1",
-    "title": "Montenegro: Subdivisions (21)",
+    "title": "Montenegro: Municipalities (23)",
     "category": "subdivisions",
     "countryOrRegion": "Montenegro",
     "geoJsonUrl": "/data/adm1/mne.geojson",
     "nameProperty": "name",
     "aliases": {
+      "Kolašin": [
+        "Kolasin"
+      ],
       "Nikšić": [
-        "Nikšic"
+        "Nikšic",
+        "Niksic"
+      ],
+      "Plužine": [
+        "Pluzine"
+      ],
+      "Rožaje": [
+        "Rozaje"
+      ],
+      "Šavnik": [
+        "Savnik"
+      ],
+      "Žabljak": [
+        "Zabljak"
       ]
     },
     "defaultCenter": [
@@ -7168,7 +7333,7 @@
       19.3943
     ],
     "defaultZoom": 7,
-    "totalItems": 21,
+    "totalItems": 23,
     "tags": [
       "MNE",
       "1st-level-divisions"
@@ -7690,98 +7855,105 @@
   },
   {
     "id": "mkd-adm2-names",
-    "title": "North Macedonia: Municipalities (84)",
+    "title": "North Macedonia: Municipalities (80)",
     "category": "niche-subdivisions",
-    "countryOrRegion": "Macedonia",
+    "countryOrRegion": "North Macedonia",
     "geoJsonUrl": "/data/adm1/mkd.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Centar Župa": [
-        "Centar župa"
-      ],
-      "Mavrovo and Rostuša": [
-        "Mavrovo and Rostusa"
-      ],
-      "Debarca": [
-        "Debartsa"
-      ],
-      "Strumica": [
-        "Strumitsa",
-        "Southeastern"
-      ],
-      "Gevgelija": [
-        "Southeastern"
-      ],
-      "Kavadarci": [
-        "Kavadartsi"
-      ],
-      "Novaci": [
-        "Novatsi"
-      ],
-      "Čučer-Sandevo": [
-        "Čučer Sandevo",
-        "Cucer Sandevo"
-      ],
-      "Gjorče Petrov": [
-        "Gjorce Petrov"
-      ],
-      "Vrapčište": [
-        "Vrapcište",
-        "Polog"
-      ],
-      "Staro Nagoričane": [
-        "Northeastern"
-      ],
-      "Delčevo": [
-        "Delcevo"
-      ],
-      "Pehčevo": [
-        "Phecevo"
-      ],
-      "Želino": [
-        "Zelino"
-      ],
-      "Makedonski Brod": [
-        "Brod"
+      "Aračinovo": [
+        "Aracinovo"
       ],
       "Čair": [
         "Cair"
       ],
-      "Mogila": [
-        "Pelagonia"
-      ],
       "Čaška": [
-        "Caška"
+        "Caska"
       ],
-      "Rosoman": [
-        "Vardar"
-      ],
-      "Probištip": [
-        "Probistip"
+      "Centar Župa": [
+        "Centar Zupa"
       ],
       "Češinovo-Obleševo": [
-        "Cešinovo-Obleševo"
+        "Cesinovo-Oblesevo",
+        "Češinovo Obleševo",
+        "Cesinovo Oblesevo"
       ],
-      "Aračinovo": [
-        "Aracinovo"
+      "Čučer-Sandevo": [
+        "Cucer-Sandevo",
+        "Čučer Sandevo",
+        "Cucer Sandevo"
+      ],
+      "Delčevo": [
+        "Delcevo"
+      ],
+      "Gjorče Petrov": [
+        "Gjorce Petrov",
+        "Gorce Petrov"
+      ],
+      "Karpoš": [
+        "Karpos"
       ],
       "Kičevo": [
         "Kicevo"
       ],
-      "Štip": [
-        "Stip"
-      ],
       "Kočani": [
         "Kocani"
       ],
-      "Vinica": [
-        "Vinitsa"
+      "Konče": [
+        "Konce"
+      ],
+      "Krivogaštani": [
+        "Krivogastani"
+      ],
+      "Kruševo": [
+        "Krusevo"
+      ],
+      "Makedonska Kamenica": [
+        "Kamenica"
+      ],
+      "Makedonski Brod": [
+        "Brod"
+      ],
+      "Mavrovo and Rostuša": [
+        "Mavrovo and Rostusa",
+        "Mavrovo i Rostuša",
+        "Mavrovo i Rostusa",
+        "Mavrovo-Rostuša",
+        "Mavrovo-Rostusa",
+        "Mavrovo"
+      ],
+      "Pehčevo": [
+        "Pehcevo"
+      ],
+      "Probištip": [
+        "Probistip"
       ],
       "Radoviš": [
         "Radovis"
       ],
-      "Konče": [
-        "Konce"
+      "Sopište": [
+        "Sopiste"
+      ],
+      "Staro Nagoričane": [
+        "Staro Nagoricane"
+      ],
+      "Štip": [
+        "Stip"
+      ],
+      "Studeničani": [
+        "Studenicani"
+      ],
+      "Šuto Orizari": [
+        "Suto Orizari"
+      ],
+      "Vevčani": [
+        "Vevcani"
+      ],
+      "Vrapčište": [
+        "Vrapciste"
+      ],
+      "Želino": [
+        "Zelino"
       ]
     },
     "defaultCenter": [
@@ -7789,7 +7961,7 @@
       21.7269
     ],
     "defaultZoom": 7,
-    "totalItems": 84,
+    "totalItems": 80,
     "tags": [
       "MKD",
       "2nd-level-divisions"
@@ -7799,7 +7971,7 @@
     "id": "mkd-adm1-regions",
     "title": "North Macedonia: Statistical Regions (8)",
     "category": "subdivisions",
-    "countryOrRegion": "Macedonia",
+    "countryOrRegion": "North Macedonia",
     "geoJsonUrl": "/data/adm1/mkd-adm1-clean.geojson",
     "nameProperty": "name",
     "defaultCenter": [
@@ -7811,7 +7983,24 @@
     "tags": [
       "MKD",
       "1st-level-divisions"
-    ]
+    ],
+    "aliases": {
+      "Eastern": [
+        "East"
+      ],
+      "Northeastern": [
+        "Northeast",
+        "North-Eastern"
+      ],
+      "Southeastern": [
+        "Southeast",
+        "South-Eastern"
+      ],
+      "Southwestern": [
+        "Southwest",
+        "South-Western"
+      ]
+    }
   },
   {
     "id": "mnp-adm1",
@@ -8188,75 +8377,99 @@
   },
   {
     "id": "pol-adm1",
-    "title": "Poland: Subdivisions (16)",
+    "title": "Poland: Voivodeships (16)",
     "category": "subdivisions",
     "countryOrRegion": "Poland",
     "geoJsonUrl": "/data/adm1/pol.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Silesian Voivodeship": [
-        "Silesian",
-        "Slaskie"
+      "Greater Poland Voivodeship": [
+        "Greater Poland",
+        "Wielkopolskie",
+        "Wielkopolska"
+      ],
+      "Kuyavian-Pomeranian Voivodeship": [
+        "Kuyavian-Pomeranian",
+        "Kujawsko-Pomorskie",
+        "Kuyavia-Pomerania",
+        "Kuyavian Pomeranian Voivodeship"
       ],
       "Lesser Poland Voivodeship": [
         "Lesser Poland",
-        "Malopolskie"
+        "Małopolskie",
+        "Malopolskie",
+        "Malopolska"
       ],
-      "Podkarpackie Voivodeship": [
-        "Subcarpathian",
-        "Podkarpackie"
+      "Łódź Voivodeship": [
+        "Lodz Voivodeship",
+        "Łódź",
+        "Lodz",
+        "Łódzkie",
+        "Lodzkie"
       ],
       "Lower Silesian Voivodeship": [
+        "Lower Silesia",
         "Lower Silesian",
+        "Dolnośląskie",
         "Dolnoslaskie"
-      ],
-      "Opole Voivodeship": [
-        "Opole",
-        "Opolskie"
-      ],
-      "Podlaskie Voivodeship": [
-        "Podlachian",
-        "Podlaskie"
-      ],
-      "Warmian-Masurian Voivodeship": [
-        "Warmian-Masurian",
-        "Warminsko-Mazurskie"
-      ],
-      "Lubusz Voivodeship": [
-        "Lubusz",
-        "Lubuskie"
-      ],
-      "West Pomeranian Voivodeship": [
-        "West Pomeranian",
-        "Zachodniopomorskie"
       ],
       "Lublin Voivodeship": [
         "Lublin",
         "Lubelskie"
       ],
+      "Lubusz Voivodeship": [
+        "Lubusz",
+        "Lubuskie"
+      ],
+      "Masovian Voivodeship": [
+        "Masovia",
+        "Masovian",
+        "Mazowieckie",
+        "Mazovia"
+      ],
+      "Opole Voivodeship": [
+        "Opole",
+        "Opolskie"
+      ],
+      "Podkarpackie Voivodeship": [
+        "Podkarpackie",
+        "Subcarpathia",
+        "Subcarpathian",
+        "Subcarpathian Voivodeship"
+      ],
+      "Podlaskie Voivodeship": [
+        "Podlaskie",
+        "Podlachia",
+        "Podlasie"
+      ],
       "Pomeranian Voivodeship": [
+        "Pomerania",
         "Pomeranian",
         "Pomorskie"
       ],
-      "Masovian Voivodeship": [
-        "Masovian",
-        "Mazowieckie"
-      ],
-      "Łódź Voivodeship": [
-        "Łódź",
-        "Lódzkie"
-      ],
-      "Kuyavian-Pomeranian Voivodeship": [
-        "Kuyavian-Pomeranian",
-        "Kujawsko-Pomorskie"
-      ],
-      "Greater Poland Voivodeship": [
-        "Greater Poland",
-        "Wielkopolskie"
+      "Silesian Voivodeship": [
+        "Silesia",
+        "Silesian",
+        "Śląskie",
+        "Slaskie"
       ],
       "Świętokrzyskie Voivodeship": [
+        "Swietokrzyskie Voivodeship",
         "Świętokrzyskie",
-        "Swietokrzyskie"
+        "Swietokrzyskie",
+        "Holy Cross"
+      ],
+      "Warmian-Masurian Voivodeship": [
+        "Warmia-Masuria",
+        "Warmian-Masurian",
+        "Warmińsko-Mazurskie",
+        "Warminsko-Mazurskie",
+        "Warmian Masurian Voivodeship"
+      ],
+      "West Pomeranian Voivodeship": [
+        "West Pomerania",
+        "West Pomeranian",
+        "Zachodniopomorskie"
       ]
     },
     "defaultCenter": [
@@ -9494,33 +9707,40 @@
   },
   {
     "id": "svk-adm2-names",
-    "title": "Slovakia: Districts (8)",
-    "category": "niche-subdivisions",
+    "title": "Slovakia: Regions (8)",
+    "category": "subdivisions",
     "countryOrRegion": "Slovakia",
     "geoJsonUrl": "/data/adm1/svk.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Žilina": [
-        "Žilinský"
-      ],
-      "Košice": [
-        "Košický"
+      "Banská Bystrica": [
+        "Banskobystrický",
+        "Banska Bystrica"
       ],
       "Bratislava": [
         "Bratislavský"
       ],
-      "Trnava": [
-        "Trnavský"
-      ],
-      "Trenčín": [
-        "Trenciansky",
-        "Trencín"
-      ],
-      "Banská Bystrica": [
-        "Banskobystrický"
+      "Košice": [
+        "Košický",
+        "Kosice"
       ],
       "Nitra": [
         "Nitriansky"
+      ],
+      "Prešov": [
+        "Presov"
+      ],
+      "Trenčín": [
+        "Trenciansky",
+        "Trencín",
+        "Trencin"
+      ],
+      "Trnava": [
+        "Trnavský"
+      ],
+      "Žilina": [
+        "Žilinský",
+        "Zilina"
       ]
     },
     "defaultCenter": [
@@ -9531,7 +9751,7 @@
     "totalItems": 8,
     "tags": [
       "SVK",
-      "2nd-level-divisions"
+      "1st-level-divisions"
     ]
   },
   {
@@ -10265,104 +10485,63 @@
     "geoJsonUrl": "/data/adm1/che.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Valais": [
-        "Vallais",
-        "Vallese",
-        "Wallis"
-      ],
-      "Ticino": [
-        "Tesino",
-        "Tessin"
-      ],
-      "Grisons": [
-        "Graubünden",
-        "Grigioni",
-        "Grischun"
-      ],
-      "Schaffhausen": [
-        "Schaffhouse",
-        "Schaffusa",
-        "Sciaffusa"
-      ],
-      "Thurgau": [
-        "Thurgovie",
-        "Turgovia",
-        "Turg¢via"
-      ],
-      "Zürich": [
-        "Turitg",
-        "Zurigo",
-        "Zürih",
-        "Zurique"
-      ],
       "Aargau": [
         "Argovia",
         "Arg¢via",
         "Argovie"
       ],
+      "Appenzell Ausserrhoden": [
+        "Appenzell Outer Rhodes"
+      ],
+      "Appenzell Innerrhoden": [
+        "Appenzell Inner Rhodes"
+      ],
+      "Basel-Landschaft": [
+        "Basel Country",
+        "Basel-Land",
+        "Bâle-Campagne",
+        "Basel Landschaft"
+      ],
       "Basel-Stadt": [
+        "Basel City",
         "Bâle-Ville",
-        "Basel-City",
-        "Basel-Town",
-        "Basilea-Citad",
-        "Basilea Ciudad",
-        "Basilea città",
-        "Basiléia cidade"
+        "Basel Stadt"
       ],
-      "St. Gallen": [
-        "Sankt Gallen",
-        "Saint-Gall",
-        "San Gallo",
-        "Son Gagl"
+      "Bern": [
+        "Berne"
       ],
-      "Jura": [
-        "Giura"
+      "Fribourg": [
+        "Freiburg"
       ],
       "Geneva": [
         "Genève",
-        "Cenevre",
-        "Genebra",
         "Geneve",
-        "Genevra",
-        "Genf",
-        "Ginebra",
-        "Ginevra"
-      ],
-      "Vaud": [
-        "Vad",
-        "Waadt",
-        "Waadtland"
-      ],
-      "Neuchâtel": [
-        "Neuenburg"
-      ],
-      "Bern": [
-        "Berna",
-        "Berne"
-      ],
-      "Lucerne": [
-        "Lucerna",
-        "Luzern"
-      ],
-      "Zug": [
-        "Zoug",
-        "Zugo"
+        "Genf"
       ],
       "Glarus": [
         "Glaris",
         "Glarona",
         "Glaruna"
       ],
+      "Grisons": [
+        "Graubünden",
+        "Graubunden",
+        "Grigioni"
+      ],
+      "Jura": [
+        "Giura"
+      ],
+      "Lucerne": [
+        "Luzern"
+      ],
+      "Neuchâtel": [
+        "Neuchatel"
+      ],
       "Nidwalden": [
         "Nidvaldo",
         "Nidwald",
         "Unterwalden-le-Bas",
         "Nidwaldo"
-      ],
-      "Fribourg": [
-        "Freiburg",
-        "Friburg",
-        "Friburgo"
       ],
       "Obwalden": [
         "Obvaldo",
@@ -10371,19 +10550,36 @@
         "Obwaldo",
         "Sursilvania"
       ],
-      "Appenzell Ausserrhoden": [
-        "Appenzell Ausser-Rhoden",
-        "Appenzell Outer Rhodes",
-        "Appenzell dadens",
-        "Appenzell Rhodes Extérieures",
-        "Appenzello Esterno"
+      "Schaffhausen": [
+        "Schaffhouse",
+        "Schaffusa",
+        "Sciaffusa"
       ],
-      "Appenzell Innerrhoden": [
-        "Appenzell Inner-Rhoden",
-        "Appenzell Inner Rhodes",
-        "Appenzell dador",
-        "Appenzell Rhodes Intérieures",
-        "Appenzello Interno"
+      "St. Gallen": [
+        "Saint Gallen",
+        "St Gallen",
+        "Sankt Gallen"
+      ],
+      "Thurgau": [
+        "Thurgovie",
+        "Turgovia",
+        "Turg¢via"
+      ],
+      "Ticino": [
+        "Tessin"
+      ],
+      "Valais": [
+        "Wallis"
+      ],
+      "Vaud": [
+        "Waadt"
+      ],
+      "Zug": [
+        "Zoug",
+        "Zugo"
+      ],
+      "Zürich": [
+        "Zurich"
       ]
     },
     "defaultCenter": [
@@ -11417,7 +11613,20 @@
         "Guárico"
       ],
       "Capital": [
-        "Distrito Capital"
+        "Capital District",
+        "Distrito Capital",
+        "Caracas"
+      ],
+      "Guárico": [
+        "Guarico",
+        "Guárico State",
+        "Guarico State"
+      ],
+      "La Guaira": [
+        "Vargas",
+        "Vargas State",
+        "Vargas state",
+        "Estado La Guaira"
       ]
     },
     "defaultCenter": [
@@ -11624,6 +11833,9 @@
       ],
       "Cần Thơ": [
         "Can Tho"
+      ],
+      "Đồng Nai": [
+        "Dong Nai"
       ]
     },
     "defaultCenter": [

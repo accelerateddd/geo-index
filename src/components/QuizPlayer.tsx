@@ -190,10 +190,20 @@ function MapBoundsController({
   useEffect(() => {
     const container = map.getContainer();
     const handleWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && map.getZoom() <= map.getMinZoom() + 0.01) {
-        e.stopPropagation();
-        e.preventDefault();
-      }
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.deltaY === 0) return;
+      const currentZoom = map.getZoom();
+      const minZ = map.getMinZoom();
+      const maxZ = map.getMaxZoom() || 18;
+      const rawPx =
+        e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
+      // Continuous proportional zoom step: 1 standard wheel notch (~100px) = 0.25 zoom levels, trackpad = silky continuous
+      const zoomStep = -rawPx / 400;
+      const nextZoom = Math.max(minZ, Math.min(maxZ, currentZoom + zoomStep));
+      if (Math.abs(nextZoom - currentZoom) < 0.001) return;
+      const mouseLatLng = map.mouseEventToLatLng(e as unknown as MouseEvent);
+      map.setZoomAround(mouseLatLng, nextZoom, { animate: false });
     };
     container.addEventListener('wheel', handleWheel, { capture: true, passive: false });
     return () => {
@@ -488,9 +498,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   // Learn Mode States (Flash Reveal + Multi-Region Selection + Natural Partition Dropdown)
   const [learnFlashReveals, setLearnFlashReveals] = useState<Record<string, number>>({});
   const [activeLearnClusterIndices, setActiveLearnClusterIndices] = useState<number[]>([]);
-  const [learnPartitionMethod, setLearnPartitionMethod] = useState<'equal-count' | 'natural'>(
-    'equal-count'
-  );
+  const [learnPartitionMethod, setLearnPartitionMethod] = useState<
+    'equal-count' | 'natural' | 'code1' | 'code2'
+  >('equal-count');
   const [learnSubPracticeMode, setLearnSubPracticeMode] = useState<
     'flash' | 'type-highlighted' | 'click-named' | 'list-all'
   >('flash');
@@ -914,12 +924,49 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     };
   }, [quiz.id, quiz.filterProperty, quiz.filterValue, practiceSubset, format, isMegaQuiz, slotOverrides]);
 
-  function getFeatureName(feature: GeoJSON.Feature): string {
+  const maxAreaCodeDigits = useMemo<1 | 2 | 3 | undefined>(() => {
+    if (quiz.maxDigitLevel) return quiz.maxDigitLevel;
+    if (quiz.id.includes('area-codes')) {
+      return quiz.id.includes('bra-') ? 2 : 3;
+    }
+    return undefined;
+  }, [quiz.maxDigitLevel, quiz.id]);
+
+  const activeDigitLevel = useMemo<1 | 2 | 3 | undefined>(() => {
+    if (!maxAreaCodeDigits) return undefined;
+    const requested = settings.areaCodeDigitLevel || maxAreaCodeDigits;
+    return Math.min(maxAreaCodeDigits, Math.max(1, requested)) as 1 | 2 | 3;
+  }, [maxAreaCodeDigits, settings.areaCodeDigitLevel]);
+
+  function getFeatureName(feature: GeoJSON.Feature, digitLevelOverride?: 1 | 2 | 3): string {
     const props = feature.properties || {};
     if (isMegaQuiz && props.name) return String(props.name).trim();
+    const dLevel = digitLevelOverride ?? activeDigitLevel;
+    if (dLevel === 1 && props.code1) return String(props.code1).trim();
+    if (dLevel === 2 && props.code2) return String(props.code2).trim();
     const propKey = quiz.nameProperty || 'name';
     const raw = props[propKey];
-    return raw ? String(raw).trim() : '';
+    if (!raw) return '';
+    const str = String(raw).trim();
+    if (dLevel && /^\d+$/.test(str) && str.length > dLevel) {
+      return str.slice(0, dLevel);
+    }
+    return str;
+  }
+
+  function handleChangeAreaCodeDigitLevel(nextLevel: 1 | 2 | 3) {
+    setSettings((s) => ({ ...s, areaCodeDigitLevel: nextLevel }));
+    setActiveLearnClusterIndices([]);
+    if (geoJsonData) {
+      const uniqueNames = Array.from(
+        new Set(
+          geoJsonData.features
+            .map((f) => getFeatureName(f, nextLevel))
+            .filter((name) => name.length > 0)
+        )
+      );
+      initializeSessionFromNames(uniqueNames, null, true);
+    }
   }
 
   function formatDisplayItemName(itemKey: string): string {
@@ -977,7 +1024,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     if (!showHydroOverlay || !localWaterLakes || isRiverOrLineQuiz || format !== 'map-polygon') {
       return geoJsonData;
     }
-    if (geoJsonData.features.length > 160) return geoJsonData;
+    if (geoJsonData.features.length > 1200) return geoJsonData;
     const lakesWithIslandHoles = punchIslandHolesInLakes(localWaterLakes, geoJsonData);
     return clipSubdivisionsAgainstLakes(geoJsonData, lakesWithIslandHoles);
   }, [geoJsonData, showHydroOverlay, localWaterLakes, isRiverOrLineQuiz, format]);
@@ -999,7 +1046,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       map[n].push(f);
     }
     return map;
-  }, [effectiveGeoJsonData, format, quiz.nameProperty, isMegaQuiz]);
+  }, [effectiveGeoJsonData, format, quiz.nameProperty, isMegaQuiz, activeDigitLevel]);
 
   const subdivisionCentroids = useMemo(() => {
     const map: Record<string, [number, number]> = {};
@@ -1040,10 +1087,59 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     };
   }, [subdivisionCentroids, featuresByName]);
 
+  // Area Code Prefix Partitions (1st digit code1 and 2-digit code2) for Learn Mode
+  const code1PartitionInfo = useMemo(() => {
+    if (!maxAreaCodeDigits || (activeDigitLevel || maxAreaCodeDigits) <= 1) return null;
+    const itemKeys = Object.keys(subdivisionCentroids);
+    if (itemKeys.length < 3) return null;
+    const groupByItem: Record<string, string> = {};
+    for (const name of itemKeys) {
+      const feats = featuresByName[name];
+      const p = feats?.[0]?.properties || {};
+      const c1 = p.code1 ? String(p.code1).trim() : /^\d+$/.test(name) ? name.slice(0, 1) : '';
+      if (c1 && c1 !== name) {
+        groupByItem[name] = `${c1}xx / ${c1}x (${c1})`;
+      }
+    }
+    const clusters = partitionByNaturalGroup(itemKeys, subdivisionCentroids, groupByItem);
+    if (clusters.length < 2) return null;
+    return {
+      label: `1st Digit Prefix Regions (${clusters.length})`,
+      clusters,
+    };
+  }, [maxAreaCodeDigits, activeDigitLevel, subdivisionCentroids, featuresByName]);
+
+  const code2PartitionInfo = useMemo(() => {
+    if (!maxAreaCodeDigits || (activeDigitLevel || maxAreaCodeDigits) <= 2) return null;
+    const itemKeys = Object.keys(subdivisionCentroids);
+    if (itemKeys.length < 3) return null;
+    const groupByItem: Record<string, string> = {};
+    for (const name of itemKeys) {
+      const feats = featuresByName[name];
+      const p = feats?.[0]?.properties || {};
+      const c2 = p.code2 ? String(p.code2).trim() : /^\d{2,}/.test(name) ? name.slice(0, 2) : '';
+      if (c2 && c2 !== name) {
+        groupByItem[name] = `${c2}x (${c2})`;
+      }
+    }
+    const clusters = partitionByNaturalGroup(itemKeys, subdivisionCentroids, groupByItem);
+    if (clusters.length < 2) return null;
+    return {
+      label: `2-Digit Prefix Regions (${clusters.length})`,
+      clusters,
+    };
+  }, [maxAreaCodeDigits, activeDigitLevel, subdivisionCentroids, featuresByName]);
+
   // Regional Groups for Learn Mode
   const learnClusterCount = settings.learnClusterCount || 1;
   const learnClusters = useMemo(() => {
     if (settings.mode !== 'learn') return [];
+    if (learnPartitionMethod === 'code1' && code1PartitionInfo) {
+      return code1PartitionInfo.clusters;
+    }
+    if (learnPartitionMethod === 'code2' && code2PartitionInfo) {
+      return code2PartitionInfo.clusters;
+    }
     if (learnPartitionMethod === 'natural' && naturalPartitionInfo) {
       return naturalPartitionInfo.clusters;
     }
@@ -1072,6 +1168,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     settings.mode,
     learnPartitionMethod,
     naturalPartitionInfo,
+    code1PartitionInfo,
+    code2PartitionInfo,
     learnClusterCount,
     subdivisionCentroids,
     isFlagQuiz,
@@ -2224,6 +2322,29 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             </button>
           )}
 
+          {maxAreaCodeDigits && (
+            <div className="inline-flex items-center rounded bg-slate-950 border border-slate-700 p-0.5 text-[11px]">
+              <span className="px-1.5 text-slate-400 font-bold hidden md:inline">Digits:</span>
+              {([1, 2, 3] as const)
+                .filter((lvl) => lvl <= maxAreaCodeDigits)
+                .map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => handleChangeAreaCodeDigitLevel(lvl)}
+                    className={`px-2 py-0.5 rounded font-bold transition cursor-pointer ${
+                      activeDigitLevel === lvl
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                    title={`Practice ${lvl}-digit area code level`}
+                  >
+                    {lvl}D
+                  </button>
+                ))}
+            </div>
+          )}
+
           <button
             onClick={() => setShowOptionsPanel((v) => !v)}
             className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded text-xs font-bold border transition cursor-pointer ${
@@ -2351,11 +2472,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 <BookOpen className="w-3 h-3" />
                 Learn Mode
               </span>
-              {naturalPartitionInfo && (
+              {(naturalPartitionInfo || code1PartitionInfo || code2PartitionInfo) && (
                 <select
                   value={learnPartitionMethod}
                   onChange={(e) => {
-                    const nextMethod = e.target.value as 'equal-count' | 'natural';
+                    const nextMethod = e.target.value as
+                      | 'equal-count'
+                      | 'natural'
+                      | 'code1'
+                      | 'code2';
                     setLearnPartitionMethod(nextMethod);
                     applyLearnClusterSelection([], learnSubPracticeMode);
                   }}
@@ -2364,7 +2489,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   <option value="equal-count">
                     Equal-Count Partition ({learnClusterCount} Region{learnClusterCount > 1 ? 's' : ''})
                   </option>
-                  <option value="natural">{naturalPartitionInfo.label}</option>
+                  {code1PartitionInfo && (
+                    <option value="code1">{code1PartitionInfo.label}</option>
+                  )}
+                  {code2PartitionInfo && (
+                    <option value="code2">{code2PartitionInfo.label}</option>
+                  )}
+                  {naturalPartitionInfo && (
+                    <option value="natural">{naturalPartitionInfo.label}</option>
+                  )}
                 </select>
               )}
               <span className="text-slate-400 hidden sm:inline">
@@ -3449,6 +3582,43 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         )}
                       </div>
 
+                      {maxAreaCodeDigits && (
+                        <div className="bg-slate-950 border border-indigo-500/30 rounded-lg p-3.5 space-y-2.5">
+                          <div className="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                              <div className="text-[11px] text-indigo-300 font-bold">
+                                AREA_CODE_DIGIT_LEVEL
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5">
+                                Practice macro 1-digit prefix zones (e.g. 1s–9s), 2-digit prefix zones, or full area codes.
+                              </div>
+                            </div>
+                            <div className="flex gap-1.5">
+                              {([1, 2, 3] as const)
+                                .filter((lvl) => lvl <= maxAreaCodeDigits)
+                                .map((lvl) => (
+                                  <button
+                                    key={lvl}
+                                    type="button"
+                                    onClick={() => handleChangeAreaCodeDigitLevel(lvl)}
+                                    className={`px-3 py-1.5 rounded font-bold text-xs cursor-pointer ${
+                                      activeDigitLevel === lvl
+                                        ? 'bg-indigo-600 text-white'
+                                        : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
+                                    }`}
+                                  >
+                                    {lvl === 1
+                                      ? '1st Digit (1D)'
+                                      : lvl === 2
+                                      ? '2 Digits (2D)'
+                                      : '3 Digits (3D)'}
+                                  </button>
+                                ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* 2A. Learn Mode Configuration (Flash-Check + Equal-Count Contiguous or Natural Partitioning) */}
                       {settings.mode === 'learn' && (
                         <div className="bg-slate-950 border border-emerald-500/30 rounded-lg p-3.5 space-y-3">
@@ -3463,20 +3633,24 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             </div>
                           </div>
 
-                          {naturalPartitionInfo && (
+                          {(naturalPartitionInfo || code1PartitionInfo || code2PartitionInfo) && (
                             <div className="flex items-center justify-between gap-4 bg-slate-900 p-3 rounded-lg border border-slate-800">
                               <div>
                                 <div className="font-bold text-white text-xs">
                                   Partition Method
                                 </div>
                                 <div className="text-[10px] text-slate-400">
-                                  Choose between equal-count contiguous partitioning or natural administrative regions.
+                                  Choose between equal-count contiguous partitioning, digit prefix regions, or natural administrative regions.
                                 </div>
                               </div>
                               <select
                                 value={learnPartitionMethod}
                                 onChange={(e) => {
-                                  const nextMethod = e.target.value as 'equal-count' | 'natural';
+                                  const nextMethod = e.target.value as
+                                    | 'equal-count'
+                                    | 'natural'
+                                    | 'code1'
+                                    | 'code2';
                                   setLearnPartitionMethod(nextMethod);
                                   setActiveLearnClusterIndices([]);
                                 }}
@@ -3485,7 +3659,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                 <option value="equal-count">
                                   Equal-Count Contiguous ({learnClusterCount} Regions)
                                 </option>
-                                <option value="natural">{naturalPartitionInfo.label}</option>
+                                {code1PartitionInfo && (
+                                  <option value="code1">{code1PartitionInfo.label}</option>
+                                )}
+                                {code2PartitionInfo && (
+                                  <option value="code2">{code2PartitionInfo.label}</option>
+                                )}
+                                {naturalPartitionInfo && (
+                                  <option value="natural">{naturalPartitionInfo.label}</option>
+                                )}
                               </select>
                             </div>
                           )}

@@ -1177,6 +1177,78 @@ export const CoverageMapGeneratorModal: React.FC<CoverageMapGeneratorModalProps>
         }
       }
 
+      // 3b. Render Tagged Location Pins matching selected Road/Meta Tags (e.g. Auto-Scanned Car/Meta Pins)
+      if (plottedRoadTags.length > 0) {
+        const taggedPins = annotations.filter(
+          (a) => a.type === 'pin' && a.position && (a.tagIds || []).length > 0
+        );
+        ctx.save();
+        for (const pin of taggedPins) {
+          const pinTagSet = new Set(pin.tagIds || []);
+          const pinAutoSet = new Set(pin.autoSelectedTagIds || []);
+          let matchedPinTags = plottedRoadTags.filter((pt) => {
+            const desc = getDescendantIdsInclusive(pt.id, tagTree);
+            for (const dId of desc) {
+              if (pinTagSet.has(dId)) return true;
+            }
+            return false;
+          });
+          if (matchedPinTags.length > 1) {
+            const mIds = new Set(matchedPinTags.map((t) => t.id));
+            matchedPinTags = matchedPinTags.filter((t) => {
+              const properDesc = Array.from(
+                getDescendantIdsInclusive(t.id, tagTree)
+              ).filter((id) => id !== t.id);
+              const hasMatchedChild = properDesc.some((dId) => mIds.has(dId));
+              if (hasMatchedChild && pinAutoSet.has(t.id)) return false;
+              return true;
+            });
+          }
+          if (matchedPinTags.length === 0) continue;
+
+          const [px, py] = projectLatLngToPx(pin.position![0], pin.position![1]);
+          if (px < -15 || px > width + 15 || py < -15 || py > height + 15) continue;
+
+          const pinColors = matchedPinTags.map(
+            (t) => roadTagColorOverrides[t.id] || t.color
+          );
+          const pinRadius = Math.max(5.5, roadStrokeThickness * 1.45);
+
+          if (pinColors.length === 1) {
+            ctx.beginPath();
+            ctx.arc(px, py, pinRadius, 0, Math.PI * 2);
+            ctx.fillStyle = pinColors[0];
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+          } else {
+            // Draw multi-tag pie slices inside the pin dot
+            const sliceAngle = (Math.PI * 2) / pinColors.length;
+            pinColors.forEach((col, sIdx) => {
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.arc(
+                px,
+                py,
+                pinRadius,
+                sIdx * sliceAngle - Math.PI / 2,
+                (sIdx + 1) * sliceAngle - Math.PI / 2
+              );
+              ctx.closePath();
+              ctx.fillStyle = col;
+              ctx.fill();
+            });
+            ctx.beginPath();
+            ctx.arc(px, py, pinRadius, 0, Math.PI * 2);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
       // 4. Apply Exterior Region Masking ('blackout' vs 'darken') & Crisp Region Border
       if (activeRegionFeatures.length > 0) {
         // Create an offscreen mask where exterior is filled and each preserved feature is punched out via 'destination-out'

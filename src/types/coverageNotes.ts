@@ -155,16 +155,29 @@ export interface CoverageAnnotation {
   autoMetaSpans?: RoadAutoMetaSpan[];
   /** Optional mini-sketch data URL (PNG from embedded mini canvas) */
   sketchDataUrl?: string;
-  /** Official Street View panorama metadata (for marked spheres or primary stretch info) */
+  /** Official Street View panorama metadata (for marked spheres, pins, or primary stretch info) */
   panoId?: string;
   carHeadingDeg?: number;
   viewHeadingDeg?: number;
   viewPitchDeg?: number;
   captureDate?: string;
+  year?: number;
+  month?: number;
+  season?: CoverageSeason;
   cameraGen?: CameraGeneration;
   countryCode?: string;
   regionName?: string;
+  roadName?: string;
+  localityName?: string;
   elevationMeters?: number;
+  /** Automatically detected or active-learning classified Google car colour/type */
+  autoCarColor?: string;
+  autoCarLabel?: string;
+  autoCarConfidence?: number;
+  /** Extracted 128x128 nadir car-back crop data URL */
+  nadirCropDataUrl?: string;
+  /** Extracted multi-zone HSV/RGB/edge feature vector for Mode B active-learning classification */
+  nadirFeatureVector?: number[];
   createdAt: number;
   updatedAt: number;
 }

@@ -11,6 +11,7 @@ import riverQuizzes from './riverQuizzes.json';
 import usaCountyQuizzes from './usaCountyQuizzes.json';
 import ausLgaQuizzes from './ausLgaQuizzes.json';
 import sydneySuburbQuizzes from './sydneySuburbQuizzes.json';
+import generatedNewQuizzes from './generatedNewQuizzes.json';
 
 const UGANDA_ALIASES: Record<string, string[]> = {
   'Kampala': ['Kampala City'],
@@ -608,6 +609,7 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...(ausLgaQuizzes as unknown as QuizConfig[]),
   ...(sydneySuburbQuizzes as unknown as QuizConfig[]),
   ...(usaCountyQuizzes as unknown as QuizConfig[]),
+  ...(generatedNewQuizzes as unknown as QuizConfig[]),
 ];
 
 function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
@@ -617,9 +619,14 @@ function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
   for (const q of allBase) {
     if (q.format !== 'map-polygon' || q.id === 'world-countries-map') continue;
     if (q.category !== 'subdivisions' && q.category !== 'niche-subdivisions') continue;
-    // Skip partial regional slices (e.g. Uganda Central only, or individual US state county quizzes)
+    // Skip partial regional slices (e.g. Uganda Central only, or individual US state county quizzes) and area code maps
     if (q.filterProperty && q.filterValue) continue;
-    if (q.tags.includes('usa-counties') || q.tags.includes('aus-lga') || q.tags.includes('sydney-suburbs')) {
+    if (
+      q.tags.includes('usa-counties') ||
+      q.tags.includes('aus-lga') ||
+      q.tags.includes('sydney-suburbs') ||
+      q.tags.includes('area-codes')
+    ) {
       continue;
     }
 
