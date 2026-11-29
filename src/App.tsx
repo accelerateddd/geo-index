@@ -7,10 +7,8 @@ import {
   List,
   Lock,
   Map as MapIcon,
-  MinusCircle,
   Navigation,
   Play,
-  PlusCircle,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -53,6 +51,7 @@ import {
 import { getQuizFlagIconUrl } from './utils/flagIcons';
 import { QuizPlayer } from './components/QuizPlayer';
 import { DecksTab } from './components/DecksTab';
+import { AddToDeckButton } from './components/AddToDeckButton';
 import { PeriodicTableQuizPlayer } from './components/PeriodicTableQuizPlayer';
 import { IndexMapView } from './components/IndexMapView';
 import { CoverageNotesTab } from './components/CoverageNotesTab';
@@ -267,11 +266,6 @@ export function App() {
       saveDecks(next);
       return next;
     });
-  }
-
-  function handleToggleEnroll(quizId: string) {
-    if (!activeDeck) return;
-    handleToggleQuizInDeck(activeDeck.id, quizId);
   }
 
   function handleCreateDeck(name: string) {
@@ -888,17 +882,17 @@ export function App() {
               <IndexMapView
                 quizzes={filteredExploreQuizzes}
                 attempts={attempts}
-                enrolledIds={enrolledIds}
+                decks={decks}
                 verifiedIds={verifiedIds}
                 isOwnerMode={isOwnerMode}
                 onToggleVerified={handleToggleVerified}
                 onStartQuiz={(q) => handleStartQuiz(q, null, false)}
-                onToggleEnroll={handleToggleEnroll}
+                onToggleQuizInDeck={handleToggleQuizInDeck}
               />
             ) : (
               /* Compact Technical Index Table */
-              <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-800">
-                <div className="px-4 py-2 bg-slate-950/60 text-[11px] text-slate-500 flex items-center justify-between">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl divide-y divide-slate-800">
+                <div className="px-4 py-2 bg-slate-950/60 rounded-t-xl text-[11px] text-slate-500 flex items-center justify-between">
                   <span>MATCHING QUIZZES: {filteredExploreQuizzes.length}</span>
                   <span>CLICK TAG TO FILTER</span>
                 </div>
@@ -910,7 +904,6 @@ export function App() {
                 ) : (
                   filteredExploreQuizzes.map((quiz) => {
                     const stats = computeQuizStats(quiz.id, attempts);
-                    const isEnrolled = enrolledIds.includes(quiz.id);
                     const flagIconUrl = getQuizFlagIconUrl(quiz);
                     const isVerified = Boolean(quiz.verified);
 
@@ -1005,26 +998,11 @@ export function App() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            onClick={() => handleToggleEnroll(quiz.id)}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-semibold border transition cursor-pointer ${
-                              isEnrolled
-                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 hover:bg-rose-500/15 hover:border-rose-500/30 hover:text-rose-300'
-                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                            }`}
-                          >
-                            {isEnrolled ? (
-                              <>
-                                <MinusCircle className="w-3.5 h-3.5" />
-                                IN QUEUE
-                              </>
-                            ) : (
-                              <>
-                                <PlusCircle className="w-3.5 h-3.5" />
-                                + QUEUE
-                              </>
-                            )}
-                          </button>
+                          <AddToDeckButton
+                            quizId={quiz.id}
+                            decks={decks}
+                            onToggleQuizInDeck={handleToggleQuizInDeck}
+                          />
 
                           <button
                             onClick={() => handleStartQuiz(quiz, null, false)}

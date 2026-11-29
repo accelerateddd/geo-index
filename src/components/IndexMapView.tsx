@@ -1,22 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
-import { CheckCircle2, MinusCircle, Play, PlusCircle, ShieldAlert, X } from 'lucide-react';
-import type { QuizAttempt, QuizConfig } from '../types/quiz';
+import { CheckCircle2, Play, ShieldAlert, X } from 'lucide-react';
+import type { QuizAttempt, QuizConfig, RevisionDeck } from '../types/quiz';
 import { computeQuizStats } from '../utils/revisionAlgorithm';
 import { computeFeaturesBBox } from '../utils/geometry';
 import { getCountryFlagIconByName, getQuizFlagIconUrl } from '../utils/flagIcons';
 import { resolveAssetUrl } from '../utils/assetUrl';
+import { AddToDeckButton } from './AddToDeckButton';
 
 interface IndexMapViewProps {
   quizzes: QuizConfig[];
   attempts: QuizAttempt[];
-  enrolledIds: string[];
+  decks: RevisionDeck[];
   verifiedIds: string[];
   isOwnerMode: boolean;
   onToggleVerified: (quizId: string) => void;
   onStartQuiz: (quiz: QuizConfig) => void;
-  onToggleEnroll: (quizId: string) => void;
+  onToggleQuizInDeck: (deckId: string, quizId: string) => void;
 }
 
 let cachedCountries: GeoJSON.FeatureCollection | null = null;
@@ -33,12 +34,12 @@ function ZoomTracker({ onZoomChange }: { onZoomChange: (z: number) => void }) {
 export const IndexMapView: React.FC<IndexMapViewProps> = ({
   quizzes,
   attempts,
-  enrolledIds,
+  decks,
   verifiedIds,
   isOwnerMode,
   onToggleVerified,
   onStartQuiz,
-  onToggleEnroll,
+  onToggleQuizInDeck,
 }) => {
   const [worldGeoJson, setWorldGeoJson] = useState<GeoJSON.FeatureCollection | null>(
     cachedCountries
@@ -327,7 +328,6 @@ export const IndexMapView: React.FC<IndexMapViewProps> = ({
           ) : (
             selectedCountryQuizzes.map((quiz) => {
               const stats = computeQuizStats(quiz.id, attempts);
-              const isEnrolled = enrolledIds.includes(quiz.id);
               const isVerified = verifiedIds.includes(quiz.id);
               const flagIconUrl = getQuizFlagIconUrl(quiz);
 
@@ -408,26 +408,12 @@ export const IndexMapView: React.FC<IndexMapViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => onToggleEnroll(quiz.id)}
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border transition cursor-pointer ${
-                          isEnrolled
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {isEnrolled ? (
-                          <>
-                            <MinusCircle className="w-3 h-3" />
-                            QUEUE
-                          </>
-                        ) : (
-                          <>
-                            <PlusCircle className="w-3 h-3" />
-                            +QUEUE
-                          </>
-                        )}
-                      </button>
+                      <AddToDeckButton
+                        quizId={quiz.id}
+                        decks={decks}
+                        onToggleQuizInDeck={onToggleQuizInDeck}
+                        compact
+                      />
 
                       <button
                         onClick={() => onStartQuiz(quiz)}
