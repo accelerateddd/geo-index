@@ -184,12 +184,12 @@ export function applyStreetViewDegradationToCanvas(
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
 
-  // Step 1: Custom pixelation downsampling
+  // Step 1: Custom pixelation downsampling (raised ceiling up to 32x for explicit plate blur)
   let sourceCanvas: HTMLCanvasElement = canvas;
   if (tPix > 0.01) {
-    const downsampleFactor = 1 + tPix * 11.5; // up to ~12.5x coarse pixels
-    const smallW = Math.max(10, Math.round(width / downsampleFactor));
-    const smallH = Math.max(7, Math.round(height / downsampleFactor));
+    const downsampleFactor = 1 + Math.pow(tPix, 1.35) * 31; // up to ~32x coarse pixels
+    const smallW = Math.max(8, Math.round(width / downsampleFactor));
+    const smallH = Math.max(5, Math.round(height / downsampleFactor));
 
     const tiny = document.createElement('canvas');
     tiny.width = smallW;
@@ -211,10 +211,10 @@ export function applyStreetViewDegradationToCanvas(
     }
   }
 
-  // Step 2: Gaussian blur + subtle camera haze
-  const blurPx = (tBlur * 9.5).toFixed(2);
-  const sat = (1 - tBlur * 0.14).toFixed(2);
-  const contrast = (1 - tBlur * 0.12).toFixed(2);
+  // Step 2: Gaussian blur + subtle camera haze (raised ceiling up to 22px for explicit plate blur)
+  const blurPx = (Math.pow(tBlur, 1.25) * 22).toFixed(2);
+  const sat = (1 - tBlur * 0.16).toFixed(2);
+  const contrast = (1 - tBlur * 0.14).toFixed(2);
 
   const out = document.createElement('canvas');
   out.width = width;
@@ -761,6 +761,10 @@ export function renderRealWorldFlagScene(
       return { x, y, shade };
     });
     ctx.putImageData(frame, 0, 0);
+    // Clean grommet rings connecting hoist edge flush to pole
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(poleX - 1, flagY0 + 3, 7, 3);
+    ctx.fillRect(poleX - 1, flagY0 + flagH - 7, 7, 3);
   } else if (resolvedScene === 'drooping-pole') {
     // Calm-day limp drooping flag hanging vertically straight down a tall flagpole (partial flag visibility!)
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -770,8 +774,8 @@ export function renderRealWorldFlagScene(
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
-    const poleX = Math.round(width * 0.5);
-    const poleTop = Math.round(height * 0.09);
+    const poleX = Math.round(width * 0.46);
+    const poleTop = Math.round(height * 0.08);
     const poleGrad = ctx.createLinearGradient(poleX - 4, 0, poleX + 5, 0);
     poleGrad.addColorStop(0, '#475569');
     poleGrad.addColorStop(0.5, '#f1f5f9');
@@ -783,22 +787,28 @@ export function renderRealWorldFlagScene(
     ctx.fillStyle = '#facc15';
     ctx.fill();
 
-    // Flag hangs almost vertically downward, bunched into narrow vertical folds around the pole!
+    // Hoist edge (u=0) stays strictly anchored flush along the pole (poleX + 3) from top clip to bottom clip!
+    const hoistTopY = poleTop + 18;
     const dropLen = height * 0.74;
-    const maxSpread = width * (foldLevel === 'extreme' ? 0.095 : foldLevel === 'windy' ? 0.135 : 0.165);
+    const hoistH = dropLen * 0.56;
+    const maxSpread = width * (foldLevel === 'extreme' ? 0.105 : foldLevel === 'windy' ? 0.145 : 0.175);
     const frame = ctx.getImageData(0, 0, width, height);
     rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 28, (u, v) => {
-      // Hoist edge (u=0) attached to pole from poleTop+18 down to poleTop+18+dropLen*0.58;
-      // Fly edge (u=1) droops steeply down and bunches tightly inward!
-      const pleat = Math.sin((u * 4.5 + v * 1.4) * Math.PI + phase);
-      const slope = Math.cos((u * 4.5 + v * 1.4) * Math.PI + phase);
-      const spreadX = (u * 0.7 + v * 0.3) * maxSpread * (0.65 + 0.35 * Math.sin(v * Math.PI));
-      const x = poleX + 3 + spreadX * (0.45 + 0.55 * Math.abs(pleat)) + pleat * 4 * foldMult * u - maxSpread * 0.35;
-      const y = poleTop + 18 + v * (dropLen * 0.62) + Math.pow(u, 0.85) * (dropLen * 0.38) + pleat * 3;
-      const shade = Math.max(0.36, Math.min(1.16, 0.88 + slope * (shadowStrength + 0.12)));
+      const pleat = Math.sin((u * 4.5 + v * 1.3) * Math.PI + phase);
+      const slope = Math.cos((u * 4.5 + v * 1.3) * Math.PI + phase);
+      // At u = 0, x is strictly poleX + 3 (flush on pole) and y is hoistTopY + v * hoistH
+      const spreadX = u * maxSpread * (0.62 + 0.38 * Math.sin(v * Math.PI * 0.85));
+      const x = poleX + 3 + spreadX * (0.55 + 0.45 * Math.abs(pleat)) + pleat * 3.5 * foldMult * u;
+      const y = hoistTopY + v * hoistH + Math.pow(u, 0.85) * (dropLen * 0.42) + pleat * 2.5 * u;
+      const shade = Math.max(0.36, Math.min(1.16, 0.88 + slope * (shadowStrength + 0.12) * (0.2 + 0.8 * u)));
       return { x, y, shade };
     });
     ctx.putImageData(frame, 0, 0);
+
+    // Metallic clip rings attaching hoist flush to the pole
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(poleX - 3, hoistTopY + 1, 9, 3);
+    ctx.fillRect(poleX - 3, hoistTopY + hoistH - 4, 9, 3);
   } else if (resolvedScene === 'street-bunting') {
     // Overhead street bunting: warm sunny buildings + rows of neutral grey flags receding down the street,
     // with ONLY the target flag hanging in full vibrant colour in the foreground!
@@ -1025,27 +1035,35 @@ export function renderRealWorldFlagScene(
     ctx.fillStyle = '#334155';
     ctx.fillRect(width * 0.04, height * 0.48, width * 0.28, height * 0.22);
 
-    // Plastic window clip staff
-    const sx = width * 0.36;
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(sx, height * 0.52);
-    ctx.lineTo(sx + 10, height * 0.16);
-    ctx.stroke();
+    // Plastic window clip staff (tilted slightly back)
+    const staffBotX = width * 0.35;
+    const staffBotY = height * 0.52;
+    const staffTopX = width * 0.37;
+    const staffTopY = height * 0.14;
 
     const flagW = width * 0.42;
-    const flagH = height * 0.32;
     const frame = ctx.getImageData(0, 0, width, height);
     rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 20, (u, v) => {
+      // Anchor u=0 strictly along the tilted staff line from t=0.05 to t=0.88
+      const tStaff = 0.05 + v * 0.83;
+      const hoistX = staffTopX + (staffBotX - staffTopX) * tStaff;
+      const hoistY = staffTopY + (staffBotY - staffTopY) * tStaff;
       const wave = Math.sin(u * Math.PI * 4.2 + phase);
       const slope = Math.cos(u * Math.PI * 4.2 + phase);
-      const x = sx + 10 + u * flagW;
-      const y = height * 0.17 + v * flagH + wave * 7 * foldMult * u;
+      const x = hoistX + 2 + u * flagW;
+      const y = hoistY + wave * 7 * foldMult * u;
       const shade = Math.max(0.48, Math.min(1.16, 0.94 + slope * shadowStrength * u));
       return { x, y, shade };
     });
     ctx.putImageData(frame, 0, 0);
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(staffBotX, staffBotY);
+    ctx.lineTo(staffTopX, staffTopY);
+    ctx.stroke();
   } else if (resolvedScene === 'boat-stern') {
     // Maritime stern flag over ocean water & sunlit horizon
     const sky = ctx.createLinearGradient(0, 0, 0, height * 0.56);
@@ -1074,25 +1092,35 @@ export function renderRealWorldFlagScene(
     const by = height * 0.76;
     const tx = width * 0.35;
     const ty = height * 0.16;
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(tx, ty);
-    ctx.stroke();
 
     const flagW = width * 0.48;
-    const flagH = height * 0.36;
     const frame = ctx.getImageData(0, 0, width, height);
     rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 34, 20, (u, v) => {
+      // Anchor hoist edge (u=0) strictly flush along the tilted mast line!
+      const tMast = 0.04 + v * 0.56;
+      const hoistX = tx + (bx - tx) * tMast;
+      const hoistY = ty + (by - ty) * tMast;
       const wave = Math.sin(u * Math.PI * 3.8 + phase);
       const slope = Math.cos(u * Math.PI * 3.8 + phase);
-      const x = tx - 2 + u * flagW;
-      const y = ty + 8 + v * flagH + wave * 9 * foldMult * u + u * u * 8;
+      const x = hoistX + 2 + u * flagW;
+      const y = hoistY + wave * 9 * foldMult * u + u * u * 8;
       const shade = Math.max(0.45, Math.min(1.18, 0.94 + slope * shadowStrength * u));
       return { x, y, shade };
     });
     ctx.putImageData(frame, 0, 0);
+
+    // Draw mast cleanly along the hoist edge
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#eab308';
+    ctx.fill();
   } else if (resolvedScene === 'desk-stand') {
     // Indoor miniature diplomatic desk flag on a gold stand
     const bg = ctx.createLinearGradient(0, 0, 0, height);

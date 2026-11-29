@@ -105,6 +105,8 @@ export interface QuizPlaySettings {
   clickDecoyRatio?: number;
   /** Auto-reset zoom back out after each click in Google Map Pinpoint mode */
   pinpointResetZoom?: boolean;
+  /** Use Google Map Pinpoint distance-based scoring for No-Outlines Minefield */
+  minefieldDistanceScoring?: boolean;
   // Special Top-N Cities Relative Position Quiz settings:
   specialCitiesCount?: number; // N largest cities to plot (3 to 12)
   showCapitalStar?: boolean; // Show star for capital city

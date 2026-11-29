@@ -1,0 +1,3635 @@
+[
+  {
+    "id": "mex-munis-agu",
+    "title": "Mexico (Aguascalientes): Municipalities (11)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-agu.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Jesús María": [
+        "Jesus Maria"
+      ],
+      "San José de Gracia": [
+        "San Jose de Gracia"
+      ],
+      "Rincón de Romos": [
+        "Rincon de Romos"
+      ],
+      "Tepezalá": [
+        "Tepezala"
+      ],
+      "Cosío": [
+        "Cosio"
+      ],
+      "Pabellón de Arteaga": [
+        "Pabellon de Arteaga"
+      ]
+    },
+    "defaultCenter": [
+      22.0409,
+      -102.3547
+    ],
+    "defaultZoom": 9,
+    "totalItems": 11,
+    "tags": [
+      "MEX",
+      "MX-AGU",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-bcn",
+    "title": "Mexico (Baja California): Municipalities (5)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-bcn.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "defaultCenter": [
+      30.3593,
+      -115.5309
+    ],
+    "defaultZoom": 7,
+    "totalItems": 5,
+    "tags": [
+      "MEX",
+      "MX-BCN",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-bcs",
+    "title": "Mexico (Baja California Sur): Municipalities (5)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-bcs.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Mulegé": [
+        "Mulege"
+      ],
+      "Comondú": [
+        "Comondu"
+      ]
+    },
+    "defaultCenter": [
+      25.4361,
+      -112.3169
+    ],
+    "defaultZoom": 7,
+    "totalItems": 5,
+    "tags": [
+      "MEX",
+      "MX-BCS",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-cam",
+    "title": "Mexico (Campeche): Municipalities (11)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-cam.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Calkiní": [
+        "Calkini"
+      ],
+      "Hecelchakán": [
+        "Hecelchakan"
+      ],
+      "Escárcega": [
+        "Escarcega"
+      ],
+      "Hopelchén": [
+        "Hopelchen"
+      ],
+      "Champotón": [
+        "Champoton"
+      ]
+    },
+    "defaultCenter": [
+      19.3306,
+      -90.795
+    ],
+    "defaultZoom": 8,
+    "totalItems": 11,
+    "tags": [
+      "MEX",
+      "MX-CAM",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-chp",
+    "title": "Mexico (Chiapas): Municipalities (118)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-chp.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Tuxtla Gutiérrez": [
+        "Tuxtla Gutierrez"
+      ],
+      "Tonalá": [
+        "Tonala"
+      ],
+      "Tecpatán": [
+        "Tecpatan"
+      ],
+      "Ostuacán": [
+        "Ostuacan"
+      ],
+      "Juárez": [
+        "Juarez"
+      ],
+      "Ixtacomitán": [
+        "Ixtacomitan"
+      ],
+      "Francisco León": [
+        "Francisco Leon"
+      ],
+      "Copainalá": [
+        "Copainala"
+      ],
+      "Ixhuatán": [
+        "Ixhuatan"
+      ],
+      "Huitiupán": [
+        "Huitiupan"
+      ],
+      "Huixtán": [
+        "Huixtan"
+      ],
+      "Huehuetán": [
+        "Huehuetan"
+      ],
+      "Chilón": [
+        "Chilon"
+      ],
+      "Chicoasén": [
+        "Chicoasen"
+      ],
+      "Chenalhó": [
+        "Chenalho"
+      ],
+      "Chalchihuitán": [
+        "Chalchihuitan"
+      ],
+      "Comitán de Domínguez": [
+        "Comitan de Dominguez"
+      ],
+      "Catazajá": [
+        "Catazaja"
+      ],
+      "Cacahoatán": [
+        "Cacahoatan"
+      ],
+      "Amatán": [
+        "Amatan"
+      ],
+      "San Andrés Duraznal": [
+        "San Andres Duraznal"
+      ],
+      "Marqués de Comillas": [
+        "Marques de Comillas"
+      ],
+      "Benemérito de las Américas": [
+        "Benemerito de las Americas"
+      ],
+      "Zinacantán": [
+        "Zinacantan"
+      ],
+      "Yajalón": [
+        "Yajalon"
+      ],
+      "Unión Juárez": [
+        "Union Juarez"
+      ],
+      "Tuzantán": [
+        "Tuzantan"
+      ],
+      "Tumbalá": [
+        "Tumbala"
+      ],
+      "Sitalá": [
+        "Sitala"
+      ],
+      "Rayón": [
+        "Rayon"
+      ],
+      "Pueblo Nuevo Solistahuacán": [
+        "Pueblo Nuevo Solistahuacan"
+      ],
+      "Villa Comaltitlán": [
+        "Villa Comaltitlan"
+      ],
+      "Pantelhó": [
+        "Pantelho"
+      ],
+      "Nicolás Ruíz": [
+        "Nicolas Ruiz"
+      ],
+      "Mazatán": [
+        "Mazatan"
+      ],
+      "Larráinzar": [
+        "Larrainzar"
+      ],
+      "Soyaló": [
+        "Soyalo"
+      ],
+      "Berriozábal": [
+        "Berriozabal"
+      ],
+      "San Cristóbal de las Casas": [
+        "San Cristobal de las Casas"
+      ]
+    },
+    "defaultCenter": [
+      16.2587,
+      -92.2549
+    ],
+    "defaultZoom": 8,
+    "totalItems": 118,
+    "tags": [
+      "MEX",
+      "MX-CHP",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-chh",
+    "title": "Mexico (Chihuahua): Municipalities (67)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-chh.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Bachíniva": [
+        "Bachiniva"
+      ],
+      "Juárez": [
+        "Juarez"
+      ],
+      "Ascensión": [
+        "Ascension"
+      ],
+      "Gómez Farías": [
+        "Gomez Farias"
+      ],
+      "Chínipas": [
+        "Chinipas"
+      ],
+      "Matachí": [
+        "Matachi"
+      ],
+      "Temósachic": [
+        "Temosachic"
+      ],
+      "Cuauhtémoc": [
+        "Cuauhtemoc"
+      ],
+      "Jiménez": [
+        "Jimenez"
+      ],
+      "Carichí": [
+        "Carichi"
+      ],
+      "Dr. Belisario Domínguez": [
+        "Dr. Belisario Dominguez"
+      ],
+      "Huejotitán": [
+        "Huejotitan"
+      ],
+      "López": [
+        "Lopez"
+      ],
+      "Santa Bárbara": [
+        "Santa Barbara"
+      ],
+      "Satevó": [
+        "Satevo"
+      ],
+      "Aquiles Serdán": [
+        "Aquiles Serdan"
+      ]
+    },
+    "defaultCenter": [
+      28.6713,
+      -106.1909
+    ],
+    "defaultZoom": 7,
+    "totalItems": 67,
+    "tags": [
+      "MEX",
+      "MX-CHH",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-cmx",
+    "title": "Mexico (Ciudad de México): Municipalities (16)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-cmx.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Cuauhtémoc": [
+        "Cuauhtemoc"
+      ],
+      "Álvaro Obregón": [
+        "Alvaro Obregon"
+      ],
+      "Coyoacán": [
+        "Coyoacan"
+      ],
+      "Tláhuac": [
+        "Tlahuac"
+      ]
+    },
+    "defaultCenter": [
+      19.3205,
+      -99.1526
+    ],
+    "defaultZoom": 10,
+    "totalItems": 16,
+    "tags": [
+      "MEX",
+      "MX-CMX",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-coa",
+    "title": "Mexico (Coahuila): Municipalities (38)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-coa.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Castaños": [
+        "Castanos"
+      ],
+      "Juárez": [
+        "Juarez"
+      ],
+      "Torreón": [
+        "Torreon"
+      ],
+      "Villa Unión": [
+        "Villa Union"
+      ],
+      "Múzquiz": [
+        "Muzquiz"
+      ],
+      "Jiménez": [
+        "Jimenez"
+      ],
+      "Cuatro Ciénegas": [
+        "Cuatro Cienegas"
+      ],
+      "Acuña": [
+        "Acuna"
+      ]
+    },
+    "defaultCenter": [
+      27.2113,
+      -101.9016
+    ],
+    "defaultZoom": 7,
+    "totalItems": 38,
+    "tags": [
+      "MEX",
+      "MX-COA",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-col",
+    "title": "Mexico (Colima): Municipalities (10)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-col.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Armería": [
+        "Armeria"
+      ],
+      "Coquimatlán": [
+        "Coquimatlan"
+      ],
+      "Cuauhtémoc": [
+        "Cuauhtemoc"
+      ],
+      "Ixtlahuacán": [
+        "Ixtlahuacan"
+      ],
+      "Minatitlán": [
+        "Minatitlan"
+      ],
+      "Tecomán": [
+        "Tecoman"
+      ],
+      "Villa de Álvarez": [
+        "Villa de Alvarez"
+      ]
+    },
+    "defaultCenter": [
+      18.9226,
+      -109.123
+    ],
+    "defaultZoom": 6,
+    "totalItems": 10,
+    "tags": [
+      "MEX",
+      "MX-COL",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-dur",
+    "title": "Mexico (Durango): Municipalities (39)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-dur.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Gómez Palacio": [
+        "Gomez Palacio"
+      ],
+      "Súchil": [
+        "Suchil"
+      ],
+      "Canatlán": [
+        "Canatlan"
+      ],
+      "Cuencamé": [
+        "Cuencame"
+      ],
+      "Indé": [
+        "Inde"
+      ],
+      "Mapimí": [
+        "Mapimi"
+      ],
+      "Otáez": [
+        "Otaez"
+      ],
+      "Pánuco de Coronado": [
+        "Panuco de Coronado"
+      ],
+      "Peñón Blanco": [
+        "Penon Blanco"
+      ],
+      "San Juan del Río": [
+        "San Juan del Rio"
+      ],
+      "General Simón Bolívar": [
+        "General Simon Bolivar"
+      ],
+      "Guanaceví": [
+        "Guanacevi"
+      ]
+    },
+    "defaultCenter": [
+      24.5951,
+      -104.8414
+    ],
+    "defaultZoom": 7,
+    "totalItems": 39,
+    "tags": [
+      "MEX",
+      "MX-DUR",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-gua",
+    "title": "Mexico (Guanajuato): Municipalities (46)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-gua.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Purísima del Rincón": [
+        "Purisima del Rincon"
+      ],
+      "Xichú": [
+        "Xichu"
+      ],
+      "San José Iturbide": [
+        "San Jose Iturbide"
+      ],
+      "Santiago Maravatío": [
+        "Santiago Maravatio"
+      ],
+      "Jerécuaro": [
+        "Jerecuaro"
+      ],
+      "Acámbaro": [
+        "Acambaro"
+      ],
+      "San Francisco del Rincón": [
+        "San Francisco del Rincon"
+      ],
+      "Cuerámaro": [
+        "Cueramaro"
+      ],
+      "Pénjamo": [
+        "Penjamo"
+      ],
+      "Huanímaro": [
+        "Huanimaro"
+      ],
+      "San Diego de la Unión": [
+        "San Diego de la Union"
+      ],
+      "Villagrán": [
+        "Villagran"
+      ],
+      "León": [
+        "Leon"
+      ],
+      "Moroleón": [
+        "Moroleon"
+      ]
+    },
+    "defaultCenter": [
+      20.8761,
+      -100.8841
+    ],
+    "defaultZoom": 8,
+    "totalItems": 46,
+    "tags": [
+      "MEX",
+      "MX-GUA",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-gro",
+    "title": "Mexico (Guerrero): Municipalities (81)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-gro.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Chilapa de Álvarez": [
+        "Chilapa de Alvarez"
+      ],
+      "Mártir de Cuilapan": [
+        "Martir de Cuilapan"
+      ],
+      "Mochitlán": [
+        "Mochitlan"
+      ],
+      "Coyuca de Benítez": [
+        "Coyuca de Benitez"
+      ],
+      "Atenango del Río": [
+        "Atenango del Rio"
+      ],
+      "Azoyú": [
+        "Azoyu"
+      ],
+      "Cualác": [
+        "Cualac"
+      ],
+      "Huamuxtitlán": [
+        "Huamuxtitlan"
+      ],
+      "Olinalá": [
+        "Olinala"
+      ],
+      "San Luis Acatlán": [
+        "San Luis Acatlan"
+      ],
+      "Xalpatláhuac": [
+        "Xalpatlahuac"
+      ],
+      "Xochihuehuetlán": [
+        "Xochihuehuetlan"
+      ],
+      "Zapotitlán Tablas": [
+        "Zapotitlan Tablas"
+      ],
+      "José Joaquín de Herrera": [
+        "Jose Joaquin de Herrera"
+      ],
+      "Juchitán": [
+        "Juchitan"
+      ],
+      "Metlatónoc": [
+        "Metlatonoc"
+      ],
+      "Petatlán": [
+        "Petatlan"
+      ],
+      "Ajuchitlán del Progreso": [
+        "Ajuchitlan del Progreso"
+      ],
+      "Atoyac de Álvarez": [
+        "Atoyac de Alvarez"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Coahuayutla de José María Izazaga": [
+        "Coahuayutla de Jose Maria Izazaga"
+      ],
+      "Cutzamala de Pinzón": [
+        "Cutzamala de Pinzon"
+      ],
+      "Técpan de Galeana": [
+        "Tecpan de Galeana"
+      ],
+      "Coyuca de Catalán": [
+        "Coyuca de Catalan"
+      ],
+      "Zirándaro": [
+        "Zirandaro"
+      ],
+      "La Unión de Isidoro Montes de Oca": [
+        "La Union de Isidoro Montes de Oca"
+      ],
+      "Ixcateopan de Cuauhtémoc": [
+        "Ixcateopan de Cuauhtemoc"
+      ],
+      "Taxco de Alarcón": [
+        "Taxco de Alarcon"
+      ],
+      "Buenavista de Cuéllar": [
+        "Buenavista de Cuellar"
+      ],
+      "Acapulco de Juárez": [
+        "Acapulco de Juarez"
+      ]
+    },
+    "defaultCenter": [
+      17.6019,
+      -100.0958
+    ],
+    "defaultZoom": 8,
+    "totalItems": 81,
+    "tags": [
+      "MEX",
+      "MX-GRO",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-hid",
+    "title": "Mexico (Hidalgo): Municipalities (84)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-hid.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Acatlán": [
+        "Acatlan"
+      ],
+      "Acaxochitlán": [
+        "Acaxochitlan"
+      ],
+      "Chapulhuacán": [
+        "Chapulhuacan"
+      ],
+      "Jaltocán": [
+        "Jaltocan"
+      ],
+      "Juárez Hidalgo": [
+        "Juarez Hidalgo"
+      ],
+      "San Agustín Metzquititlán": [
+        "San Agustin Metzquititlan"
+      ],
+      "La Misión": [
+        "La Mision"
+      ],
+      "Nicolás Flores": [
+        "Nicolas Flores"
+      ],
+      "Omitlán de Juárez": [
+        "Omitlan de Juarez"
+      ],
+      "San Felipe Orizatlán": [
+        "San Felipe Orizatlan"
+      ],
+      "Tepehuacán de Guerrero": [
+        "Tepehuacan de Guerrero"
+      ],
+      "Xochicoatlán": [
+        "Xochicoatlan"
+      ],
+      "Zacualtipán de Ángeles": [
+        "Zacualtipan de Angeles"
+      ],
+      "Zimapán": [
+        "Zimapan"
+      ],
+      "Eloxochitlán": [
+        "Eloxochitlan"
+      ],
+      "Metztitlán": [
+        "Metztitlan"
+      ],
+      "San Agustín Tlaxiaca": [
+        "San Agustin Tlaxiaca"
+      ],
+      "Mixquiahuala de Juárez": [
+        "Mixquiahuala de Juarez"
+      ],
+      "Nopala de Villagrán": [
+        "Nopala de Villagran"
+      ],
+      "Tepeji del Río de Ocampo": [
+        "Tepeji del Rio de Ocampo"
+      ],
+      "Tepetitlán": [
+        "Tepetitlan"
+      ],
+      "Progreso de Obregón": [
+        "Progreso de Obregon"
+      ],
+      "Zapotlán de Juárez": [
+        "Zapotlan de Juarez"
+      ]
+    },
+    "defaultCenter": [
+      20.4979,
+      -98.9222
+    ],
+    "defaultZoom": 8,
+    "totalItems": 84,
+    "tags": [
+      "MEX",
+      "MX-HID",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-jal",
+    "title": "Mexico (Jalisco): Municipalities (125)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-jal.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Acatlán de Juárez": [
+        "Acatlan de Juarez"
+      ],
+      "Amatitán": [
+        "Amatitan"
+      ],
+      "Autlán de Navarro": [
+        "Autlan de Navarro"
+      ],
+      "Ayotlán": [
+        "Ayotlan"
+      ],
+      "Bolaños": [
+        "Bolanos"
+      ],
+      "Cihuatlán": [
+        "Cihuatlan"
+      ],
+      "Zapotlán el Grande": [
+        "Zapotlan el Grande"
+      ],
+      "Colotlán": [
+        "Colotlan"
+      ],
+      "Concepción de Buenos Aires": [
+        "Concepcion de Buenos Aires"
+      ],
+      "Cuautitlán de García Barragán": [
+        "Cuautitlan de Garcia Barragan"
+      ],
+      "Cuquío": [
+        "Cuquio"
+      ],
+      "Chimaltitán": [
+        "Chimaltitan"
+      ],
+      "Chiquilistlán": [
+        "Chiquilistlan"
+      ],
+      "Encarnación de Díaz": [
+        "Encarnacion de Diaz"
+      ],
+      "Etzatlán": [
+        "Etzatlan"
+      ],
+      "Huejúcar": [
+        "Huejucar"
+      ],
+      "Ixtlahuacán de los Membrillos": [
+        "Ixtlahuacan de los Membrillos"
+      ],
+      "Ixtlahuacán del Río": [
+        "Ixtlahuacan del Rio"
+      ],
+      "Jalostotitlán": [
+        "Jalostotitlan"
+      ],
+      "Jesús María": [
+        "Jesus Maria"
+      ],
+      "Jilotlán de los Dolores": [
+        "Jilotlan de los Dolores"
+      ],
+      "Juanacatlán": [
+        "Juanacatlan"
+      ],
+      "Juchitlán": [
+        "Juchitlan"
+      ],
+      "El Limón": [
+        "El Limon"
+      ],
+      "Santa María del Oro": [
+        "Santa Maria del Oro"
+      ],
+      "Mexticacán": [
+        "Mexticacan"
+      ],
+      "Mixtlán": [
+        "Mixtlan"
+      ],
+      "Ocotlán": [
+        "Ocotlan"
+      ],
+      "Poncitlán": [
+        "Poncitlan"
+      ],
+      "Villa Purificación": [
+        "Villa Purificacion"
+      ],
+      "San Cristóbal de la Barranca": [
+        "San Cristobal de la Barranca"
+      ],
+      "San Diego de Alejandría": [
+        "San Diego de Alejandria"
+      ],
+      "San Julián": [
+        "San Julian"
+      ],
+      "San Martín de Bolaños": [
+        "San Martin de Bolanos"
+      ],
+      "San Martín Hidalgo": [
+        "San Martin Hidalgo"
+      ],
+      "Gómez Farías": [
+        "Gomez Farias"
+      ],
+      "San Sebastián del Oeste": [
+        "San Sebastian del Oeste"
+      ],
+      "Santa María de los Ángeles": [
+        "Santa Maria de los Angeles"
+      ],
+      "Tecalitlán": [
+        "Tecalitlan"
+      ],
+      "Tecolotlán": [
+        "Tecolotlan"
+      ],
+      "Tenamaxtlán": [
+        "Tenamaxtlan"
+      ],
+      "Teocuitatlán de Corona": [
+        "Teocuitatlan de Corona"
+      ],
+      "Tepatitlán de Morelos": [
+        "Tepatitlan de Morelos"
+      ],
+      "Teuchitlán": [
+        "Teuchitlan"
+      ],
+      "Tizapán el Alto": [
+        "Tizapan el Alto"
+      ],
+      "Tlajomulco de Zúñiga": [
+        "Tlajomulco de Zuniga"
+      ],
+      "Tolimán": [
+        "Toliman"
+      ],
+      "Tomatlán": [
+        "Tomatlan"
+      ],
+      "Tonalá": [
+        "Tonala"
+      ],
+      "Tototlán": [
+        "Tototlan"
+      ],
+      "Unión de San Antonio": [
+        "Union de San Antonio"
+      ],
+      "Unión de Tula": [
+        "Union de Tula"
+      ],
+      "Valle de Juárez": [
+        "Valle de Juarez"
+      ],
+      "Cañadas de Obregón": [
+        "Canadas de Obregon"
+      ],
+      "Yahualica de González Gallo": [
+        "Yahualica de Gonzalez Gallo"
+      ],
+      "Zapotitlán de Vadillo": [
+        "Zapotitlan de Vadillo"
+      ],
+      "Zapotlán del Rey": [
+        "Zapotlan del Rey"
+      ]
+    },
+    "defaultCenter": [
+      20.838,
+      -103.6027
+    ],
+    "defaultZoom": 7,
+    "totalItems": 125,
+    "tags": [
+      "MEX",
+      "MX-JAL",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-mex",
+    "title": "Mexico (México): Municipalities (125)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-mex.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Acambay de Ruíz Castañeda": [
+        "Acambay de Ruiz Castaneda"
+      ],
+      "Almoloya de Juárez": [
+        "Almoloya de Juarez"
+      ],
+      "Almoloya del Río": [
+        "Almoloya del Rio"
+      ],
+      "Atizapán": [
+        "Atizapan"
+      ],
+      "Jocotitlán": [
+        "Jocotitlan"
+      ],
+      "Nicolás Romero": [
+        "Nicolas Romero"
+      ],
+      "Polotitlán": [
+        "Polotitlan"
+      ],
+      "Rayón": [
+        "Rayon"
+      ],
+      "San Simón de Guerrero": [
+        "San Simon de Guerrero"
+      ],
+      "Santo Tomás": [
+        "Santo Tomas"
+      ],
+      "Soyaniquilpan de Juárez": [
+        "Soyaniquilpan de Juarez"
+      ],
+      "Tepotzotlán": [
+        "Tepotzotlan"
+      ],
+      "Texcaltitlán": [
+        "Texcaltitlan"
+      ],
+      "Villa del Carbón": [
+        "Villa del Carbon"
+      ],
+      "Xonacatlán": [
+        "Xonacatlan"
+      ],
+      "Zumpahuacán": [
+        "Zumpahuacan"
+      ],
+      "San José del Rincón": [
+        "San Jose del Rincon"
+      ],
+      "Atizapán de Zaragoza": [
+        "Atizapan de Zaragoza"
+      ],
+      "Coacalco de Berriozábal": [
+        "Coacalco de Berriozabal"
+      ],
+      "Cocotitlán": [
+        "Cocotitlan"
+      ],
+      "Cuautitlán": [
+        "Cuautitlan"
+      ],
+      "Chimalhuacán": [
+        "Chimalhuacan"
+      ],
+      "Naucalpan de Juárez": [
+        "Naucalpan de Juarez"
+      ],
+      "Nezahualcóyotl": [
+        "Nezahualcoyotl"
+      ],
+      "San Martín de las Pirámides": [
+        "San Martin de las Piramides"
+      ],
+      "Tecámac": [
+        "Tecamac"
+      ],
+      "Teotihuacán": [
+        "Teotihuacan"
+      ],
+      "Cuautitlán Izcalli": [
+        "Cuautitlan Izcalli"
+      ],
+      "Tultitlán": [
+        "Tultitlan"
+      ]
+    },
+    "defaultCenter": [
+      19.3263,
+      -99.605
+    ],
+    "defaultZoom": 8,
+    "totalItems": 125,
+    "tags": [
+      "MEX",
+      "MX-MEX",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-mic",
+    "title": "Mexico (Michoacán): Municipalities (113)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-mic.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Tangancícuaro": [
+        "Tangancicuaro"
+      ],
+      "Lázaro Cárdenas": [
+        "Lazaro Cardenas"
+      ],
+      "Tumbiscatío": [
+        "Tumbiscatio"
+      ],
+      "Coalcomán de Vázquez Pallares": [
+        "Coalcoman de Vazquez Pallares"
+      ],
+      "Múgica": [
+        "Mugica"
+      ],
+      "Carácuaro": [
+        "Caracuaro"
+      ],
+      "Apatzingán": [
+        "Apatzingan"
+      ],
+      "Parácuaro": [
+        "Paracuaro"
+      ],
+      "Nocupétaro": [
+        "Nocupetaro"
+      ],
+      "Tiquicheo de Nicolás Romero": [
+        "Tiquicheo de Nicolas Romero"
+      ],
+      "Juárez": [
+        "Juarez"
+      ],
+      "Tacámbaro": [
+        "Tacambaro"
+      ],
+      "Tancítaro": [
+        "Tancitaro"
+      ],
+      "Zitácuaro": [
+        "Zitacuaro"
+      ],
+      "Pátzcuaro": [
+        "Patzcuaro"
+      ],
+      "Peribán": [
+        "Periban"
+      ],
+      "Erongarícuaro": [
+        "Erongaricuaro"
+      ],
+      "Cherán": [
+        "Cheran"
+      ],
+      "Queréndaro": [
+        "Querendaro"
+      ],
+      "Tarímbaro": [
+        "Tarimbaro"
+      ],
+      "Tingüindín": [
+        "Tinguindin"
+      ],
+      "Zinapécuaro": [
+        "Zinapecuaro"
+      ],
+      "Álvaro Obregón": [
+        "Alvaro Obregon"
+      ],
+      "Chucándiro": [
+        "Chucandiro"
+      ],
+      "Copándaro": [
+        "Copandaro"
+      ],
+      "Jiménez": [
+        "Jimenez"
+      ],
+      "Purépero": [
+        "Purepero"
+      ],
+      "Maravatío": [
+        "Maravatio"
+      ],
+      "Panindícuaro": [
+        "Panindicuaro"
+      ],
+      "Cojumatlán de Régules": [
+        "Cojumatlan de Regules"
+      ],
+      "Ixtlán": [
+        "Ixtlan"
+      ],
+      "Pajacuarán": [
+        "Pajacuaran"
+      ],
+      "Zináparo": [
+        "Zinaparo"
+      ],
+      "Puruándiro": [
+        "Puruandiro"
+      ],
+      "Briseñas": [
+        "Brisenas"
+      ],
+      "Numarán": [
+        "Numaran"
+      ],
+      "José Sixto Verduzco": [
+        "Jose Sixto Verduzco"
+      ],
+      "Yurécuaro": [
+        "Yurecuaro"
+      ]
+    },
+    "defaultCenter": [
+      19.1544,
+      -101.9005
+    ],
+    "defaultZoom": 8,
+    "totalItems": 113,
+    "tags": [
+      "MEX",
+      "MX-MIC",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-mor",
+    "title": "Mexico (Morelos): Municipalities (33)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-mor.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Coatlán del Río": [
+        "Coatlan del Rio"
+      ],
+      "Miacatlán": [
+        "Miacatlan"
+      ],
+      "Tepoztlán": [
+        "Tepoztlan"
+      ],
+      "Tetela del Volcán": [
+        "Tetela del Volcan"
+      ],
+      "Tlaltizapán de Zapata": [
+        "Tlaltizapan de Zapata"
+      ]
+    },
+    "defaultCenter": [
+      18.7321,
+      -99.0636
+    ],
+    "defaultZoom": 10,
+    "totalItems": 33,
+    "tags": [
+      "MEX",
+      "MX-MOR",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-nay",
+    "title": "Mexico (Nayarit): Municipalities (20)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-nay.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Ahuacatlán": [
+        "Ahuacatlan"
+      ],
+      "Amatlán de Cañas": [
+        "Amatlan de Canas"
+      ],
+      "Ixtlán del Río": [
+        "Ixtlan del Rio"
+      ],
+      "Ruíz": [
+        "Ruiz"
+      ],
+      "Santa María del Oro": [
+        "Santa Maria del Oro"
+      ],
+      "Bahía de Banderas": [
+        "Bahia de Banderas"
+      ]
+    },
+    "defaultCenter": [
+      21.844,
+      -105.2043
+    ],
+    "defaultZoom": 8,
+    "totalItems": 20,
+    "tags": [
+      "MEX",
+      "MX-NAY",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-nle",
+    "title": "Mexico (Nuevo León): Municipalities (51)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-nle.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "General Treviño": [
+        "General Trevino"
+      ],
+      "Parás": [
+        "Paras"
+      ],
+      "General Terán": [
+        "General Teran"
+      ],
+      "Anáhuac": [
+        "Anahuac"
+      ],
+      "San Nicolás de los Garza": [
+        "San Nicolas de los Garza"
+      ],
+      "Pesquería": [
+        "Pesqueria"
+      ],
+      "Marín": [
+        "Marin"
+      ],
+      "Juárez": [
+        "Juarez"
+      ],
+      "San Pedro Garza García": [
+        "San Pedro Garza Garcia"
+      ],
+      "Doctor González": [
+        "Doctor Gonzalez"
+      ],
+      "Ciénega de Flores": [
+        "Cienega de Flores"
+      ],
+      "Cadereyta Jiménez": [
+        "Cadereyta Jimenez"
+      ],
+      "García": [
+        "Garcia"
+      ]
+    },
+    "defaultCenter": [
+      25.4809,
+      -99.8142
+    ],
+    "defaultZoom": 7,
+    "totalItems": 51,
+    "tags": [
+      "MEX",
+      "MX-NLE",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-oax",
+    "title": "Mexico (Oaxaca): Municipalities (570)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-oax.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "San Cristóbal Lachirioag": [
+        "San Cristobal Lachirioag"
+      ],
+      "San Francisco Chindúa": [
+        "San Francisco Chindua"
+      ],
+      "Santo Domingo Tlatayápam": [
+        "Santo Domingo Tlatayapam"
+      ],
+      "San José Ayuquila": [
+        "San Jose Ayuquila"
+      ],
+      "Tamazulápam del Espíritu Santo": [
+        "Tamazulapam del Espiritu Santo"
+      ],
+      "San Juan de los Cués": [
+        "San Juan de los Cues"
+      ],
+      "San Juan Bautista Cuicatlán": [
+        "San Juan Bautista Cuicatlan"
+      ],
+      "San José Estancia Grande": [
+        "San Jose Estancia Grande"
+      ],
+      "San Jerónimo Tecóatl": [
+        "San Jeronimo Tecoatl"
+      ],
+      "San Jerónimo Silacayoapilla": [
+        "San Jeronimo Silacayoapilla"
+      ],
+      "San Francisco Huehuetlán": [
+        "San Francisco Huehuetlan"
+      ],
+      "San Francisco Cahuacuá": [
+        "San Francisco Cahuacua"
+      ],
+      "San Cristóbal Suchixtlahuaca": [
+        "San Cristobal Suchixtlahuaca"
+      ],
+      "San Cristóbal Amoltepec": [
+        "San Cristobal Amoltepec"
+      ],
+      "San Bartolomé Yucuañe": [
+        "San Bartolome Yucuane"
+      ],
+      "Huautla de Jiménez": [
+        "Huautla de Jimenez"
+      ],
+      "Chiquihuitlán de Benito Juárez": [
+        "Chiquihuitlan de Benito Juarez"
+      ],
+      "Concepción Pápalo": [
+        "Concepcion Papalo"
+      ],
+      "Asunción Tlacolulita": [
+        "Asuncion Tlacolulita"
+      ],
+      "Asunción Cacalotepec": [
+        "Asuncion Cacalotepec"
+      ],
+      "Acatlán de Pérez Figueroa": [
+        "Acatlan de Perez Figueroa"
+      ],
+      "Santa Catarina Ticuá": [
+        "Santa Catarina Ticua"
+      ],
+      "Santa Catarina Mechoacán": [
+        "Santa Catarina Mechoacan"
+      ],
+      "San Simón Zahuatlán": [
+        "San Simon Zahuatlan"
+      ],
+      "San Sebastián Tecomaxtlahuaca": [
+        "San Sebastian Tecomaxtlahuaca"
+      ],
+      "San Sebastián Nicananduta": [
+        "San Sebastian Nicananduta"
+      ],
+      "San Sebastián Ixcapa": [
+        "San Sebastian Ixcapa"
+      ],
+      "San Pedro Tidaá": [
+        "San Pedro Tidaa"
+      ],
+      "San Pedro Mártir Yucuxaco": [
+        "San Pedro Martir Yucuxaco"
+      ],
+      "San Pedro Jicayán": [
+        "San Pedro Jicayan"
+      ],
+      "San Pedro Coxcaltepec Cántaros": [
+        "San Pedro Coxcaltepec Cantaros"
+      ],
+      "San Nicolás Hidalgo": [
+        "San Nicolas Hidalgo"
+      ],
+      "San Miguel Tecomatlán": [
+        "San Miguel Tecomatlan"
+      ],
+      "San Miguel Amatitlán": [
+        "San Miguel Amatitlan"
+      ],
+      "San Miguel Ahuehuetitlán": [
+        "San Miguel Ahuehuetitlan"
+      ],
+      "San Mateo Peñasco": [
+        "San Mateo Penasco"
+      ],
+      "San Mateo Nejápam": [
+        "San Mateo Nejapam"
+      ],
+      "San Mateo Yoloxochitlán": [
+        "San Mateo Yoloxochitlan"
+      ],
+      "San Martín Zacatepec": [
+        "San Martin Zacatepec"
+      ],
+      "San Martín Toxpalan": [
+        "San Martin Toxpalan"
+      ],
+      "San Martín Peras": [
+        "San Martin Peras"
+      ],
+      "San Martín Itunyoso": [
+        "San Martin Itunyoso"
+      ],
+      "San Martín Huamelúlpam": [
+        "San Martin Huamelulpam"
+      ],
+      "San Lucas Zoquiápam": [
+        "San Lucas Zoquiapam"
+      ],
+      "San Lorenzo Texmelúcan": [
+        "San Lorenzo Texmelucan"
+      ],
+      "San Juan Ñumí": [
+        "San Juan Numi"
+      ],
+      "San Antonio Nanahuatípam": [
+        "San Antonio Nanahuatipam"
+      ],
+      "Santiago Ihuitlán Plumas": [
+        "Santiago Ihuitlan Plumas"
+      ],
+      "Santiago Huajolotitlán": [
+        "Santiago Huajolotitlan"
+      ],
+      "Santiago del Río": [
+        "Santiago del Rio"
+      ],
+      "Santa María Zaniza": [
+        "Santa Maria Zaniza"
+      ],
+      "Santa María Zacatepec": [
+        "Santa Maria Zacatepec"
+      ],
+      "Santa María Yucuhiti": [
+        "Santa Maria Yucuhiti"
+      ],
+      "Santa María Yosoyúa": [
+        "Santa Maria Yosoyua"
+      ],
+      "Santa María Yolotepec": [
+        "Santa Maria Yolotepec"
+      ],
+      "Santa María Texcatitlán": [
+        "Santa Maria Texcatitlan"
+      ],
+      "Santa María Teopoxco": [
+        "Santa Maria Teopoxco"
+      ],
+      "Santa María Temaxcaltepec": [
+        "Santa Maria Temaxcaltepec"
+      ],
+      "Santa María Tecomavaca": [
+        "Santa Maria Tecomavaca"
+      ],
+      "Santa María Tataltepec": [
+        "Santa Maria Tataltepec"
+      ],
+      "Santa María Sola": [
+        "Santa Maria Sola"
+      ],
+      "Santa María Nduayaco": [
+        "Santa Maria Nduayaco"
+      ],
+      "Santa María Nativitas": [
+        "Santa Maria Nativitas"
+      ],
+      "Santa María Ixcatlán": [
+        "Santa Maria Ixcatlan"
+      ],
+      "Santa María Ipalapa": [
+        "Santa Maria Ipalapa"
+      ],
+      "Santa María Huazolotitlán": [
+        "Santa Maria Huazolotitlan"
+      ],
+      "Santa María del Rosario": [
+        "Santa Maria del Rosario"
+      ],
+      "Villa de Chilapa de Díaz": [
+        "Villa de Chilapa de Diaz"
+      ],
+      "Santa María Chachoápam": [
+        "Santa Maria Chachoapam"
+      ],
+      "Santa María Cortijo": [
+        "Santa Maria Cortijo"
+      ],
+      "Santa María Camotlán": [
+        "Santa Maria Camotlan"
+      ],
+      "Santa María la Asunción": [
+        "Santa Maria la Asuncion"
+      ],
+      "Santa María Apazco": [
+        "Santa Maria Apazco"
+      ],
+      "Santa Lucía Monteverde": [
+        "Santa Lucia Monteverde"
+      ],
+      "Santa Catarina Yosonotú": [
+        "Santa Catarina Yosonotu"
+      ],
+      "San Vicente Coatlán": [
+        "San Vicente Coatlan"
+      ],
+      "Santo Tomás Tamazulapan": [
+        "Santo Tomas Tamazulapan"
+      ],
+      "Santo Domingo Xagacía": [
+        "Santo Domingo Xagacia"
+      ],
+      "Santo Domingo Chihuitán": [
+        "Santo Domingo Chihuitan"
+      ],
+      "Santiago Camotlán": [
+        "Santiago Camotlan"
+      ],
+      "Santiago Atitlán": [
+        "Santiago Atitlan"
+      ],
+      "Santa María Yalina": [
+        "Santa Maria Yalina"
+      ],
+      "Santa María Xadani": [
+        "Santa Maria Xadani"
+      ],
+      "Santa María Totolapilla": [
+        "Santa Maria Totolapilla"
+      ],
+      "Santa María Tonameca": [
+        "Santa Maria Tonameca"
+      ],
+      "Santa María Tlalixtac": [
+        "Santa Maria Tlalixtac"
+      ],
+      "Santa María Tlahuitoltepec": [
+        "Santa Maria Tlahuitoltepec"
+      ],
+      "Santa María Tepantlali": [
+        "Santa Maria Tepantlali"
+      ],
+      "Santa María Temaxcalapa": [
+        "Santa Maria Temaxcalapa"
+      ],
+      "Santa María Quiegolani": [
+        "Santa Maria Quiegolani"
+      ],
+      "Santa María Pápalo": [
+        "Santa Maria Papalo"
+      ],
+      "Santa María Ozolotepec": [
+        "Santa Maria Ozolotepec"
+      ],
+      "Santa María Mixtequilla": [
+        "Santa Maria Mixtequilla"
+      ],
+      "Santa María Jalapa del Marqués": [
+        "Santa Maria Jalapa del Marques"
+      ],
+      "Santa María Jacatepec": [
+        "Santa Maria Jacatepec"
+      ],
+      "Santa María Guienagati": [
+        "Santa Maria Guienagati"
+      ],
+      "Santa María Ecatepec": [
+        "Santa Maria Ecatepec"
+      ],
+      "Santa María Chimalapa": [
+        "Santa Maria Chimalapa"
+      ],
+      "Santa María Chilchotla": [
+        "Santa Maria Chilchotla"
+      ],
+      "Santa María Alotepec": [
+        "Santa Maria Alotepec"
+      ],
+      "Santa Lucía Miahuatlán": [
+        "Santa Lucia Miahuatlan"
+      ],
+      "Santa Catalina Quierí": [
+        "Santa Catalina Quieri"
+      ],
+      "Santa Ana Cuauhtémoc": [
+        "Santa Ana Cuauhtemoc"
+      ],
+      "San Simón Almolongas": [
+        "San Simon Almolongas"
+      ],
+      "San Sebastián Coatlán": [
+        "San Sebastian Coatlan"
+      ],
+      "San Pedro Yólox": [
+        "San Pedro Yolox"
+      ],
+      "San Pedro Totolápam": [
+        "San Pedro Totolapam"
+      ],
+      "San Pedro Sochiápam": [
+        "San Pedro Sochiapam"
+      ],
+      "San Pedro Mártir Quiechapa": [
+        "San Pedro Martir Quiechapa"
+      ],
+      "San Pedro Ixcatlán": [
+        "San Pedro Ixcatlan"
+      ],
+      "San Pablo Coatlán": [
+        "San Pablo Coatlan"
+      ],
+      "San Nicolás": [
+        "San Nicolas"
+      ],
+      "San Miguel Coatlán": [
+        "San Miguel Coatlan"
+      ],
+      "San Miguel Aloápam": [
+        "San Miguel Aloapam"
+      ],
+      "San Mateo Piñas": [
+        "San Mateo Pinas"
+      ],
+      "San Luis Amatlán": [
+        "San Luis Amatlan"
+      ],
+      "San Lucas Ojitlán": [
+        "San Lucas Ojitlan"
+      ],
+      "San Lucas Camotlán": [
+        "San Lucas Camotlan"
+      ],
+      "San Juan Yaeé": [
+        "San Juan Yaee"
+      ],
+      "San Juan Tabaá": [
+        "San Juan Tabaa"
+      ],
+      "San Juan Mazatlán": [
+        "San Juan Mazatlan"
+      ],
+      "San Juan del Río": [
+        "San Juan del Rio"
+      ],
+      "San Juan Cotzocón": [
+        "San Juan Cotzocon"
+      ],
+      "San Juan Coatzóspam": [
+        "San Juan Coatzospam"
+      ],
+      "San Juan Bautista Jayacatlán": [
+        "San Juan Bautista Jayacatlan"
+      ],
+      "San José Tenango": [
+        "San Jose Tenango"
+      ],
+      "San José Lachiguiri": [
+        "San Jose Lachiguiri"
+      ],
+      "San José Independencia": [
+        "San Jose Independencia"
+      ],
+      "San José Chiltepec": [
+        "San Jose Chiltepec"
+      ],
+      "San Jerónimo Coatlán": [
+        "San Jeronimo Coatlan"
+      ],
+      "San Felipe Jalapa de Díaz": [
+        "San Felipe Jalapa de Diaz"
+      ],
+      "San Cristóbal Amatlán": [
+        "San Cristobal Amatlan"
+      ],
+      "San Bartolomé Zoogocho": [
+        "San Bartolome Zoogocho"
+      ],
+      "San Bartolomé Loxicha": [
+        "San Bartolome Loxicha"
+      ],
+      "San Bartolomé Ayautla": [
+        "San Bartolome Ayautla"
+      ],
+      "San Andrés Yaá": [
+        "San Andres Yaa"
+      ],
+      "San Andrés Teotilálpam": [
+        "San Andres Teotilalpam"
+      ],
+      "San Andrés Solaga": [
+        "San Andres Solaga"
+      ],
+      "San Andrés Paxtlán": [
+        "San Andres Paxtlan"
+      ],
+      "San Agustín Loxicha": [
+        "San Agustin Loxicha"
+      ],
+      "San Agustín Amatengo": [
+        "San Agustin Amatengo"
+      ],
+      "Mixistlán de la Reforma": [
+        "Mixistlan de la Reforma"
+      ],
+      "Magdalena Tequisistlán": [
+        "Magdalena Tequisistlan"
+      ],
+      "San Andrés Zabache": [
+        "San Andres Zabache"
+      ],
+      "San Andrés Tepetlapa": [
+        "San Andres Tepetlapa"
+      ],
+      "San Andrés Lagunas": [
+        "San Andres Lagunas"
+      ],
+      "San Andrés Huaxpaltepec": [
+        "San Andres Huaxpaltepec"
+      ],
+      "San Andrés Dinicuiti": [
+        "San Andres Dinicuiti"
+      ],
+      "San Andrés Cabecera Nueva": [
+        "San Andres Cabecera Nueva"
+      ],
+      "San Agustín Tlacotepec": [
+        "San Agustin Tlacotepec"
+      ],
+      "San Agustín Chayuco": [
+        "San Agustin Chayuco"
+      ],
+      "San Agustín Atenango": [
+        "San Agustin Atenango"
+      ],
+      "Mazatlán Villa de Flores": [
+        "Mazatlan Villa de Flores"
+      ],
+      "Mártires de Tacubaya": [
+        "Martires de Tacubaya"
+      ],
+      "Mariscala de Juárez": [
+        "Mariscala de Juarez"
+      ],
+      "Magdalena Zahuatlán": [
+        "Magdalena Zahuatlan"
+      ],
+      "Magdalena Peñasco": [
+        "Magdalena Penasco"
+      ],
+      "Santa Magdalena Jicotlán": [
+        "Santa Magdalena Jicotlan"
+      ],
+      "Guadalupe de Ramírez": [
+        "Guadalupe de Ramirez"
+      ],
+      "Eloxochitlán de Flores Magón": [
+        "Eloxochitlan de Flores Magon"
+      ],
+      "Coicoyán de las Flores": [
+        "Coicoyan de las Flores"
+      ],
+      "Calihualá": [
+        "Calihuala"
+      ],
+      "Asunción Cuyotepeji": [
+        "Asuncion Cuyotepeji"
+      ],
+      "Zapotitlán Palmas": [
+        "Zapotitlan Palmas"
+      ],
+      "Zapotitlán Lagunas": [
+        "Zapotitlan Lagunas"
+      ],
+      "Heroica Villa Tezoatlán de Segura y Luna, Cuna de la Independencia de Oaxaca": [
+        "Heroica Villa Tezoatlan de Segura y Luna, Cuna de la Independencia de Oaxaca"
+      ],
+      "Teotitlán de Flores Magón": [
+        "Teotitlan de Flores Magon"
+      ],
+      "Tataltepec de Valdés": [
+        "Tataltepec de Valdes"
+      ],
+      "Villa de Tamazulápam del Progreso": [
+        "Villa de Tamazulapam del Progreso"
+      ],
+      "San Vicente Nuñú": [
+        "San Vicente Nunu"
+      ],
+      "Santo Tomás Ocotepec": [
+        "Santo Tomas Ocotepec"
+      ],
+      "Santos Reyes Yucuná": [
+        "Santos Reyes Yucuna"
+      ],
+      "Santos Reyes Pápalo": [
+        "Santos Reyes Papalo"
+      ],
+      "Santo Domingo Yanhuitlán": [
+        "Santo Domingo Yanhuitlan"
+      ],
+      "Santo Domingo Tonalá": [
+        "Santo Domingo Tonala"
+      ],
+      "Santo Domingo Ixcatlán": [
+        "Santo Domingo Ixcatlan"
+      ],
+      "Santiago Yosondúa": [
+        "Santiago Yosondua"
+      ],
+      "Santiago Yolomécatl": [
+        "Santiago Yolomecatl"
+      ],
+      "Santiago Textitlán": [
+        "Santiago Textitlan"
+      ],
+      "Villa Tejúpam de la Unión": [
+        "Villa Tejupam de la Union"
+      ],
+      "Santiago Nuyoó": [
+        "Santiago Nuyoo"
+      ],
+      "Concepción Buenavista": [
+        "Concepcion Buenavista"
+      ],
+      "San Francisco Nuxaño": [
+        "San Francisco Nuxano"
+      ],
+      "Magdalena Yodocono de Porfirio Díaz": [
+        "Magdalena Yodocono de Porfirio Diaz"
+      ],
+      "San Andrés Sinaxtla": [
+        "San Andres Sinaxtla"
+      ],
+      "San Sebastián Río Hondo": [
+        "San Sebastian Rio Hondo"
+      ],
+      "San Mateo Río Hondo": [
+        "San Mateo Rio Hondo"
+      ],
+      "San José del Peñasco": [
+        "San Jose del Penasco"
+      ],
+      "San Ildefonso Amatlán": [
+        "San Ildefonso Amatlan"
+      ],
+      "Miahuatlán de Porfirio Díaz": [
+        "Miahuatlan de Porfirio Diaz"
+      ],
+      "Santa María del Tule": [
+        "Santa Maria del Tule"
+      ],
+      "San Jerónimo Sosola": [
+        "San Jeronimo Sosola"
+      ],
+      "San Felipe Tejalápam": [
+        "San Felipe Tejalapam"
+      ],
+      "Guelatao de Juárez": [
+        "Guelatao de Juarez"
+      ],
+      "Cuilápam de Guerrero": [
+        "Cuilapam de Guerrero"
+      ],
+      "La Compañía": [
+        "La Compania"
+      ],
+      "Ciénega de Zimatlán": [
+        "Cienega de Zimatlan"
+      ],
+      "San Martín Lachilá": [
+        "San Martin Lachila"
+      ],
+      "Santa María Peñoles": [
+        "Santa Maria Penoles"
+      ],
+      "Santa María Lachixío": [
+        "Santa Maria Lachixio"
+      ],
+      "Villa Díaz Ordaz": [
+        "Villa Diaz Ordaz"
+      ],
+      "Teococuilco de Marcos Pérez": [
+        "Teococuilco de Marcos Perez"
+      ],
+      "Nuevo Zoquiápam": [
+        "Nuevo Zoquiapam"
+      ],
+      "Santiago Xiacuí": [
+        "Santiago Xiacui"
+      ],
+      "Santiago Matatlán": [
+        "Santiago Matatlan"
+      ],
+      "Santa María Zoquitlán": [
+        "Santa Maria Zoquitlan"
+      ],
+      "Santa María Yavesía": [
+        "Santa Maria Yavesia"
+      ],
+      "Santa María Jaltianguis": [
+        "Santa Maria Jaltianguis"
+      ],
+      "Santa María Guelacé": [
+        "Santa Maria Guelace"
+      ],
+      "Santa María Coyotepec": [
+        "Santa Maria Coyotepec"
+      ],
+      "Santa María Atzompa": [
+        "Santa Maria Atzompa"
+      ],
+      "Santa Lucía Ocotlán": [
+        "Santa Lucia Ocotlan"
+      ],
+      "Santa Inés Yatzeche": [
+        "Santa Ines Yatzeche"
+      ],
+      "Santa Inés del Monte": [
+        "Santa Ines del Monte"
+      ],
+      "Santa Cruz Xoxocotlán": [
+        "Santa Cruz Xoxocotlan"
+      ],
+      "Santa Catarina Quiané": [
+        "Santa Catarina Quiane"
+      ],
+      "San Sebastián Teitipac": [
+        "San Sebastian Teitipac"
+      ],
+      "San Sebastián Abasolo": [
+        "San Sebastian Abasolo"
+      ],
+      "San Miguel Tilquiápam": [
+        "San Miguel Tilquiapam"
+      ],
+      "San Miguel del Río": [
+        "San Miguel del Rio"
+      ],
+      "San Miguel Amatlán": [
+        "San Miguel Amatlan"
+      ],
+      "Capulálpam de Méndez": [
+        "Capulalpam de Mendez"
+      ],
+      "San Martín de los Cansecos": [
+        "San Martin de los Cansecos"
+      ],
+      "San Lucas Quiaviní": [
+        "San Lucas Quiavini"
+      ],
+      "San Juan Guelavía": [
+        "San Juan Guelavia"
+      ],
+      "San Juan Chicomezúchil": [
+        "San Juan Chicomezuchil"
+      ],
+      "Ánimas Trujano": [
+        "Animas Trujano"
+      ],
+      "San Jerónimo Taviche": [
+        "San Jeronimo Taviche"
+      ],
+      "San Bartolomé Quialana": [
+        "San Bartolome Quialana"
+      ],
+      "San Baltazar Chichicápam": [
+        "San Baltazar Chichicapam"
+      ],
+      "San Agustín Etla": [
+        "San Agustin Etla"
+      ],
+      "San Agustín de las Juntas": [
+        "San Agustin de las Juntas"
+      ],
+      "Rojas de Cuauhtémoc": [
+        "Rojas de Cuauhtemoc"
+      ],
+      "Magdalena Ocotlán": [
+        "Magdalena Ocotlan"
+      ],
+      "San Andrés Nuxiño": [
+        "San Andres Nuxino"
+      ],
+      "San Andrés Ixtlahuaca": [
+        "San Andres Ixtlahuaca"
+      ],
+      "Santa Inés de Zaragoza": [
+        "Santa Ines de Zaragoza"
+      ],
+      "San Vicente Lachixío": [
+        "San Vicente Lachixio"
+      ],
+      "Santo Tomás Mazaltepec": [
+        "Santo Tomas Mazaltepec"
+      ],
+      "Santo Domingo Nuxaá": [
+        "Santo Domingo Nuxaa"
+      ],
+      "San Andrés Huayápam": [
+        "San Andres Huayapam"
+      ],
+      "Oaxaca de Juárez": [
+        "Oaxaca de Juarez"
+      ],
+      "San Francisco Lachigoló": [
+        "San Francisco Lachigolo"
+      ],
+      "San Jerónimo Tlacochahuaya": [
+        "San Jeronimo Tlacochahuaya"
+      ],
+      "Teotitlán del Valle": [
+        "Teotitlan del Valle"
+      ],
+      "Asunción Ocotlán": [
+        "Asuncion Ocotlan"
+      ],
+      "Santo Tomás Jalieza": [
+        "Santo Tomas Jalieza"
+      ],
+      "San Pedro Mártir": [
+        "San Pedro Martir"
+      ],
+      "San Martín Tilcajete": [
+        "San Martin Tilcajete"
+      ],
+      "San Dionisio Ocotlán": [
+        "San Dionisio Ocotlan"
+      ],
+      "Ocotlán de Morelos": [
+        "Ocotlan de Morelos"
+      ],
+      "San Pedro Apóstol": [
+        "San Pedro Apostol"
+      ],
+      "San José del Progreso": [
+        "San Jose del Progreso"
+      ],
+      "San Agustín Yatareni": [
+        "San Agustin Yatareni"
+      ],
+      "Santiago Apóstol": [
+        "Santiago Apostol"
+      ],
+      "Santa María Colotepec": [
+        "Santa Maria Colotepec"
+      ],
+      "Unión Hidalgo": [
+        "Union Hidalgo"
+      ],
+      "Heroica Ciudad de Juchitán de Zaragoza": [
+        "Heroica Ciudad de Juchitan de Zaragoza"
+      ],
+      "San Francisco Ixhuatán": [
+        "San Francisco Ixhuatan"
+      ],
+      "Asunción Ixtaltepec": [
+        "Asuncion Ixtaltepec"
+      ],
+      "Santa María Petapa": [
+        "Santa Maria Petapa"
+      ],
+      "San Andrés Zautla": [
+        "San Andres Zautla"
+      ],
+      "Santa María Huatulco": [
+        "Santa Maria Huatulco"
+      ],
+      "Matías Romero Avendaño": [
+        "Matias Romero Avendano"
+      ],
+      "Ixtlán de Juárez": [
+        "Ixtlan de Juarez"
+      ],
+      "Heroica Ciudad de Huajuapan de León": [
+        "Heroica Ciudad de Huajuapan de Leon"
+      ],
+      "Asunción Nochixtlán": [
+        "Asuncion Nochixtlan"
+      ],
+      "Silacayoápam": [
+        "Silacayoapam"
+      ],
+      "Santa Lucía del Camino": [
+        "Santa Lucia del Camino"
+      ],
+      "San Sebastián Tutla": [
+        "San Sebastian Tutla"
+      ],
+      "Zimatlán de Álvarez": [
+        "Zimatlan de Alvarez"
+      ],
+      "Santiago Choápam": [
+        "Santiago Choapam"
+      ]
+    },
+    "defaultCenter": [
+      17.1634,
+      -96.21
+    ],
+    "defaultZoom": 7,
+    "totalItems": 570,
+    "tags": [
+      "MEX",
+      "MX-OAX",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-pue",
+    "title": "Mexico (Puebla): Municipalities (217)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-pue.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Huehuetlán el Chico": [
+        "Huehuetlan el Chico"
+      ],
+      "Tecomatlán": [
+        "Tecomatlan"
+      ],
+      "Ahuacatlán": [
+        "Ahuacatlan"
+      ],
+      "Ahuatlán": [
+        "Ahuatlan"
+      ],
+      "Amixtlán": [
+        "Amixtlan"
+      ],
+      "Atzitzihuacán": [
+        "Atzitzihuacan"
+      ],
+      "Cuautinchán": [
+        "Cuautinchan"
+      ],
+      "Chigmecatitlán": [
+        "Chigmecatitlan"
+      ],
+      "Eloxochitlán": [
+        "Eloxochitlan"
+      ],
+      "Epatlán": [
+        "Epatlan"
+      ],
+      "Huitzilan de Serdán": [
+        "Huitzilan de Serdan"
+      ],
+      "Ixtacamaxtitlán": [
+        "Ixtacamaxtitlan"
+      ],
+      "Juan N. Méndez": [
+        "Juan N. Mendez"
+      ],
+      "Mazapiltepec de Juárez": [
+        "Mazapiltepec de Juarez"
+      ],
+      "Cañada Morelos": [
+        "Canada Morelos"
+      ],
+      "Nicolás Bravo": [
+        "Nicolas Bravo"
+      ],
+      "Pahuatlán": [
+        "Pahuatlan"
+      ],
+      "Quimixtlán": [
+        "Quimixtlan"
+      ],
+      "Los Reyes de Juárez": [
+        "Los Reyes de Juarez"
+      ],
+      "San Andrés Cholula": [
+        "San Andres Cholula"
+      ],
+      "San Antonio Cañada": [
+        "San Antonio Canada"
+      ],
+      "San Felipe Tepatlán": [
+        "San Felipe Tepatlan"
+      ],
+      "San Jerónimo Tecuanipan": [
+        "San Jeronimo Tecuanipan"
+      ],
+      "San Jerónimo Xayacatlán": [
+        "San Jeronimo Xayacatlan"
+      ],
+      "San José Chiapa": [
+        "San Jose Chiapa"
+      ],
+      "San Martín Totoltepec": [
+        "San Martin Totoltepec"
+      ],
+      "San Matías Tlalancaleca": [
+        "San Matias Tlalancaleca"
+      ],
+      "San Miguel Ixitlán": [
+        "San Miguel Ixitlan"
+      ],
+      "San Nicolás Buenos Aires": [
+        "San Nicolas Buenos Aires"
+      ],
+      "San Nicolás de los Ranchos": [
+        "San Nicolas de los Ranchos"
+      ],
+      "San Sebastián Tlacotepec": [
+        "San Sebastian Tlacotepec"
+      ],
+      "Santa Inés Ahuatempan": [
+        "Santa Ines Ahuatempan"
+      ],
+      "Santiago Miahuatlán": [
+        "Santiago Miahuatlan"
+      ],
+      "Huehuetlán el Grande": [
+        "Huehuetlan el Grande"
+      ],
+      "Santo Tomás Hueyotlipan": [
+        "Santo Tomas Hueyotlipan"
+      ],
+      "Tehuacán": [
+        "Tehuacan"
+      ],
+      "Teopantlán": [
+        "Teopantlan"
+      ],
+      "Tepango de Rodríguez": [
+        "Tepango de Rodriguez"
+      ],
+      "Tepexi de Rodríguez": [
+        "Tepexi de Rodriguez"
+      ],
+      "Tepeyahualco de Cuauhtémoc": [
+        "Tepeyahualco de Cuauhtemoc"
+      ],
+      "Teziutlán": [
+        "Teziutlan"
+      ],
+      "Tlapanalá": [
+        "Tlapanala"
+      ],
+      "Xayacatlán de Bravo": [
+        "Xayacatlan de Bravo"
+      ],
+      "Xicotlán": [
+        "Xicotlan"
+      ],
+      "Xochitlán de Vicente Suárez": [
+        "Xochitlan de Vicente Suarez"
+      ],
+      "Xochitlán Todos Santos": [
+        "Xochitlan Todos Santos"
+      ],
+      "Yaonáhuac": [
+        "Yaonahuac"
+      ],
+      "Zacatlán": [
+        "Zacatlan"
+      ],
+      "Zapotitlán": [
+        "Zapotitlan"
+      ],
+      "Zapotitlán de Méndez": [
+        "Zapotitlan de Mendez"
+      ],
+      "Tlacotepec de Benito Juárez": [
+        "Tlacotepec de Benito Juarez"
+      ],
+      "Izúcar de Matamoros": [
+        "Izucar de Matamoros"
+      ],
+      "Coxcatlán": [
+        "Coxcatlan"
+      ],
+      "General Felipe Ángeles": [
+        "General Felipe Angeles"
+      ],
+      "San José Miahuatlán": [
+        "San Jose Miahuatlan"
+      ],
+      "Tepanco de López": [
+        "Tepanco de Lopez"
+      ],
+      "Acatlán": [
+        "Acatlan"
+      ],
+      "Zoquitlán": [
+        "Zoquitlan"
+      ],
+      "San Martín Texmelucan": [
+        "San Martin Texmelucan"
+      ]
+    },
+    "defaultCenter": [
+      19.3504,
+      -97.8974
+    ],
+    "defaultZoom": 8,
+    "totalItems": 217,
+    "tags": [
+      "MEX",
+      "MX-PUE",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-que",
+    "title": "Mexico (Querétaro): Municipalities (18)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-que.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "San Joaquín": [
+        "San Joaquin"
+      ],
+      "Peñamiller": [
+        "Penamiller"
+      ],
+      "Tolimán": [
+        "Toliman"
+      ],
+      "Colón": [
+        "Colon"
+      ],
+      "El Marqués": [
+        "El Marques"
+      ],
+      "Querétaro": [
+        "Queretaro"
+      ],
+      "San Juan del Río": [
+        "San Juan del Rio"
+      ]
+    },
+    "defaultCenter": [
+      20.8424,
+      -99.8198
+    ],
+    "defaultZoom": 9,
+    "totalItems": 18,
+    "tags": [
+      "MEX",
+      "MX-QUE",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-roo",
+    "title": "Mexico (Quintana Roo): Municipalities (10)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-roo.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Lázaro Cárdenas": [
+        "Lazaro Cardenas"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Othón P. Blanco": [
+        "Othon P. Blanco"
+      ],
+      "José María Morelos": [
+        "Jose Maria Morelos"
+      ]
+    },
+    "defaultCenter": [
+      19.7497,
+      -88.0035
+    ],
+    "defaultZoom": 7,
+    "totalItems": 10,
+    "tags": [
+      "MEX",
+      "MX-ROO",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-slp",
+    "title": "Mexico (San Luis Potosí): Municipalities (58)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-slp.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Villa Juárez": [
+        "Villa Juarez"
+      ],
+      "Tanquián de Escobedo": [
+        "Tanquian de Escobedo"
+      ],
+      "Tanlajás": [
+        "Tanlajas"
+      ],
+      "Tamuín": [
+        "Tamuin"
+      ],
+      "Tampamolón Corona": [
+        "Tampamolon Corona"
+      ],
+      "Tampacán": [
+        "Tampacan"
+      ],
+      "Soledad de Graciano Sánchez": [
+        "Soledad de Graciano Sanchez"
+      ],
+      "Santa María del Río": [
+        "Santa Maria del Rio"
+      ],
+      "San Nicolás Tolentino": [
+        "San Nicolas Tolentino"
+      ],
+      "San Martín Chalchicuautla": [
+        "San Martin Chalchicuautla"
+      ],
+      "San Luis Potosí": [
+        "San Luis Potosi"
+      ],
+      "Rayón": [
+        "Rayon"
+      ],
+      "Huehuetlán": [
+        "Huehuetlan"
+      ],
+      "Guadalcázar": [
+        "Guadalcazar"
+      ],
+      "Coxcatlán": [
+        "Coxcatlan"
+      ],
+      "Ciudad Fernández": [
+        "Ciudad Fernandez"
+      ],
+      "Ciudad del Maíz": [
+        "Ciudad del Maiz"
+      ],
+      "Cárdenas": [
+        "Cardenas"
+      ],
+      "Aquismón": [
+        "Aquismon"
+      ]
+    },
+    "defaultCenter": [
+      22.8258,
+      -100.311
+    ],
+    "defaultZoom": 8,
+    "totalItems": 58,
+    "tags": [
+      "MEX",
+      "MX-SLP",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-sin",
+    "title": "Mexico (Sinaloa): Municipalities (18)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-sin.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Cosalá": [
+        "Cosala"
+      ],
+      "Culiacán": [
+        "Culiacan"
+      ],
+      "Mazatlán": [
+        "Mazatlan"
+      ]
+    },
+    "defaultCenter": [
+      24.7548,
+      -107.42
+    ],
+    "defaultZoom": 7,
+    "totalItems": 18,
+    "tags": [
+      "MEX",
+      "MX-SIN",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-son",
+    "title": "Mexico (Sonora): Municipalities (72)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-son.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Bácum": [
+        "Bacum"
+      ],
+      "Huásabas": [
+        "Huasabas"
+      ],
+      "Puerto Peñasco": [
+        "Puerto Penasco"
+      ],
+      "Rayón": [
+        "Rayon"
+      ],
+      "Nacozari de García": [
+        "Nacozari de Garcia"
+      ],
+      "Nácori Chico": [
+        "Nacori Chico"
+      ],
+      "Mazatán": [
+        "Mazatan"
+      ],
+      "Huépac": [
+        "Huepac"
+      ],
+      "Carbó": [
+        "Carbo"
+      ],
+      "Benjamín Hill": [
+        "Benjamin Hill"
+      ],
+      "Baviácora": [
+        "Baviacora"
+      ],
+      "Banámichi": [
+        "Banamichi"
+      ],
+      "Bacadéhuachi": [
+        "Bacadehuachi"
+      ],
+      "San Ignacio Río Muerto": [
+        "San Ignacio Rio Muerto"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "General Plutarco Elías Calles": [
+        "General Plutarco Elias Calles"
+      ],
+      "Yécora": [
+        "Yecora"
+      ],
+      "Sáric": [
+        "Saric"
+      ],
+      "San Felipe de Jesús": [
+        "San Felipe de Jesus"
+      ],
+      "San Luis Río Colorado": [
+        "San Luis Rio Colorado"
+      ]
+    },
+    "defaultCenter": [
+      29.3954,
+      -111.7387
+    ],
+    "defaultZoom": 7,
+    "totalItems": 72,
+    "tags": [
+      "MEX",
+      "MX-SON",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-tab",
+    "title": "Mexico (Tabasco): Municipalities (17)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-tab.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Paraíso": [
+        "Paraiso"
+      ],
+      "Cárdenas": [
+        "Cardenas"
+      ],
+      "Cunduacán": [
+        "Cunduacan"
+      ],
+      "Jalpa de Méndez": [
+        "Jalpa de Mendez"
+      ],
+      "Balancán": [
+        "Balancan"
+      ]
+    },
+    "defaultCenter": [
+      17.951,
+      -92.5588
+    ],
+    "defaultZoom": 8,
+    "totalItems": 17,
+    "tags": [
+      "MEX",
+      "MX-TAB",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-tam",
+    "title": "Mexico (Tamaulipas): Municipalities (43)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-tam.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Miguel Alemán": [
+        "Miguel Aleman"
+      ],
+      "Gustavo Díaz Ordaz": [
+        "Gustavo Diaz Ordaz"
+      ],
+      "Méndez": [
+        "Mendez"
+      ],
+      "Villagrán": [
+        "Villagran"
+      ],
+      "Güémez": [
+        "Guemez"
+      ],
+      "González": [
+        "Gonzalez"
+      ],
+      "Jiménez": [
+        "Jimenez"
+      ],
+      "San Nicolás": [
+        "San Nicolas"
+      ],
+      "Xicoténcatl": [
+        "Xicotencatl"
+      ],
+      "Gómez Farías": [
+        "Gomez Farias"
+      ],
+      "Río Bravo": [
+        "Rio Bravo"
+      ]
+    },
+    "defaultCenter": [
+      24.943,
+      -98.6454
+    ],
+    "defaultZoom": 7,
+    "totalItems": 43,
+    "tags": [
+      "MEX",
+      "MX-TAM",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-tla",
+    "title": "Mexico (Tlaxcala): Municipalities (60)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-tla.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Apetatitlán de Antonio Carvajal": [
+        "Apetatitlan de Antonio Carvajal"
+      ],
+      "Muñoz de Domingo Arenas": [
+        "Munoz de Domingo Arenas"
+      ],
+      "Españita": [
+        "Espanita"
+      ],
+      "Mazatecochco de José María Morelos": [
+        "Mazatecochco de Jose Maria Morelos"
+      ],
+      "Tepetitla de Lardizábal": [
+        "Tepetitla de Lardizabal"
+      ],
+      "Natívitas": [
+        "Nativitas"
+      ],
+      "Tocatlán": [
+        "Tocatlan"
+      ],
+      "Ziltlaltépec de Trinidad Sánchez Santos": [
+        "Ziltlaltepec de Trinidad Sanchez Santos"
+      ],
+      "Papalotla de Xicohténcatl": [
+        "Papalotla de Xicohtencatl"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Lázaro Cárdenas": [
+        "Lazaro Cardenas"
+      ],
+      "San Damián Texóloc": [
+        "San Damian Texoloc"
+      ],
+      "San Jerónimo Zacualpan": [
+        "San Jeronimo Zacualpan"
+      ],
+      "San José Teacalco": [
+        "San Jose Teacalco"
+      ],
+      "Sanctórum de Lázaro Cárdenas": [
+        "Sanctorum de Lazaro Cardenas"
+      ]
+    },
+    "defaultCenter": [
+      19.4172,
+      -98.167
+    ],
+    "defaultZoom": 9,
+    "totalItems": 60,
+    "tags": [
+      "MEX",
+      "MX-TLA",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-ver",
+    "title": "Mexico (Veracruz): Municipalities (212)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-ver.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Acatlán": [
+        "Acatlan"
+      ],
+      "Camarón de Tejeda": [
+        "Camaron de Tejeda"
+      ],
+      "Alpatláhuac": [
+        "Alpatlahuac"
+      ],
+      "Alto Lucero de Gutiérrez Barrios": [
+        "Alto Lucero de Gutierrez Barrios"
+      ],
+      "Amatitlán": [
+        "Amatitlan"
+      ],
+      "Naranjos Amatlán": [
+        "Naranjos Amatlan"
+      ],
+      "Amatlán de los Reyes": [
+        "Amatlan de los Reyes"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Boca del Río": [
+        "Boca del Rio"
+      ],
+      "Citlaltépetl": [
+        "Citlaltepetl"
+      ],
+      "Coahuitlán": [
+        "Coahuitlan"
+      ],
+      "Córdoba": [
+        "Cordoba"
+      ],
+      "Cosautlán de Carvajal": [
+        "Cosautlan de Carvajal"
+      ],
+      "Cuitláhuac": [
+        "Cuitlahuac"
+      ],
+      "Chocamán": [
+        "Chocaman"
+      ],
+      "Chumatlán": [
+        "Chumatlan"
+      ],
+      "Fortín": [
+        "Fortin"
+      ],
+      "Gutiérrez Zamora": [
+        "Gutierrez Zamora"
+      ],
+      "Hidalgotitlán": [
+        "Hidalgotitlan"
+      ],
+      "Huiloapan de Cuauhtémoc": [
+        "Huiloapan de Cuauhtemoc"
+      ],
+      "Ilamatlán": [
+        "Ilamatlan"
+      ],
+      "Ixhuacán de los Reyes": [
+        "Ixhuacan de los Reyes"
+      ],
+      "Ixhuatlán del Café": [
+        "Ixhuatlan del Cafe"
+      ],
+      "Ixhuatlán del Sureste": [
+        "Ixhuatlan del Sureste"
+      ],
+      "Ixhuatlán de Madero": [
+        "Ixhuatlan de Madero"
+      ],
+      "Ixtaczoquitlán": [
+        "Ixtaczoquitlan"
+      ],
+      "Jáltipan": [
+        "Jaltipan"
+      ],
+      "Jesús Carranza": [
+        "Jesus Carranza"
+      ],
+      "Juan Rodríguez Clara": [
+        "Juan Rodriguez Clara"
+      ],
+      "Martínez de la Torre": [
+        "Martinez de la Torre"
+      ],
+      "Mecatlán": [
+        "Mecatlan"
+      ],
+      "Medellín": [
+        "Medellin"
+      ],
+      "Miahuatlán": [
+        "Miahuatlan"
+      ],
+      "Minatitlán": [
+        "Minatitlan"
+      ],
+      "Moloacán": [
+        "Moloacan"
+      ],
+      "Otatitlán": [
+        "Otatitlan"
+      ],
+      "Ozuluama de Mascareñas": [
+        "Ozuluama de Mascarenas"
+      ],
+      "Pánuco": [
+        "Panuco"
+      ],
+      "Platón Sánchez": [
+        "Platon Sanchez"
+      ],
+      "Las Vigas de Ramírez": [
+        "Las Vigas de Ramirez"
+      ],
+      "Río Blanco": [
+        "Rio Blanco"
+      ],
+      "San Andrés Tenejapan": [
+        "San Andres Tenejapan"
+      ],
+      "San Andrés Tuxtla": [
+        "San Andres Tuxtla"
+      ],
+      "Sayula de Alemán": [
+        "Sayula de Aleman"
+      ],
+      "Tamalín": [
+        "Tamalin"
+      ],
+      "Álamo Temapache": [
+        "Alamo Temapache"
+      ],
+      "Tenochtitlán": [
+        "Tenochtitlan"
+      ],
+      "Tepetlán": [
+        "Tepetlan"
+      ],
+      "José Azueta": [
+        "Jose Azueta"
+      ],
+      "Texhuacán": [
+        "Texhuacan"
+      ],
+      "Tihuatlán": [
+        "Tihuatlan"
+      ],
+      "Tlacotepec de Mejía": [
+        "Tlacotepec de Mejia"
+      ],
+      "Tomatlán": [
+        "Tomatlan"
+      ],
+      "Tonayán": [
+        "Tonayan"
+      ],
+      "Ursulo Galván": [
+        "Ursulo Galvan"
+      ],
+      "Zontecomatlán de López y Fuentes": [
+        "Zontecomatlan de Lopez y Fuentes"
+      ],
+      "Nanchital de Lázaro Cárdenas del Río": [
+        "Nanchital de Lazaro Cardenas del Rio"
+      ],
+      "Tatahuicapan de Juárez": [
+        "Tatahuicapan de Juarez"
+      ]
+    },
+    "defaultCenter": [
+      19.8044,
+      -96.1447
+    ],
+    "defaultZoom": 7,
+    "totalItems": 212,
+    "tags": [
+      "MEX",
+      "MX-VER",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-yuc",
+    "title": "Mexico (Yucatán): Municipalities (106)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-yuc.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Chichimilá": [
+        "Chichimila"
+      ],
+      "Chocholá": [
+        "Chochola"
+      ],
+      "Sinanché": [
+        "Sinanche"
+      ],
+      "Seyé": [
+        "Seye"
+      ],
+      "Río Lagartos": [
+        "Rio Lagartos"
+      ],
+      "Panabá": [
+        "Panaba"
+      ],
+      "Opichén": [
+        "Opichen"
+      ],
+      "Mocochá": [
+        "Mococha"
+      ],
+      "Mayapán": [
+        "Mayapan"
+      ],
+      "Maxcanú": [
+        "Maxcanu"
+      ],
+      "Kopomá": [
+        "Kopoma"
+      ],
+      "Hunucmá": [
+        "Hunucma"
+      ],
+      "Huhí": [
+        "Huhi"
+      ],
+      "Hoctún": [
+        "Hoctun"
+      ],
+      "Hocabá": [
+        "Hocaba"
+      ],
+      "Dzitás": [
+        "Dzitas"
+      ],
+      "Dzilam González": [
+        "Dzilam Gonzalez"
+      ],
+      "Dzidzantún": [
+        "Dzidzantun"
+      ],
+      "Dzán": [
+        "Dzan"
+      ],
+      "Chacsinkín": [
+        "Chacsinkin"
+      ],
+      "Yobaín": [
+        "Yobain"
+      ],
+      "Yaxcabá": [
+        "Yaxcaba"
+      ],
+      "Ucú": [
+        "Ucu"
+      ],
+      "Tunkás": [
+        "Tunkas"
+      ],
+      "Tizimín": [
+        "Tizimin"
+      ],
+      "Tixpéhual": [
+        "Tixpehual"
+      ],
+      "Tepakán": [
+        "Tepakan"
+      ],
+      "Temozón": [
+        "Temozon"
+      ],
+      "Tekantó": [
+        "Tekanto"
+      ],
+      "Tahdziú": [
+        "Tahdziu"
+      ],
+      "Sucilá": [
+        "Sucila"
+      ],
+      "Cacalchén": [
+        "Cacalchen"
+      ],
+      "Bokobá": [
+        "Bokoba"
+      ],
+      "Abalá": [
+        "Abala"
+      ],
+      "Halachó": [
+        "Halacho"
+      ],
+      "Kanasín": [
+        "Kanasin"
+      ],
+      "Mérida": [
+        "Merida"
+      ],
+      "Umán": [
+        "Uman"
+      ],
+      "Cuzamá": [
+        "Cuzama"
+      ],
+      "Homún": [
+        "Homun"
+      ],
+      "Maní": [
+        "Mani"
+      ],
+      "Celestún": [
+        "Celestun"
+      ]
+    },
+    "defaultCenter": [
+      21.081,
+      -89.9294
+    ],
+    "defaultZoom": 7,
+    "totalItems": 106,
+    "tags": [
+      "MEX",
+      "MX-YUC",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mex-munis-zac",
+    "title": "Mexico (Zacatecas): Municipalities (58)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "geoJsonUrl": "/data/mex-munis/mex-zac.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "nameProperty": "name",
+    "aliases": {
+      "Valparaíso": [
+        "Valparaiso"
+      ],
+      "Jiménez del Teul": [
+        "Jimenez del Teul"
+      ],
+      "Santa María de la Paz": [
+        "Santa Maria de la Paz"
+      ],
+      "Tlaltenango de Sánchez Román": [
+        "Tlaltenango de Sanchez Roman"
+      ],
+      "Teúl de González Ortega": [
+        "Teul de Gonzalez Ortega"
+      ],
+      "Tepechitlán": [
+        "Tepechitlan"
+      ],
+      "Nochistlán de Mejía": [
+        "Nochistlan de Mejia"
+      ],
+      "El Plateado de Joaquín Amaro": [
+        "El Plateado de Joaquin Amaro"
+      ],
+      "Trinidad García de la Cadena": [
+        "Trinidad Garcia de la Cadena"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Villa González Ortega": [
+        "Villa Gonzalez Ortega"
+      ],
+      "Villa García": [
+        "Villa Garcia"
+      ],
+      "Susticacán": [
+        "Susticacan"
+      ],
+      "Río Grande": [
+        "Rio Grande"
+      ],
+      "Pánuco": [
+        "Panuco"
+      ],
+      "Noria de Ángeles": [
+        "Noria de Angeles"
+      ],
+      "General Pánfilo Natera": [
+        "General Panfilo Natera"
+      ],
+      "Cuauhtémoc": [
+        "Cuauhtemoc"
+      ],
+      "Cañitas de Felipe Pescador": [
+        "Canitas de Felipe Pescador"
+      ],
+      "Concepción del Oro": [
+        "Concepcion del Oro"
+      ],
+      "General Francisco R. Murguía": [
+        "General Francisco R. Murguia"
+      ]
+    },
+    "defaultCenter": [
+      23.0839,
+      -102.5479
+    ],
+    "defaultZoom": 7,
+    "totalItems": 58,
+    "tags": [
+      "MEX",
+      "MX-ZAC",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ]
+  },
+  {
+    "id": "mega-mex-municipalities",
+    "title": "Mexico Municipalities (All States) (2457)",
+    "category": "mega",
+    "format": "map-polygon",
+    "countryOrRegion": "Mexico",
+    "backgroundGeoJsonUrl": "/data/adm1/mex.geojson",
+    "iconFlagUrl": "/data/flags/world/mx.svg",
+    "defaultCenter": [
+      23.6345,
+      -102.5528
+    ],
+    "defaultZoom": 5,
+    "totalItems": 2457,
+    "tags": [
+      "MEX",
+      "mega-quiz",
+      "2nd-level-divisions",
+      "mex-municipalities"
+    ],
+    "isMegaQuiz": true,
+    "constituentQuizIds": [
+      "mex-munis-agu",
+      "mex-munis-bcn",
+      "mex-munis-bcs",
+      "mex-munis-cam",
+      "mex-munis-chp",
+      "mex-munis-chh",
+      "mex-munis-cmx",
+      "mex-munis-coa",
+      "mex-munis-col",
+      "mex-munis-dur",
+      "mex-munis-gua",
+      "mex-munis-gro",
+      "mex-munis-hid",
+      "mex-munis-jal",
+      "mex-munis-mex",
+      "mex-munis-mic",
+      "mex-munis-mor",
+      "mex-munis-nay",
+      "mex-munis-nle",
+      "mex-munis-oax",
+      "mex-munis-pue",
+      "mex-munis-que",
+      "mex-munis-roo",
+      "mex-munis-slp",
+      "mex-munis-sin",
+      "mex-munis-son",
+      "mex-munis-tab",
+      "mex-munis-tam",
+      "mex-munis-tla",
+      "mex-munis-ver",
+      "mex-munis-yuc",
+      "mex-munis-zac"
+    ],
+    "megaSynthesisSlots": [
+      {
+        "slotKey": "Aguascalientes",
+        "slotLabel": "Aguascalientes",
+        "defaultQuizId": "mex-munis-agu",
+        "candidateQuizIds": [
+          "mex-munis-agu"
+        ]
+      },
+      {
+        "slotKey": "Baja California",
+        "slotLabel": "Baja California",
+        "defaultQuizId": "mex-munis-bcn",
+        "candidateQuizIds": [
+          "mex-munis-bcn"
+        ]
+      },
+      {
+        "slotKey": "Baja California Sur",
+        "slotLabel": "Baja California Sur",
+        "defaultQuizId": "mex-munis-bcs",
+        "candidateQuizIds": [
+          "mex-munis-bcs"
+        ]
+      },
+      {
+        "slotKey": "Campeche",
+        "slotLabel": "Campeche",
+        "defaultQuizId": "mex-munis-cam",
+        "candidateQuizIds": [
+          "mex-munis-cam"
+        ]
+      },
+      {
+        "slotKey": "Chiapas",
+        "slotLabel": "Chiapas",
+        "defaultQuizId": "mex-munis-chp",
+        "candidateQuizIds": [
+          "mex-munis-chp"
+        ]
+      },
+      {
+        "slotKey": "Chihuahua",
+        "slotLabel": "Chihuahua",
+        "defaultQuizId": "mex-munis-chh",
+        "candidateQuizIds": [
+          "mex-munis-chh"
+        ]
+      },
+      {
+        "slotKey": "Ciudad de México",
+        "slotLabel": "Ciudad de México",
+        "defaultQuizId": "mex-munis-cmx",
+        "candidateQuizIds": [
+          "mex-munis-cmx"
+        ]
+      },
+      {
+        "slotKey": "Coahuila",
+        "slotLabel": "Coahuila",
+        "defaultQuizId": "mex-munis-coa",
+        "candidateQuizIds": [
+          "mex-munis-coa"
+        ]
+      },
+      {
+        "slotKey": "Colima",
+        "slotLabel": "Colima",
+        "defaultQuizId": "mex-munis-col",
+        "candidateQuizIds": [
+          "mex-munis-col"
+        ]
+      },
+      {
+        "slotKey": "Durango",
+        "slotLabel": "Durango",
+        "defaultQuizId": "mex-munis-dur",
+        "candidateQuizIds": [
+          "mex-munis-dur"
+        ]
+      },
+      {
+        "slotKey": "Guanajuato",
+        "slotLabel": "Guanajuato",
+        "defaultQuizId": "mex-munis-gua",
+        "candidateQuizIds": [
+          "mex-munis-gua"
+        ]
+      },
+      {
+        "slotKey": "Guerrero",
+        "slotLabel": "Guerrero",
+        "defaultQuizId": "mex-munis-gro",
+        "candidateQuizIds": [
+          "mex-munis-gro"
+        ]
+      },
+      {
+        "slotKey": "Hidalgo",
+        "slotLabel": "Hidalgo",
+        "defaultQuizId": "mex-munis-hid",
+        "candidateQuizIds": [
+          "mex-munis-hid"
+        ]
+      },
+      {
+        "slotKey": "Jalisco",
+        "slotLabel": "Jalisco",
+        "defaultQuizId": "mex-munis-jal",
+        "candidateQuizIds": [
+          "mex-munis-jal"
+        ]
+      },
+      {
+        "slotKey": "México",
+        "slotLabel": "México",
+        "defaultQuizId": "mex-munis-mex",
+        "candidateQuizIds": [
+          "mex-munis-mex"
+        ]
+      },
+      {
+        "slotKey": "Michoacán",
+        "slotLabel": "Michoacán",
+        "defaultQuizId": "mex-munis-mic",
+        "candidateQuizIds": [
+          "mex-munis-mic"
+        ]
+      },
+      {
+        "slotKey": "Morelos",
+        "slotLabel": "Morelos",
+        "defaultQuizId": "mex-munis-mor",
+        "candidateQuizIds": [
+          "mex-munis-mor"
+        ]
+      },
+      {
+        "slotKey": "Nayarit",
+        "slotLabel": "Nayarit",
+        "defaultQuizId": "mex-munis-nay",
+        "candidateQuizIds": [
+          "mex-munis-nay"
+        ]
+      },
+      {
+        "slotKey": "Nuevo León",
+        "slotLabel": "Nuevo León",
+        "defaultQuizId": "mex-munis-nle",
+        "candidateQuizIds": [
+          "mex-munis-nle"
+        ]
+      },
+      {
+        "slotKey": "Oaxaca",
+        "slotLabel": "Oaxaca",
+        "defaultQuizId": "mex-munis-oax",
+        "candidateQuizIds": [
+          "mex-munis-oax"
+        ]
+      },
+      {
+        "slotKey": "Puebla",
+        "slotLabel": "Puebla",
+        "defaultQuizId": "mex-munis-pue",
+        "candidateQuizIds": [
+          "mex-munis-pue"
+        ]
+      },
+      {
+        "slotKey": "Querétaro",
+        "slotLabel": "Querétaro",
+        "defaultQuizId": "mex-munis-que",
+        "candidateQuizIds": [
+          "mex-munis-que"
+        ]
+      },
+      {
+        "slotKey": "Quintana Roo",
+        "slotLabel": "Quintana Roo",
+        "defaultQuizId": "mex-munis-roo",
+        "candidateQuizIds": [
+          "mex-munis-roo"
+        ]
+      },
+      {
+        "slotKey": "San Luis Potosí",
+        "slotLabel": "San Luis Potosí",
+        "defaultQuizId": "mex-munis-slp",
+        "candidateQuizIds": [
+          "mex-munis-slp"
+        ]
+      },
+      {
+        "slotKey": "Sinaloa",
+        "slotLabel": "Sinaloa",
+        "defaultQuizId": "mex-munis-sin",
+        "candidateQuizIds": [
+          "mex-munis-sin"
+        ]
+      },
+      {
+        "slotKey": "Sonora",
+        "slotLabel": "Sonora",
+        "defaultQuizId": "mex-munis-son",
+        "candidateQuizIds": [
+          "mex-munis-son"
+        ]
+      },
+      {
+        "slotKey": "Tabasco",
+        "slotLabel": "Tabasco",
+        "defaultQuizId": "mex-munis-tab",
+        "candidateQuizIds": [
+          "mex-munis-tab"
+        ]
+      },
+      {
+        "slotKey": "Tamaulipas",
+        "slotLabel": "Tamaulipas",
+        "defaultQuizId": "mex-munis-tam",
+        "candidateQuizIds": [
+          "mex-munis-tam"
+        ]
+      },
+      {
+        "slotKey": "Tlaxcala",
+        "slotLabel": "Tlaxcala",
+        "defaultQuizId": "mex-munis-tla",
+        "candidateQuizIds": [
+          "mex-munis-tla"
+        ]
+      },
+      {
+        "slotKey": "Veracruz",
+        "slotLabel": "Veracruz",
+        "defaultQuizId": "mex-munis-ver",
+        "candidateQuizIds": [
+          "mex-munis-ver"
+        ]
+      },
+      {
+        "slotKey": "Yucatán",
+        "slotLabel": "Yucatán",
+        "defaultQuizId": "mex-munis-yuc",
+        "candidateQuizIds": [
+          "mex-munis-yuc"
+        ]
+      },
+      {
+        "slotKey": "Zacatecas",
+        "slotLabel": "Zacatecas",
+        "defaultQuizId": "mex-munis-zac",
+        "candidateQuizIds": [
+          "mex-munis-zac"
+        ]
+      }
+    ]
+  }
+]

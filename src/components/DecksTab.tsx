@@ -55,6 +55,7 @@ interface DecksTabProps {
       varietyMode?: boolean;
       drillMode?: DrillModeId;
       neighborScope?: 'minimal' | 'all';
+      minefieldDistanceScoring?: boolean;
     }
   ) => void;
   onResetQuizStatsInDeck: (quizId: string) => void;
@@ -121,6 +122,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
   const [activeSubView, setActiveSubView] = useState<'tracked' | 'drill'>('tracked');
   const [selectedDrillMode, setSelectedDrillMode] = useState<DrillModeId>('gmaps-pinpoint');
   const [neighborScope, setNeighborScope] = useState<'minimal' | 'all'>('minimal');
+  const [minefieldDistanceScoring, setMinefieldDistanceScoring] = useState<boolean>(false);
   const [showGlobalSettings, setShowGlobalSettings] = useState(false);
 
   const activeDeck = useMemo(
@@ -178,6 +180,8 @@ export const DecksTab: React.FC<DecksTabProps> = ({
           : 'type',
       drillMode: mode,
       neighborScope,
+      minefieldDistanceScoring:
+        mode === 'minefield-no-outlines' ? minefieldDistanceScoring : undefined,
     });
   };
 
@@ -349,6 +353,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
               >
                 <option value="all-outlines">Standard Outlines</option>
                 <option value="minefield-no-outlines">No-Outlines Minefield</option>
+                <option value="gmaps-pinpoint">Google Map Pinpoint</option>
                 <option value="centroid-dot">Centre Dots Only</option>
               </select>
             </div>
@@ -657,6 +662,34 @@ export const DecksTab: React.FC<DecksTabProps> = ({
               );
             })}
           </div>
+
+          {selectedDrillMode === 'minefield-no-outlines' && (
+            <div className="flex items-center gap-2 text-xs bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+              <span className="text-slate-400 font-bold">Minefield Scoring:</span>
+              <button
+                type="button"
+                onClick={() => setMinefieldDistanceScoring(false)}
+                className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                  !minefieldDistanceScoring
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`}
+              >
+                Standard (Hit / Miss)
+              </button>
+              <button
+                type="button"
+                onClick={() => setMinefieldDistanceScoring(true)}
+                className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                  minefieldDistanceScoring
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`}
+              >
+                Distance-Based (Pinpoint Scoring)
+              </button>
+            </div>
+          )}
 
           {selectedDrillMode === 'neighbor-deduction' && (
             <div className="flex items-center gap-2 text-xs bg-slate-950 border border-slate-800 rounded-lg p-2.5">

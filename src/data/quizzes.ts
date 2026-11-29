@@ -14,6 +14,7 @@ import sydneySuburbQuizzes from './sydneySuburbQuizzes.json';
 import generatedNewQuizzes from './generatedNewQuizzes.json';
 import extraQuizzes from './extraQuizzes.json';
 import braMuniQuizzes from './braMuniQuizzes.json';
+import mexMuniQuizzes from './mexMuniQuizzes.json';
 import usPlatesQuiz from './usPlatesQuiz.json';
 import indiaDistrictsQuiz from './indiaDistrictsQuiz.json';
 
@@ -617,6 +618,10 @@ const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];
 const braMuniStateQuizzes = braMuniAll.filter((q) => !q.isMegaQuiz);
 const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
 
+const mexMuniAll = mexMuniQuizzes as unknown as QuizConfig[];
+const mexMuniStateQuizzes = mexMuniAll.filter((q) => !q.isMegaQuiz);
+const mexMuniMegaQuizzes = mexMuniAll.filter((q) => q.isMegaQuiz);
+
 const indiaDistrictsList = (
   Array.isArray(indiaDistrictsQuiz) ? indiaDistrictsQuiz : [indiaDistrictsQuiz]
 ) as unknown as QuizConfig[];
@@ -636,6 +641,7 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...(sydneySuburbQuizzes as unknown as QuizConfig[]),
   ...(usaCountyQuizzes as unknown as QuizConfig[]),
   ...braMuniStateQuizzes,
+  ...mexMuniStateQuizzes,
   ...(generatedNewQuizzes as unknown as QuizConfig[]),
 ];
 
@@ -653,7 +659,8 @@ function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
       q.tags.includes('aus-lga') ||
       q.tags.includes('sydney-suburbs') ||
       q.tags.includes('area-codes') ||
-      q.tags.includes('bra-municipalities')
+      q.tags.includes('bra-municipalities') ||
+      q.tags.includes('mex-municipalities')
     ) {
       continue;
     }
@@ -774,6 +781,7 @@ export const MEGA_QUIZZES: QuizConfig[] = [
   buildWorldSubdivisionsMegaQuiz(BASE_QUIZZES),
   buildUsaCountiesMegaQuiz(),
   ...braMuniMegaQuizzes,
+  ...mexMuniMegaQuizzes,
   buildSydneySuburbsMegaQuiz(),
 ];
 

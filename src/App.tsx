@@ -167,6 +167,7 @@ export function App() {
     direction: DeckDirection;
     drillMode?: DrillModeId;
     neighborScope?: 'minimal' | 'all';
+    minefieldDistanceScoring?: boolean;
   }): Partial<QuizPlaySettings> {
     if (opts.drillMode) {
       switch (opts.drillMode) {
@@ -181,7 +182,11 @@ export function App() {
         case 'gmaps-pinpoint':
           return { mode: 'click-named', mapDisplayStyle: 'gmaps-pinpoint' };
         case 'minefield-no-outlines':
-          return { mode: 'click-named', mapDisplayStyle: 'minefield-no-outlines' };
+          return {
+            mode: 'click-named',
+            mapDisplayStyle: 'minefield-no-outlines',
+            minefieldDistanceScoring: Boolean(opts.minefieldDistanceScoring),
+          };
         case 'centroid-dot-name':
           return {
             mode: 'type-highlighted',
@@ -217,6 +222,7 @@ export function App() {
       varietyMode?: boolean;
       drillMode?: DrillModeId;
       neighborScope?: 'minimal' | 'all';
+      minefieldDistanceScoring?: boolean;
     }
   ) {
     setActiveQuizSession({

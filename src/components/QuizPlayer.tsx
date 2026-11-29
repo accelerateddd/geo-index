@@ -24,6 +24,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Shuffle,
   SlidersHorizontal,
   Undo2,
   XCircle,
@@ -86,6 +87,7 @@ import {
 import { getQuizFlagIconUrl } from '../utils/flagIcons';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import { FlagVisualRenderer } from './FlagVisualRenderer';
+import { MistakeReviewMapCard } from './MistakeReviewMapCard';
 import { SpecialCitiesCanvas } from './SpecialCitiesCanvas';
 import { MegaProgressPanel } from './MegaProgressPanel';
 
@@ -328,14 +330,18 @@ const CLICK_GEOMETRY_MODES_INFO: Array<{
 }> = [
   {
     id: 'all-outlines',
-    label: 'STANDARD_OUTLINES',
+    label: 'STANDARD OUTLINES',
     shortDesc: 'All outlines are visible; click the named target.',
   },
   {
     id: 'minefield-no-outlines',
-    label: 'MINEFIELD (NO SUBDIVISION OUTLINES)',
-    shortDesc:
-      'Only the outer country/continent border is shown; internal outlines stay hidden until found.',
+    label: 'NO-OUTLINES MINEFIELD',
+    shortDesc: 'Only the outer border is shown; internal outlines stay hidden until found.',
+  },
+  {
+    id: 'gmaps-pinpoint',
+    label: 'GOOGLE MAP PINPOINT',
+    shortDesc: 'Standard Google Map with no outlines — click inside for 100%, or score by km to boundary.',
   },
 ];
 
@@ -580,7 +586,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     typedText: string;
     targetFlagItem?: FlagQuizItem | null;
     guessedFlagItem?: FlagQuizItem | null;
+    sceneSeed?: string;
   } | null>(null);
+  const [lastGeoMistake, setLastGeoMistake] = useState<{
+    mode: 'neighbor-deduction' | 'unit-vectors';
+    targetName: string;
+    guessedName: string | null;
+    contextNames: string[];
+  } | null>(null);
+  const [learnFlagShuffleSeed, setLearnFlagShuffleSeed] = useState<number>(0);
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
@@ -1978,6 +1992,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     if (isMatch) {
       setLastWrongSubmission(null);
+      setLastGeoMistake(null);
       markCurrentAsCorrect();
     } else {
       const missedTarget = currentTargetName;
@@ -1995,7 +2010,29 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         typedText: trimmed,
         targetFlagItem: currentFlagItem,
         guessedFlagItem: guessedFlag,
+        sceneSeed: currentFlagItem
+          ? `${currentFlagItem.name}-${sessionSeed}`
+          : undefined,
       });
+      if (
+        settings.mapDisplayStyle === 'neighbor-deduction' ||
+        settings.mapDisplayStyle === 'unit-vectors'
+      ) {
+        const matchedGuessedRegion =
+          Object.keys(featuresByName).find((name) =>
+            isAnswerMatch(trimmed, name, effectiveAliases)
+          ) || null;
+        const contextNames =
+          settings.mapDisplayStyle === 'unit-vectors'
+            ? unitVectors.map((v) => v.name)
+            : currentNeighborPrompt?.shownNeighbors || [];
+        setLastGeoMistake({
+          mode: settings.mapDisplayStyle,
+          targetName: missedTarget,
+          guessedName: matchedGuessedRegion,
+          contextNames,
+        });
+      }
       setFeedbackBanner({
         type: 'missed',
         text: `Incorrect ("${trimmed}") → Answer: ${formatDisplayItemName(missedTarget)}`,
@@ -2089,6 +2126,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       typedText: 'REVEALED',
       targetFlagItem: currentFlagItem,
       guessedFlagItem: null,
+      sceneSeed: `${currentTargetName}-${sessionSeed}`,
     });
 
     if (isSpecialCitiesQuiz) {
@@ -2463,11 +2501,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     settings.neighborDeductionScope,
   ]);
 
+  const isDistancePinpointActive =
+    settings.mapDisplayStyle === 'gmaps-pinpoint' ||
+    (settings.mapDisplayStyle === 'minefield-no-outlines' &&
+      Boolean(settings.minefieldDistanceScoring));
+
   const handlePinpointMapClick = (lat: number, lng: number) => {
     if (
       !hasStarted ||
       isFinished ||
-      settings.mapDisplayStyle !== 'gmaps-pinpoint' ||
+      !isDistancePinpointActive ||
       !currentTargetName
     ) {
       return;
@@ -2840,7 +2883,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 </button>
               )}
 
-              {settings.mapDisplayStyle === 'gmaps-pinpoint' && (
+              {isDistancePinpointActive && (
                 <button
                   onClick={() =>
                     setSettings((s) => ({
@@ -2950,6 +2993,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     }`
                   : 'Practicing All Items'}
               </span>
+              {isFlagQuiz && (
+                <button
+                  type="button"
+                  onClick={() => setLearnFlagShuffleSeed((s) => s + 1)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-400/50 text-indigo-200 text-[11px] font-bold transition cursor-pointer"
+                  title="Randomize flag/plate grid order"
+                >
+                  <Shuffle className="w-3 h-3" />
+                  Shuffle Order
+                </button>
+              )}
             </div>
 
             {/* Drill Mode Selector for Selected Regions */}
@@ -3451,7 +3505,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         streetViewPixelation={activeStreetViewPixelation}
                         realWorldScene={activeRealWorldScene}
                         hangingFoldLevel={activeHangingFoldLevel}
-                        sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
+                        sceneSeedOverride={
+                          lastWrongSubmission.sceneSeed ||
+                          `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
+                        }
                         size="small"
                       />
                     </div>
@@ -3480,7 +3537,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       streetViewPixelation={activeStreetViewPixelation}
                       realWorldScene={activeRealWorldScene}
                       hangingFoldLevel={activeHangingFoldLevel}
-                      sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
+                      sceneSeedOverride={
+                        lastWrongSubmission.sceneSeed ||
+                        `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
+                      }
                       size="small"
                     />
                     {activeFlagDisplayMode !== 'standard' && (
@@ -4736,6 +4796,40 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                               ))}
                             </div>
                           </div>
+
+                          {settings.mapDisplayStyle === 'minefield-no-outlines' && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                              <span className="text-xs text-slate-300 font-bold">
+                                Distance-Based Scoring
+                              </span>
+                              <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                {(
+                                  [
+                                    { val: false, label: 'Standard' },
+                                    { val: true, label: 'Pinpoint km' },
+                                  ] as const
+                                ).map((opt) => (
+                                  <button
+                                    key={String(opt.val)}
+                                    type="button"
+                                    onClick={() =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        minefieldDistanceScoring: opt.val,
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                      Boolean(settings.minefieldDistanceScoring) === opt.val
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -5131,6 +5225,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       streetViewPixelation={activeStreetViewPixelation}
                       realWorldScene={activeRealWorldScene}
                       hangingFoldLevel={activeHangingFoldLevel}
+                      sceneSeedOverride={`${currentFlagItem.name}-${sessionSeed}`}
                       size="large"
                     />
                     {activeFlagDisplayMode === 'filtered' && activeFlagFilters.length > 0 && (
@@ -5142,9 +5237,25 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 ) : null
               ) : (
                 <div className="w-full grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-                  {quiz.flagItems
-                    .filter((item) => regionStatuses[item.name] !== undefined)
-                    .map((item) => {
+                  {(() => {
+                    const visibleFlags = quiz.flagItems.filter(
+                      (item) => regionStatuses[item.name] !== undefined
+                    );
+                    if (learnFlagShuffleSeed <= 0) return visibleFlags;
+                    const hashStr = (s: string) => {
+                      let h = 2166136261;
+                      for (let i = 0; i < s.length; i++) {
+                        h ^= s.charCodeAt(i);
+                        h = Math.imul(h, 16777619);
+                      }
+                      return h >>> 0;
+                    };
+                    return [...visibleFlags].sort(
+                      (a, b) =>
+                        hashStr(`${a.name}-${learnFlagShuffleSeed}`) -
+                        hashStr(`${b.name}-${learnFlagShuffleSeed}`)
+                    );
+                  })().map((item) => {
                       const status = regionStatuses[item.name]?.state;
                       const isFlashed = Boolean(learnFlashReveals[item.name]);
                       return (
@@ -5172,6 +5283,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                 streetViewPixelation={activeStreetViewPixelation}
                                 realWorldScene={activeRealWorldScene}
                                 hangingFoldLevel={activeHangingFoldLevel}
+                                sceneSeedOverride={`${item.name}-${sessionSeed}`}
                                 size="small"
                               />
                             ) : (
@@ -5362,6 +5474,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     strokeWidth={2}
                   />
                 </svg>
+
+                {lastGeoMistake && lastGeoMistake.mode === 'unit-vectors' && (
+                  <MistakeReviewMapCard
+                    mode="unit-vectors"
+                    targetName={lastGeoMistake.targetName}
+                    guessedName={lastGeoMistake.guessedName}
+                    contextNames={lastGeoMistake.contextNames}
+                    featuresByName={featuresByName}
+                    centroidsByName={subdivisionCentroids}
+                    formatName={formatDisplayItemName}
+                    onDismiss={() => setLastGeoMistake(null)}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -5428,6 +5553,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     Note: {currentNeighborPrompt.validAnswers.length} subdivisions match this border signature — any valid match will be accepted.
                   </div>
                 )}
+
+                {lastGeoMistake && lastGeoMistake.mode === 'neighbor-deduction' && (
+                  <MistakeReviewMapCard
+                    mode="neighbor-deduction"
+                    targetName={lastGeoMistake.targetName}
+                    guessedName={lastGeoMistake.guessedName}
+                    contextNames={lastGeoMistake.contextNames}
+                    featuresByName={featuresByName}
+                    centroidsByName={subdivisionCentroids}
+                    formatName={formatDisplayItemName}
+                    onDismiss={() => setLastGeoMistake(null)}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -5439,9 +5577,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             center={quiz.defaultCenter || [20, 0]}
             zoom={quiz.defaultZoom || 4}
             minZoom={1}
-            zoomSnap={settings.mapDisplayStyle === 'gmaps-pinpoint' ? 0.1 : 0.25}
+            zoomSnap={isDistancePinpointActive ? 0.1 : 0.25}
             zoomDelta={0.5}
-            wheelPxPerZoomLevel={settings.mapDisplayStyle === 'gmaps-pinpoint' ? 75 : 85}
+            wheelPxPerZoomLevel={isDistancePinpointActive ? 75 : 85}
             wheelDebounceTime={20}
             className="w-full h-full z-0"
             zoomControl={true}
@@ -5467,7 +5605,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               enabled={
                 hasStarted &&
                 !isFinished &&
-                settings.mapDisplayStyle === 'gmaps-pinpoint'
+                isDistancePinpointActive
               }
               onPinpointClick={handlePinpointMapClick}
             />
@@ -5534,7 +5672,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               )}
 
             {/* Pinpoint Drill Last Click Marker */}
-            {settings.mapDisplayStyle === 'gmaps-pinpoint' && lastPinpointResult && (
+            {isDistancePinpointActive && lastPinpointResult && (
               <CircleMarker
                 center={[lastPinpointResult.lat, lastPinpointResult.lng]}
                 radius={7}
@@ -5596,10 +5734,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               <GeoJSON
                 key={`subdivisions-${mapLayerSyncKey}-${lastPinpointResult?.targetName || 'none'}`}
                 data={effectiveGeoJsonData}
-                interactive={settings.mapDisplayStyle !== 'gmaps-pinpoint'}
+                interactive={!isDistancePinpointActive}
                 style={(feature) => {
                   const hasBaseTiles = quizBaseTileLayer !== 'none';
-                  if (settings.mapDisplayStyle === 'gmaps-pinpoint') {
+                  if (isDistancePinpointActive) {
                     const rn = feature ? getFeatureName(feature) : '';
                     const isJustRevealed = lastPinpointResult?.targetName === rn;
                     if (isJustRevealed) {
@@ -6286,7 +6424,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             streetViewPixelation={activeStreetViewPixelation}
                             realWorldScene={activeRealWorldScene}
                             hangingFoldLevel={activeHangingFoldLevel}
-                            sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
+                            sceneSeedOverride={
+                              lastWrongSubmission.sceneSeed ||
+                              `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
+                            }
                             size="small"
                           />
                         </div>
@@ -6302,7 +6443,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             streetViewPixelation={activeStreetViewPixelation}
                             realWorldScene={activeRealWorldScene}
                             hangingFoldLevel={activeHangingFoldLevel}
-                            sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
+                            sceneSeedOverride={
+                              lastWrongSubmission.sceneSeed ||
+                              `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
+                            }
                             size="small"
                           />
                         </div>
