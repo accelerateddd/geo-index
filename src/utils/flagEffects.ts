@@ -173,7 +173,7 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 export function applyStreetViewDegradationToCanvas(
   canvas: HTMLCanvasElement,
   blurPercent: number,
-  pixelationPercent: number = 40
+  pixelationPercent: number = 0
 ): void {
   const tBlur = Math.max(0, Math.min(1, blurPercent / 100));
   const tPix = Math.max(0, Math.min(1, pixelationPercent / 100));
@@ -184,8 +184,28 @@ export function applyStreetViewDegradationToCanvas(
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
 
-  // Step 1: Custom pixelation downsampling (raised ceiling up to 32x for explicit plate blur)
-  let sourceCanvas: HTMLCanvasElement = canvas;
+  // Step 1: Gaussian blur + subtle camera haze FIRST (raised ceiling up to 22px for explicit plate blur)
+  let blurredCanvas: HTMLCanvasElement = canvas;
+  if (tBlur > 0.01) {
+    const blurPx = (Math.pow(tBlur, 1.25) * 22).toFixed(2);
+    const sat = (1 - tBlur * 0.16).toFixed(2);
+    const contrast = (1 - tBlur * 0.14).toFixed(2);
+
+    const out = document.createElement('canvas');
+    out.width = width;
+    out.height = height;
+    const octx = out.getContext('2d');
+    if (octx) {
+      octx.save();
+      octx.filter = `blur(${blurPx}px) saturate(${sat}) contrast(${contrast})`;
+      octx.drawImage(canvas, 0, 0, width, height);
+      octx.restore();
+      blurredCanvas = out;
+    }
+  }
+
+  // Step 2: Custom pixelation downsampling AFTER blur (raised ceiling up to 32x for explicit plate blur)
+  let finalCanvas: HTMLCanvasElement = blurredCanvas;
   if (tPix > 0.01) {
     const downsampleFactor = 1 + Math.pow(tPix, 1.35) * 31; // up to ~32x coarse pixels
     const smallW = Math.max(8, Math.round(width / downsampleFactor));
@@ -197,7 +217,7 @@ export function applyStreetViewDegradationToCanvas(
     const tctx = tiny.getContext('2d');
     if (tctx) {
       tctx.imageSmoothingEnabled = true;
-      tctx.drawImage(canvas, 0, 0, smallW, smallH);
+      tctx.drawImage(blurredCanvas, 0, 0, smallW, smallH);
 
       const mid = document.createElement('canvas');
       mid.width = width;
@@ -206,31 +226,14 @@ export function applyStreetViewDegradationToCanvas(
       if (mctx) {
         mctx.imageSmoothingEnabled = false;
         mctx.drawImage(tiny, 0, 0, smallW, smallH, 0, 0, width, height);
-        sourceCanvas = mid;
+        finalCanvas = mid;
       }
     }
   }
 
-  // Step 2: Gaussian blur + subtle camera haze (raised ceiling up to 22px for explicit plate blur)
-  const blurPx = (Math.pow(tBlur, 1.25) * 22).toFixed(2);
-  const sat = (1 - tBlur * 0.16).toFixed(2);
-  const contrast = (1 - tBlur * 0.14).toFixed(2);
-
-  const out = document.createElement('canvas');
-  out.width = width;
-  out.height = height;
-  const octx = out.getContext('2d');
-  if (!octx) return;
-  octx.save();
-  octx.filter =
-    tBlur > 0.01
-      ? `blur(${blurPx}px) saturate(${sat}) contrast(${contrast})`
-      : 'none';
-  octx.drawImage(sourceCanvas, 0, 0, width, height);
-  octx.restore();
-
   ctx.clearRect(0, 0, width, height);
-  ctx.drawImage(out, 0, 0, width, height);
+  ctx.imageSmoothingEnabled = tPix <= 0.01;
+  ctx.drawImage(finalCanvas, 0, 0, width, height);
 }
 
 export function applyFlagFiltersToCanvas(
@@ -240,7 +243,7 @@ export function applyFlagFiltersToCanvas(
   width: number = 420,
   height: number = 280,
   streetViewIntensity: number = 55,
-  streetViewPixelation: number = 40,
+  streetViewPixelation: number = 0,
   realWorldScene: RealWorldFlagScene = 'random',
   hangingFoldLevel: HangingFlagFoldLevel = 'windy',
   seedKey: string = 'flag'
@@ -492,7 +495,16 @@ export function applyFlagFiltersToCanvas(
     }
   }
 
-  // 7. Pixelate (Low-Res Mosaic Block Grid)
+  // 7. Street View Distance / Camera Quality Blur + Custom Pixelation (blur runs before pixelate)
+  if (filterSet.has('streetview-blur')) {
+    applyStreetViewDegradationToCanvas(
+      canvas,
+      streetViewIntensity,
+      streetViewPixelation
+    );
+  }
+
+  // 8. Pixelate (Low-Res Mosaic Block Grid — applied after blur)
   if (filterSet.has('pixelate')) {
     const cols = 12;
     const rows = 8;
@@ -507,15 +519,6 @@ export function applyFlagFiltersToCanvas(
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(tiny, 0, 0, cols, rows, 0, 0, width, height);
     }
-  }
-
-  // 8. Street View Distance / Camera Quality Blur + Custom Pixelation
-  if (filterSet.has('streetview-blur')) {
-    applyStreetViewDegradationToCanvas(
-      canvas,
-      streetViewIntensity,
-      streetViewPixelation
-    );
   }
 }
 
@@ -651,10 +654,6 @@ export function renderRealWorldFlagScene(
   height: number = 310,
   foldLevel: HangingFlagFoldLevel = 'windy'
 ): void {
-  const foldMult =
-    foldLevel === 'extreme' ? 2.25 : foldLevel === 'windy' ? 1.35 : 0.75;
-  const shadowStrength =
-    foldLevel === 'extreme' ? 0.36 : foldLevel === 'windy' ? 0.24 : 0.14;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -670,6 +669,20 @@ export function renderRealWorldFlagScene(
     const x = Math.sin((hash + offset * 9973) * 0.0001) * 10000;
     return x - Math.floor(x);
   };
+
+  const FOLD_LEVELS: Array<Exclude<HangingFlagFoldLevel, 'random'>> = [
+    'gentle',
+    'windy',
+    'extreme',
+  ];
+  const resolvedFoldLevel: Exclude<HangingFlagFoldLevel, 'random'> =
+    foldLevel === 'random'
+      ? FOLD_LEVELS[Math.abs((hash >>> 3) ^ hash) % FOLD_LEVELS.length]
+      : foldLevel;
+  const foldMult =
+    resolvedFoldLevel === 'extreme' ? 2.25 : resolvedFoldLevel === 'windy' ? 1.35 : 0.75;
+  const shadowStrength =
+    resolvedFoldLevel === 'extreme' ? 0.36 : resolvedFoldLevel === 'windy' ? 0.24 : 0.14;
 
   const ALL_SCENES: Array<Exclude<RealWorldFlagScene, 'random'>> = [
     'flagpole-sky',

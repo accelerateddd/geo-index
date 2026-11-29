@@ -2578,9 +2578,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const maxNeighbors = Math.max(1, totalCount - 1);
   const activeFlagDisplayMode: FlagDisplayMode = settings.flagDisplayMode || 'standard';
-  const activeFlagFilters: FlagFilterId[] = settings.flagFilters || ['pixelate'];
+  const activeFlagFilters: FlagFilterId[] = settings.flagFilters || [];
   const activeStreetViewIntensity: number = settings.flagStreetViewIntensity ?? 55;
-  const activeStreetViewPixelation: number = settings.flagStreetViewPixelation ?? 40;
+  const activeStreetViewPixelation: number = settings.flagStreetViewPixelation ?? 0;
   const activeRealWorldScene: RealWorldFlagScene = settings.flagRealWorldScene || 'random';
   const activeHangingFoldLevel: HangingFlagFoldLevel = settings.flagHangingFoldLevel || 'windy';
 
@@ -4764,37 +4764,59 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-                            <span className="text-xs text-slate-300 font-bold">
-                              Include Decoys
-                            </span>
-                            <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
-                              {(
-                                [
-                                  { val: 0, label: 'Off' },
-                                  { val: 0.15, label: '15%' },
-                                  { val: 0.3, label: '30%' },
-                                ] as const
-                              ).map((opt) => (
-                                <button
-                                  key={opt.val}
-                                  type="button"
-                                  onClick={() =>
-                                    setSettings((s) => ({
-                                      ...s,
-                                      clickDecoyRatio: opt.val,
-                                    }))
-                                  }
-                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
-                                    (settings.clickDecoyRatio || 0) === opt.val
-                                      ? 'bg-amber-600 text-white'
-                                      : 'text-slate-400 hover:text-white'
-                                  }`}
-                                >
-                                  {opt.label}
-                                </button>
-                              ))}
+                          <div className="space-y-2 pt-2 border-t border-slate-800">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs text-slate-300 font-bold">
+                                Include Decoys
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                  {(
+                                    [
+                                      { val: 0, label: 'Off' },
+                                      { val: 0.15, label: '15%' },
+                                      { val: 0.3, label: '30%' },
+                                      { val: 0.5, label: '50%' },
+                                    ] as const
+                                  ).map((opt) => (
+                                    <button
+                                      key={opt.val}
+                                      type="button"
+                                      onClick={() =>
+                                        setSettings((s) => ({
+                                          ...s,
+                                          clickDecoyRatio: opt.val,
+                                        }))
+                                      }
+                                      className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                                        Math.abs((settings.clickDecoyRatio || 0) - opt.val) < 0.005
+                                          ? 'bg-amber-600 text-white'
+                                          : 'text-slate-400 hover:text-white'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </button>
+                                  ))}
+                                </div>
+                                <span className="text-xs font-bold text-amber-300 w-9 text-right">
+                                  {Math.round((settings.clickDecoyRatio || 0) * 100)}%
+                                </span>
+                              </div>
                             </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={80}
+                              step={5}
+                              value={Math.round((settings.clickDecoyRatio || 0) * 100)}
+                              onChange={(e) =>
+                                setSettings((s) => ({
+                                  ...s,
+                                  clickDecoyRatio: Number(e.target.value) / 100,
+                                }))
+                              }
+                              className="w-full accent-amber-500"
+                            />
                           </div>
 
                           {settings.mapDisplayStyle === 'minefield-no-outlines' && (
@@ -4848,10 +4870,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                   setSettings((s) => ({
                                     ...s,
                                     flagDisplayMode: opt.id,
-                                    flagFilters:
-                                      s.flagFilters && s.flagFilters.length > 0
-                                        ? s.flagFilters
-                                        : ['pixelate'],
+                                    flagFilters: Array.isArray(s.flagFilters)
+                                      ? s.flagFilters
+                                      : [],
                                   }))
                                 }
                                 className={`w-full p-2.5 rounded-lg text-left border transition flex items-center justify-between gap-3 cursor-pointer ${
@@ -4970,6 +4991,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                     <div className="flex items-center gap-1">
                                       {(
                                         [
+                                          { id: 'random', label: 'Random' },
                                           { id: 'gentle', label: 'Gentle' },
                                           { id: 'windy', label: 'Windy' },
                                           { id: 'extreme', label: 'Extreme Folds' },
@@ -6109,7 +6131,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       const map = (layer as any)._map as L.Map | undefined;
                       if (map) {
                         map.eachLayer((l: any) => {
-                          if (l !== layer && typeof l.closeTooltip === 'function') {
+                          if (
+                            l !== layer &&
+                            typeof l.closeTooltip === 'function' &&
+                            !l.getTooltip?.()?.options?.permanent
+                          ) {
                             l.closeTooltip();
                           }
                         });
@@ -6165,6 +6191,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   key={`flash-${flashedName}`}
                   center={center}
                   pane="markerPane"
+                  interactive={false}
                   radius={showSmallDot ? 6 : 1}
                   pathOptions={{
                     fillColor: '#f59e0b',

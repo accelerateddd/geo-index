@@ -614,6 +614,28 @@ const PERIODIC_TABLE_QUIZ: QuizConfig = {
   tags: ['periodic-table', 'special', 'science'],
 };
 
+const NORTHERN_IRELAND_COUNTIES_QUIZ: QuizConfig = {
+  id: 'gbr-northern-ireland-counties',
+  title: 'Northern Ireland: Counties (6)',
+  category: 'subdivisions',
+  format: 'map-polygon',
+  countryOrRegion: 'United Kingdom',
+  geoJsonUrl: '/data/adm1/nir-counties.geojson',
+  nameProperty: 'name',
+  aliases: {
+    Londonderry: ['Derry', 'County Londonderry', 'County Derry'],
+    Antrim: ['County Antrim'],
+    Armagh: ['County Armagh'],
+    Down: ['County Down'],
+    Fermanagh: ['County Fermanagh'],
+    Tyrone: ['County Tyrone'],
+  },
+  defaultCenter: [54.65, -6.7],
+  defaultZoom: 8,
+  totalItems: 6,
+  tags: ['GBR', 'UK-NIR', '1st-level-divisions', 'northern-ireland'],
+};
+
 const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];
 const braMuniStateQuizzes = braMuniAll.filter((q) => !q.isMegaQuiz);
 const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
@@ -629,6 +651,7 @@ const indiaDistrictsList = (
 const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
   PERIODIC_TABLE_QUIZ,
+  NORTHERN_IRELAND_COUNTIES_QUIZ,
   ...(usPlatesQuiz as unknown as QuizConfig[]),
   ...(extraQuizzes as unknown as QuizConfig[]),
   ...indiaDistrictsList,
@@ -645,14 +668,81 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...(generatedNewQuizzes as unknown as QuizConfig[]),
 ];
 
-function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
-  // Group all polygon subdivision quizzes by countryOrRegion
+const SOUTH_AMERICA_COUNTRIES = new Set([
+  'Argentina',
+  'Bolivia',
+  'Brazil',
+  'Chile',
+  'Colombia',
+  'Ecuador',
+  'Guyana',
+  'Paraguay',
+  'Peru',
+  'Suriname',
+  'Uruguay',
+  'Venezuela',
+  'French Guiana',
+]);
+
+const COUNTRY_TO_CONTINENT_MAP: Record<string, string> = (() => {
+  const m: Record<string, string> = {};
+  for (const c of SOVEREIGN_COUNTRY_FLAGS_LIST) {
+    const cleanName = c.name.trim();
+    const cont =
+      c.continent === 'Americas'
+        ? SOUTH_AMERICA_COUNTRIES.has(cleanName)
+          ? 'South America'
+          : 'North America'
+        : c.continent;
+    m[cleanName.toLowerCase()] = cont;
+    for (const al of c.aliases || []) {
+      m[al.trim().toLowerCase()] = cont;
+    }
+  }
+  // Additional countryOrRegion naming variants in generatedAdm1Quizzes
+  m['czech republic'] = 'Europe';
+  m['macedonia'] = 'Europe';
+  m['bosnia & herzegovina'] = 'Europe';
+  m['faroe islands'] = 'Europe';
+  m['greenland'] = 'North America';
+  m['puerto rico'] = 'North America';
+  m['trinidad & tobago'] = 'North America';
+  m['st. kitts & nevis'] = 'North America';
+  m['st. lucia'] = 'North America';
+  m['st. vincent & the grenadines'] = 'North America';
+  m['antigua & barbuda'] = 'North America';
+  m['sao tome & principe'] = 'Africa';
+  m['cape verde'] = 'Africa';
+  m['congo'] = 'Africa';
+  m['dr congo'] = 'Africa';
+  m['congo-brazzaville'] = 'Africa';
+  m['congo-kinshasa'] = 'Africa';
+  m["côte d'ivoire"] = 'Africa';
+  m['cote d\'ivoire'] = 'Africa';
+  m['western sahara'] = 'Africa';
+  m['somaliland'] = 'Africa';
+  m['taiwan'] = 'Asia';
+  m['hong kong'] = 'Asia';
+  m['macau'] = 'Asia';
+  m['new caledonia'] = 'Oceania';
+  m['french polynesia'] = 'Oceania';
+  return m;
+})();
+
+function getContinentForCountry(countryName: string): string | null {
+  return COUNTRY_TO_CONTINENT_MAP[(countryName || '').trim().toLowerCase()] || null;
+}
+
+function buildSubdivisionSlotsByCountry(allBase: QuizConfig[]): {
+  slots: MegaSynthesisSlot[];
+  defaultTotal: number;
+  slotTotals: Record<string, number>;
+} {
   const byCountry = new Map<string, QuizConfig[]>();
 
   for (const q of allBase) {
     if (q.format !== 'map-polygon' || q.id === 'world-countries-map') continue;
     if (q.category !== 'subdivisions' && q.category !== 'niche-subdivisions') continue;
-    // Skip partial regional slices (e.g. Uganda Central only, or individual US state county quizzes) and area code maps
     if (q.filterProperty && q.filterValue) continue;
     if (
       q.tags.includes('usa-counties') ||
@@ -671,19 +761,19 @@ function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
   }
 
   const slots: MegaSynthesisSlot[] = [];
+  const slotTotals: Record<string, number> = {};
   let defaultTotal = 0;
 
   const sortedCountries = Array.from(byCountry.keys()).sort((a, b) => a.localeCompare(b));
   for (const country of sortedCountries) {
     const candidates = byCountry.get(country)!;
-    // Prefer high-res core adm1 (aus-adm1, usa-adm1) or *-adm1-regions or 1st-level-divisions as default
     const preferred =
       candidates.find((c) => c.id === 'aus-adm1' || c.id === 'usa-adm1') ||
       candidates.find((c) => c.id.includes('adm1-regions')) ||
+      candidates.find((c) => c.tags.includes('1st-level-divisions') && !c.tags.includes('scotland') && !c.tags.includes('wales') && !c.tags.includes('england') && !c.tags.includes('northern-ireland')) ||
       candidates.find((c) => c.tags.includes('1st-level-divisions')) ||
       candidates[0];
 
-    // Deduplicate candidate IDs (e.g. if both core aus-adm1 and generated aus-adm1 exist, keep unique)
     const uniqueCandidates: QuizConfig[] = [];
     const seenTitles = new Set<string>();
     for (const c of [preferred, ...candidates]) {
@@ -700,8 +790,15 @@ function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
       defaultQuizId: preferred.id,
       candidateQuizIds: uniqueCandidates.map((c) => c.id),
     });
+    slotTotals[country] = preferred.totalItems;
     defaultTotal += preferred.totalItems;
   }
+
+  return { slots, defaultTotal, slotTotals };
+}
+
+function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
+  const { slots, defaultTotal } = buildSubdivisionSlotsByCountry(allBase);
 
   return {
     id: 'mega-world-subdivisions',
@@ -714,6 +811,114 @@ function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
     defaultZoom: 2,
     totalItems: defaultTotal,
     tags: ['WORLD', '1st-level-divisions', 'mega-quiz'],
+    isMegaQuiz: true,
+    megaSynthesisSlots: slots,
+  };
+}
+
+function buildContinentSubdivisionsMegaQuizzes(allBase: QuizConfig[]): QuizConfig[] {
+  const { slots, slotTotals } = buildSubdivisionSlotsByCountry(allBase);
+
+  const CONTINENT_META: Array<{
+    continent: string;
+    id: string;
+    tag: string;
+    center: [number, number];
+    zoom: number;
+  }> = [
+    { continent: 'Europe', id: 'mega-europe-subdivisions', tag: 'EUROPE', center: [54, 15], zoom: 4 },
+    { continent: 'Asia', id: 'mega-asia-subdivisions', tag: 'ASIA', center: [32, 95], zoom: 3 },
+    { continent: 'Africa', id: 'mega-africa-subdivisions', tag: 'AFRICA', center: [2, 20], zoom: 3 },
+    { continent: 'North America', id: 'mega-north-america-subdivisions', tag: 'NORTH-AMERICA', center: [42, -98], zoom: 3 },
+    { continent: 'South America', id: 'mega-south-america-subdivisions', tag: 'SOUTH-AMERICA', center: [-18, -60], zoom: 3 },
+    { continent: 'Oceania', id: 'mega-oceania-subdivisions', tag: 'OCEANIA', center: [-22, 145], zoom: 4 },
+  ];
+
+  const quizzes: QuizConfig[] = [];
+  for (const meta of CONTINENT_META) {
+    const continentSlots = slots.filter(
+      (s) => getContinentForCountry(s.slotKey) === meta.continent
+    );
+    if (continentSlots.length === 0) continue;
+    const total = continentSlots.reduce((acc, s) => acc + (slotTotals[s.slotKey] || 0), 0);
+    quizzes.push({
+      id: meta.id,
+      title: `Mega Quiz: All ${meta.continent} 1st-Level Subdivisions (${total})`,
+      category: 'mega',
+      format: 'map-polygon',
+      countryOrRegion: meta.continent,
+      backgroundGeoJsonUrl: '/data/world-countries.geojson',
+      defaultCenter: meta.center,
+      defaultZoom: meta.zoom,
+      totalItems: total,
+      tags: [meta.tag, '1st-level-divisions', 'mega-quiz'],
+      isMegaQuiz: true,
+      megaSynthesisSlots: continentSlots,
+    });
+  }
+  return quizzes;
+}
+
+function buildBritishIslesSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
+  const byId = new Map(allBase.map((q) => [q.id, q]));
+  const slotDefs: Array<{ key: string; label: string; defaultId: string; candidates: string[] }> = [
+    {
+      key: 'England',
+      label: 'England',
+      defaultId: 'gbr-england-ceremonial',
+      candidates: ['gbr-england-ceremonial', 'gbr-england-historic'],
+    },
+    {
+      key: 'Scotland',
+      label: 'Scotland',
+      defaultId: 'gbr-scotland-councils',
+      candidates: ['gbr-scotland-councils'],
+    },
+    {
+      key: 'Wales',
+      label: 'Wales',
+      defaultId: 'gbr-wales-principal',
+      candidates: ['gbr-wales-principal'],
+    },
+    {
+      key: 'Northern Ireland',
+      label: 'Northern Ireland',
+      defaultId: 'gbr-northern-ireland-counties',
+      candidates: ['gbr-northern-ireland-counties'],
+    },
+    {
+      key: 'Ireland',
+      label: 'Ireland',
+      defaultId: 'irl-counties',
+      candidates: ['irl-counties'],
+    },
+  ];
+
+  const slots: MegaSynthesisSlot[] = [];
+  let total = 0;
+  for (const def of slotDefs) {
+    const defQuiz = byId.get(def.defaultId);
+    if (!defQuiz) continue;
+    slots.push({
+      slotKey: def.key,
+      slotLabel: def.label,
+      defaultQuizId: def.defaultId,
+      candidateQuizIds: def.candidates.filter((id) => byId.has(id)),
+    });
+    total += defQuiz.totalItems;
+  }
+
+  return {
+    id: 'mega-british-isles-subdivisions',
+    title: `British Isles: All Subdivisions (${total})`,
+    category: 'mega',
+    format: 'map-polygon',
+    countryOrRegion: 'United Kingdom',
+    backgroundGeoJsonUrl: '/data/world-countries.geojson',
+    defaultCenter: [54.6, -4.0],
+    defaultZoom: 6,
+    totalItems: total,
+    tags: ['GBR', 'IRL', 'british-isles', '1st-level-divisions', 'mega-quiz'],
     isMegaQuiz: true,
     megaSynthesisSlots: slots,
   };
@@ -779,6 +984,8 @@ function buildSydneySuburbsMegaQuiz(): QuizConfig {
 
 export const MEGA_QUIZZES: QuizConfig[] = [
   buildWorldSubdivisionsMegaQuiz(BASE_QUIZZES),
+  ...buildContinentSubdivisionsMegaQuizzes(BASE_QUIZZES),
+  buildBritishIslesSubdivisionsMegaQuiz(BASE_QUIZZES),
   buildUsaCountiesMegaQuiz(),
   ...braMuniMegaQuizzes,
   ...mexMuniMegaQuizzes,

@@ -52,7 +52,8 @@ export const DEFAULT_PLAY_SETTINGS: QuizPlaySettings = {
   learnClusterCount: 1,
   megaDisambiguationMode: 'prompt-wider-region',
   flagDisplayMode: 'standard',
-  flagFilters: ['pixelate'],
+  flagFilters: [],
+  flagStreetViewPixelation: 0,
   specialCitiesCount: 5,
   showCapitalStar: true,
   showRelativePopulation: true,
@@ -71,7 +72,7 @@ export function normalizePlaySettings(
     ...DEFAULT_PLAY_SETTINGS,
     ...(isMegaQuiz ? { mode: 'list-all' as const } : {}),
     ...raw,
-    flagFilters: raw.flagFilters?.length ? raw.flagFilters : ['pixelate'],
+    flagFilters: Array.isArray(raw.flagFilters) ? raw.flagFilters : [],
   };
 
   if (merged.mapDisplayStyle === 'isolated-outline-in-country') {

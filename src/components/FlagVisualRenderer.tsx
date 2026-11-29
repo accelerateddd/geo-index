@@ -31,7 +31,7 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
   displayMode,
   activeFilters,
   streetViewIntensity = 55,
-  streetViewPixelation = 40,
+  streetViewPixelation = 0,
   realWorldScene = 'random',
   hangingFoldLevel = 'windy',
   sceneSeedOverride,

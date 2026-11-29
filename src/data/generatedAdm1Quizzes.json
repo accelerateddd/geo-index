@@ -8770,436 +8770,448 @@
   },
   {
     "id": "rus-adm1",
-    "title": "Russia: Regions (83)",
+    "title": "Russia: Federal Subjects (85)",
     "category": "subdivisions",
     "countryOrRegion": "Russia",
     "geoJsonUrl": "/data/adm1/rus.geojson",
     "nameProperty": "name",
     "aliases": {
-      "Altai Republic": [
-        "Altay",
-        "Altayskiy Kray"
+      "Amur Oblast": [
+        "Amur",
+        "Amurskaya Oblast"
       ],
-      "Pskov": [
+      "Arkhangelsk Oblast": [
+        "Arkhangelsk",
+        "Arkhangel'sk",
+        "Arkhangelskaya Oblast"
+      ],
+      "Astrakhan Oblast": [
+        "Astrakhan",
+        "Astrakhan'",
+        "Astrachan",
+        "Astrakhanskaya Oblast"
+      ],
+      "Belgorod Oblast": [
+        "Belgorod",
+        "Belgorodskaya Oblast"
+      ],
+      "Bryansk Oblast": [
+        "Bryansk",
+        "Bryanskaya Oblast"
+      ],
+      "Chelyabinsk Oblast": [
+        "Chelyabinsk",
+        "Chelyabinskaya Oblast"
+      ],
+      "Irkutsk Oblast": [
+        "Irkutsk",
+        "Irkutskaya Oblast"
+      ],
+      "Ivanovo Oblast": [
+        "Ivanovo",
+        "Ivanovskaya Oblast"
+      ],
+      "Kaliningrad Oblast": [
+        "Kaliningrad",
+        "Kaliningradskaya Oblast"
+      ],
+      "Kaluga Oblast": [
+        "Kaluga",
+        "Kaluzhskaya Oblast"
+      ],
+      "Kemerovo Oblast": [
+        "Kemerovo",
+        "Kuzbass",
+        "Kemerovskaya Oblast"
+      ],
+      "Kirov Oblast": [
+        "Kirov",
+        "Vyatka",
+        "Kirovskaya Oblast"
+      ],
+      "Kostroma Oblast": [
+        "Kostroma",
+        "Kostromskaya Oblast"
+      ],
+      "Kurgan Oblast": [
+        "Kurgan",
+        "Kurganskaya Oblast"
+      ],
+      "Kursk Oblast": [
+        "Kursk",
+        "Kurskaya Oblast"
+      ],
+      "Leningrad Oblast": [
+        "Leningrad",
+        "Leningradskaya Oblast"
+      ],
+      "Lipetsk Oblast": [
+        "Lipetsk",
+        "Lipetskaya Oblast"
+      ],
+      "Magadan Oblast": [
+        "Magadan",
+        "Magadanskaya Oblast"
+      ],
+      "Moscow Oblast": [
+        "Moskovskaya Oblast",
+        "Moskovskaya",
+        "Moscow Region"
+      ],
+      "Murmansk Oblast": [
+        "Murmansk",
+        "Murmanskaya Oblast"
+      ],
+      "Nizhny Novgorod Oblast": [
+        "Nizhny Novgorod",
+        "Nizhegorod",
+        "Nizhegorodskaya Oblast",
+        "Gorky"
+      ],
+      "Novgorod Oblast": [
+        "Novgorod",
+        "Novgorodskaya Oblast"
+      ],
+      "Novosibirsk Oblast": [
+        "Novosibirsk",
+        "Novosibirskaya Oblast"
+      ],
+      "Omsk Oblast": [
+        "Omsk",
+        "Omskaya Oblast"
+      ],
+      "Orenburg Oblast": [
+        "Orenburg",
+        "Orenburgskaya Oblast",
+        "Chkalov"
+      ],
+      "Oryol Oblast": [
+        "Oryol",
+        "Orel",
+        "Orlovskaya Oblast"
+      ],
+      "Penza Oblast": [
+        "Penza",
+        "Penzenskaya Oblast"
+      ],
+      "Pskov Oblast": [
+        "Pskov",
         "Pskovskaya Oblast"
       ],
-      "Krasnodar Krai": [
-        "Krasnodar",
-        "Cossacks of the Black Sea",
-        "Kuban",
-        "Kubanskaya",
-        "Yekaterinodar",
-        "Krasnodarskiy Kray"
+      "Rostov Oblast": [
+        "Rostov",
+        "Rostovskaya Oblast"
       ],
-      "Karachay-Cherkess Republic": [
-        "Karachay-Cherkess",
-        "Karaçay-Çerkes",
-        "Karachay-Cherkessiya",
-        "Karachayevo-Cherkesskaya Respublika",
-        "Karachayevo-Cherkessiya",
-        "Karachayevo-Cherkess Republic",
-        "K"
+      "Ryazan Oblast": [
+        "Ryazan",
+        "Ryazan'",
+        "Ryazanskaya Oblast"
       ],
-      "Kabardino-Balkaria": [
-        "Kabardin-Balkar",
-        "Kabardin A.S.S.R.",
-        "Kabardino-Balkarskaya A.S.S.R.",
-        "Kabardino-Balkariya",
-        "Kabardino-Balkarsk",
-        "Kabard",
-        "Kabardino-Balkarskaya Republic"
+      "Sakhalin Oblast": [
+        "Sakhalin",
+        "Sakhalinskaya Oblast"
       ],
-      "Republic of North Ossetia-Alania": [
-        "North Ossetia",
-        "Kuzey Osetya",
-        "Respublika Severnaya Osetiya",
-        "Severnaya Osetiya-Alaniya",
-        "North Ossetian A.S.S.R.",
-        "Republic of North Osetia-Alania"
+      "Samara Oblast": [
+        "Samara",
+        "Samarskaya Oblast",
+        "Kuybyshev"
       ],
-      "Republic of Ingushetia": [
-        "Ingush",
-        "Ingouchie",
-        "Inguchétia",
-        "Inguschetien",
-        "Ingushetia",
-        "Ingushetiya",
-        "Ingush Republic",
-        "Ingushskaya Respublika",
-        "Respublika Ingushetiya"
+      "Saratov Oblast": [
+        "Saratov",
+        "Saratovskaya Oblast"
+      ],
+      "Smolensk Oblast": [
+        "Smolensk",
+        "Smolenskaya Oblast"
+      ],
+      "Sverdlovsk Oblast": [
+        "Sverdlovsk",
+        "Yekaterinburg",
+        "Sverdlovskaya Oblast"
+      ],
+      "Tambov Oblast": [
+        "Tambov",
+        "Tambovskaya Oblast"
+      ],
+      "Tomsk Oblast": [
+        "Tomsk",
+        "Tomskaya Oblast"
+      ],
+      "Tula Oblast": [
+        "Tula",
+        "Tulskaya Oblast"
+      ],
+      "Tver Oblast": [
+        "Tver",
+        "Tver'",
+        "Tverskaya Oblast",
+        "Kalinin"
+      ],
+      "Tyumen Oblast": [
+        "Tyumen",
+        "Tyumen'",
+        "Tyumenskaya Oblast"
+      ],
+      "Ulyanovsk Oblast": [
+        "Ulyanovsk",
+        "Ul'yanovsk",
+        "Ulyanovskaya Oblast",
+        "Simbirsk"
+      ],
+      "Vladimir Oblast": [
+        "Vladimir",
+        "Vladimirskaya Oblast"
+      ],
+      "Volgograd Oblast": [
+        "Volgograd",
+        "Volgogradskaya Oblast",
+        "Stalingrad"
+      ],
+      "Vologda Oblast": [
+        "Vologda",
+        "Vologodskaya Oblast"
+      ],
+      "Voronezh Oblast": [
+        "Voronezh",
+        "Voronezhskaya Oblast"
+      ],
+      "Yaroslavl Oblast": [
+        "Yaroslavl",
+        "Yaroslavl'",
+        "Yaroslavskaya Oblast"
+      ],
+      "Republic of Adygea": [
+        "Adygea",
+        "Adygeya",
+        "Adygheya",
+        "Adygey",
+        "Republic of Adygeya",
+        "Respublika Adygeya"
+      ],
+      "Altai Republic": [
+        "Republic of Altai",
+        "Gorno-Altai",
+        "Gorno-Altay",
+        "Respublika Altay"
+      ],
+      "Republic of Bashkortostan": [
+        "Bashkortostan",
+        "Bashkiria",
+        "Bashkiriya",
+        "Bashkir",
+        "Respublika Bashkortostan"
+      ],
+      "Republic of Buryatia": [
+        "Buryatia",
+        "Buryatiya",
+        "Buryat"
       ],
       "Chechen Republic": [
         "Chechnya",
-        "Cecenia",
         "Chechenia",
-        "Chechênia",
-        "Tchetchnia",
-        "Chechen-Ingush A.S.S.R.",
-        "Checheno-Ingushetia"
+        "Republic of Chechnya"
+      ],
+      "Chuvash Republic": [
+        "Chuvashia",
+        "Chuvash",
+        "Chuvashiya",
+        "Republic of Chuvashia",
+        "Chuvashskaya Respublika"
+      ],
+      "Republic of Crimea": [
+        "Crimea",
+        "Autonomous Republic of Crimea",
+        "Krym",
+        "Respublika Krym"
       ],
       "Republic of Dagestan": [
         "Dagestan",
-        "Dagestanskaya A.S.S.R.",
         "Daghestan",
-        "Respublika Dagestan",
-        "Dagistan"
+        "Dagistan",
+        "Respublika Dagestan"
       ],
-      "Murmansk": [
-        "Murmanskaya Oblast"
+      "Republic of Ingushetia": [
+        "Ingushetia",
+        "Ingush",
+        "Ingushetiya",
+        "Ingush Republic",
+        "Respublika Ingushetiya"
       ],
-      "Karelia": [
-        "Karelian A.S.S.R.",
-        "Karelo-Finnish A.S.S.R.",
-        "Karel'skaya A.S.S.R.",
-        "Olonets",
-        "Olonetskaya G.",
+      "Kabardino-Balkaria": [
+        "Kabardino-Balkar Republic",
+        "Kabardino-Balkar",
+        "Kabardin-Balkar",
+        "Kabardino-Balkariya"
+      ],
+      "Republic of Kalmykia": [
+        "Kalmykia",
+        "Kalmyk",
+        "Kalmykiya",
+        "Respublika Kalmykiya"
+      ],
+      "Karachay-Cherkessia": [
+        "Karachay-Cherkess Republic",
+        "Karachay-Cherkess",
+        "Karachay-Cherkessiya",
+        "Karachayevo-Cherkessia",
+        "Karachayevo-Cherkess Republic"
+      ],
+      "Republic of Karelia": [
+        "Karelia",
         "Kareliya",
-        "Republic of Karelia"
+        "Karelian Republic"
       ],
-      "Leningrad": [
-        "Saint Petersburg",
-        "Sankt-Peterburgskaya G.",
-        "Leningradskaya Oblast"
+      "Republic of Khakassia": [
+        "Khakassia",
+        "Khakass",
+        "Khakassiya",
+        "Republic of Khakasia",
+        "Respublika Khakasiya"
       ],
-      "Kaliningrad": [
-        "Kaliningradskaya Oblast"
+      "Komi Republic": [
+        "Komi",
+        "Republic of Komi",
+        "Respublika Komi"
       ],
-      "Smolensk": [
-        "Smolenskaya Oblast"
+      "Mari El Republic": [
+        "Mari El",
+        "Mari-El",
+        "Mariy-El",
+        "Republic of Mari El",
+        "Respublika Mariy El"
       ],
-      "Bryansk": [
-        "Bryanskaya Oblast"
+      "Republic of Mordovia": [
+        "Mordovia",
+        "Mordvinia",
+        "Mordov"
       ],
-      "Kursk": [
-        "Kurskaya Oblast"
+      "Republic of North Ossetia-Alania": [
+        "North Ossetia",
+        "North Ossetia-Alania",
+        "North Ossetia–Alania",
+        "Alania",
+        "Severnaya Osetiya-Alaniya"
       ],
-      "Belgorod": [
-        "Belgorodskaya Oblast"
+      "Sakha Republic": [
+        "Sakha",
+        "Yakutia",
+        "Yakutiya",
+        "Sakha (Yakutia)",
+        "Republic of Sakha"
       ],
-      "Voronezh": [
-        "Voronezhskaya Oblast"
-      ],
-      "Rostov": [
-        "Province of the Don Cossacks",
-        "Provinz des Donischen Heeres",
-        "Voyska Donskovo",
-        "Rostovskaya Oblast"
-      ],
-      "Republic of Buryatia": [
-        "Buryat",
-        "Buryatiya",
-        "Buryat-Mongol A.S.S.R.",
-        "Buryatskaya A.S.S.R."
+      "Republic of Tatarstan": [
+        "Tatarstan",
+        "Kazan",
+        "Respublika Tatarstan"
       ],
       "Tuva Republic": [
         "Tuva",
-        "Respublika Tyva",
-        "Republic of Tuva",
         "Tyva",
-        "Tuvinskaya A.S.S.R.",
-        "Republic of Tyva"
+        "Republic of Tuva",
+        "Republic of Tyva",
+        "Respublika Tyva"
       ],
-      "Zabaykalsky Krai": [
-        "Chita",
-        "Transbaikalia",
-        "Zabaykal'skaya",
-        "Transbaikalien",
-        "Chitinskaya Oblast"
+      "Udmurt Republic": [
+        "Udmurtia",
+        "Udmurt",
+        "Udmurtiya",
+        "Republic of Udmurtia",
+        "Udmurtskaya Respublika"
       ],
-      "Amur": [
-        "Amurskaya Oblast"
+      "Altai Krai": [
+        "Altay Krai",
+        "Altayskiy Kray",
+        "Altai Territory"
       ],
-      "Jewish": [
-        "Yevrey",
-        "Den jødiske autonome oblasten",
-        "Evrey",
-        "Jewish A.Obl.",
-        "Yahudi",
-        "Yevreyskaya A.Obl.",
-        "Evreyskaya AOb"
+      "Kamchatka Krai": [
+        "Kamchatka",
+        "Kamchatsky Krai",
+        "Kamchatskaya Oblast"
       ],
       "Khabarovsk Krai": [
         "Khabarovsk",
         "Khabarovskiy Kray"
       ],
-      "Primorsky Krai": [
-        "Primor'ye",
-        "Küsten-Gebiet",
-        "Maritime Territory",
-        "Primorsk",
-        "Primorskiy Kray"
-      ],
-      "Tyumen": [
-        "Tyumen'",
-        "Tobol'sk",
-        "Tobol'skaya G.",
-        "Tyumenskaya Oblast"
-      ],
-      "Kurgan": [
-        "Kurganskaya Oblast"
-      ],
-      "Omsk": [
-        "Omskaya Oblast"
-      ],
-      "Novosibirsk": [
-        "Novosibirskaya Oblast"
-      ],
-      "Chelyabinsk": [
-        "Chelyabinskaya"
-      ],
-      "Orenburg": [
-        "Chkalov",
-        "Orenburgskaya",
-        "Orenburgskaya Oblast"
-      ],
-      "Saratov": [
-        "Saratovskaya Oblast"
-      ],
-      "Astrakhan": [
-        "Astrakhan'",
-        "Astrachan",
-        "Astrakhanskaya Oblast"
-      ],
-      "Volgograd": [
-        "Stalingrad",
-        "Volgogradskaya Oblast"
-      ],
-      "Autonomous Republic of Crimea": [
-        "Crimea",
-        "Crimée",
-        "Criméia",
-        "Krim",
-        "Krymskaya Respublika",
-        "Respublika Krym"
-      ],
-      "Magadan": [
-        "Maga Buryatdan",
-        "Magadanskaya Oblast"
-      ],
-      "Sakhalin": [
-        "Sakhalinskaya Oblast"
-      ],
-      "Chukotka Autonomous Okrug": [
-        "Chukchi Autonomous Okrug",
-        "Chukotskiy Avtonomnyy Okrug"
-      ],
-      "Yamalo-Nenets Autonomous Okrug": [
-        "Yamal-Nenets",
-        "Yamalo-Nenetskiy A.Okr"
-      ],
-      "Nenets Autonomous Okrug": [
-        "Nenets",
-        "Nenetskiy A.Okr.",
-        "Nenetskiy AOk"
-      ],
-      "Sakha Republic": [
-        "Sakha (Yakutia)",
-        "Chukotka",
-        "Chukotskiy AOk"
-      ],
-      "Saint Petersburg": [
-        "City of St. Petersburg",
-        "Sankt-Peterburg gorsovet"
-      ],
-      "Arkhangelsk": [
-        "Arkhangel'sk",
-        "Vologodskaya Oblast"
+      "Krasnodar Krai": [
+        "Krasnodar",
+        "Kuban",
+        "Krasnodarskiy Kray"
       ],
       "Krasnoyarsk Krai": [
         "Krasnoyarsk",
-        "Krasnoyarskiy Kray",
-        "Yeniseisk",
-        "Yeniseyskaya G."
+        "Krasnoyarskiy Kray"
       ],
-      "Republic of Kalmykia": [
-        "Kalmyk",
-        "Kalmykiya",
-        "Khalmg Tangch",
-        "Kalmytskaya A.S.S.R.",
-        "Respublika Kalmykiya"
+      "Perm Krai": [
+        "Perm",
+        "Perm'",
+        "Permsky Krai",
+        "Permskaya Oblast"
       ],
-      "Kamchatka Krai": [
-        "Kamchatka",
-        "Kamçatka",
-        "Kamchatskaya Oblast"
+      "Primorsky Krai": [
+        "Primorye",
+        "Primor'ye",
+        "Primorsk",
+        "Maritime Territory",
+        "Primorskiy Kray"
       ],
-      "Bashkortostan": [
-        "Bashkir",
-        "Bashkiriya",
-        "Bashkirskaya A.S.S.R.",
-        "Republic of Bashkortostan",
-        "Respublika Bashkortostan"
+      "Stavropol Krai": [
+        "Stavropol",
+        "Stavropol'",
+        "Stavropolskiy Kray"
       ],
-      "Sverdlovsk": [
-        "Yekaterinburg",
-        "Sverdlovskaya Oblast"
+      "Zabaykalsky Krai": [
+        "Zabaykalsky",
+        "Transbaikalia",
+        "Chita",
+        "Chitinskaya Oblast"
+      ],
+      "Chukotka Autonomous Okrug": [
+        "Chukotka",
+        "Chukchi Autonomous Okrug",
+        "Chukotka AO",
+        "Chukotskiy Avtonomnyy Okrug"
       ],
       "Khanty-Mansi Autonomous Okrug": [
-        "Khanty-Mansiy",
+        "Khanty-Mansi",
+        "Yugra",
+        "Khanty-Mansi Autonomous Okrug – Yugra",
         "Khanty-Mansiysk",
-        "Khanty-Mansiyskiy A.Okr.",
-        "Khanty-Mansiyskiy A.Okr.-Yugra",
-        "Khanty-Mansiyskiy AOk"
+        "Khanty-Mansi AO"
       ],
-      "Lipetsk": [
-        "Lipetskaya Oblast"
+      "Nenets Autonomous Okrug": [
+        "Nenets",
+        "Nenetsia",
+        "Nenets AO",
+        "Nenetskiy AOk"
       ],
-      "Tambov": [
-        "Tambovskaya Oblast"
+      "Yamalo-Nenets Autonomous Okrug": [
+        "Yamalo-Nenets",
+        "Yamal-Nenets",
+        "Yamal",
+        "Yamalo-Nenets AO"
       ],
-      "Tomsk": [
-        "Tomskaya"
-      ],
-      "Republic of Tatarstan": [
-        "Tatarstan",
-        "Kazan",
-        "Kazanskaya G.",
-        "Tatar A.S.S.R.",
-        "Tatarskaya A.S.S.R.",
-        "Respublika Tatars"
-      ],
-      "Ulyanovsk": [
-        "Ul'yanovsk",
-        "Simbirsk",
-        "Simbirskaya G.",
-        "Ul'yanovskaya Oblast"
-      ],
-      "Penza": [
-        "Penzenskaya Oblast"
-      ],
-      "Kemerovo": [
-        "Kemerovskaya Oblast"
-      ],
-      "Oryol": [
-        "Orel",
-        "Orlovskaya",
-        "Or'ol",
-        "Orlovskaya Oblast"
-      ],
-      "Irkutsk": [
-        "Irkutskaya Oblast"
-      ],
-      "Republic of Khakassia": [
-        "Khakass",
-        "Khakassiya",
-        "Republic of Khakasia",
-        "Khakasskaya A.Obl.",
-        "Respublika Khakasiya"
-      ],
-      "Republic of Mordovia": [
-        "Mordovia",
-        "Mordov",
-        "Mordvian Autonomous Republic",
-        "Mordvinia",
-        "Mordovian A.S.S.R."
-      ],
-      "Kaluga": [
-        "Kaluzhskaya Oblast"
-      ],
-      "Kostroma": [
-        "Kostromskaya"
-      ],
-      "Yaroslavl": [
-        "Yaroslavl'",
-        "Yaroslavskaya Oblast"
-      ],
-      "Vladimir": [
-        "Vladimirskaya"
-      ],
-      "Ryazan": [
-        "Ryazan'",
-        "Ryazanskaya Oblast"
-      ],
-      "Ivanovo": [
-        "Ivanovskaya Oblast"
-      ],
-      "Nizhny Novgorod": [
-        "Nizhegorod",
-        "Gor'kiy",
-        "Gor'kovskaya",
-        "Gorky",
-        "Nizhegorodskaya",
-        "Nizhniy-Novgorod"
-      ],
-      "Tula": [
-        "Tul'skaya",
-        "Tulskaya Oblast"
-      ],
-      "Chuvash Republic": [
-        "Chuvash",
-        "Chuvashskaya A.S.S.R.",
-        "Chuvashskaya Respublika",
-        "Chuvashiya"
-      ],
-      "Vologda": [
-        "Vologodskaya Oblast"
-      ],
-      "Novgorod": [
-        "Novgorodskaya Oblast"
-      ],
-      "Tver": [
-        "Tver'",
-        "Kalinin",
-        "Kalininskaya",
-        "Tverskaya Oblast"
+      "Jewish Autonomous Oblast": [
+        "Jewish",
+        "Jewish AO",
+        "Yevreyskaya",
+        "Evreyskaya",
+        "Birobidzhan",
+        "Yevrey"
       ],
       "Moscow": [
         "Moskva",
-        "Mosca",
-        "Moscou",
-        "Mosc£",
-        "Moskau",
-        "Moskova",
-        "Moskovskaya"
+        "Moscow City",
+        "City of Moscow"
       ],
-      "Mari El Republic": [
-        "Mariy-El",
-        "Mari",
-        "Mari-El",
-        "Republic of Mari El",
-        "Mariyskaya A.S.S.R.",
-        "Respublika Mariy El"
+      "Saint Petersburg": [
+        "St. Petersburg",
+        "St Petersburg",
+        "City of St. Petersburg",
+        "Sankt-Peterburg"
       ],
-      "Kirov": [
-        "Vyatka",
-        "Vyatskaya G.",
-        "Kirovskaya Oblast"
-      ],
-      "Udmurt Republic": [
-        "Udmurt",
-        "Udmurtiya",
-        "Udmurtskaya A.S.S.R.",
-        "Udmurtskaya Respublika"
-      ],
-      "Komi Republic": [
-        "Komi",
-        "Komi A.S.S.R.",
-        "Republic of Komi",
-        "Respublika Komi"
-      ],
-      "Perm Krai": [
-        "Perm'",
-        "Molotov",
-        "Permskaya Oblast"
-      ],
-      "Samara": [
-        "Kuybyshev",
-        "Kuybyshevskaya",
-        "Samarskaya Oblast"
-      ],
-      "Stavropol Krai": [
-        "Stavropol'",
-        "Stavropol'skiy Kray",
-        "Stavropolskiy Kray"
-      ],
-      "Republic of Adygea": [
-        "Adygey",
-        "Adygea",
-        "Adygeya",
-        "Adygheya",
-        "Republic of Adygeya",
-        "Adygeyskaya A.Obl.",
-        "Respublika Adygeya"
+      "Sevastopol": [
+        "City of Sevastopol",
+        "Sevastopol City"
       ]
     },
     "defaultCenter": [
@@ -9207,7 +9219,7 @@
       100
     ],
     "defaultZoom": 3,
-    "totalItems": 83,
+    "totalItems": 85,
     "tags": [
       "RUS",
       "1st-level-divisions"

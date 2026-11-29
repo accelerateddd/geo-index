@@ -236,6 +236,20 @@ export function getQuizFlagIconUrl(quiz: QuizConfig): string | null {
     return resolveAssetUrl(`/data/flags/bra/${code}.svg`);
   }
 
-  // 4. Check country name
+  // 4. Check UK constituent nations (Scotland, Wales, Northern Ireland, England)
+  if (quiz.tags.includes('UK-SCT') || quiz.tags.includes('scotland')) {
+    return resolveAssetUrl('/data/flags/world/gb-sct.svg');
+  }
+  if (quiz.tags.includes('UK-WLS') || quiz.tags.includes('wales')) {
+    return resolveAssetUrl('/data/flags/world/gb-wls.svg');
+  }
+  if (quiz.tags.includes('UK-NIR') || quiz.tags.includes('northern-ireland')) {
+    return resolveAssetUrl('/data/flags/world/gb-nir.svg');
+  }
+  if (quiz.tags.includes('UK-ENG') || quiz.tags.includes('england')) {
+    return resolveAssetUrl('/data/flags/world/gb-eng.svg');
+  }
+
+  // 5. Check country name
   return getCountryFlagIconByName(quiz.countryOrRegion);
 }

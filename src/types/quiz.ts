@@ -51,7 +51,7 @@ export type RealWorldFlagScene =
   | 'desk-stand'
   | 'fence-banner';
 
-export type HangingFlagFoldLevel = 'gentle' | 'windy' | 'extreme';
+export type HangingFlagFoldLevel = 'random' | 'gentle' | 'windy' | 'extreme';
 
 export type FlagFilterId =
   | 'hanging-flag'
