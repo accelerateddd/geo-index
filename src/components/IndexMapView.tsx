@@ -230,7 +230,22 @@ export const IndexMapView: React.FC<IndexMapViewProps> = ({
                 );
 
                 layer.on({
+                  mouseover: () => {
+                    // Close any stale open tooltips on the map before opening this one
+                    const map = (layer as any)._map as L.Map | undefined;
+                    if (map) {
+                      map.eachLayer((l: any) => {
+                        if (l !== layer && typeof l.closeTooltip === 'function') {
+                          l.closeTooltip();
+                        }
+                      });
+                    }
+                  },
+                  mouseout: () => {
+                    layer.closeTooltip();
+                  },
                   click: () => {
+                    layer.closeTooltip();
                     if (associated.length > 0) {
                       setSelectedCountryKey(key);
                     }

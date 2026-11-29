@@ -161,17 +161,6 @@ export const DecksTab: React.FC<DecksTabProps> = ({
       .slice(0, q ? 45 : 30);
   }, [allQuizzes, deckQuizIdSet, poolSearch, verifiedFilter, verifiedIds]);
 
-  const handleStartVariety = () => {
-    if (!activeDeck || activeFilteredQueue.length === 0) return;
-    const pick =
-      activeFilteredQueue[Math.floor(Math.random() * activeFilteredQueue.length)];
-    onStartDeckQuiz(pick.quiz, {
-      deckId: activeDeck.id,
-      direction: activeDirection,
-      varietyMode: true,
-    });
-  };
-
   const handleStartRandomDrill = (mode: DrillModeId, specificQuiz?: QuizConfig) => {
     if (!activeDeck) return;
     const mapQuizzes = activeFilteredQueue
@@ -423,18 +412,8 @@ export const DecksTab: React.FC<DecksTabProps> = ({
             )}
           </div>
 
-          {/* Variety Mode & Verified Filter */}
+          {/* Verified Filter */}
           <div className="flex items-center gap-2">
-            {activeSubView === 'tracked' && activeFilteredQueue.length > 0 && (
-              <button
-                type="button"
-                onClick={handleStartVariety}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold cursor-pointer shadow"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                <span>Variety Mode</span>
-              </button>
-            )}
             <select
               value={verifiedFilter}
               onChange={(e) => setVerifiedFilter(e.target.value as any)}

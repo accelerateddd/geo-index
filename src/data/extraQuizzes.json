@@ -42,8 +42,7 @@
       "JPN",
       "regions",
       "macro-regions"
-    ],
-    "verified": true
+    ]
   },
   {
     "id": "vnm-provinces-2025",
@@ -171,8 +170,7 @@
       "VNM",
       "1st-level-divisions",
       "2025-merger"
-    ],
-    "verified": true
+    ]
   },
   {
     "id": "dnk-municipalities",
@@ -295,8 +293,7 @@
       "DNK",
       "2nd-level-divisions",
       "municipalities"
-    ],
-    "verified": true
+    ]
   },
   {
     "id": "civ-regions",
@@ -376,8 +373,7 @@
       "CIV",
       "2nd-level-divisions",
       "regions"
-    ],
-    "verified": true
+    ]
   },
   {
     "id": "gbr-scotland-councils",
@@ -432,8 +428,7 @@
       "UK-SCT",
       "1st-level-divisions",
       "scotland"
-    ],
-    "verified": true
+    ]
   },
   {
     "id": "gbr-wales-principal",
@@ -486,8 +481,7 @@
       "UK-WLS",
       "1st-level-divisions",
       "wales"
-    ],
-    "verified": true
+    ]
   },
   {
     "id": "gbr-england-historic",
@@ -531,7 +525,40 @@
       "UK-ENG",
       "historic-counties",
       "england"
+    ]
+  },
+  {
+    "id": "gbr-england-ceremonial",
+    "title": "England Ceremonial Counties (48)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "United Kingdom",
+    "geoJsonUrl": "/data/extra/gbr-england-ceremonial.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "County Durham": [
+        "Durham"
+      ],
+      "East Riding of Yorkshire": [
+        "East Yorkshire"
+      ],
+      "City of London": [
+        "London"
+      ],
+      "Tyne and Wear": [
+        "Tyne & Wear"
+      ]
+    },
+    "defaultCenter": [
+      52.8,
+      -1.6
     ],
-    "verified": true
+    "defaultZoom": 6,
+    "totalItems": 48,
+    "tags": [
+      "GBR",
+      "1st-level-divisions",
+      "england"
+    ]
   }
 ]

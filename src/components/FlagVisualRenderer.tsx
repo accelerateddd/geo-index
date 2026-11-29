@@ -3,12 +3,12 @@ import type {
   FlagDisplayMode,
   FlagFilterId,
   FlagQuizItem,
+  HangingFlagFoldLevel,
   RealWorldFlagScene,
 } from '../types/quiz';
 import {
   applyFlagFiltersToCanvas,
   computeFlagColorPieSlices,
-  renderRealWorldFlagScene,
   type ColorPieSlice,
 } from '../utils/flagEffects';
 import { resolveAssetUrl } from '../utils/assetUrl';
@@ -18,7 +18,9 @@ interface FlagVisualRendererProps {
   displayMode: FlagDisplayMode;
   activeFilters: FlagFilterId[];
   streetViewIntensity?: number;
+  streetViewPixelation?: number;
   realWorldScene?: RealWorldFlagScene;
+  hangingFoldLevel?: HangingFlagFoldLevel;
   size?: 'large' | 'small';
 }
 
@@ -27,7 +29,9 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
   displayMode,
   activeFilters,
   streetViewIntensity = 55,
+  streetViewPixelation = 40,
   realWorldScene = 'random',
+  hangingFoldLevel = 'windy',
   size = 'large',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -55,22 +59,11 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
           activeFilters,
           w,
           h,
-          streetViewIntensity
-        );
-      } else if (displayMode === 'real-world' && canvasRef.current) {
-        const w = size === 'large' ? 460 : 220;
-        const h = size === 'large' ? 310 : 150;
-        const svBlur = activeFilters.includes('streetview-blur')
-          ? streetViewIntensity
-          : 0;
-        renderRealWorldFlagScene(
-          img,
-          canvasRef.current,
+          streetViewIntensity,
+          streetViewPixelation,
           realWorldScene,
-          `${item.name}-${item.imageUrl}`,
-          w,
-          h,
-          svBlur
+          hangingFoldLevel,
+          `${item.name}-${item.imageUrl}`
         );
       } else if (displayMode === 'pie-chart') {
         const slices = computeFlagColorPieSlices(img);
@@ -91,7 +84,9 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
     displayMode,
     activeFilters,
     streetViewIntensity,
+    streetViewPixelation,
     realWorldScene,
+    hangingFoldLevel,
     size,
   ]);
 
@@ -109,7 +104,7 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
     );
   }
 
-  if (displayMode === 'filtered' || displayMode === 'real-world') {
+  if (displayMode === 'filtered') {
     return (
       <canvas
         ref={canvasRef}

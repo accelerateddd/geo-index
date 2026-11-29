@@ -605,13 +605,12 @@ const CORE_QUIZZES: QuizConfig[] = [
 
 const PERIODIC_TABLE_QUIZ: QuizConfig = {
   id: 'periodic-table-118',
-  title: 'Periodic Table of Elements (118) — X → Y',
+  title: 'Periodic Table of Elements (118)',
   category: 'leisure',
   format: 'periodic-table',
   countryOrRegion: 'World',
   totalItems: 118,
   tags: ['periodic-table', 'special', 'science'],
-  verified: true,
 };
 
 const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];

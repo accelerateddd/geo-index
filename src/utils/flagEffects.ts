@@ -1,4 +1,8 @@
-import type { FlagFilterId, RealWorldFlagScene } from '../types/quiz';
+import type {
+  FlagFilterId,
+  HangingFlagFoldLevel,
+  RealWorldFlagScene,
+} from '../types/quiz';
 
 export interface FlagFilterMeta {
   id: FlagFilterId;
@@ -9,10 +13,15 @@ export interface FlagFilterMeta {
 
 export const FLAG_FILTER_DEFINITIONS: FlagFilterMeta[] = [
   {
+    id: 'hanging-flag',
+    label: 'HANGING FLAG',
+    shortDesc: 'Maps the flag onto a flagpole, balcony, or roadside bracket with cloth folds.',
+    excludes: [],
+  },
+  {
     id: 'streetview-blur',
     label: 'STREET VIEW BLUR',
-    shortDesc:
-      'Simulates viewing a flag or license plate from a distance in Google Street View (combined blur, low-res downsampling & camera haze).',
+    shortDesc: 'Customizable blur and pixelation to mimic viewing from a distance.',
     excludes: [],
   },
   {
@@ -163,48 +172,65 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 
 export function applyStreetViewDegradationToCanvas(
   canvas: HTMLCanvasElement,
-  intensityPercent: number
+  blurPercent: number,
+  pixelationPercent: number = 40
 ): void {
-  const t = Math.max(0, Math.min(1, intensityPercent / 100));
-  if (t <= 0.01) return;
+  const tBlur = Math.max(0, Math.min(1, blurPercent / 100));
+  const tPix = Math.max(0, Math.min(1, pixelationPercent / 100));
+  if (tBlur <= 0.01 && tPix <= 0.01) return;
 
   const width = canvas.width;
   const height = canvas.height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
 
-  // Step 1: Downsample to simulate distance / low-res Street View camera sensor
-  const downsampleFactor = 1 + t * 6.5; // up to ~7.5x smaller resolution
-  const smallW = Math.max(14, Math.round(width / downsampleFactor));
-  const smallH = Math.max(10, Math.round(height / downsampleFactor));
+  // Step 1: Custom pixelation downsampling
+  let sourceCanvas: HTMLCanvasElement = canvas;
+  if (tPix > 0.01) {
+    const downsampleFactor = 1 + tPix * 11.5; // up to ~12.5x coarse pixels
+    const smallW = Math.max(10, Math.round(width / downsampleFactor));
+    const smallH = Math.max(7, Math.round(height / downsampleFactor));
 
-  const tiny = document.createElement('canvas');
-  tiny.width = smallW;
-  tiny.height = smallH;
-  const tctx = tiny.getContext('2d');
-  if (!tctx) return;
-  tctx.imageSmoothingEnabled = true;
-  tctx.drawImage(canvas, 0, 0, smallW, smallH);
+    const tiny = document.createElement('canvas');
+    tiny.width = smallW;
+    tiny.height = smallH;
+    const tctx = tiny.getContext('2d');
+    if (tctx) {
+      tctx.imageSmoothingEnabled = true;
+      tctx.drawImage(canvas, 0, 0, smallW, smallH);
 
-  // Step 2: Re-upscale with slight pixelation + Gaussian blur + subtle daylight haze/desaturation
-  const mid = document.createElement('canvas');
-  mid.width = width;
-  mid.height = height;
-  const mctx = mid.getContext('2d');
-  if (!mctx) return;
-  // Blend between crisp blocky pixelation and smooth blur
-  mctx.imageSmoothingEnabled = t < 0.45;
-  mctx.drawImage(tiny, 0, 0, smallW, smallH, 0, 0, width, height);
+      const mid = document.createElement('canvas');
+      mid.width = width;
+      mid.height = height;
+      const mctx = mid.getContext('2d');
+      if (mctx) {
+        mctx.imageSmoothingEnabled = false;
+        mctx.drawImage(tiny, 0, 0, smallW, smallH, 0, 0, width, height);
+        sourceCanvas = mid;
+      }
+    }
+  }
 
-  const blurPx = (0.6 + t * 7.8).toFixed(2);
-  const sat = (1 - t * 0.14).toFixed(2);
-  const contrast = (1 - t * 0.12).toFixed(2);
+  // Step 2: Gaussian blur + subtle camera haze
+  const blurPx = (tBlur * 9.5).toFixed(2);
+  const sat = (1 - tBlur * 0.14).toFixed(2);
+  const contrast = (1 - tBlur * 0.12).toFixed(2);
+
+  const out = document.createElement('canvas');
+  out.width = width;
+  out.height = height;
+  const octx = out.getContext('2d');
+  if (!octx) return;
+  octx.save();
+  octx.filter =
+    tBlur > 0.01
+      ? `blur(${blurPx}px) saturate(${sat}) contrast(${contrast})`
+      : 'none';
+  octx.drawImage(sourceCanvas, 0, 0, width, height);
+  octx.restore();
 
   ctx.clearRect(0, 0, width, height);
-  ctx.save();
-  ctx.filter = `blur(${blurPx}px) saturate(${sat}) contrast(${contrast})`;
-  ctx.drawImage(mid, 0, 0, width, height);
-  ctx.restore();
+  ctx.drawImage(out, 0, 0, width, height);
 }
 
 export function applyFlagFiltersToCanvas(
@@ -213,7 +239,11 @@ export function applyFlagFiltersToCanvas(
   activeFilters: FlagFilterId[],
   width: number = 420,
   height: number = 280,
-  streetViewIntensity: number = 55
+  streetViewIntensity: number = 55,
+  streetViewPixelation: number = 40,
+  realWorldScene: RealWorldFlagScene = 'random',
+  hangingFoldLevel: HangingFlagFoldLevel = 'windy',
+  seedKey: string = 'flag'
 ): void {
   canvas.width = width;
   canvas.height = height;
@@ -442,6 +472,26 @@ export function applyFlagFiltersToCanvas(
     ctx.putImageData(dst, 0, 0);
   }
 
+  // 6b. Real-World Hanging Flag (stackable with any colour/distortion filter above AND blur/pixelate below!)
+  if (filterSet.has('hanging-flag')) {
+    const processedFlag = document.createElement('canvas');
+    processedFlag.width = width;
+    processedFlag.height = height;
+    const pctx = processedFlag.getContext('2d');
+    if (pctx) {
+      pctx.drawImage(canvas, 0, 0);
+      renderRealWorldFlagScene(
+        processedFlag,
+        canvas,
+        realWorldScene,
+        seedKey,
+        width,
+        height,
+        hangingFoldLevel
+      );
+    }
+  }
+
   // 7. Pixelate (Low-Res Mosaic Block Grid)
   if (filterSet.has('pixelate')) {
     const cols = 12;
@@ -459,27 +509,36 @@ export function applyFlagFiltersToCanvas(
     }
   }
 
-  // 8. Street View Distance / Camera Quality Blur + Pixelation
+  // 8. Street View Distance / Camera Quality Blur + Custom Pixelation
   if (filterSet.has('streetview-blur')) {
-    applyStreetViewDegradationToCanvas(canvas, streetViewIntensity);
+    applyStreetViewDegradationToCanvas(
+      canvas,
+      streetViewIntensity,
+      streetViewPixelation
+    );
   }
 }
 
 /**
- * Projects a flat flag image onto a realistic 3D waving/draped real-world scene
+ * Projects a flat flag image or pre-filtered canvas onto a realistic 3D waving/draped real-world scene
  * (flagpole against sky, balcony window hanging, or angled roadside storefront pole)
- * using per-column/per-pixel cloth wave displacement, perspective foreshortening,
- * and directional daylight cloth-fold shading.
+ * with configurable fold/wave intensity ('gentle' | 'windy' | 'extreme').
  */
 export function renderRealWorldFlagScene(
-  img: HTMLImageElement,
+  img: HTMLImageElement | HTMLCanvasElement,
   canvas: HTMLCanvasElement,
   scene: RealWorldFlagScene,
   seedKey: string,
   width: number = 460,
   height: number = 310,
-  streetViewIntensity: number = 0
+  foldLevel: HangingFlagFoldLevel = 'windy'
 ): void {
+  const foldMult =
+    foldLevel === 'extreme' ? 2.65 : foldLevel === 'windy' ? 1.55 : 0.85;
+  const shadowStrength =
+    foldLevel === 'extreme' ? 0.42 : foldLevel === 'windy' ? 0.28 : 0.18;
+  const compressFactor =
+    foldLevel === 'extreme' ? 0.24 : foldLevel === 'windy' ? 0.08 : 0.04;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -583,25 +642,36 @@ export function renderRealWorldFlagScene(
 
     for (let uPx = 0; uPx < flagW; uPx++) {
       const u = uPx / (flagW - 1);
-      const wave1 = Math.sin(u * Math.PI * freq + phase);
-      const wave2 = Math.sin(u * Math.PI * (freq * 1.9) + phase * 1.4) * 0.35;
+      const waveFreq = freq * (foldLevel === 'extreme' ? 1.55 : 1.0);
+      const wave1 = Math.sin(u * Math.PI * waveFreq + phase);
+      const wave2 = Math.sin(u * Math.PI * (waveFreq * 2.1) + phase * 1.4) * 0.42;
       const dWaveDu =
-        Math.cos(u * Math.PI * freq + phase) * Math.PI * freq +
-        Math.cos(u * Math.PI * (freq * 1.9) + phase * 1.4) *
-          0.35 *
+        Math.cos(u * Math.PI * waveFreq + phase) * Math.PI * waveFreq +
+        Math.cos(u * Math.PI * (waveFreq * 2.1) + phase * 1.4) *
+          0.42 *
           Math.PI *
-          freq *
-          1.9;
+          waveFreq *
+          2.1;
 
-      const droopY = u * u * 16;
-      const ampY = 12 * Math.pow(u, 0.78);
-      const screenX = Math.round(flagX0 + uPx * (0.94 - 0.04 * u));
+      const droopY = u * u * (14 * foldMult);
+      const ampY = 10 * foldMult * Math.pow(u, 0.72);
+      // In extreme folds, cloth bunches horizontally in troughs creating deep self-overlapping creases
+      const bunchX =
+        foldLevel === 'extreme'
+          ? Math.sin(u * Math.PI * waveFreq + phase) * 14 * u
+          : 0;
+      const screenX = Math.round(
+        flagX0 + uPx * (0.94 - compressFactor * u) + bunchX
+      );
       if (screenX < 0 || screenX >= width) continue;
 
       for (let vPx = 0; vPx < flagH; vPx++) {
         const v = vPx / (flagH - 1);
         const diagonalRipple =
-          Math.sin((u * freq + v * 0.65) * Math.PI + phase) * 6 * u;
+          Math.sin((u * waveFreq + v * 0.85) * Math.PI + phase) *
+          5.5 *
+          foldMult *
+          u;
         const screenY = Math.round(
           flagY0 +
             vPx * (1 - 0.05 * u) +
@@ -613,8 +683,8 @@ export function renderRealWorldFlagScene(
 
         const [r, g, b] = sampleFlag(u, v);
         const shade = Math.max(
-          0.54,
-          Math.min(1.18, 0.94 + (dWaveDu / 14) * 0.24 * Math.pow(u, 0.5))
+          0.35,
+          Math.min(1.2, 0.92 + (dWaveDu / 14) * shadowStrength * Math.pow(u, 0.45))
         );
         const idx = (screenY * width + screenX) * 4;
         fd[idx] = Math.min(255, Math.round(r * shade));
@@ -679,13 +749,14 @@ export function renderRealWorldFlagScene(
 
     for (let uPx = 0; uPx < flagW; uPx++) {
       const u = uPx / (flagW - 1);
-      const foldWave = Math.sin(u * Math.PI * 5.2 + phase);
-      const foldSlope = Math.cos(u * Math.PI * 5.2 + phase);
+      const pleatFreq = foldLevel === 'extreme' ? 8.5 : 5.2;
+      const foldWave = Math.sin(u * Math.PI * pleatFreq + phase);
+      const foldSlope = Math.cos(u * Math.PI * pleatFreq + phase);
 
       for (let vPx = 0; vPx < flagH; vPx++) {
         const v = vPx / (flagH - 1);
-        const swayX = foldWave * 4.5 * v;
-        const swayY = Math.sin(u * Math.PI * 2.5 + phase) * 5 * v;
+        const swayX = foldWave * 4.5 * foldMult * v;
+        const swayY = Math.sin(u * Math.PI * 2.5 + phase) * 5 * foldMult * v;
         const sx = Math.round(flagX0 + uPx + swayX);
         const sy = Math.round(flagY0 + vPx + swayY);
         if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
@@ -693,8 +764,8 @@ export function renderRealWorldFlagScene(
         const [r, g, b] = sampleFlag(u, v);
         const topShadow = v < 0.08 ? 0.68 + (v / 0.08) * 0.32 : 1.0;
         const shade = Math.max(
-          0.55,
-          Math.min(1.14, (0.93 + foldSlope * 0.16 * (0.3 + 0.7 * v)) * topShadow)
+          0.35,
+          Math.min(1.18, (0.91 + foldSlope * shadowStrength * (0.3 + 0.7 * v)) * topShadow)
         );
         const idx = (sy * width + sx) * 4;
         fd[idx] = Math.min(255, Math.round(r * shade));
@@ -741,19 +812,22 @@ export function renderRealWorldFlagScene(
       const anchorX = bx + (tipX - bx) * tPole;
       const anchorY = by + (tipY - by) * tPole;
 
-      const wave = Math.sin(u * Math.PI * 3.8 + phase);
-      const slope = Math.cos(u * Math.PI * 3.8 + phase);
+      const rFreq = foldLevel === 'extreme' ? 6.5 : 3.8;
+      const wave = Math.sin(u * Math.PI * rFreq + phase);
+      const slope = Math.cos(u * Math.PI * rFreq + phase);
 
       for (let iv = 0; iv < stepsV; iv++) {
         const v = iv / (stepsV - 1);
-        const px = Math.round(anchorX - v * 28 + wave * 9 * v);
-        const py = Math.round(anchorY + v * dropH + Math.cos(u * Math.PI * 2 + phase) * 5 * v);
+        const px = Math.round(anchorX - v * (24 * foldMult) + wave * 8 * foldMult * v);
+        const py = Math.round(
+          anchorY + v * dropH + Math.cos(u * Math.PI * 2.5 + phase) * 5 * foldMult * v
+        );
         if (px < 0 || px >= width || py < 0 || py >= height) continue;
 
         const [r, g, b] = sampleFlag(u, v);
         const shade = Math.max(
-          0.56,
-          Math.min(1.15, 0.92 + slope * 0.18 * (0.25 + 0.75 * v))
+          0.35,
+          Math.min(1.18, 0.9 + slope * shadowStrength * (0.25 + 0.75 * v))
         );
         const idx = (py * width + px) * 4;
         fd[idx] = Math.min(255, Math.round(r * shade));
@@ -776,10 +850,6 @@ export function renderRealWorldFlagScene(
     ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
     ctx.fillStyle = '#eab308';
     ctx.fill();
-  }
-
-  if (streetViewIntensity > 0) {
-    applyStreetViewDegradationToCanvas(canvas, streetViewIntensity);
   }
 }
 

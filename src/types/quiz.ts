@@ -36,7 +36,7 @@ export type ListAllOrderMode =
   | 'alphabetical' // Easier: slots are ordered A-Z so blank slots between named items give alphabetical hints
   | 'blind'; // Hardest: no progress or named list is shown, and quiz only ends when you press Submit
 
-export type FlagDisplayMode = 'standard' | 'filtered' | 'real-world' | 'pie-chart';
+export type FlagDisplayMode = 'standard' | 'filtered' | 'pie-chart';
 
 export type RealWorldFlagScene =
   | 'random'
@@ -44,7 +44,10 @@ export type RealWorldFlagScene =
   | 'balcony-hang'
   | 'roadside-pole';
 
+export type HangingFlagFoldLevel = 'gentle' | 'windy' | 'extreme';
+
 export type FlagFilterId =
+  | 'hanging-flag'
   | 'streetview-blur'
   | 'pixelate'
   | 'swirl'
@@ -81,10 +84,20 @@ export interface QuizPlaySettings {
   // Flag / License Plate mode settings:
   flagDisplayMode?: FlagDisplayMode; // Display mode for flag/plate type quizzes
   flagFilters?: FlagFilterId[]; // Active layered filters when flagDisplayMode === 'filtered'
-  /** Street View camera blur/pixelation intensity (0..100) for flags & license plates */
+  /** Street View camera blur intensity (0..100) */
   flagStreetViewIntensity?: number;
-  /** Real-world hanging flag scene selector when flagDisplayMode === 'real-world' */
+  /** Street View camera pixelation intensity (0..100) */
+  flagStreetViewPixelation?: number;
+  /** Real-world hanging flag scene selector when 'hanging-flag' filter is active */
   flagRealWorldScene?: RealWorldFlagScene;
+  /** Fold/wave intensity when 'hanging-flag' filter is active */
+  flagHangingFoldLevel?: HangingFlagFoldLevel;
+  /** Max click attempts per target in Click mode (1 = default strict, 0 = infinite) */
+  maxClickAttempts?: number;
+  /** Optional decoy ratio for Click mode (0 = off, 0.15 = 15%, 0.30 = 30%) */
+  clickDecoyRatio?: number;
+  /** Auto-reset zoom back out after each click in Google Map Pinpoint mode */
+  pinpointResetZoom?: boolean;
   // Special Top-N Cities Relative Position Quiz settings:
   specialCitiesCount?: number; // N largest cities to plot (3 to 12)
   showCapitalStar?: boolean; // Show star for capital city

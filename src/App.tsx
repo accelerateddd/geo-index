@@ -186,7 +186,7 @@ export function App() {
           return {
             mode: 'type-highlighted',
             mapDisplayStyle: 'centroid-dot',
-            isolateTargetInCountry: true,
+            isolateTargetInCountry: false,
           };
       }
     }

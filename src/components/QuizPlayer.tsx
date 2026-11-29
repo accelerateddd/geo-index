@@ -7,7 +7,6 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
-  BookmarkCheck,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -33,6 +32,7 @@ import type {
   FlagDisplayMode,
   FlagFilterId,
   FlagQuizItem,
+  HangingFlagFoldLevel,
   ListAllDisplayStyle,
   ListAllOrderMode,
   MapDisplayStyle,
@@ -53,7 +53,6 @@ import {
   loadMegaProgressSnapshot,
   loadUserMegaSlotOverrides,
   saveMegaProgressSnapshot,
-  saveTrackedPresetForQuiz,
   saveUserMegaSlotOverrides,
 } from '../utils/storage';
 import {
@@ -394,28 +393,53 @@ const FLAG_DISPLAY_MODES_INFO: Array<{
 }> = [
   {
     id: 'standard',
-    label: 'STANDARD_IMAGE',
-    shortDesc: 'Displays the unaltered high-detail flag or license plate image.',
+    label: 'STANDARD',
+    shortDesc: 'Unaltered flag or plate image.',
   },
   {
     id: 'filtered',
-    label: 'FILTERED (STREET VIEW BLUR & MULTI-LAYER)',
-    shortDesc:
-      'Applies customizable Street View distance blur/pixelation and layered visual filters.',
-  },
-  {
-    id: 'real-world',
-    label: 'REAL-WORLD HANGING FLAG',
-    shortDesc:
-      'Projects the flag onto a 3D waving flagpole, balcony window, or roadside bracket with cloth folds & lighting.',
+    label: 'FILTERED',
+    shortDesc: 'Stackable filters including Hanging Flag, Street View Blur, Pixelate, B&W, Swirl, etc.',
   },
   {
     id: 'pie-chart',
-    label: 'COLOUR_PIE_CHART',
-    shortDesc:
-      'Displays a pie chart of the flag’s exact percentage colour makeup instead of the flag itself.',
+    label: 'COLOUR PIE CHART',
+    shortDesc: 'Percentage colour breakdown of the flag.',
   },
 ];
+
+function generatePlausibleDecoys(realNames: string[], count: number): string[] {
+  if (count <= 0 || realNames.length < 3) return [];
+  const realLower = new Set(realNames.map((n) => n.toLowerCase()));
+  const decoys: string[] = [];
+  const used = new Set<string>();
+
+  // Extract plausible prefix/suffix fragments from the quiz's own names so decoys match local language/phonetics
+  const prefixes: string[] = [];
+  const suffixes: string[] = [];
+  for (const name of realNames) {
+    const clean = name.trim();
+    if (clean.length >= 6) {
+      const mid = Math.floor(clean.length / 2);
+      prefixes.push(clean.slice(0, mid));
+      suffixes.push(clean.slice(mid).toLowerCase());
+    }
+  }
+
+  let attempts = 0;
+  while (decoys.length < count && attempts < count * 40 && prefixes.length > 0 && suffixes.length > 0) {
+    attempts++;
+    const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const s = suffixes[Math.floor(Math.random() * suffixes.length)];
+    const candidate = `${p}${s}`.replace(/\s{2,}/g, ' ').trim();
+    const low = candidate.toLowerCase();
+    if (candidate.length >= 4 && !realLower.has(low) && !used.has(low)) {
+      used.add(low);
+      decoys.push(`__DECOY__:${candidate}`);
+    }
+  }
+  return decoys;
+}
 
 const MEGA_DISAMBIGUATION_MODES_INFO: Array<{
   id: MegaDisambiguationMode;
@@ -1040,6 +1064,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }
 
   function formatDisplayItemName(itemKey: string): string {
+    if (itemKey.startsWith('__DECOY__:')) {
+      return itemKey.slice('__DECOY__:'.length);
+    }
     const baseLabel = !isMegaQuiz
       ? itemKey
       : (() => {
@@ -1345,12 +1372,32 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
+    // Inject plausible decoys in Click mode when enabled
+    const decoyRatio =
+      settings.mode === 'click-named' ? settings.clickDecoyRatio || 0 : 0;
+    const decoyNames =
+      decoyRatio > 0
+        ? generatePlausibleDecoys(
+            activeNames,
+            Math.max(1, Math.round(activeNames.length * decoyRatio))
+          )
+        : [];
+    const queueNames = [...activeNames, ...decoyNames];
+    const shuffledWithDecoys = [...queueNames];
+    for (let i = shuffledWithDecoys.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledWithDecoys[i], shuffledWithDecoys[j]] = [
+        shuffledWithDecoys[j],
+        shuffledWithDecoys[i],
+      ];
+    }
+
     const statuses: Record<string, RegionStatus> = {};
-    for (const name of activeNames) {
+    for (const name of queueNames) {
       statuses[name] = { name, state: 'pending', attempts: 0 };
     }
 
-    setQueue(shuffled);
+    setQueue(shuffledWithDecoys);
     setCurrentIndex(0);
     setRegionStatuses(statuses);
     setNamedOrderList([]);
@@ -2137,25 +2184,33 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     if (currentStatus === 'correct' || currentStatus === 'missed') return;
 
-    if (clickedName === currentTargetName) {
+    const isTargetDecoy = currentTargetName.startsWith('__DECOY__:');
+    const maxAttempts = settings.maxClickAttempts ?? 1; // 1 = default strict, 0 = infinite
+
+    if (!isTargetDecoy && clickedName === currentTargetName) {
       markCurrentAsCorrect();
     } else {
       const prevAttempts = regionStatuses[currentTargetName]?.attempts || 0;
-      if (prevAttempts >= 1) {
+      const nextAttempts = prevAttempts + 1;
+      const isOutOfAttempts = maxAttempts > 0 && nextAttempts >= maxAttempts;
+
+      if (isOutOfAttempts) {
         const updatedStatuses: Record<string, RegionStatus> = {
           ...regionStatuses,
           [currentTargetName]: {
             name: currentTargetName,
             state: 'missed',
-            attempts: prevAttempts + 1,
+            attempts: nextAttempts,
           },
         };
         setRegionStatuses(updatedStatuses);
         setFeedbackBanner({
           type: 'missed',
-          text: `Selected ${formatDisplayItemName(clickedName)} (target: ${formatDisplayItemName(
-            currentTargetName
-          )})`,
+          text: isTargetDecoy
+            ? `${formatDisplayItemName(currentTargetName)} was a DECOY (not on map)`
+            : `Selected ${formatDisplayItemName(clickedName)} (target: ${formatDisplayItemName(
+                currentTargetName
+              )})`,
         });
         const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
         advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
@@ -2165,18 +2220,37 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           [currentTargetName]: {
             name: currentTargetName,
             state: 'pending',
-            attempts: prevAttempts + 1,
+            attempts: nextAttempts,
           },
         });
+        const remaining = maxAttempts > 0 ? maxAttempts - nextAttempts : null;
         setFeedbackBanner({
           type: 'missed',
-          text: `Selected ${formatDisplayItemName(
-            clickedName
-          )} — 1 attempt left for ${formatDisplayItemName(currentTargetName)}`,
+          text:
+            remaining !== null
+              ? `Selected ${formatDisplayItemName(clickedName)} — ${remaining} attempt${
+                  remaining === 1 ? '' : 's'
+                } left for ${formatDisplayItemName(currentTargetName)}`
+              : `Selected ${formatDisplayItemName(clickedName)} — try again for ${formatDisplayItemName(
+                  currentTargetName
+                )}`,
         });
       }
     }
   }
+
+  function handleDecoyButtonClick() {
+    if (!hasStarted || isFinished || isPaused || !currentTargetName) return;
+    if (currentTargetName.startsWith('__DECOY__:')) {
+      markCurrentAsCorrect();
+    } else {
+      handleTargetClickSelection('Not on Map (Decoy)');
+    }
+  }
+
+  // Always-fresh ref so Leaflet onEachFeature click listeners never fire with stale closures
+  const clickHandlerRef = useRef(handleTargetClickSelection);
+  clickHandlerRef.current = handleTargetClickSelection;
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Tab') {
@@ -2436,13 +2510,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
     advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
+    if (settings.pinpointResetZoom) {
+      window.setTimeout(() => setFitTrigger((t) => t + 1), 650);
+    }
   };
 
   const maxNeighbors = Math.max(1, totalCount - 1);
   const activeFlagDisplayMode: FlagDisplayMode = settings.flagDisplayMode || 'standard';
   const activeFlagFilters: FlagFilterId[] = settings.flagFilters || ['pixelate'];
   const activeStreetViewIntensity: number = settings.flagStreetViewIntensity ?? 55;
+  const activeStreetViewPixelation: number = settings.flagStreetViewPixelation ?? 40;
   const activeRealWorldScene: RealWorldFlagScene = settings.flagRealWorldScene || 'random';
+  const activeHangingFoldLevel: HangingFlagFoldLevel = settings.flagHangingFoldLevel || 'windy';
 
   const showInteractiveMap =
     !isFlagQuiz &&
@@ -2456,7 +2535,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         settings.mapDisplayStyle !== 'unit-vectors' &&
         settings.mapDisplayStyle !== 'neighbor-deduction'));
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   return (
     <div className="flex flex-col h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 overflow-hidden font-mono">
@@ -2739,6 +2818,28 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       : autoCameraMode === 'zoom'
                       ? 'Auto-Zoom'
                       : 'Auto-Zoom'}
+                  </span>
+                </button>
+              )}
+
+              {settings.mapDisplayStyle === 'gmaps-pinpoint' && (
+                <button
+                  onClick={() =>
+                    setSettings((s) => ({
+                      ...s,
+                      pinpointResetZoom: !Boolean(s.pinpointResetZoom),
+                    }))
+                  }
+                  title="Automatically zoom back out after each click"
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                    Boolean(settings.pinpointResetZoom)
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold'
+                      : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">
+                    Reset Zoom: {settings.pinpointResetZoom ? 'On' : 'Off'}
                   </span>
                 </button>
               )}
@@ -3231,6 +3332,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
+                  {(settings.clickDecoyRatio || 0) > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleDecoyButtonClick}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs text-amber-200 font-bold cursor-pointer"
+                    >
+                      Not on Map / Decoy
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleSkip}
@@ -3263,12 +3373,21 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                 }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   {feedbackBanner.type === 'correct' ? (
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   ) : (
                     <XCircle className="w-3.5 h-3.5 shrink-0" />
                   )}
+                  {isFlagQuiz &&
+                    feedbackBanner.type === 'missed' &&
+                    lastWrongSubmission?.targetFlagItem && (
+                      <img
+                        src={resolveAssetUrl(lastWrongSubmission.targetFlagItem.imageUrl)}
+                        alt={lastWrongSubmission.targetFlagItem.name}
+                        className="h-8 w-auto rounded border border-slate-700 shrink-0"
+                      />
+                    )}
                   <span className="truncate">{feedbackBanner.text}</span>
                 </div>
 
@@ -4515,6 +4634,83 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         </div>
                       )}
 
+                      {/* 3A-Click. Click Quiz Pre-Start Options (Attempts & Decoys) */}
+                      {settings.mode === 'click-named' && (
+                        <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-3">
+                          <div className="text-[11px] text-slate-400 font-bold">
+                            CLICK OPTIONS
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-slate-300 font-bold">
+                              Max Click Attempts
+                            </span>
+                            <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                              {(
+                                [
+                                  { val: 1, label: '1' },
+                                  { val: 2, label: '2' },
+                                  { val: 3, label: '3' },
+                                  { val: 5, label: '5' },
+                                  { val: 0, label: '∞' },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      maxClickAttempts: opt.val,
+                                    }))
+                                  }
+                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                    (settings.maxClickAttempts ?? 1) === opt.val
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                            <span className="text-xs text-slate-300 font-bold">
+                              Include Decoys
+                            </span>
+                            <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                              {(
+                                [
+                                  { val: 0, label: 'Off' },
+                                  { val: 0.15, label: '15%' },
+                                  { val: 0.3, label: '30%' },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      clickDecoyRatio: opt.val,
+                                    }))
+                                  }
+                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                    (settings.clickDecoyRatio || 0) === opt.val
+                                      ? 'bg-amber-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* 3B. Flag Display Modes & Multi-Select Layered Filters */}
                       {isFlagQuiz && settings.mode === 'type-highlighted' && (
                         <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-3">
@@ -4617,144 +4813,134 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                 })}
                               </div>
 
-                              {activeFlagFilters.includes('streetview-blur') && (
-                                <div className="pt-2 border-t border-slate-800 space-y-1">
-                                  <div className="flex items-center justify-between text-[11px]">
-                                    <span className="font-bold text-amber-300">
-                                      STREET VIEW DISTANCE / CAMERA BLUR INTENSITY
+                              {activeFlagFilters.includes('hanging-flag') && (
+                                <div className="pt-2 border-t border-slate-800 space-y-2">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold text-emerald-300">
+                                      HANGING SCENE
                                     </span>
-                                    <span className="text-white font-bold">
-                                      {activeStreetViewIntensity}%
-                                    </span>
+                                    <div className="flex items-center gap-1 flex-wrap">
+                                      {(
+                                        [
+                                          { id: 'random', label: 'Random' },
+                                          { id: 'flagpole-sky', label: 'Flagpole' },
+                                          { id: 'balcony-hang', label: 'Balcony' },
+                                          { id: 'roadside-pole', label: 'Roadside' },
+                                        ] as const
+                                      ).map((sc) => (
+                                        <button
+                                          key={sc.id}
+                                          type="button"
+                                          onClick={() =>
+                                            setSettings((s) => ({
+                                              ...s,
+                                              flagRealWorldScene: sc.id,
+                                            }))
+                                          }
+                                          className={`px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer ${
+                                            activeRealWorldScene === sc.id
+                                              ? 'bg-emerald-600/25 border-emerald-400 text-white'
+                                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                                          }`}
+                                        >
+                                          {sc.label}
+                                        </button>
+                                      ))}
+                                    </div>
                                   </div>
-                                  <input
-                                    type="range"
-                                    min={10}
-                                    max={100}
-                                    step={5}
-                                    value={activeStreetViewIntensity}
-                                    onChange={(e) =>
-                                      setSettings((s) => ({
-                                        ...s,
-                                        flagStreetViewIntensity: Number(e.target.value),
-                                      }))
-                                    }
-                                    className="w-full accent-amber-500"
-                                  />
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold text-emerald-300">
+                                      FOLD INTENSITY
+                                    </span>
+                                    <div className="flex items-center gap-1">
+                                      {(
+                                        [
+                                          { id: 'gentle', label: 'Gentle' },
+                                          { id: 'windy', label: 'Windy' },
+                                          { id: 'extreme', label: 'Extreme Folds' },
+                                        ] as const
+                                      ).map((fl) => (
+                                        <button
+                                          key={fl.id}
+                                          type="button"
+                                          onClick={() =>
+                                            setSettings((s) => ({
+                                              ...s,
+                                              flagHangingFoldLevel: fl.id,
+                                            }))
+                                          }
+                                          className={`px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer ${
+                                            activeHangingFoldLevel === fl.id
+                                              ? 'bg-emerald-600/25 border-emerald-400 text-white'
+                                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                                          }`}
+                                        >
+                                          {fl.label}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
                                 </div>
                               )}
-                            </div>
-                          )}
 
-                          {activeFlagDisplayMode === 'real-world' && (
-                            <div className="pt-2.5 border-t border-slate-800 space-y-2.5">
-                              <div className="text-[11px] text-emerald-300 font-bold">
-                                REAL-WORLD HANGING SCENE
-                              </div>
-                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                                {(
-                                  [
-                                    { id: 'random', label: 'Random Mix' },
-                                    { id: 'flagpole-sky', label: 'Flagpole / Sky' },
-                                    { id: 'balcony-hang', label: 'Balcony Window' },
-                                    { id: 'roadside-pole', label: 'Roadside Pole' },
-                                  ] as const
-                                ).map((sc) => (
-                                  <button
-                                    key={sc.id}
-                                    type="button"
-                                    onClick={() =>
-                                      setSettings((s) => ({
-                                        ...s,
-                                        flagRealWorldScene: sc.id,
-                                      }))
-                                    }
-                                    className={`px-2 py-1.5 rounded border text-[11px] font-bold cursor-pointer ${
-                                      activeRealWorldScene === sc.id
-                                        ? 'bg-emerald-600/25 border-emerald-400 text-white'
-                                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                                    }`}
-                                  >
-                                    {sc.label}
-                                  </button>
-                                ))}
-                              </div>
-
-                              <div className="flex items-center justify-between gap-2 pt-1">
-                                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    checked={activeFlagFilters.includes('streetview-blur')}
-                                    onChange={() => toggleFlagFilter('streetview-blur')}
-                                    className="accent-amber-500"
-                                  />
-                                  <span>
-                                    Add Street View Distance Blur ({activeStreetViewIntensity}%)
-                                  </span>
-                                </label>
-                                {activeFlagFilters.includes('streetview-blur') && (
-                                  <input
-                                    type="range"
-                                    min={10}
-                                    max={100}
-                                    step={5}
-                                    value={activeStreetViewIntensity}
-                                    onChange={(e) =>
-                                      setSettings((s) => ({
-                                        ...s,
-                                        flagStreetViewIntensity: Number(e.target.value),
-                                      }))
-                                    }
-                                    className="w-32 accent-amber-500"
-                                  />
-                                )}
-                              </div>
+                              {activeFlagFilters.includes('streetview-blur') && (
+                                <div className="pt-2 border-t border-slate-800 space-y-2">
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between text-[11px]">
+                                      <span className="font-bold text-amber-300">
+                                        BLUR
+                                      </span>
+                                      <span className="text-white font-bold">
+                                        {activeStreetViewIntensity}%
+                                      </span>
+                                    </div>
+                                    <input
+                                      type="range"
+                                      min={0}
+                                      max={100}
+                                      step={5}
+                                      value={activeStreetViewIntensity}
+                                      onChange={(e) =>
+                                        setSettings((s) => ({
+                                          ...s,
+                                          flagStreetViewIntensity: Number(e.target.value),
+                                        }))
+                                      }
+                                      className="w-full accent-amber-500"
+                                    />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between text-[11px]">
+                                      <span className="font-bold text-amber-300">
+                                        PIXELATION
+                                      </span>
+                                      <span className="text-white font-bold">
+                                        {activeStreetViewPixelation}%
+                                      </span>
+                                    </div>
+                                    <input
+                                      type="range"
+                                      min={0}
+                                      max={100}
+                                      step={5}
+                                      value={activeStreetViewPixelation}
+                                      onChange={(e) =>
+                                        setSettings((s) => ({
+                                          ...s,
+                                          flagStreetViewPixelation: Number(e.target.value),
+                                        }))
+                                      }
+                                      className="w-full accent-amber-500"
+                                    />
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
                       )}
                     </>
                   )}
-
-                  {/* Revision Tracked Preset Control */}
-                  <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[11px] text-slate-400">
-                      REVISION_TRACKED_PRESET:{' '}
-                      <strong className="text-slate-200">
-                        {isSpecialCitiesQuiz
-                          ? `Top ${trackedPreset.specialCitiesCount || 5} Cities (${
-                              (trackedPreset.cityPopulationBasis || 'metro') === 'city-proper'
-                                ? 'City Proper'
-                                : 'Metro'
-                            })`
-                          : `${trackedPreset.mode} / ${trackedPreset.typingMatchMode} / ${
-                              isFlagQuiz
-                                ? trackedPreset.flagDisplayMode || 'standard'
-                                : trackedPreset.mode === 'list-all'
-                                ? trackedPreset.listAllDisplayStyle || 'map-outlines'
-                                : trackedPreset.mapDisplayStyle
-                            }`}
-                      </strong>
-                    </div>
-
-                    {!isMatchingTrackedPreset(
-                      settings,
-                      trackedPreset,
-                      isFlagQuiz,
-                      isSpecialCitiesQuiz
-                    ) && (
-                      <button
-                        onClick={() => {
-                          saveTrackedPresetForQuiz(quiz.id, settings);
-                          setTrackedPreset(settings);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer"
-                      >
-                        <BookmarkCheck className="w-3.5 h-3.5" />
-                        SET CURRENT MODE AS REVISION TRACKED PRESET
-                      </button>
-                    )}
-                  </div>
                 </div>
               )}
 
@@ -4921,7 +5107,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       displayMode={activeFlagDisplayMode}
                       activeFilters={activeFlagFilters}
                       streetViewIntensity={activeStreetViewIntensity}
+                      streetViewPixelation={activeStreetViewPixelation}
                       realWorldScene={activeRealWorldScene}
+                      hangingFoldLevel={activeHangingFoldLevel}
                       size="large"
                     />
                     {activeFlagDisplayMode === 'filtered' && activeFlagFilters.length > 0 && (
@@ -5055,41 +5243,81 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     N
                   </text>
 
-                  {unitVectors.map((vec, idx) => {
-                    const R = 145;
-                    const x2 = vec.ux * R;
-                    const y2 = vec.uy * R;
-                    const labelR = 168 + (idx % 2) * 16;
-                    const lx = vec.ux * labelR;
-                    const ly = vec.uy * labelR;
-                    const anchor =
-                      vec.ux > 0.25 ? 'start' : vec.ux < -0.25 ? 'end' : 'middle';
+                  {(() => {
+                    const R = 140;
+                    const baseR = 166;
+                    const minGapY = 18;
+                    const placed = unitVectors.map((vec) => ({
+                      vec,
+                      x2: vec.ux * R,
+                      y2: vec.uy * R,
+                      lx: vec.ux * baseR,
+                      ly: vec.uy * baseR,
+                      side: vec.ux >= 0 ? 'right' : 'left',
+                    }));
+                    // Repel labels vertically on each side so no two names ever overlap
+                    for (const side of ['left', 'right'] as const) {
+                      const group = placed
+                        .filter((p) => p.side === side)
+                        .sort((a, b) => a.ly - b.ly);
+                      for (let pass = 0; pass < 6; pass++) {
+                        for (let i = 1; i < group.length; i++) {
+                          const prev = group[i - 1];
+                          const curr = group[i];
+                          const dy = curr.ly - prev.ly;
+                          if (dy < minGapY) {
+                            const shift = (minGapY - dy) / 2;
+                            prev.ly -= shift;
+                            curr.ly += shift;
+                          }
+                        }
+                      }
+                      for (const p of group) {
+                        p.ly = Math.max(-225, Math.min(225, p.ly));
+                        p.lx =
+                          side === 'right'
+                            ? Math.max(p.lx, p.x2 + 16)
+                            : Math.min(p.lx, p.x2 - 16);
+                      }
+                    }
 
-                    return (
-                      <g key={vec.name}>
-                        <line
-                          x1={0}
-                          y1={0}
-                          x2={x2}
-                          y2={y2}
-                          stroke="#38bdf8"
-                          strokeWidth={2.2}
-                          markerEnd="url(#unit-arrow)"
-                        />
-                        <text
-                          x={lx}
-                          y={ly}
-                          dy="0.35em"
-                          textAnchor={anchor}
-                          fill="#e2e8f0"
-                          fontSize={11.5}
-                          fontWeight="bold"
-                        >
-                          {formatDisplayItemName(vec.name)}
-                        </text>
-                      </g>
-                    );
-                  })}
+                    return placed.map((p) => {
+                      const anchor = p.side === 'right' ? 'start' : 'end';
+                      return (
+                        <g key={p.vec.name}>
+                          <line
+                            x1={0}
+                            y1={0}
+                            x2={p.x2}
+                            y2={p.y2}
+                            stroke="#38bdf8"
+                            strokeWidth={2.2}
+                            markerEnd="url(#unit-arrow)"
+                          />
+                          <line
+                            x1={p.x2}
+                            y1={p.y2}
+                            x2={p.lx + (p.side === 'right' ? -4 : 4)}
+                            y2={p.ly}
+                            stroke="#64748b"
+                            strokeWidth={1}
+                            strokeDasharray="2 3"
+                          />
+                          <text
+                            x={p.lx}
+                            y={p.ly}
+                            dy="0.35em"
+                            textAnchor={anchor}
+                            fill="#e2e8f0"
+                            fontSize={11.5}
+                            fontWeight="bold"
+                          >
+                            {formatDisplayItemName(p.vec.name)}
+                          </text>
+                        </g>
+                      );
+                    });
+                  })()}
 
                   <circle
                     cx={0}
@@ -5177,10 +5405,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             center={quiz.defaultCenter || [20, 0]}
             zoom={quiz.defaultZoom || 4}
             minZoom={1}
-            zoomSnap={0.25}
+            zoomSnap={settings.mapDisplayStyle === 'gmaps-pinpoint' ? 0.1 : 0.25}
             zoomDelta={0.5}
-            wheelPxPerZoomLevel={85}
-            wheelDebounceTime={35}
+            wheelPxPerZoomLevel={settings.mapDisplayStyle === 'gmaps-pinpoint' ? 75 : 85}
+            wheelDebounceTime={20}
             className="w-full h-full z-0"
             zoomControl={true}
             attributionControl={false}
@@ -5705,7 +5933,23 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   }
 
                   layer.on({
-                    click: () => handleTargetClickSelection(regionName),
+                    mouseover: () => {
+                      const map = (layer as any)._map as L.Map | undefined;
+                      if (map) {
+                        map.eachLayer((l: any) => {
+                          if (l !== layer && typeof l.closeTooltip === 'function') {
+                            l.closeTooltip();
+                          }
+                        });
+                      }
+                    },
+                    mouseout: () => {
+                      layer.closeTooltip();
+                    },
+                    click: () => {
+                      layer.closeTooltip();
+                      clickHandlerRef.current(regionName);
+                    },
                   });
                 }}
               />
