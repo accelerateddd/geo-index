@@ -42,7 +42,14 @@ export type RealWorldFlagScene =
   | 'random'
   | 'flagpole-sky'
   | 'balcony-hang'
-  | 'roadside-pole';
+  | 'roadside-pole'
+  | 'drooping-pole'
+  | 'street-bunting'
+  | 'window-sill'
+  | 'car-window'
+  | 'boat-stern'
+  | 'desk-stand'
+  | 'fence-banner';
 
 export type HangingFlagFoldLevel = 'gentle' | 'windy' | 'extreme';
 

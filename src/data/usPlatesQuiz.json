@@ -1,13 +1,13 @@
 [
   {
     "id": "usa-license-plates",
-    "title": "USA License Plates",
+    "title": "USA License Plates (107)",
     "category": "flags",
     "format": "flag",
     "countryOrRegion": "United States",
     "countryIso2": "US",
     "iconFlagUrl": "/data/flags/world/us.svg",
-    "totalItems": 51,
+    "totalItems": 107,
     "tags": [
       "usa-plates",
       "flags",
@@ -16,56 +16,132 @@
     ],
     "flagItems": [
       {
-        "name": "Alabama",
+        "name": "Alabama — Heart of Dixie",
         "imageUrl": "/plates/us/al.jpg",
         "code": "AL",
         "subtext": "Heart of Dixie",
         "aliases": [
+          "Alabama",
           "AL"
         ]
       },
       {
-        "name": "Alaska",
+        "name": "Alabama — Stars Fell on Alabama",
+        "imageUrl": "/plates/us/al-classic.jpg",
+        "code": "AL",
+        "subtext": "Stars Fell on Alabama",
+        "aliases": [
+          "Alabama",
+          "AL"
+        ]
+      },
+      {
+        "name": "Alaska — The Last Frontier",
         "imageUrl": "/plates/us/ak.jpg",
         "code": "AK",
         "subtext": "The Last Frontier",
         "aliases": [
+          "Alaska",
           "AK"
         ]
       },
       {
-        "name": "Arizona",
-        "imageUrl": "/plates/us/az.svg",
+        "name": "Alaska — Gold Rush",
+        "imageUrl": "/plates/us/ak-gold-rush.jpg",
+        "code": "AK",
+        "subtext": "Gold Rush Centennial",
+        "aliases": [
+          "Alaska",
+          "AK"
+        ]
+      },
+      {
+        "name": "Arizona — Desert Sunset",
+        "imageUrl": "/plates/us/az.png",
         "code": "AZ",
         "subtext": "Grand Canyon State",
         "aliases": [
+          "Arizona",
           "AZ"
         ]
       },
       {
-        "name": "Arkansas",
+        "name": "Arizona — Grand Canyon Classic",
+        "imageUrl": "/plates/us/az-classic.jpg",
+        "code": "AZ",
+        "subtext": "Grand Canyon State",
+        "aliases": [
+          "Arizona",
+          "AZ"
+        ]
+      },
+      {
+        "name": "Arkansas — Diamond",
         "imageUrl": "/plates/us/ar.jpg",
         "code": "AR",
         "subtext": "The Natural State",
         "aliases": [
+          "Arkansas",
           "AR"
         ]
       },
       {
-        "name": "California",
+        "name": "Arkansas — Natural State Classic",
+        "imageUrl": "/plates/us/ar-natural.png",
+        "code": "AR",
+        "subtext": "The Natural State",
+        "aliases": [
+          "Arkansas",
+          "AR"
+        ]
+      },
+      {
+        "name": "California — DMV Script",
         "imageUrl": "/plates/us/ca.jpg",
         "code": "CA",
         "subtext": "Golden State",
         "aliases": [
+          "California",
           "CA"
         ]
       },
       {
-        "name": "Colorado",
+        "name": "California — 1960s Legacy Black & Yellow",
+        "imageUrl": "/plates/us/ca-legacy.jpg",
+        "code": "CA",
+        "subtext": "1960s Legacy",
+        "aliases": [
+          "California",
+          "CA"
+        ]
+      },
+      {
+        "name": "Colorado — Green Mountains",
         "imageUrl": "/plates/us/co.jpg",
         "code": "CO",
         "subtext": "Centennial State",
         "aliases": [
+          "Colorado",
+          "CO"
+        ]
+      },
+      {
+        "name": "Colorado — White Mountains",
+        "imageUrl": "/plates/us/co-white-mountains.jpg",
+        "code": "CO",
+        "subtext": "Colorful Colorado",
+        "aliases": [
+          "Colorado",
+          "CO"
+        ]
+      },
+      {
+        "name": "Colorado — Classic Green",
+        "imageUrl": "/plates/us/co-classic.jpg",
+        "code": "CO",
+        "subtext": "Centennial State",
+        "aliases": [
+          "Colorado",
           "CO"
         ]
       },
@@ -100,20 +176,52 @@
         ]
       },
       {
-        "name": "Florida",
+        "name": "Florida — Sunshine State",
         "imageUrl": "/plates/us/fl.jpg",
         "code": "FL",
         "subtext": "Sunshine State",
         "aliases": [
+          "Florida",
           "FL"
         ]
       },
       {
-        "name": "Georgia",
+        "name": "Florida — MyFlorida Oranges",
+        "imageUrl": "/plates/us/fl-oranges.jpg",
+        "code": "FL",
+        "subtext": "Sunshine State",
+        "aliases": [
+          "Florida",
+          "FL"
+        ]
+      },
+      {
+        "name": "Florida — In God We Trust",
+        "imageUrl": "/plates/us/fl-trust.jpg",
+        "code": "FL",
+        "subtext": "In God We Trust",
+        "aliases": [
+          "Florida",
+          "FL"
+        ]
+      },
+      {
+        "name": "Georgia — Peach",
         "imageUrl": "/plates/us/ga.jpg",
         "code": "GA",
         "subtext": "Peach State",
         "aliases": [
+          "Georgia",
+          "GA"
+        ]
+      },
+      {
+        "name": "Georgia — Classic Peach",
+        "imageUrl": "/plates/us/ga-classic.jpg",
+        "code": "GA",
+        "subtext": "Georgia.gov",
+        "aliases": [
+          "Georgia",
           "GA"
         ]
       },
@@ -127,137 +235,342 @@
         ]
       },
       {
-        "name": "Idaho",
+        "name": "Idaho — Scenic Potatoes",
         "imageUrl": "/plates/us/id.jpg",
         "code": "ID",
         "subtext": "Famous Potatoes",
         "aliases": [
+          "Idaho",
           "ID"
         ]
       },
       {
-        "name": "Illinois",
-        "imageUrl": "/plates/us/il.svg",
+        "name": "Idaho — Famous Potatoes Classic",
+        "imageUrl": "/plates/us/id-classic.png",
+        "code": "ID",
+        "subtext": "Famous Potatoes",
+        "aliases": [
+          "Idaho",
+          "ID"
+        ]
+      },
+      {
+        "name": "Illinois — Lincoln Fade",
+        "imageUrl": "/plates/us/il.png",
         "code": "IL",
         "subtext": "Land of Lincoln",
         "aliases": [
+          "Illinois",
           "IL"
         ]
       },
       {
-        "name": "Indiana",
+        "name": "Illinois — Land of Lincoln Classic",
+        "imageUrl": "/plates/us/il-classic.png",
+        "code": "IL",
+        "subtext": "Land of Lincoln",
+        "aliases": [
+          "Illinois",
+          "IL"
+        ]
+      },
+      {
+        "name": "Indiana — Hoosier Specialty",
         "imageUrl": "/plates/us/in.jpg",
         "code": "IN",
         "subtext": "Hoosier State",
         "aliases": [
+          "Indiana",
           "IN"
         ]
       },
       {
-        "name": "Iowa",
+        "name": "Indiana — Covered Bridge",
+        "imageUrl": "/plates/us/in-bridge.jpg",
+        "code": "IN",
+        "subtext": "Hoosier State",
+        "aliases": [
+          "Indiana",
+          "IN"
+        ]
+      },
+      {
+        "name": "Indiana — In God We Trust",
+        "imageUrl": "/plates/us/in-trust.jpg",
+        "code": "IN",
+        "subtext": "In God We Trust",
+        "aliases": [
+          "Indiana",
+          "IN"
+        ]
+      },
+      {
+        "name": "Indiana — Bicentennial",
+        "imageUrl": "/plates/us/in-bicentennial.jpg",
+        "code": "IN",
+        "subtext": "Indiana Bicentennial",
+        "aliases": [
+          "Indiana",
+          "IN"
+        ]
+      },
+      {
+        "name": "Iowa — City & Farm Silhouette",
         "imageUrl": "/plates/us/ia.jpg",
         "code": "IA",
         "subtext": "Hawkeye State",
         "aliases": [
+          "Iowa",
           "IA"
         ]
       },
       {
-        "name": "Kansas",
+        "name": "Iowa — Classic Blue & White",
+        "imageUrl": "/plates/us/ia-classic.png",
+        "code": "IA",
+        "subtext": "Hawkeye State",
+        "aliases": [
+          "Iowa",
+          "IA"
+        ]
+      },
+      {
+        "name": "Kansas — Ad Astra",
         "imageUrl": "/plates/us/ks.jpg",
         "code": "KS",
         "subtext": "Sunflower State",
         "aliases": [
+          "Kansas",
           "KS"
         ]
       },
       {
-        "name": "Kentucky",
+        "name": "Kansas — Powering the Future",
+        "imageUrl": "/plates/us/ks-future.jpg",
+        "code": "KS",
+        "subtext": "Kansas Statehouse",
+        "aliases": [
+          "Kansas",
+          "KS"
+        ]
+      },
+      {
+        "name": "Kentucky — Bluegrass",
         "imageUrl": "/plates/us/ky.jpg",
         "code": "KY",
         "subtext": "Bluegrass State",
         "aliases": [
+          "Kentucky",
           "KY"
         ]
       },
       {
-        "name": "Louisiana",
+        "name": "Kentucky — Unbridled Spirit",
+        "imageUrl": "/plates/us/ky-unbridled.jpg",
+        "code": "KY",
+        "subtext": "Unbridled Spirit",
+        "aliases": [
+          "Kentucky",
+          "KY"
+        ]
+      },
+      {
+        "name": "Louisiana — America 250",
         "imageUrl": "/plates/us/la.jpg",
         "code": "LA",
         "subtext": "Sportsman's Paradise",
         "aliases": [
+          "Louisiana",
           "LA"
         ]
       },
       {
-        "name": "Maine",
+        "name": "Louisiana — Pelican",
+        "imageUrl": "/plates/us/la-pelican.jpg",
+        "code": "LA",
+        "subtext": "Sportsman's Paradise",
+        "aliases": [
+          "Louisiana",
+          "LA"
+        ]
+      },
+      {
+        "name": "Maine — Ribbon Specialty",
         "imageUrl": "/plates/us/me.jpg",
         "code": "ME",
         "subtext": "Vacationland",
         "aliases": [
+          "Maine",
           "ME"
         ]
       },
       {
-        "name": "Maryland",
+        "name": "Maine — Chickadee",
+        "imageUrl": "/plates/us/me-chickadee.jpg",
+        "code": "ME",
+        "subtext": "Vacationland",
+        "aliases": [
+          "Maine",
+          "ME"
+        ]
+      },
+      {
+        "name": "Maryland — State Flag",
         "imageUrl": "/plates/us/md.jpg",
         "code": "MD",
         "subtext": "Old Line State",
         "aliases": [
+          "Maryland",
           "MD"
         ]
       },
       {
-        "name": "Massachusetts",
+        "name": "Maryland — War of 1812",
+        "imageUrl": "/plates/us/md-1812.jpg",
+        "code": "MD",
+        "subtext": "Star-Spangled 200",
+        "aliases": [
+          "Maryland",
+          "MD"
+        ]
+      },
+      {
+        "name": "Massachusetts — Spirit of America",
         "imageUrl": "/plates/us/ma.png",
         "code": "MA",
         "subtext": "The Spirit of America",
         "aliases": [
+          "Massachusetts",
           "MA"
         ]
       },
       {
-        "name": "Michigan",
+        "name": "Massachusetts — Classic Red on White",
+        "imageUrl": "/plates/us/ma-classic.jpg",
+        "code": "MA",
+        "subtext": "The Spirit of America",
+        "aliases": [
+          "Massachusetts",
+          "MA"
+        ]
+      },
+      {
+        "name": "Michigan — Pure Michigan",
         "imageUrl": "/plates/us/mi.jpg",
         "code": "MI",
         "subtext": "Pure Michigan",
         "aliases": [
+          "Michigan",
           "MI"
         ]
       },
       {
-        "name": "Minnesota",
+        "name": "Michigan — Water-Winter Wonderland",
+        "imageUrl": "/plates/us/mi-water-winter.jpg",
+        "code": "MI",
+        "subtext": "Water-Winter Wonderland",
+        "aliases": [
+          "Michigan",
+          "MI"
+        ]
+      },
+      {
+        "name": "Michigan — Mackinac Bridge",
+        "imageUrl": "/plates/us/mi-mackinac.jpg",
+        "code": "MI",
+        "subtext": "Spectacular Peninsulas",
+        "aliases": [
+          "Michigan",
+          "MI"
+        ]
+      },
+      {
+        "name": "Minnesota — 10,000 Lakes",
         "imageUrl": "/plates/us/mn.png",
         "code": "MN",
         "subtext": "10,000 Lakes",
         "aliases": [
+          "Minnesota",
           "MN"
         ]
       },
       {
-        "name": "Mississippi",
+        "name": "Minnesota — 10,000 Lakes Classic",
+        "imageUrl": "/plates/us/mn-classic.jpg",
+        "code": "MN",
+        "subtext": "Explore Minnesota",
+        "aliases": [
+          "Minnesota",
+          "MN"
+        ]
+      },
+      {
+        "name": "Mississippi — Magnolia",
         "imageUrl": "/plates/us/ms.jpg",
         "code": "MS",
         "subtext": "Magnolia State",
         "aliases": [
+          "Mississippi",
           "MS"
         ]
       },
       {
-        "name": "Missouri",
+        "name": "Mississippi — Guitar",
+        "imageUrl": "/plates/us/ms-guitar.jpg",
+        "code": "MS",
+        "subtext": "Birthplace of America's Music",
+        "aliases": [
+          "Mississippi",
+          "MS"
+        ]
+      },
+      {
+        "name": "Mississippi — Blackout",
+        "imageUrl": "/plates/us/ms-blackout.png",
+        "code": "MS",
+        "subtext": "In God We Trust",
+        "aliases": [
+          "Mississippi",
+          "MS"
+        ]
+      },
+      {
+        "name": "Missouri — Bicentennial",
         "imageUrl": "/plates/us/mo.png",
         "code": "MO",
         "subtext": "Show-Me State",
         "aliases": [
+          "Missouri",
           "MO"
         ]
       },
       {
-        "name": "Montana",
+        "name": "Missouri — Bluebird",
+        "imageUrl": "/plates/us/mo-bluebird.png",
+        "code": "MO",
+        "subtext": "Show-Me State",
+        "aliases": [
+          "Missouri",
+          "MO"
+        ]
+      },
+      {
+        "name": "Montana — Big Sky Blue",
         "imageUrl": "/plates/us/mt.jpg",
         "code": "MT",
         "subtext": "Big Sky Country",
         "aliases": [
+          "Montana",
+          "MT"
+        ]
+      },
+      {
+        "name": "Montana — Classic Scenic",
+        "imageUrl": "/plates/us/mt-classic.jpg",
+        "code": "MT",
+        "subtext": "Big Sky Country",
+        "aliases": [
+          "Montana",
           "MT"
         ]
       },
@@ -271,11 +584,22 @@
         ]
       },
       {
-        "name": "Nevada",
+        "name": "Nevada — Home Means Nevada",
         "imageUrl": "/plates/us/nv.jpg",
         "code": "NV",
         "subtext": "Home Means Nevada",
         "aliases": [
+          "Nevada",
+          "NV"
+        ]
+      },
+      {
+        "name": "Nevada — Sunset",
+        "imageUrl": "/plates/us/nv-sunset.jpg",
+        "code": "NV",
+        "subtext": "Silver State",
+        "aliases": [
+          "Nevada",
           "NV"
         ]
       },
@@ -289,83 +613,232 @@
         ]
       },
       {
-        "name": "New Jersey",
+        "name": "New Jersey — Pale Yellow Gradient",
         "imageUrl": "/plates/us/nj.jpg",
         "code": "NJ",
         "subtext": "Garden State",
         "aliases": [
+          "New Jersey",
           "NJ"
         ]
       },
       {
-        "name": "New Mexico",
+        "name": "New Jersey — Garden State Classic",
+        "imageUrl": "/plates/us/nj-classic.jpg",
+        "code": "NJ",
+        "subtext": "Garden State",
+        "aliases": [
+          "New Jersey",
+          "NJ"
+        ]
+      },
+      {
+        "name": "New Mexico — Turquoise Centennial",
         "imageUrl": "/plates/us/nm.jpg",
         "code": "NM",
         "subtext": "Land of Enchantment",
         "aliases": [
+          "New Mexico",
           "NM"
         ]
       },
       {
-        "name": "New York",
+        "name": "New Mexico — Yellow Zia",
+        "imageUrl": "/plates/us/nm-yellow.jpg",
+        "code": "NM",
+        "subtext": "Land of Enchantment",
+        "aliases": [
+          "New Mexico",
+          "NM"
+        ]
+      },
+      {
+        "name": "New Mexico — Chile Pepper",
+        "imageUrl": "/plates/us/nm-chile.jpg",
+        "code": "NM",
+        "subtext": "Chile Capital of the World",
+        "aliases": [
+          "New Mexico",
+          "NM"
+        ]
+      },
+      {
+        "name": "New York — Empire Gold State",
         "imageUrl": "/plates/us/ny.jpg",
         "code": "NY",
-        "subtext": "Excelsior",
+        "subtext": "Empire State",
         "aliases": [
+          "New York",
           "NY"
         ]
       },
       {
-        "name": "North Carolina",
+        "name": "New York — Empire Gold",
+        "imageUrl": "/plates/us/ny-gold.jpg",
+        "code": "NY",
+        "subtext": "Empire State",
+        "aliases": [
+          "New York",
+          "NY"
+        ]
+      },
+      {
+        "name": "New York — Empire State Blue & White",
+        "imageUrl": "/plates/us/ny-empire.jpg",
+        "code": "NY",
+        "subtext": "The Empire State",
+        "aliases": [
+          "New York",
+          "NY"
+        ]
+      },
+      {
+        "name": "North Carolina — First in Flight",
         "imageUrl": "/plates/us/nc.png",
         "code": "NC",
         "subtext": "First in Flight",
         "aliases": [
+          "North Carolina",
           "NC"
         ]
       },
       {
-        "name": "North Dakota",
+        "name": "North Carolina — First in Freedom",
+        "imageUrl": "/plates/us/nc-freedom.jpg",
+        "code": "NC",
+        "subtext": "First in Freedom",
+        "aliases": [
+          "North Carolina",
+          "NC"
+        ]
+      },
+      {
+        "name": "North Dakota — Badlands Sunrise",
         "imageUrl": "/plates/us/nd.jpg",
         "code": "ND",
         "subtext": "Peace Garden State",
         "aliases": [
+          "North Dakota",
           "ND"
         ]
       },
       {
-        "name": "Ohio",
+        "name": "North Dakota — Peace Garden Classic",
+        "imageUrl": "/plates/us/nd-peace.png",
+        "code": "ND",
+        "subtext": "Peace Garden State",
+        "aliases": [
+          "North Dakota",
+          "ND"
+        ]
+      },
+      {
+        "name": "Ohio — Sunrise",
         "imageUrl": "/plates/us/oh.png",
         "code": "OH",
         "subtext": "Birthplace of Aviation",
         "aliases": [
+          "Ohio",
           "OH"
         ]
       },
       {
-        "name": "Oklahoma",
-        "imageUrl": "/plates/us/ok.svg",
+        "name": "Ohio — Sunburst",
+        "imageUrl": "/plates/us/oh-sunburst.jpg",
+        "code": "OH",
+        "subtext": "Birthplace of Aviation",
+        "aliases": [
+          "Ohio",
+          "OH"
+        ]
+      },
+      {
+        "name": "Ohio — Ohio Pride",
+        "imageUrl": "/plates/us/oh-pride.jpg",
+        "code": "OH",
+        "subtext": "Discover Ohio",
+        "aliases": [
+          "Ohio",
+          "OH"
+        ]
+      },
+      {
+        "name": "Oklahoma — Imagine That",
+        "imageUrl": "/plates/us/ok.png",
         "code": "OK",
         "subtext": "Explore Oklahoma",
         "aliases": [
+          "Oklahoma",
           "OK"
         ]
       },
       {
-        "name": "Oregon",
+        "name": "Oklahoma — Native America",
+        "imageUrl": "/plates/us/ok-native.png",
+        "code": "OK",
+        "subtext": "Native America",
+        "aliases": [
+          "Oklahoma",
+          "OK"
+        ]
+      },
+      {
+        "name": "Oregon — Douglas Fir Tree",
         "imageUrl": "/plates/us/or.jpg",
         "code": "OR",
         "subtext": "Beaver State",
         "aliases": [
+          "Oregon",
           "OR"
         ]
       },
       {
-        "name": "Pennsylvania",
+        "name": "Oregon — Crater Lake",
+        "imageUrl": "/plates/us/or-crater.jpg",
+        "code": "OR",
+        "subtext": "Crater Lake",
+        "aliases": [
+          "Oregon",
+          "OR"
+        ]
+      },
+      {
+        "name": "Oregon — Salmon",
+        "imageUrl": "/plates/us/or-salmon.jpg",
+        "code": "OR",
+        "subtext": "Oregon Salmon",
+        "aliases": [
+          "Oregon",
+          "OR"
+        ]
+      },
+      {
+        "name": "Pennsylvania — Conserve Wild Resources",
         "imageUrl": "/plates/us/pa.jpg",
         "code": "PA",
         "subtext": "Keystone State",
         "aliases": [
+          "Pennsylvania",
+          "PA"
+        ]
+      },
+      {
+        "name": "Pennsylvania — VisitPA",
+        "imageUrl": "/plates/us/pa-visitpa.png",
+        "code": "PA",
+        "subtext": "visitPA.com",
+        "aliases": [
+          "Pennsylvania",
+          "PA"
+        ]
+      },
+      {
+        "name": "Pennsylvania — Classic Blue & Yellow",
+        "imageUrl": "/plates/us/pa-classic.jpg",
+        "code": "PA",
+        "subtext": "Keystone State",
+        "aliases": [
+          "Pennsylvania",
           "PA"
         ]
       },
@@ -379,47 +852,122 @@
         ]
       },
       {
-        "name": "South Carolina",
-        "imageUrl": "/plates/us/sc.svg",
+        "name": "South Carolina — While I Breathe",
+        "imageUrl": "/plates/us/sc.png",
         "code": "SC",
         "subtext": "While I Breathe, I Hope",
         "aliases": [
+          "South Carolina",
           "SC"
         ]
       },
       {
-        "name": "South Dakota",
+        "name": "South Carolina — Palmetto Sunrise",
+        "imageUrl": "/plates/us/sc-sunrise.jpg",
+        "code": "SC",
+        "subtext": "Smiling Faces. Beautiful Places.",
+        "aliases": [
+          "South Carolina",
+          "SC"
+        ]
+      },
+      {
+        "name": "South Carolina — In God We Trust",
+        "imageUrl": "/plates/us/sc-trust.png",
+        "code": "SC",
+        "subtext": "In God We Trust",
+        "aliases": [
+          "South Carolina",
+          "SC"
+        ]
+      },
+      {
+        "name": "South Dakota — Mount Rushmore",
         "imageUrl": "/plates/us/sd.jpg",
         "code": "SD",
         "subtext": "Great Faces. Great Places.",
         "aliases": [
+          "South Dakota",
           "SD"
         ]
       },
       {
-        "name": "Tennessee",
+        "name": "South Dakota — Mount Rushmore Classic",
+        "imageUrl": "/plates/us/sd-classic.jpg",
+        "code": "SD",
+        "subtext": "Great Faces. Great Places.",
+        "aliases": [
+          "South Dakota",
+          "SD"
+        ]
+      },
+      {
+        "name": "Tennessee — Blue Standard",
         "imageUrl": "/plates/us/tn.png",
         "code": "TN",
         "subtext": "Volunteer State",
         "aliases": [
+          "Tennessee",
           "TN"
         ]
       },
       {
-        "name": "Texas",
+        "name": "Tennessee — Green Mountains Classic",
+        "imageUrl": "/plates/us/tn-green.jpg",
+        "code": "TN",
+        "subtext": "Volunteer State",
+        "aliases": [
+          "Tennessee",
+          "TN"
+        ]
+      },
+      {
+        "name": "Texas — Classic Black & White",
         "imageUrl": "/plates/us/tx.png",
         "code": "TX",
         "subtext": "The Lone Star State",
         "aliases": [
+          "Texas",
           "TX"
         ]
       },
       {
-        "name": "Utah",
+        "name": "Texas — Lone Star Panoramic",
+        "imageUrl": "/plates/us/tx-panoramic.jpg",
+        "code": "TX",
+        "subtext": "The Lone Star State",
+        "aliases": [
+          "Texas",
+          "TX"
+        ]
+      },
+      {
+        "name": "Utah — Life Elevated",
         "imageUrl": "/plates/us/ut.png",
         "code": "UT",
         "subtext": "Life Elevated",
         "aliases": [
+          "Utah",
+          "UT"
+        ]
+      },
+      {
+        "name": "Utah — Delicate Arch",
+        "imageUrl": "/plates/us/ut-arch.jpg",
+        "code": "UT",
+        "subtext": "Life Elevated",
+        "aliases": [
+          "Utah",
+          "UT"
+        ]
+      },
+      {
+        "name": "Utah — In God We Trust",
+        "imageUrl": "/plates/us/ut-trust.png",
+        "code": "UT",
+        "subtext": "In God We Trust",
+        "aliases": [
+          "Utah",
           "UT"
         ]
       },
@@ -433,47 +981,102 @@
         ]
       },
       {
-        "name": "Virginia",
+        "name": "Virginia — Standard Blue & White",
         "imageUrl": "/plates/us/va.jpg",
         "code": "VA",
         "subtext": "Virginia is for Lovers",
         "aliases": [
+          "Virginia",
           "VA"
         ]
       },
       {
-        "name": "Washington",
+        "name": "Virginia — Chesapeake Bay",
+        "imageUrl": "/plates/us/va-bay.png",
+        "code": "VA",
+        "subtext": "Friend of the Chesapeake",
+        "aliases": [
+          "Virginia",
+          "VA"
+        ]
+      },
+      {
+        "name": "Washington — Mt. Rainier",
         "imageUrl": "/plates/us/wa.jpg",
         "code": "WA",
         "subtext": "Evergreen State",
         "aliases": [
+          "Washington",
           "WA"
         ]
       },
       {
-        "name": "West Virginia",
+        "name": "Washington — Evergreen Classic",
+        "imageUrl": "/plates/us/wa-classic.jpg",
+        "code": "WA",
+        "subtext": "Evergreen State",
+        "aliases": [
+          "Washington",
+          "WA"
+        ]
+      },
+      {
+        "name": "West Virginia — Wild, Wonderful",
         "imageUrl": "/plates/us/wv.png",
         "code": "WV",
         "subtext": "Wild, Wonderful",
         "aliases": [
+          "West Virginia",
           "WV"
         ]
       },
       {
-        "name": "Wisconsin",
+        "name": "West Virginia — Classic",
+        "imageUrl": "/plates/us/wv-classic.jpg",
+        "code": "WV",
+        "subtext": "Wild, Wonderful",
+        "aliases": [
+          "West Virginia",
+          "WV"
+        ]
+      },
+      {
+        "name": "Wisconsin — America's Dairyland",
         "imageUrl": "/plates/us/wi.jpg",
         "code": "WI",
         "subtext": "America's Dairyland",
         "aliases": [
+          "Wisconsin",
           "WI"
         ]
       },
       {
-        "name": "Wyoming",
-        "imageUrl": "/plates/us/wy.svg",
+        "name": "Wisconsin — Road America Blackout",
+        "imageUrl": "/plates/us/wi-road.jpg",
+        "code": "WI",
+        "subtext": "Road America",
+        "aliases": [
+          "Wisconsin",
+          "WI"
+        ]
+      },
+      {
+        "name": "Wyoming — Bucking Horse",
+        "imageUrl": "/plates/us/wy.jpg",
         "code": "WY",
         "subtext": "Equality State",
         "aliases": [
+          "Wyoming",
+          "WY"
+        ]
+      },
+      {
+        "name": "Wyoming — Steamboat Classic",
+        "imageUrl": "/plates/us/wy-classic.jpg",
+        "code": "WY",
+        "subtext": "Equality State",
+        "aliases": [
+          "Wyoming",
           "WY"
         ]
       }

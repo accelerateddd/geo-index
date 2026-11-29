@@ -21,6 +21,8 @@ interface FlagVisualRendererProps {
   streetViewPixelation?: number;
   realWorldScene?: RealWorldFlagScene;
   hangingFoldLevel?: HangingFlagFoldLevel;
+  /** Optional shared seed key so Guess vs Target comparison uses the exact same scene & wind folds */
+  sceneSeedOverride?: string;
   size?: 'large' | 'small';
 }
 
@@ -32,6 +34,7 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
   streetViewPixelation = 40,
   realWorldScene = 'random',
   hangingFoldLevel = 'windy',
+  sceneSeedOverride,
   size = 'large',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -63,7 +66,7 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
           streetViewPixelation,
           realWorldScene,
           hangingFoldLevel,
-          `${item.name}-${item.imageUrl}`
+          sceneSeedOverride || `${item.name}-${item.imageUrl}`
         );
       } else if (displayMode === 'pie-chart') {
         const slices = computeFlagColorPieSlices(img);
@@ -87,6 +90,7 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
     streetViewPixelation,
     realWorldScene,
     hangingFoldLevel,
+    sceneSeedOverride,
     size,
   ]);
 

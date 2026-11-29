@@ -519,10 +519,128 @@ export function applyFlagFiltersToCanvas(
   }
 }
 
+export const REAL_WORLD_SCENES_LIST: Array<{
+  id: RealWorldFlagScene;
+  label: string;
+}> = [
+  { id: 'random', label: 'Random (All 10)' },
+  { id: 'flagpole-sky', label: 'Flagpole' },
+  { id: 'drooping-pole', label: 'Drooping Pole' },
+  { id: 'street-bunting', label: 'Street Bunting' },
+  { id: 'balcony-hang', label: 'Balcony' },
+  { id: 'window-sill', label: 'Window Hang' },
+  { id: 'roadside-pole', label: 'Roadside Bracket' },
+  { id: 'car-window', label: 'Car Window' },
+  { id: 'boat-stern', label: 'Boat Mast' },
+  { id: 'desk-stand', label: 'Desk Stand' },
+  { id: 'fence-banner', label: 'Fence Banner' },
+];
+
 /**
- * Projects a flat flag image or pre-filtered canvas onto a realistic 3D waving/draped real-world scene
- * (flagpole against sky, balcony window hanging, or angled roadside storefront pole)
- * with configurable fold/wave intensity ('gentle' | 'windy' | 'extreme').
+ * Zero-gap barycentric triangle cloth-mesh rasterizer onto an ImageData buffer.
+ * Guarantees 100% solid pixel coverage with zero gaps/streaks even under extreme folds.
+ */
+function rasterizeTexturedClothMesh(
+  frame: ImageData,
+  srcData: Uint8ClampedArray,
+  srcW: number,
+  srcH: number,
+  cols: number,
+  rows: number,
+  project: (u: number, v: number) => { x: number; y: number; shade: number }
+): void {
+  const W = frame.width;
+  const H = frame.height;
+  const fd = frame.data;
+
+  interface MeshVert {
+    x: number;
+    y: number;
+    u: number;
+    v: number;
+    shade: number;
+  }
+
+  const grid: MeshVert[][] = [];
+  for (let r = 0; r <= rows; r++) {
+    const v = r / rows;
+    const rowArr: MeshVert[] = [];
+    for (let c = 0; c <= cols; c++) {
+      const u = c / cols;
+      const p = project(u, v);
+      rowArr.push({ x: p.x, y: p.y, u, v, shade: p.shade });
+    }
+    grid.push(rowArr);
+  }
+
+  const sampleBilinear = (u: number, v: number): [number, number, number] => {
+    const fx = Math.max(0, Math.min(srcW - 1.001, u * (srcW - 1)));
+    const fy = Math.max(0, Math.min(srcH - 1.001, v * (srcH - 1)));
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const i00 = (y0 * srcW + x0) * 4;
+    const i10 = (y0 * srcW + x0 + 1) * 4;
+    const i01 = ((y0 + 1) * srcW + x0) * 4;
+    const i11 = ((y0 + 1) * srcW + x0 + 1) * 4;
+    const lerp = (ch: number) => {
+      const top = srcData[i00 + ch] * (1 - tx) + srcData[i10 + ch] * tx;
+      const bot = srcData[i01 + ch] * (1 - tx) + srcData[i11 + ch] * tx;
+      return top * (1 - ty) + bot * ty;
+    };
+    return [lerp(0), lerp(1), lerp(2)];
+  };
+
+  const drawTri = (a: MeshVert, b: MeshVert, c: MeshVert) => {
+    const minX = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
+    const maxX = Math.min(W - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
+    const minY = Math.max(0, Math.floor(Math.min(a.y, b.y, c.y)));
+    const maxY = Math.min(H - 1, Math.ceil(Math.max(a.y, b.y, c.y)));
+
+    const denom = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+    if (Math.abs(denom) < 0.0001) return;
+    const invDenom = 1 / denom;
+
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const sx = px + 0.5;
+        const sy = py + 0.5;
+        const w0 = ((b.y - c.y) * (sx - c.x) + (c.x - b.x) * (sy - c.y)) * invDenom;
+        if (w0 < -0.002) continue;
+        const w1 = ((c.y - a.y) * (sx - c.x) + (a.x - c.x) * (sy - c.y)) * invDenom;
+        if (w1 < -0.002) continue;
+        const w2 = 1 - w0 - w1;
+        if (w2 < -0.002) continue;
+
+        const u = w0 * a.u + w1 * b.u + w2 * c.u;
+        const v = w0 * a.v + w1 * b.v + w2 * c.v;
+        const shade = w0 * a.shade + w1 * b.shade + w2 * c.shade;
+        const [r, g, bl] = sampleBilinear(u, v);
+        const idx = (py * W + px) * 4;
+        fd[idx] = Math.min(255, Math.max(0, Math.round(r * shade)));
+        fd[idx + 1] = Math.min(255, Math.max(0, Math.round(g * shade)));
+        fd[idx + 2] = Math.min(255, Math.max(0, Math.round(bl * shade)));
+        fd[idx + 3] = 255;
+      }
+    }
+  };
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const p00 = grid[r][c];
+      const p10 = grid[r][c + 1];
+      const p01 = grid[r + 1][c];
+      const p11 = grid[r + 1][c + 1];
+      drawTri(p00, p10, p11);
+      drawTri(p00, p11, p01);
+    }
+  }
+}
+
+/**
+ * Projects a flat flag image or pre-filtered canvas onto 10 realistic real-world scenes
+ * using a zero-gap barycentric cloth-mesh rasterizer with configurable fold intensity.
  */
 export function renderRealWorldFlagScene(
   img: HTMLImageElement | HTMLCanvasElement,
@@ -534,17 +652,15 @@ export function renderRealWorldFlagScene(
   foldLevel: HangingFlagFoldLevel = 'windy'
 ): void {
   const foldMult =
-    foldLevel === 'extreme' ? 2.65 : foldLevel === 'windy' ? 1.55 : 0.85;
+    foldLevel === 'extreme' ? 2.25 : foldLevel === 'windy' ? 1.35 : 0.75;
   const shadowStrength =
-    foldLevel === 'extreme' ? 0.42 : foldLevel === 'windy' ? 0.28 : 0.18;
-  const compressFactor =
-    foldLevel === 'extreme' ? 0.24 : foldLevel === 'windy' ? 0.08 : 0.04;
+    foldLevel === 'extreme' ? 0.36 : foldLevel === 'windy' ? 0.24 : 0.14;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
 
-  // Deterministic hash from seedKey so each flag picks a consistent scene/wind phase when scene === 'random'
+  // Deterministic hash from seedKey so Guess vs Target comparison uses the exact same scene & wind phase
   let hash = 2166136261;
   for (let i = 0; i < seedKey.length; i++) {
     hash ^= seedKey.charCodeAt(i);
@@ -555,11 +671,22 @@ export function renderRealWorldFlagScene(
     return x - Math.floor(x);
   };
 
+  const ALL_SCENES: Array<Exclude<RealWorldFlagScene, 'random'>> = [
+    'flagpole-sky',
+    'drooping-pole',
+    'street-bunting',
+    'balcony-hang',
+    'window-sill',
+    'roadside-pole',
+    'car-window',
+    'boat-stern',
+    'desk-stand',
+    'fence-banner',
+  ];
+
   const resolvedScene: Exclude<RealWorldFlagScene, 'random'> =
     scene === 'random'
-      ? (['flagpole-sky', 'balcony-hang', 'roadside-pole'] as const)[
-          Math.abs(hash) % 3
-        ]
+      ? ALL_SCENES[Math.abs(hash) % ALL_SCENES.length]
       : scene;
 
   // Prepare source flag pixel buffer
@@ -573,25 +700,8 @@ export function renderRealWorldFlagScene(
   sctx.drawImage(img, 0, 0, srcW, srcH);
   const srcData = sctx.getImageData(0, 0, srcW, srcH).data;
 
-  // Helper to sample bilinearly from flag texture (u, v in [0, 1])
-  const sampleFlag = (u: number, v: number): [number, number, number] => {
-    const fx = Math.max(0, Math.min(srcW - 1.001, u * (srcW - 1)));
-    const fy = Math.max(0, Math.min(srcH - 1.001, v * (srcH - 1)));
-    const x0 = Math.floor(fx);
-    const y0 = Math.floor(fy);
-    const tx = fx - x0;
-    const ty = fy - y0;
-    const i00 = (y0 * srcW + x0) * 4;
-    const i10 = (y0 * srcW + x0 + 1) * 4;
-    const i01 = ((y0 + 1) * srcW + x0) * 4;
-    const i11 = ((y0 + 1) * srcW + x0 + 1) * 4;
-    const lerp = (c: number) => {
-      const top = srcData[i00 + c] * (1 - tx) + srcData[i10 + c] * tx;
-      const bot = srcData[i01 + c] * (1 - tx) + srcData[i11 + c] * tx;
-      return top * (1 - ty) + bot * ty;
-    };
-    return [lerp(0), lerp(1), lerp(2)];
-  };
+  const phase = rand01(50) * Math.PI * 2;
+  const freq = 2.4 + rand01(51) * 1.1;
 
   if (resolvedScene === 'flagpole-sky') {
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -603,12 +713,16 @@ export function renderRealWorldFlagScene(
 
     ctx.fillStyle = 'rgba(255,255,255,0.42)';
     for (let c = 0; c < 6; c++) {
-      const cx = rand01(c + 1) * width;
-      const cy = 35 + rand01(c + 11) * (height * 0.55);
-      const rx = 45 + rand01(c + 21) * 75;
-      const ry = 16 + rand01(c + 31) * 24;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        rand01(c + 1) * width,
+        35 + rand01(c + 11) * (height * 0.55),
+        45 + rand01(c + 21) * 75,
+        16 + rand01(c + 31) * 24,
+        0,
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
     }
 
@@ -617,103 +731,164 @@ export function renderRealWorldFlagScene(
     const poleGrad = ctx.createLinearGradient(poleX - 5, 0, poleX + 6, 0);
     poleGrad.addColorStop(0, '#475569');
     poleGrad.addColorStop(0.4, '#e2e8f0');
-    poleGrad.addColorStop(0.75, '#94a3b8');
     poleGrad.addColorStop(1, '#334155');
     ctx.fillStyle = poleGrad;
     ctx.fillRect(poleX - 4, poleTop + 8, 9, height - poleTop);
-
     ctx.beginPath();
     ctx.arc(poleX + 0.5, poleTop + 5, 7, 0, Math.PI * 2);
     ctx.fillStyle = '#eab308';
     ctx.fill();
-    ctx.strokeStyle = '#854d0e';
-    ctx.lineWidth = 1;
-    ctx.stroke();
 
-    const flagW = Math.round(width * 0.56);
-    const flagH = Math.round(flagW * 0.64);
+    const flagW = width * 0.56;
+    const flagH = flagW * 0.64;
     const flagX0 = poleX + 4;
     const flagY0 = poleTop + 20;
-    const phase = rand01(50) * Math.PI * 2;
-    const freq = 2.6 + rand01(51) * 1.1;
+    const waveFreq = freq * (foldLevel === 'extreme' ? 1.5 : 1.0);
 
     const frame = ctx.getImageData(0, 0, width, height);
-    const fd = frame.data;
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 36, 22, (u, v) => {
+      const w1 = Math.sin(u * Math.PI * waveFreq + phase);
+      const w2 = Math.sin(u * Math.PI * (waveFreq * 2) + phase * 1.4) * 0.35;
+      const dW = Math.cos(u * Math.PI * waveFreq + phase);
+      const x = flagX0 + u * flagW * (0.94 - (foldLevel === 'extreme' ? 0.16 : 0.05) * u);
+      const y =
+        flagY0 +
+        v * flagH * (1 - 0.05 * u) +
+        u * u * 14 * foldMult +
+        (w1 + w2) * 10 * foldMult * Math.pow(u, 0.75) +
+        Math.sin((u * waveFreq + v * 0.7) * Math.PI + phase) * 5 * foldMult * u;
+      const shade = Math.max(0.42, Math.min(1.18, 0.94 + dW * shadowStrength * Math.pow(u, 0.45)));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
+  } else if (resolvedScene === 'drooping-pole') {
+    // Calm-day limp drooping flag hanging vertically straight down a tall flagpole (partial flag visibility!)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+    skyGrad.addColorStop(0, '#0369a1');
+    skyGrad.addColorStop(0.65, '#0284c7');
+    skyGrad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, width, height);
 
-    for (let uPx = 0; uPx < flagW; uPx++) {
-      const u = uPx / (flagW - 1);
-      const waveFreq = freq * (foldLevel === 'extreme' ? 1.55 : 1.0);
-      const wave1 = Math.sin(u * Math.PI * waveFreq + phase);
-      const wave2 = Math.sin(u * Math.PI * (waveFreq * 2.1) + phase * 1.4) * 0.42;
-      const dWaveDu =
-        Math.cos(u * Math.PI * waveFreq + phase) * Math.PI * waveFreq +
-        Math.cos(u * Math.PI * (waveFreq * 2.1) + phase * 1.4) *
-          0.42 *
-          Math.PI *
-          waveFreq *
-          2.1;
+    const poleX = Math.round(width * 0.5);
+    const poleTop = Math.round(height * 0.09);
+    const poleGrad = ctx.createLinearGradient(poleX - 4, 0, poleX + 5, 0);
+    poleGrad.addColorStop(0, '#475569');
+    poleGrad.addColorStop(0.5, '#f1f5f9');
+    poleGrad.addColorStop(1, '#334155');
+    ctx.fillStyle = poleGrad;
+    ctx.fillRect(poleX - 4, poleTop + 8, 8, height - poleTop);
+    ctx.beginPath();
+    ctx.arc(poleX, poleTop + 5, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
 
-      const droopY = u * u * (14 * foldMult);
-      const ampY = 10 * foldMult * Math.pow(u, 0.72);
-      // In extreme folds, cloth bunches horizontally in troughs creating deep self-overlapping creases
-      const bunchX =
-        foldLevel === 'extreme'
-          ? Math.sin(u * Math.PI * waveFreq + phase) * 14 * u
-          : 0;
-      const screenX = Math.round(
-        flagX0 + uPx * (0.94 - compressFactor * u) + bunchX
-      );
-      if (screenX < 0 || screenX >= width) continue;
+    // Flag hangs almost vertically downward, bunched into narrow vertical folds around the pole!
+    const dropLen = height * 0.74;
+    const maxSpread = width * (foldLevel === 'extreme' ? 0.095 : foldLevel === 'windy' ? 0.135 : 0.165);
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 28, (u, v) => {
+      // Hoist edge (u=0) attached to pole from poleTop+18 down to poleTop+18+dropLen*0.58;
+      // Fly edge (u=1) droops steeply down and bunches tightly inward!
+      const pleat = Math.sin((u * 4.5 + v * 1.4) * Math.PI + phase);
+      const slope = Math.cos((u * 4.5 + v * 1.4) * Math.PI + phase);
+      const spreadX = (u * 0.7 + v * 0.3) * maxSpread * (0.65 + 0.35 * Math.sin(v * Math.PI));
+      const x = poleX + 3 + spreadX * (0.45 + 0.55 * Math.abs(pleat)) + pleat * 4 * foldMult * u - maxSpread * 0.35;
+      const y = poleTop + 18 + v * (dropLen * 0.62) + Math.pow(u, 0.85) * (dropLen * 0.38) + pleat * 3;
+      const shade = Math.max(0.36, Math.min(1.16, 0.88 + slope * (shadowStrength + 0.12)));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
+  } else if (resolvedScene === 'street-bunting') {
+    // Overhead street bunting: warm sunny buildings + rows of neutral grey flags receding down the street,
+    // with ONLY the target flag hanging in full vibrant colour in the foreground!
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+    skyGrad.addColorStop(0, '#bae6fd');
+    skyGrad.addColorStop(0.5, '#e0f2fe');
+    skyGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, width, height);
 
-      for (let vPx = 0; vPx < flagH; vPx++) {
-        const v = vPx / (flagH - 1);
-        const diagonalRipple =
-          Math.sin((u * waveFreq + v * 0.85) * Math.PI + phase) *
-          5.5 *
-          foldMult *
-          u;
-        const screenY = Math.round(
-          flagY0 +
-            vPx * (1 - 0.05 * u) +
-            droopY +
-            (wave1 + wave2) * ampY +
-            diagonalRipple
-        );
-        if (screenY < 0 || screenY >= height) continue;
+    // Left & right sunlit street buildings framing the alley
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(width * 0.24, height * 0.35);
+    ctx.lineTo(width * 0.24, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
 
-        const [r, g, b] = sampleFlag(u, v);
-        const shade = Math.max(
-          0.35,
-          Math.min(1.2, 0.92 + (dWaveDu / 14) * shadowStrength * Math.pow(u, 0.45))
-        );
-        const idx = (screenY * width + screenX) * 4;
-        fd[idx] = Math.min(255, Math.round(r * shade));
-        fd[idx + 1] = Math.min(255, Math.round(g * shade));
-        fd[idx + 2] = Math.min(255, Math.round(b * shade));
-        fd[idx + 3] = 255;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.moveTo(width, 0);
+    ctx.lineTo(width * 0.72, height * 0.32);
+    ctx.lineTo(width * 0.72, height);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Receding overhead wires with neutral greyed-out bunting flags
+    const wires = [
+      { yL: height * 0.12, yR: height * 0.22, count: 6, scale: 0.42 },
+      { yL: height * 0.28, yR: height * 0.36, count: 5, scale: 0.55 },
+      { yL: height * 0.44, yR: height * 0.5, count: 5, scale: 0.34 },
+    ];
+    for (let wi = 0; wi < wires.length; wi++) {
+      const w = wires[wi];
+      ctx.strokeStyle = 'rgba(51,65,85,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, w.yL);
+      ctx.quadraticCurveTo(width * 0.5, (w.yL + w.yR) / 2 + 16, width, w.yR);
+      ctx.stroke();
+
+      for (let fi = 0; fi < w.count; fi++) {
+        const t = (fi + 0.5) / w.count;
+        // Skip the hero slot on the middle foreground wire where the coloured target flag goes
+        if (wi === 1 && fi === 2) continue;
+        const fx = width * (0.14 + t * 0.72);
+        const fy = w.yL + (w.yR - w.yL) * t + Math.sin(t * Math.PI) * 14;
+        const fw = 46 * w.scale;
+        const fh = 34 * w.scale;
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate((rand01(wi * 20 + fi) - 0.5) * 0.22);
+        // Greyed-out neutral bunting flag with subtle monochrome stripe pattern
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(-fw / 2, 0, fw, fh);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-fw / 2, fh * 0.33, fw, fh * 0.33);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(-fw / 2, fh * 0.66, fw, fh * 0.34);
+        ctx.strokeStyle = 'rgba(30,41,59,0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(-fw / 2, 0, fw, fh);
+        ctx.restore();
       }
     }
-    ctx.putImageData(frame, 0, 0);
 
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(poleX + 1, flagY0 + 3, 5, 3);
-    ctx.fillRect(poleX + 1, flagY0 + flagH - 8, 5, 3);
+    // Foreground hero wire + FULL-COLOUR target flag hanging prominently in center!
+    const heroX = width * 0.31;
+    const heroY = height * 0.24;
+    const heroW = width * 0.38;
+    const heroH = height * 0.42;
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 22, (u, v) => {
+      const wave = Math.sin(u * Math.PI * 3.4 + phase);
+      const slope = Math.cos(u * Math.PI * 3.4 + phase);
+      const x = heroX + u * heroW + wave * 5 * foldMult * v;
+      const y = heroY + v * heroH + u * 10 + Math.sin(u * Math.PI * 2 + phase) * 4 * foldMult * v;
+      const shade = Math.max(0.45, Math.min(1.16, 0.94 + slope * shadowStrength * (0.25 + 0.75 * v)));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
   } else if (resolvedScene === 'balcony-hang') {
     const wallGrad = ctx.createLinearGradient(0, 0, width, height);
     wallGrad.addColorStop(0, '#d6c7b2');
-    wallGrad.addColorStop(0.5, '#c8b69e');
     wallGrad.addColorStop(1, '#a89680');
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, width, height);
-
-    ctx.strokeStyle = 'rgba(80,65,50,0.12)';
-    ctx.lineWidth = 1;
-    for (let y = 24; y < height; y += 28) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
 
     const winX = Math.round(width * 0.24);
     const winW = Math.round(width * 0.52);
@@ -724,10 +899,6 @@ export function renderRealWorldFlagScene(
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 5;
     ctx.strokeRect(winX, winY, winW, winH);
-    ctx.beginPath();
-    ctx.moveTo(winX + winW / 2, winY);
-    ctx.lineTo(winX + winW / 2, winY + winH);
-    ctx.stroke();
 
     const railY = Math.round(height * 0.36);
     ctx.fillStyle = '#1f2937';
@@ -736,49 +907,60 @@ export function renderRealWorldFlagScene(
       ctx.fillRect(bx, railY + 8, 4, height - railY);
     }
 
-    const flagX0 = Math.round(width * 0.25);
-    const flagW = Math.round(width * 0.5);
+    const flagX0 = width * 0.24;
+    const flagW = width * 0.52;
     const flagY0 = railY + 4;
-    const flagH = Math.round(height * 0.56);
-    ctx.fillStyle = 'rgba(15,23,42,0.35)';
-    ctx.fillRect(flagX0 + 8, flagY0 + 8, flagW, flagH);
+    const flagH = height * 0.56;
+    const pleatFreq = foldLevel === 'extreme' ? 7.5 : 4.5;
 
-    const phase = rand01(70) * Math.PI * 2;
     const frame = ctx.getImageData(0, 0, width, height);
-    const fd = frame.data;
-
-    for (let uPx = 0; uPx < flagW; uPx++) {
-      const u = uPx / (flagW - 1);
-      const pleatFreq = foldLevel === 'extreme' ? 8.5 : 5.2;
-      const foldWave = Math.sin(u * Math.PI * pleatFreq + phase);
-      const foldSlope = Math.cos(u * Math.PI * pleatFreq + phase);
-
-      for (let vPx = 0; vPx < flagH; vPx++) {
-        const v = vPx / (flagH - 1);
-        const swayX = foldWave * 4.5 * foldMult * v;
-        const swayY = Math.sin(u * Math.PI * 2.5 + phase) * 5 * foldMult * v;
-        const sx = Math.round(flagX0 + uPx + swayX);
-        const sy = Math.round(flagY0 + vPx + swayY);
-        if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-
-        const [r, g, b] = sampleFlag(u, v);
-        const topShadow = v < 0.08 ? 0.68 + (v / 0.08) * 0.32 : 1.0;
-        const shade = Math.max(
-          0.35,
-          Math.min(1.18, (0.91 + foldSlope * shadowStrength * (0.3 + 0.7 * v)) * topShadow)
-        );
-        const idx = (sy * width + sx) * 4;
-        fd[idx] = Math.min(255, Math.round(r * shade));
-        fd[idx + 1] = Math.min(255, Math.round(g * shade));
-        fd[idx + 2] = Math.min(255, Math.round(b * shade));
-        fd[idx + 3] = 255;
-      }
-    }
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 36, 22, (u, v) => {
+      const wave = Math.sin(u * Math.PI * pleatFreq + phase);
+      const slope = Math.cos(u * Math.PI * pleatFreq + phase);
+      const x = flagX0 + u * flagW + wave * 4.5 * foldMult * v;
+      const y = flagY0 + v * flagH + Math.sin(u * Math.PI * 2.5 + phase) * 5 * foldMult * v;
+      const topAO = v < 0.1 ? 0.72 + (v / 0.1) * 0.28 : 1.0;
+      const shade = Math.max(0.42, Math.min(1.16, (0.93 + slope * shadowStrength * (0.3 + 0.7 * v)) * topAO));
+      return { x, y, shade };
+    });
     ctx.putImageData(frame, 0, 0);
 
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(Math.round(width * 0.14), railY, Math.round(width * 0.72), 6);
-  } else {
+  } else if (resolvedScene === 'window-sill') {
+    // Flag hanging out of an upstairs wooden-shuttered window
+    ctx.fillStyle = '#e7d8c5';
+    ctx.fillRect(0, 0, width, height);
+    const wx = width * 0.26;
+    const wy = height * 0.08;
+    const ww = width * 0.48;
+    const wh = height * 0.48;
+    // Shutters
+    ctx.fillStyle = '#365314';
+    ctx.fillRect(wx - 44, wy, 40, wh);
+    ctx.fillRect(wx + ww + 4, wy, 40, wh);
+    // Dark window interior
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(wx, wy, ww, wh);
+    // Stone sill
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(wx - 12, wy + wh, ww + 24, 12);
+
+    const flagX0 = wx + ww * 0.1;
+    const flagW = ww * 0.8;
+    const flagY0 = wy + wh * 0.45;
+    const flagH = height * 0.56;
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 24, (u, v) => {
+      const wave = Math.sin(u * Math.PI * 4.2 + phase);
+      const slope = Math.cos(u * Math.PI * 4.2 + phase);
+      const x = flagX0 + u * flagW + wave * 5 * foldMult * v;
+      const y = flagY0 + v * flagH + Math.sin(u * Math.PI * 2 + phase) * 6 * foldMult * v;
+      const shade = Math.max(0.42, Math.min(1.16, 0.92 + slope * shadowStrength));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
+  } else if (resolvedScene === 'roadside-pole') {
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
     bgGrad.addColorStop(0, '#38bdf8');
     bgGrad.addColorStop(0.65, '#bae6fd');
@@ -788,54 +970,25 @@ export function renderRealWorldFlagScene(
 
     ctx.fillStyle = '#64748b';
     ctx.fillRect(0, 0, Math.round(width * 0.2), height);
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(Math.round(width * 0.19), 0, 6, height);
+    const bx = width * 0.2;
+    const by = height * 0.74;
+    const tipX = width * 0.76;
+    const tipY = height * 0.12;
+    const dropH = height * 0.44;
+    const rFreq = foldLevel === 'extreme' ? 5.8 : 3.6;
 
-    const bx = Math.round(width * 0.2);
-    const by = Math.round(height * 0.74);
-    const tipX = Math.round(width * 0.74);
-    const tipY = Math.round(height * 0.14);
-
-    const phase = rand01(90) * Math.PI * 2;
     const frame = ctx.getImageData(0, 0, width, height);
-    const fd = frame.data;
-
-    const stepsU = 220;
-    const stepsV = 150;
-    const poleStartU = 0.24;
-    const poleEndU = 0.94;
-    const dropH = Math.round(height * 0.44);
-
-    for (let iu = 0; iu < stepsU; iu++) {
-      const u = iu / (stepsU - 1);
-      const tPole = poleStartU + u * (poleEndU - poleStartU);
-      const anchorX = bx + (tipX - bx) * tPole;
-      const anchorY = by + (tipY - by) * tPole;
-
-      const rFreq = foldLevel === 'extreme' ? 6.5 : 3.8;
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 34, 22, (u, v) => {
+      const tPole = 0.22 + u * 0.72;
+      const ax = bx + (tipX - bx) * tPole;
+      const ay = by + (tipY - by) * tPole;
       const wave = Math.sin(u * Math.PI * rFreq + phase);
       const slope = Math.cos(u * Math.PI * rFreq + phase);
-
-      for (let iv = 0; iv < stepsV; iv++) {
-        const v = iv / (stepsV - 1);
-        const px = Math.round(anchorX - v * (24 * foldMult) + wave * 8 * foldMult * v);
-        const py = Math.round(
-          anchorY + v * dropH + Math.cos(u * Math.PI * 2.5 + phase) * 5 * foldMult * v
-        );
-        if (px < 0 || px >= width || py < 0 || py >= height) continue;
-
-        const [r, g, b] = sampleFlag(u, v);
-        const shade = Math.max(
-          0.35,
-          Math.min(1.18, 0.9 + slope * shadowStrength * (0.25 + 0.75 * v))
-        );
-        const idx = (py * width + px) * 4;
-        fd[idx] = Math.min(255, Math.round(r * shade));
-        fd[idx + 1] = Math.min(255, Math.round(g * shade));
-        fd[idx + 2] = Math.min(255, Math.round(b * shade));
-        fd[idx + 3] = 255;
-      }
-    }
+      const x = ax - v * (22 * Math.min(1.6, foldMult)) + wave * 8 * foldMult * v;
+      const y = ay + v * dropH + Math.cos(u * Math.PI * 2.5 + phase) * 5 * foldMult * v;
+      const shade = Math.max(0.42, Math.min(1.16, 0.92 + slope * shadowStrength * (0.25 + 0.75 * v)));
+      return { x, y, shade };
+    });
     ctx.putImageData(frame, 0, 0);
 
     ctx.strokeStyle = '#cbd5e1';
@@ -845,11 +998,161 @@ export function renderRealWorldFlagScene(
     ctx.moveTo(bx, by);
     ctx.lineTo(tipX, tipY);
     ctx.stroke();
-
     ctx.beginPath();
     ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
     ctx.fillStyle = '#eab308';
     ctx.fill();
+  } else if (resolvedScene === 'car-window') {
+    // Small car-window clip flag fluttering beside a vehicle roof/window
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#60a5fa');
+    sky.addColorStop(0.58, '#cbd5e1');
+    sky.addColorStop(0.58, '#475569');
+    sky.addColorStop(1, '#1e293b');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Vehicle roof & side window silhouette on left
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.42);
+    ctx.lineTo(width * 0.34, height * 0.42);
+    ctx.lineTo(width * 0.42, height * 0.72);
+    ctx.lineTo(width * 0.42, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(width * 0.04, height * 0.48, width * 0.28, height * 0.22);
+
+    // Plastic window clip staff
+    const sx = width * 0.36;
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(sx, height * 0.52);
+    ctx.lineTo(sx + 10, height * 0.16);
+    ctx.stroke();
+
+    const flagW = width * 0.42;
+    const flagH = height * 0.32;
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 20, (u, v) => {
+      const wave = Math.sin(u * Math.PI * 4.2 + phase);
+      const slope = Math.cos(u * Math.PI * 4.2 + phase);
+      const x = sx + 10 + u * flagW;
+      const y = height * 0.17 + v * flagH + wave * 7 * foldMult * u;
+      const shade = Math.max(0.48, Math.min(1.16, 0.94 + slope * shadowStrength * u));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
+  } else if (resolvedScene === 'boat-stern') {
+    // Maritime stern flag over ocean water & sunlit horizon
+    const sky = ctx.createLinearGradient(0, 0, 0, height * 0.56);
+    sky.addColorStop(0, '#0284c7');
+    sky.addColorStop(1, '#bae6fd');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height * 0.56);
+
+    const sea = ctx.createLinearGradient(0, height * 0.56, 0, height);
+    sea.addColorStop(0, '#0369a1');
+    sea.addColorStop(1, '#0c4a6e');
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, height * 0.56, width, height * 0.44);
+
+    // White yacht stern edge
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.72);
+    ctx.lineTo(width * 0.36, height * 0.78);
+    ctx.lineTo(width * 0.3, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    const bx = width * 0.25;
+    const by = height * 0.76;
+    const tx = width * 0.35;
+    const ty = height * 0.16;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    const flagW = width * 0.48;
+    const flagH = height * 0.36;
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 34, 20, (u, v) => {
+      const wave = Math.sin(u * Math.PI * 3.8 + phase);
+      const slope = Math.cos(u * Math.PI * 3.8 + phase);
+      const x = tx - 2 + u * flagW;
+      const y = ty + 8 + v * flagH + wave * 9 * foldMult * u + u * u * 8;
+      const shade = Math.max(0.45, Math.min(1.18, 0.94 + slope * shadowStrength * u));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
+  } else if (resolvedScene === 'desk-stand') {
+    // Indoor miniature diplomatic desk flag on a gold stand
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, '#334155');
+    bg.addColorStop(0.76, '#1e293b');
+    bg.addColorStop(0.76, '#78350f');
+    bg.addColorStop(1, '#451a03');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const poleX = width * 0.32;
+    const baseY = height * 0.84;
+    ctx.fillStyle = '#eab308';
+    ctx.beginPath();
+    ctx.ellipse(poleX, baseY, 34, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(poleX - 3, height * 0.14, 6, baseY - height * 0.14);
+    ctx.beginPath();
+    ctx.arc(poleX, height * 0.13, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    const flagW = width * 0.42;
+    const flagH = height * 0.36;
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 32, 20, (u, v) => {
+      const wave = Math.sin(u * Math.PI * 2.8 + phase);
+      const slope = Math.cos(u * Math.PI * 2.8 + phase);
+      const x = poleX + 3 + u * flagW * (0.9 - 0.12 * u);
+      const y = height * 0.18 + v * flagH + u * u * 26 + wave * 5 * foldMult * u;
+      const shade = Math.max(0.46, Math.min(1.16, 0.92 + slope * shadowStrength));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
+  } else {
+    // fence-banner: Flag tied by corners onto a wooden roadside fence with natural gravity sag
+    ctx.fillStyle = '#78716c';
+    ctx.fillRect(0, 0, width, height);
+    for (let x = 0; x < width; x += 38) {
+      ctx.fillStyle = x % 76 === 0 ? '#57534e' : '#6b655f';
+      ctx.fillRect(x, 0, 35, height);
+    }
+    ctx.fillStyle = '#44403c';
+    ctx.fillRect(0, height * 0.2, width, 10);
+    ctx.fillRect(0, height * 0.78, width, 10);
+
+    const fx = width * 0.16;
+    const fy = height * 0.18;
+    const fw = width * 0.68;
+    const fh = height * 0.64;
+    const frame = ctx.getImageData(0, 0, width, height);
+    rasterizeTexturedClothMesh(frame, srcData, srcW, srcH, 36, 22, (u, v) => {
+      const sag = Math.sin(u * Math.PI) * 14 * (1 - v * 0.5) * foldMult * 0.7;
+      const crease = Math.sin((u * 3.5 + v * 2.2) * Math.PI + phase);
+      const slope = Math.cos((u * 3.5 + v * 2.2) * Math.PI + phase);
+      const x = fx + u * fw + crease * 3 * foldMult * Math.sin(u * Math.PI);
+      const y = fy + v * fh + sag + crease * 3 * foldMult;
+      const shade = Math.max(0.48, Math.min(1.14, 0.92 + slope * shadowStrength * 0.85));
+      return { x, y, shade };
+    });
+    ctx.putImageData(frame, 0, 0);
   }
 }
 

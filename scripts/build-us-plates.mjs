@@ -8,58 +8,377 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const UA = 'GeoQuizDataBuilder/1.0 (https://github.com/geoquiz; contact@geoquiz.local)';
 
+/**
+ * Curated catalog of USA license plates (50 states + DC).
+ * Each state has 1 to 4 entries representing common Street View / active / iconic plate designs.
+ * - `file`: target filename in `public/plates/us/` (existing files are kept as-is)
+ * - `variant`: label appended as "<State> — <variant>" when a state has 2+ plates
+ * - `subtext`: motto or design subtitle shown in quiz UI
+ * - `commons`: Wikimedia Commons File: title to download if `file` is not yet on disk
+ */
 const STATES = [
-  { code: 'AL', name: 'Alabama', subtext: 'Heart of Dixie', aliases: ['AL'], bg: ['#c8e0f4', '#f7f9fc', '#2e6f9e'], text: '#163a5f', accent: '#c0392b', sample: '1A 23456' },
-  { code: 'AK', name: 'Alaska', subtext: 'The Last Frontier', aliases: ['AK'], bg: ['#f5c518', '#f5c518', '#1b365d'], text: '#1b365d', accent: '#1b365d', sample: 'ABC 123' },
-  { code: 'AZ', name: 'Arizona', subtext: 'Grand Canyon State', aliases: ['AZ'], bg: ['#e07a5f', '#f4d35e', '#3d2c5e'], text: '#1d1d3b', accent: '#2e7d32', sample: 'ABC 1234' },
-  { code: 'AR', name: 'Arkansas', subtext: 'The Natural State', aliases: ['AR'], bg: ['#d6eaf8', '#ffffff', '#2e7d32'], text: '#1a3c6e', accent: '#c0392b', sample: '123 ABC' },
-  { code: 'CA', name: 'California', subtext: 'Golden State', aliases: ['CA'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#1a3a6c', accent: '#c62828', sample: '7ABC123' },
-  { code: 'CO', name: 'Colorado', subtext: 'Centennial State', aliases: ['CO'], bg: ['#1b5e20', '#ffffff', '#ffffff'], text: '#1b5e20', accent: '#2e7d32', sample: 'ABC-123' },
-  { code: 'CT', name: 'Connecticut', subtext: 'Constitution State', aliases: ['CT'], bg: ['#7fb3d5', '#eaf2f8', '#ffffff'], text: '#154360', accent: '#1f618d', sample: 'AB·12345' },
-  { code: 'DE', name: 'Delaware', subtext: 'The First State', aliases: ['DE'], bg: ['#1c2e4a', '#1c2e4a', '#1c2e4a'], text: '#e8c547', accent: '#e8c547', sample: '123456' },
-  { code: 'DC', name: 'District of Columbia', subtext: 'Taxation Without Representation', aliases: ['DC', 'Washington, D.C.', 'Washington DC', 'Washington D.C.'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#1b365d', accent: '#c62828', sample: 'AB-1234' },
-  { code: 'FL', name: 'Florida', subtext: 'Sunshine State', aliases: ['FL'], bg: ['#ffffff', '#fff8e1', '#e8f5e9'], text: '#2e7d32', accent: '#ef6c00', sample: 'ABC D12' },
-  { code: 'GA', name: 'Georgia', subtext: 'Peach State', aliases: ['GA'], bg: ['#fff3e0', '#ffffff', '#f5cba7'], text: '#1b365d', accent: '#e67e22', sample: 'ABC1234' },
-  { code: 'HI', name: 'Hawaii', subtext: 'Aloha State', aliases: ['HI'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#111111', accent: '#e53935', sample: 'ABC 123' },
-  { code: 'ID', name: 'Idaho', subtext: 'Famous Potatoes', aliases: ['ID'], bg: ['#c0392b', '#ffffff', '#1f4e79'], text: '#1f4e79', accent: '#c0392b', sample: '1A 12345' },
-  { code: 'IL', name: 'Illinois', subtext: 'Land of Lincoln', aliases: ['IL'], bg: ['#d6eaf8', '#f8f9f9', '#d5dbdb'], text: '#1b365d', accent: '#c0392b', sample: 'AB 12345' },
-  { code: 'IN', name: 'Indiana', subtext: 'Hoosier State', aliases: ['IN'], bg: ['#aed6f1', '#f9e79f', '#7d6608'], text: '#1b365d', accent: '#9a7d0a', sample: '123ABC' },
-  { code: 'IA', name: 'Iowa', subtext: 'Hawkeye State', aliases: ['IA'], bg: ['#2980b9', '#ffffff', '#27ae60'], text: '#1b365d', accent: '#27ae60', sample: 'ABC 123' },
-  { code: 'KS', name: 'Kansas', subtext: 'Sunflower State', aliases: ['KS'], bg: ['#1f4e79', '#d6eaf8', '#f4d03f'], text: '#1b365d', accent: '#d4ac0d', sample: '123 ABC' },
-  { code: 'KY', name: 'Kentucky', subtext: 'Bluegrass State', aliases: ['KY'], bg: ['#1a5276', '#d6eaf8', '#ffffff'], text: '#154360', accent: '#1f618d', sample: '123 ABC' },
-  { code: 'LA', name: 'Louisiana', subtext: 'Sportsman\'s Paradise', aliases: ['LA'], bg: ['#ffffff', '#ffffff', '#1b365d'], text: '#1b365d', accent: '#c0392b', sample: '123 ABC' },
-  { code: 'ME', name: 'Maine', subtext: 'Vacationland', aliases: ['ME'], bg: ['#ffffff', '#fdfefe', '#e8f5e9'], text: '#1b365d', accent: '#2e7d32', sample: '1234 AB' },
-  { code: 'MD', name: 'Maryland', subtext: 'Old Line State', aliases: ['MD'], bg: ['#ffffff', '#ffffff', '#f1c40f'], text: '#111111', accent: '#c0392b', sample: '1AB2345' },
-  { code: 'MA', name: 'Massachusetts', subtext: 'The Spirit of America', aliases: ['MA'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#c0392b', accent: '#1b365d', sample: '1AB 234' },
-  { code: 'MI', name: 'Michigan', subtext: 'Pure Michigan', aliases: ['MI'], bg: ['#1b4f72', '#ffffff', '#ffffff'], text: '#1b4f72', accent: '#2e86c1', sample: 'ABC 1234' },
-  { code: 'MN', name: 'Minnesota', subtext: '10,000 Lakes', aliases: ['MN'], bg: ['#aed6f1', '#ffffff', '#d6eaf8'], text: '#154360', accent: '#1f618d', sample: 'ABC 123' },
-  { code: 'MS', name: 'Mississippi', subtext: 'Magnolia State', aliases: ['MS'], bg: ['#1b365d', '#2471a3', '#1b365d'], text: '#f4d03f', accent: '#f4d03f', sample: 'ABC 1234' },
-  { code: 'MO', name: 'Missouri', subtext: 'Show-Me State', aliases: ['MO'], bg: ['#c0392b', '#ffffff', '#1f4e79'], text: '#1f4e79', accent: '#c0392b', sample: 'AB1 C2D' },
-  { code: 'MT', name: 'Montana', subtext: 'Big Sky Country', aliases: ['MT'], bg: ['#1f4e79', '#5499c7', '#1b4f72'], text: '#ffffff', accent: '#f4d03f', sample: '1-12345A' },
-  { code: 'NE', name: 'Nebraska', subtext: 'Cornhusker State', aliases: ['NE'], bg: ['#d6eaf8', '#ffffff', '#f5cba7'], text: '#1b365d', accent: '#b7950b', sample: 'ABC 123' },
-  { code: 'NV', name: 'Nevada', subtext: 'Home Means Nevada', aliases: ['NV'], bg: ['#2980b9', '#d6eaf8', '#d4ac0d'], text: '#1b365d', accent: '#d4ac0d', sample: '123·ABC' },
-  { code: 'NH', name: 'New Hampshire', subtext: 'Live Free or Die', aliases: ['NH'], bg: ['#d5f5e3', '#ffffff', '#a9dfbf'], text: '#145a32', accent: '#1e8449', sample: '123 4567' },
-  { code: 'NJ', name: 'New Jersey', subtext: 'Garden State', aliases: ['NJ'], bg: ['#f9e79f', '#fcf3cf', '#ffffff'], text: '#111111', accent: '#b7950b', sample: 'A12·BCD' },
-  { code: 'NM', name: 'New Mexico', subtext: 'Land of Enchantment', aliases: ['NM'], bg: ['#f4d03f', '#f4d03f', '#f4d03f'], text: '#c0392b', accent: '#c0392b', sample: '123-ABC' },
-  { code: 'NY', name: 'New York', subtext: 'Excelsior', aliases: ['NY'], bg: ['#1b365d', '#ffffff', '#f39c12'], text: '#1b365d', accent: '#f39c12', sample: 'ABC-1234' },
-  { code: 'NC', name: 'North Carolina', subtext: 'First in Flight', aliases: ['NC'], bg: ['#ffffff', '#eaf2f8', '#ffffff'], text: '#c0392b', accent: '#1f4e79', sample: 'ABC-1234' },
-  { code: 'ND', name: 'North Dakota', subtext: 'Peace Garden State', aliases: ['ND'], bg: ['#5dade2', '#f9e79f', '#d35400'], text: '#1b365d', accent: '#b7950b', sample: '123 ABC' },
-  { code: 'OH', name: 'Ohio', subtext: 'Birthplace of Aviation', aliases: ['OH'], bg: ['#2471a3', '#ffffff', '#27ae60'], text: '#1b365d', accent: '#c0392b', sample: 'ABC 1234' },
-  { code: 'OK', name: 'Oklahoma', subtext: 'Explore Oklahoma', aliases: ['OK'], bg: ['#1a5276', '#2980b9', '#1a5276'], text: '#ffffff', accent: '#c0392b', sample: 'ABC-123' },
-  { code: 'OR', name: 'Oregon', subtext: 'Beaver State', aliases: ['OR'], bg: ['#d6eaf8', '#ffffff', '#a9dfbf'], text: '#1b365d', accent: '#1e8449', sample: '123 ABC' },
-  { code: 'PA', name: 'Pennsylvania', subtext: 'Keystone State', aliases: ['PA'], bg: ['#1b365d', '#ffffff', '#f1c40f'], text: '#1b365d', accent: '#f1c40f', sample: 'ABC-1234' },
-  { code: 'RI', name: 'Rhode Island', subtext: 'Ocean State', aliases: ['RI'], bg: ['#ffffff', '#d6eaf8', '#2980b9'], text: '#1b365d', accent: '#2980b9', sample: '1AB-234' },
-  { code: 'SC', name: 'South Carolina', subtext: 'While I Breathe, I Hope', aliases: ['SC'], bg: ['#d6eaf8', '#ffffff', '#2471a3'], text: '#1b365d', accent: '#2471a3', sample: 'ABC 123' },
-  { code: 'SD', name: 'South Dakota', subtext: 'Great Faces. Great Places.', aliases: ['SD'], bg: ['#5dade2', '#ffffff', '#d5dbdb'], text: '#1b365d', accent: '#c0392b', sample: '1A 2345' },
-  { code: 'TN', name: 'Tennessee', subtext: 'Volunteer State', aliases: ['TN'], bg: ['#1b365d', '#1b365d', '#1b365d'], text: '#ffffff', accent: '#c0392b', sample: '123 ABCD' },
-  { code: 'TX', name: 'Texas', subtext: 'The Lone Star State', aliases: ['TX'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#111111', accent: '#1b365d', sample: 'ABC-1234' },
-  { code: 'UT', name: 'Utah', subtext: 'Life Elevated', aliases: ['UT'], bg: ['#e67e22', '#f5cba7', '#2980b9'], text: '#1b365d', accent: '#d35400', sample: 'A12 3BC' },
-  { code: 'VT', name: 'Vermont', subtext: 'Green Mountain State', aliases: ['VT'], bg: ['#196f3d', '#196f3d', '#196f3d'], text: '#ffffff', accent: '#ffffff', sample: 'ABC 123' },
-  { code: 'VA', name: 'Virginia', subtext: 'Virginia is for Lovers', aliases: ['VA'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#1b365d', accent: '#c0392b', sample: 'ABC-1234' },
-  { code: 'WA', name: 'Washington', subtext: 'Evergreen State', aliases: ['WA'], bg: ['#d6eaf8', '#ffffff', '#d5f5e3'], text: '#1b365d', accent: '#c0392b', sample: 'ABC1234' },
-  { code: 'WV', name: 'West Virginia', subtext: 'Wild, Wonderful', aliases: ['WV'], bg: ['#1b365d', '#ffffff', '#f4d03f'], text: '#1b365d', accent: '#f4d03f', sample: '1AB 234' },
-  { code: 'WI', name: 'Wisconsin', subtext: 'America\'s Dairyland', aliases: ['WI'], bg: ['#ffffff', '#ffffff', '#ffffff'], text: '#111111', accent: '#c0392b', sample: 'ABC-1234' },
-  { code: 'WY', name: 'Wyoming', subtext: 'Equality State', aliases: ['WY'], bg: ['#5dade2', '#ffffff', '#a9cce3'], text: '#1b365d', accent: '#c0392b', sample: '1-12345' },
+  {
+    code: 'AL', name: 'Alabama', aliases: ['AL'],
+    plates: [
+      { file: 'al.jpg', variant: 'Heart of Dixie', subtext: 'Heart of Dixie' },
+      { file: 'al-classic.jpg', variant: 'Stars Fell on Alabama', subtext: 'Stars Fell on Alabama', commons: 'AL 1997.jpg' },
+    ],
+  },
+  {
+    code: 'AK', name: 'Alaska', aliases: ['AK'],
+    plates: [
+      { file: 'ak.jpg', variant: 'The Last Frontier', subtext: 'The Last Frontier' },
+      { file: 'ak-gold-rush.jpg', variant: 'Gold Rush', subtext: 'Gold Rush Centennial', commons: '2007 Alaska License Plate.jpg' },
+    ],
+  },
+  {
+    code: 'AZ', name: 'Arizona', aliases: ['AZ'],
+    plates: [
+      { file: 'az.png', variant: 'Desert Sunset', subtext: 'Grand Canyon State', commons: '2005 Arizona License Plate.png' },
+      { file: 'az-classic.jpg', variant: 'Grand Canyon Classic', subtext: 'Grand Canyon State', commons: 'Arizona license plate.jpg' },
+    ],
+  },
+  {
+    code: 'AR', name: 'Arkansas', aliases: ['AR'],
+    plates: [
+      { file: 'ar.jpg', variant: 'Diamond', subtext: 'The Natural State' },
+      { file: 'ar-natural.png', variant: 'Natural State Classic', subtext: 'The Natural State', commons: '1996–2006 series Arkansas license plate, 1998.png' },
+    ],
+  },
+  {
+    code: 'CA', name: 'California', aliases: ['CA'],
+    plates: [
+      { file: 'ca.jpg', variant: 'DMV Script', subtext: 'Golden State' },
+      { file: 'ca-legacy.jpg', variant: '1960s Legacy Black & Yellow', subtext: '1960s Legacy', commons: 'California license plate legacy.jpg' },
+    ],
+  },
+  {
+    code: 'CO', name: 'Colorado', aliases: ['CO'],
+    plates: [
+      { file: 'co.jpg', variant: 'Green Mountains', subtext: 'Centennial State' },
+      { file: 'co-white-mountains.jpg', variant: 'White Mountains', subtext: 'Colorful Colorado', commons: 'Colorado 2018 License Plate.jpg' },
+      { file: 'co-classic.jpg', variant: 'Classic Green', subtext: 'Centennial State', commons: 'CO License Plate July 1992 - December 1999.jpg' },
+    ],
+  },
+  {
+    code: 'CT', name: 'Connecticut', aliases: ['CT'],
+    plates: [
+      { file: 'ct.jpg', variant: 'Blue Fade', subtext: 'Constitution State' },
+    ],
+  },
+  {
+    code: 'DE', name: 'Delaware', aliases: ['DE'],
+    plates: [
+      { file: 'de.png', variant: 'Blue & Gold', subtext: 'The First State' },
+    ],
+  },
+  {
+    code: 'DC', name: 'District of Columbia', aliases: ['DC', 'Washington, D.C.', 'Washington DC', 'Washington D.C.'],
+    plates: [
+      { file: 'dc.png', variant: 'Taxation Without Representation', subtext: 'Taxation Without Representation' },
+    ],
+  },
+  {
+    code: 'FL', name: 'Florida', aliases: ['FL'],
+    plates: [
+      { file: 'fl.jpg', variant: 'Sunshine State', subtext: 'Sunshine State' },
+      { file: 'fl-oranges.jpg', variant: 'MyFlorida Oranges', subtext: 'Sunshine State', commons: '2018 Florida license plate 308 LYU.jpg' },
+      { file: 'fl-trust.jpg', variant: 'In God We Trust', subtext: 'In God We Trust', commons: 'Florida license plate In God We Trust.jpg' },
+    ],
+  },
+  {
+    code: 'GA', name: 'Georgia', aliases: ['GA'],
+    plates: [
+      { file: 'ga.jpg', variant: 'Peach', subtext: 'Peach State' },
+      { file: 'ga-classic.jpg', variant: 'Classic Peach', subtext: 'Georgia.gov', commons: '2007 Georgia license plate AXT 5757.jpg' },
+    ],
+  },
+  {
+    code: 'HI', name: 'Hawaii', aliases: ['HI'],
+    plates: [
+      { file: 'hi.jpg', variant: 'Rainbow', subtext: 'Aloha State' },
+    ],
+  },
+  {
+    code: 'ID', name: 'Idaho', aliases: ['ID'],
+    plates: [
+      { file: 'id.jpg', variant: 'Scenic Potatoes', subtext: 'Famous Potatoes' },
+      { file: 'id-classic.png', variant: 'Famous Potatoes Classic', subtext: 'Famous Potatoes', commons: '1995 Idaho License Plate.png' },
+    ],
+  },
+  {
+    code: 'IL', name: 'Illinois', aliases: ['IL'],
+    plates: [
+      { file: 'il.png', variant: 'Lincoln Fade', subtext: 'Land of Lincoln', commons: '2017 Illinois License Plate.png' },
+      { file: 'il-classic.png', variant: 'Land of Lincoln Classic', subtext: 'Land of Lincoln', commons: 'Illinois license plate.png' },
+    ],
+  },
+  {
+    code: 'IN', name: 'Indiana', aliases: ['IN'],
+    plates: [
+      { file: 'in.jpg', variant: 'Hoosier Specialty', subtext: 'Hoosier State' },
+      { file: 'in-bridge.jpg', variant: 'Covered Bridge', subtext: 'Hoosier State', commons: 'Indiana license plate.jpg' },
+      { file: 'in-trust.jpg', variant: 'In God We Trust', subtext: 'In God We Trust', commons: 'Indiana In God We Trust plate.jpg' },
+      { file: 'in-bicentennial.jpg', variant: 'Bicentennial', subtext: 'Indiana Bicentennial', commons: 'Indiana Bicentennial Licence Plate.jpg' },
+    ],
+  },
+  {
+    code: 'IA', name: 'Iowa', aliases: ['IA'],
+    plates: [
+      { file: 'ia.jpg', variant: 'City & Farm Silhouette', subtext: 'Hawkeye State' },
+      { file: 'ia-classic.png', variant: 'Classic Blue & White', subtext: 'Hawkeye State', commons: 'Iowa registarion plate (mid2000-jul2011).png' },
+    ],
+  },
+  {
+    code: 'KS', name: 'Kansas', aliases: ['KS'],
+    plates: [
+      { file: 'ks.jpg', variant: 'Ad Astra', subtext: 'Sunflower State' },
+      { file: 'ks-future.jpg', variant: 'Powering the Future', subtext: 'Kansas Statehouse', commons: 'Kansas License Plate Base 2007-2018 (045 BKR).jpg' },
+    ],
+  },
+  {
+    code: 'KY', name: 'Kentucky', aliases: ['KY'],
+    plates: [
+      { file: 'ky.jpg', variant: 'Bluegrass', subtext: 'Bluegrass State' },
+      { file: 'ky-unbridled.jpg', variant: 'Unbridled Spirit', subtext: 'Unbridled Spirit', commons: 'Kentucky050MDTPlate.jpg' },
+    ],
+  },
+  {
+    code: 'LA', name: 'Louisiana', aliases: ['LA'],
+    plates: [
+      { file: 'la.jpg', variant: 'America 250', subtext: "Sportsman's Paradise" },
+      { file: 'la-pelican.jpg', variant: 'Pelican', subtext: "Sportsman's Paradise", commons: 'RWB 376.jpg' },
+    ],
+  },
+  {
+    code: 'ME', name: 'Maine', aliases: ['ME'],
+    plates: [
+      { file: 'me.jpg', variant: 'Ribbon Specialty', subtext: 'Vacationland' },
+      { file: 'me-chickadee.jpg', variant: 'Chickadee', subtext: 'Vacationland', commons: 'Maine license plate.jpg' },
+    ],
+  },
+  {
+    code: 'MD', name: 'Maryland', aliases: ['MD'],
+    plates: [
+      { file: 'md.jpg', variant: 'State Flag', subtext: 'Old Line State' },
+      { file: 'md-1812.jpg', variant: 'War of 1812', subtext: 'Star-Spangled 200', commons: 'Maryland War of 1812 License Plate.jpg' },
+    ],
+  },
+  {
+    code: 'MA', name: 'Massachusetts', aliases: ['MA'],
+    plates: [
+      { file: 'ma.png', variant: 'Spirit of America', subtext: 'The Spirit of America' },
+      { file: 'ma-classic.jpg', variant: 'Classic Red on White', subtext: 'The Spirit of America', commons: 'Mass Plate Red on White V329.jpg' },
+    ],
+  },
+  {
+    code: 'MI', name: 'Michigan', aliases: ['MI'],
+    plates: [
+      { file: 'mi.jpg', variant: 'Pure Michigan', subtext: 'Pure Michigan' },
+      { file: 'mi-water-winter.jpg', variant: 'Water-Winter Wonderland', subtext: 'Water-Winter Wonderland', commons: 'Michigan Wonderland Revival License Plate.jpg' },
+      { file: 'mi-mackinac.jpg', variant: 'Mackinac Bridge', subtext: 'Spectacular Peninsulas', commons: 'Michigan Spectacular Peninsulas license plate.jpg' },
+    ],
+  },
+  {
+    code: 'MN', name: 'Minnesota', aliases: ['MN'],
+    plates: [
+      { file: 'mn.png', variant: '10,000 Lakes', subtext: '10,000 Lakes' },
+      { file: 'mn-classic.jpg', variant: '10,000 Lakes Classic', subtext: 'Explore Minnesota', commons: 'Minnesota 2014 License Plate.jpg' },
+    ],
+  },
+  {
+    code: 'MS', name: 'Mississippi', aliases: ['MS'],
+    plates: [
+      { file: 'ms.jpg', variant: 'Magnolia', subtext: 'Magnolia State' },
+      { file: 'ms-guitar.jpg', variant: 'Guitar', subtext: 'Birthplace of America\'s Music', commons: 'Mississippi 2012-2018 license plate.jpg' },
+      { file: 'ms-blackout.png', variant: 'Blackout', subtext: 'In God We Trust', commons: '2024 Blackout Passenger Plate 0.png' },
+    ],
+  },
+  {
+    code: 'MO', name: 'Missouri', aliases: ['MO'],
+    plates: [
+      { file: 'mo.png', variant: 'Bicentennial', subtext: 'Show-Me State' },
+      { file: 'mo-bluebird.png', variant: 'Bluebird', subtext: 'Show-Me State', commons: 'Missouri Bluebird WL7G7E.png' },
+    ],
+  },
+  {
+    code: 'MT', name: 'Montana', aliases: ['MT'],
+    plates: [
+      { file: 'mt.jpg', variant: 'Big Sky Blue', subtext: 'Big Sky Country' },
+      { file: 'mt-classic.jpg', variant: 'Classic Scenic', subtext: 'Big Sky Country', commons: '2004MontanaPlate.jpg' },
+    ],
+  },
+  {
+    code: 'NE', name: 'Nebraska', aliases: ['NE'],
+    plates: [
+      { file: 'ne.jpg', variant: 'Sower 150th', subtext: 'Cornhusker State' },
+    ],
+  },
+  {
+    code: 'NV', name: 'Nevada', aliases: ['NV'],
+    plates: [
+      { file: 'nv.jpg', variant: 'Home Means Nevada', subtext: 'Home Means Nevada' },
+      { file: 'nv-sunset.jpg', variant: 'Sunset', subtext: 'Silver State', commons: '2017 Nevada license plate.jpg' },
+    ],
+  },
+  {
+    code: 'NH', name: 'New Hampshire', aliases: ['NH'],
+    plates: [
+      { file: 'nh.jpg', variant: 'Old Man of the Mountain', subtext: 'Live Free or Die' },
+    ],
+  },
+  {
+    code: 'NJ', name: 'New Jersey', aliases: ['NJ'],
+    plates: [
+      { file: 'nj.jpg', variant: 'Pale Yellow Gradient', subtext: 'Garden State' },
+      { file: 'nj-classic.jpg', variant: 'Garden State Classic', subtext: 'Garden State', commons: 'New Jersey 2011 license plate.jpg' },
+    ],
+  },
+  {
+    code: 'NM', name: 'New Mexico', aliases: ['NM'],
+    plates: [
+      { file: 'nm.jpg', variant: 'Turquoise Centennial', subtext: 'Land of Enchantment' },
+      { file: 'nm-yellow.jpg', variant: 'Yellow Zia', subtext: 'Land of Enchantment', commons: 'NM Cenn 2010.jpg' },
+      { file: 'nm-chile.jpg', variant: 'Chile Pepper', subtext: 'Chile Capital of the World', commons: 'NM Chile 2017.jpg' },
+    ],
+  },
+  {
+    code: 'NY', name: 'New York', aliases: ['NY'],
+    plates: [
+      { file: 'ny.jpg', variant: 'Empire Gold State', subtext: 'Empire State' },
+      { file: 'ny-gold.jpg', variant: 'Empire Gold', subtext: 'Empire State', commons: 'New York license plate 2010.jpg' },
+      { file: 'ny-empire.jpg', variant: 'Empire State Blue & White', subtext: 'The Empire State', commons: 'New York plate 4-2010.jpg' },
+    ],
+  },
+  {
+    code: 'NC', name: 'North Carolina', aliases: ['NC'],
+    plates: [
+      { file: 'nc.png', variant: 'First in Flight', subtext: 'First in Flight' },
+      { file: 'nc-freedom.jpg', variant: 'First in Freedom', subtext: 'First in Freedom', commons: '2018 North Carolina license plate PFT-7753.jpg' },
+    ],
+  },
+  {
+    code: 'ND', name: 'North Dakota', aliases: ['ND'],
+    plates: [
+      { file: 'nd.jpg', variant: 'Badlands Sunrise', subtext: 'Peace Garden State' },
+      { file: 'nd-peace.png', variant: 'Peace Garden Classic', subtext: 'Peace Garden State', commons: 'North Dakota license plate, 1989–1992 with January 1991 sticker.png' },
+    ],
+  },
+  {
+    code: 'OH', name: 'Ohio', aliases: ['OH'],
+    plates: [
+      { file: 'oh.png', variant: 'Sunrise', subtext: 'Birthplace of Aviation' },
+      { file: 'oh-sunburst.jpg', variant: 'Sunburst', subtext: 'Birthplace of Aviation', commons: 'Sunburst Ohio License Plate.jpg' },
+      { file: 'oh-pride.jpg', variant: 'Ohio Pride', subtext: 'Discover Ohio', commons: 'Ohio license plate 2013.jpg' },
+    ],
+  },
+  {
+    code: 'OK', name: 'Oklahoma', aliases: ['OK'],
+    plates: [
+      { file: 'ok.png', variant: 'Imagine That', subtext: 'Explore Oklahoma', commons: 'Imagine That.png' },
+      { file: 'ok-native.png', variant: 'Native America', subtext: 'Native America', commons: 'Oklahoman license plate, 1989–1994 series with August 1992 sticker.png' },
+    ],
+  },
+  {
+    code: 'OR', name: 'Oregon', aliases: ['OR'],
+    plates: [
+      { file: 'or.jpg', variant: 'Douglas Fir Tree', subtext: 'Beaver State' },
+      { file: 'or-crater.jpg', variant: 'Crater Lake', subtext: 'Crater Lake', commons: 'New Crater Lake license plate.jpg' },
+      { file: 'or-salmon.jpg', variant: 'Salmon', subtext: 'Oregon Salmon', commons: 'Salmon plate.jpg' },
+    ],
+  },
+  {
+    code: 'PA', name: 'Pennsylvania', aliases: ['PA'],
+    plates: [
+      { file: 'pa.jpg', variant: 'Conserve Wild Resources', subtext: 'Keystone State' },
+      { file: 'pa-visitpa.png', variant: 'VisitPA', subtext: 'visitPA.com', commons: '2017 Pennsylvanian license plate.png' },
+      { file: 'pa-classic.jpg', variant: 'Classic Blue & Yellow', subtext: 'Keystone State', commons: '2010 Pennsylvania license plate - HJG-7895.jpg' },
+    ],
+  },
+  {
+    code: 'RI', name: 'Rhode Island', aliases: ['RI'],
+    plates: [
+      { file: 'ri.jpg', variant: 'Wave', subtext: 'Ocean State' },
+    ],
+  },
+  {
+    code: 'SC', name: 'South Carolina', aliases: ['SC'],
+    plates: [
+      { file: 'sc.png', variant: 'While I Breathe', subtext: 'While I Breathe, I Hope', commons: '2020 South Carolina passenger car rear license plate.png' },
+      { file: 'sc-sunrise.jpg', variant: 'Palmetto Sunrise', subtext: 'Smiling Faces. Beautiful Places.', commons: 'SC Plate 98-08.jpg' },
+      { file: 'sc-trust.png', variant: 'In God We Trust', subtext: 'In God We Trust', commons: '2016-present South Carolina license plate In God We Trust.png' },
+    ],
+  },
+  {
+    code: 'SD', name: 'South Dakota', aliases: ['SD'],
+    plates: [
+      { file: 'sd.jpg', variant: 'Mount Rushmore', subtext: 'Great Faces. Great Places.' },
+      { file: 'sd-classic.jpg', variant: 'Mount Rushmore Classic', subtext: 'Great Faces. Great Places.', commons: 'South Dakota 2018 License Plate.jpg' },
+    ],
+  },
+  {
+    code: 'TN', name: 'Tennessee', aliases: ['TN'],
+    plates: [
+      { file: 'tn.png', variant: 'Blue Standard', subtext: 'Volunteer State' },
+      { file: 'tn-green.jpg', variant: 'Green Mountains Classic', subtext: 'Volunteer State', commons: '2021 Tennessee base plate.jpg' },
+    ],
+  },
+  {
+    code: 'TX', name: 'Texas', aliases: ['TX'],
+    plates: [
+      { file: 'tx.png', variant: 'Classic Black & White', subtext: 'The Lone Star State' },
+      { file: 'tx-panoramic.jpg', variant: 'Lone Star Panoramic', subtext: 'The Lone Star State', commons: 'Texas 2009-12 license plate.jpg' },
+    ],
+  },
+  {
+    code: 'UT', name: 'Utah', aliases: ['UT'],
+    plates: [
+      { file: 'ut.png', variant: 'Life Elevated', subtext: 'Life Elevated' },
+      { file: 'ut-arch.jpg', variant: 'Delicate Arch', subtext: 'Life Elevated', commons: '2021 Utah Arch License Plate.jpg' },
+      { file: 'ut-trust.png', variant: 'In God We Trust', subtext: 'In God We Trust', commons: 'Utah In God We Trust license plate.png' },
+    ],
+  },
+  {
+    code: 'VT', name: 'Vermont', aliases: ['VT'],
+    plates: [
+      { file: 'vt.jpg', variant: 'Green Standard', subtext: 'Green Mountain State' },
+    ],
+  },
+  {
+    code: 'VA', name: 'Virginia', aliases: ['VA'],
+    plates: [
+      { file: 'va.jpg', variant: 'Standard Blue & White', subtext: 'Virginia is for Lovers' },
+      { file: 'va-bay.png', variant: 'Chesapeake Bay', subtext: 'Friend of the Chesapeake', commons: 'Virginia 2002 license plate 7537-BAY.png' },
+    ],
+  },
+  {
+    code: 'WA', name: 'Washington', aliases: ['WA'],
+    plates: [
+      { file: 'wa.jpg', variant: 'Mt. Rainier', subtext: 'Evergreen State' },
+      { file: 'wa-classic.jpg', variant: 'Evergreen Classic', subtext: 'Evergreen State', commons: '2017 Washington License Plate.jpg' },
+    ],
+  },
+  {
+    code: 'WV', name: 'West Virginia', aliases: ['WV'],
+    plates: [
+      { file: 'wv.png', variant: 'Wild, Wonderful', subtext: 'Wild, Wonderful' },
+      { file: 'wv-classic.jpg', variant: 'Classic', subtext: 'Wild, Wonderful', commons: '2008 West Virginia license plate - NAD 434.jpg' },
+    ],
+  },
+  {
+    code: 'WI', name: 'Wisconsin', aliases: ['WI'],
+    plates: [
+      { file: 'wi.jpg', variant: "America's Dairyland", subtext: "America's Dairyland" },
+      { file: 'wi-road.jpg', variant: 'Road America Blackout', subtext: 'Road America', commons: 'Wisconsin "Road America" license plate.jpg' },
+    ],
+  },
+  {
+    code: 'WY', name: 'Wyoming', aliases: ['WY'],
+    plates: [
+      { file: 'wy.jpg', variant: 'Bucking Horse', subtext: 'Equality State', commons: '2018 Wyoming License Plate - University of Wyoming.jpg' },
+      { file: 'wy-classic.jpg', variant: 'Steamboat Classic', subtext: 'Equality State', commons: 'Wyoming 1983 license plate - 11 751 AS.jpg' },
+    ],
+  },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,68 +387,6 @@ async function fetchJson(url) {
   const res = await fetch(url, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.json();
-}
-
-async function getWikipediaGalleryFiles() {
-  const url = 'https://en.wikipedia.org/w/api.php?action=parse&page=Vehicle_registration_plates_of_the_United_States&redirects=1&prop=wikitext&format=json';
-  const data = await fetchJson(url);
-  const wt = data.parse.wikitext['*'];
-  const map = new Map();
-
-  // Extract gallery block starting near Alabama
-  const startIdx = wt.indexOf('{{gallery|');
-  const endIdx = wt.indexOf('}}', startIdx + 100);
-  const gallery = startIdx >= 0 ? wt.slice(startIdx, endIdx > startIdx ? endIdx : startIdx + 12000) : wt;
-
-  // Only join a caption line that immediately follows a |File:... line (not || blank entries)
-  const normalized = gallery.replace(/(\|(?:File|Image):[^\r\n|]+)\r?\n\|(?!\s*\||File:|Image:)/gi, '$1|');
-  const lines = normalized.split('\n');
-  for (const line of lines) {
-    const fileMatch = line.match(/^\s*\|\s*(?:File|Image):([^|]+?)\s*\|/i);
-    if (!fileMatch) continue;
-    const fileName = fileMatch[1].trim().replace(/\s+/g, ' ');
-    for (const st of STATES) {
-      const escaped = st.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`\\|${escaped}\\]\\]|of ${escaped}(?: \\(U\\.S\\. state\\))?[|\\]]`, 'i');
-      if (re.test(line) && !map.has(st.code)) {
-        map.set(st.code, fileName);
-      }
-    }
-  }
-  return map;
-}
-
-async function searchCommonsForPlate(state) {
-  const queries = [
-    `"${state.name}" "license plate" 2018 OR 2019 OR 2020 OR 2021 OR 2022 OR 2023 OR 2024`,
-    `"${state.name}" "license plate"`,
-  ];
-  for (const q of queries) {
-    const url = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=12&srsearch=${encodeURIComponent(q)}&format=json`;
-    try {
-      const data = await fetchJson(url);
-      const hits = data?.query?.search || [];
-      for (const h of hits) {
-        const title = h.title.replace(/^File:/i, '');
-        if (!/\.(jpg|jpeg|png)$/i.test(title)) continue;
-        if (/trailer|motorcycle|truck|van|car|bus|sign|museum|collection|wall|map|flag|seal|quarter|coin|stamp|university|college|veteran|specialty|charity|sports|football|police|fire|diplomat|dealer|temp|temporary|historic|antique|19[0-8]\d/i.test(title)) continue;
-        if (!/plate/i.test(title)) continue;
-        if (!new RegExp(state.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(title) && !new RegExp(`\\b${state.code}\\b`).test(title)) continue;
-        // Verify aspect ratio is roughly rectangular license plate (1.55 to 2.35)
-        const info = await getCommonsThumbInfo(title);
-        if (info && info.width && info.height) {
-          const ratio = info.width / info.height;
-          if (ratio >= 1.55 && ratio <= 2.35 && info.thumburl) {
-            return { title, info };
-          }
-        }
-      }
-    } catch {
-      // try next query
-    }
-    await sleep(150);
-  }
-  return null;
 }
 
 async function getCommonsThumbInfo(fileName) {
@@ -151,113 +408,111 @@ async function downloadFile(url, destPath) {
   return buf.length;
 }
 
-function generateFallbackSvg(st) {
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const [c1, c2, c3] = st.bg;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180">
-  <defs>
-    <linearGradient id="bg-${st.code}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${c1}"/>
-      <stop offset="50%" stop-color="${c2}"/>
-      <stop offset="100%" stop-color="${c3}"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="352" height="172" rx="14" ry="14" fill="url(#bg-${st.code})" stroke="#222" stroke-width="4"/>
-  <rect x="11" y="11" width="338" height="158" rx="9" ry="9" fill="none" stroke="${st.accent}" stroke-width="2" opacity="0.7"/>
-  <!-- Bolt holes -->
-  <rect x="64" y="18" width="16" height="7" rx="3.5" fill="#444" opacity="0.5"/>
-  <rect x="280" y="18" width="16" height="7" rx="3.5" fill="#444" opacity="0.5"/>
-  <rect x="64" y="155" width="16" height="7" rx="3.5" fill="#444" opacity="0.5"/>
-  <rect x="280" y="155" width="16" height="7" rx="3.5" fill="#444" opacity="0.5"/>
-  <!-- State name -->
-  <text x="180" y="44" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" letter-spacing="1.5" fill="${st.accent}">${esc(st.name.toUpperCase())}</text>
-  <!-- Plate number -->
-  <text x="180" y="114" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="52" font-weight="900" letter-spacing="3" fill="${st.text}">${esc(st.sample)}</text>
-  <!-- Slogan -->
-  <text x="180" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.8" fill="${st.accent}">${esc(st.subtext)}</text>
-</svg>`;
+function isValidImageFile(filePath) {
+  if (!fs.existsSync(filePath)) return false;
+  const stat = fs.statSync(filePath);
+  if (stat.size < 1500) return false;
+  const buf = Buffer.alloc(12);
+  const fd = fs.openSync(filePath, 'r');
+  fs.readSync(fd, buf, 0, 12, 0);
+  fs.closeSync(fd);
+  const isJpg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  const isWebp = buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
+  return isJpg || isPng || isWebp;
 }
 
 async function main() {
-  console.log('Fetching Wikipedia gallery for US license plates...');
-  const galleryMap = await getWikipediaGalleryFiles();
-  console.log(`Found ${galleryMap.size} files directly in Wikipedia gallery.`);
-
   const flagItems = [];
+  let reusedCount = 0;
   let downloadedCount = 0;
-  let fallbackCount = 0;
+  let failedCount = 0;
+  let multiVariantStates = 0;
+
+  // Remove old SVG fallbacks once real photos replace them
+  const svgFallbacks = ['az.svg', 'il.svg', 'ok.svg', 'sc.svg', 'wy.svg'];
 
   for (const st of STATES) {
-    const lower = st.code.toLowerCase();
-    let savedFile = null;
+    const validPlates = [];
 
-    // Check if we already have a downloaded jpg/png from a previous run
-    for (const ext of ['jpg', 'png']) {
-      const existing = path.join(OUT_DIR, `${lower}.${ext}`);
-      if (fs.existsSync(existing) && fs.statSync(existing).size > 2000) {
-        savedFile = `${lower}.${ext}`;
+    for (const plate of st.plates) {
+      const dest = path.join(OUT_DIR, plate.file);
+      if (isValidImageFile(dest)) {
+        reusedCount++;
+        validPlates.push(plate);
+        continue;
+      }
+
+      if (!plate.commons) {
+        console.warn(`  [MISSING] ${st.code} ${plate.file} has no commons source!`);
+        failedCount++;
+        continue;
+      }
+
+      try {
+        const info = await getCommonsThumbInfo(plate.commons);
+        if (!info?.thumburl) {
+          console.warn(`  [NOT FOUND] ${st.code} ${plate.file} <- ${plate.commons}`);
+          failedCount++;
+          continue;
+        }
+        const bytes = await downloadFile(info.thumburl, dest);
+        if (!isValidImageFile(dest)) {
+          fs.unlinkSync(dest);
+          console.warn(`  [INVALID IMG] ${st.code} ${plate.file}`);
+          failedCount++;
+          continue;
+        }
         downloadedCount++;
-        break;
+        validPlates.push(plate);
+        console.log(`  [OK] ${st.code} ${plate.file} <- ${plate.commons} (${Math.round(bytes / 1024)} KB)`);
+      } catch (e) {
+        console.warn(`  [FAIL] ${st.code} ${plate.file} (${plate.commons}): ${e.message}`);
+        failedCount++;
       }
+      await sleep(160);
     }
 
-    if (!savedFile) {
-      let fileName = galleryMap.get(st.code);
-      let info = null;
+    if (validPlates.length >= 2) multiVariantStates++;
 
-      if (fileName) {
-        try {
-          info = await getCommonsThumbInfo(fileName);
-        } catch (e) {
-          console.warn(`  [warn] imageinfo failed for ${st.code} (${fileName}): ${e.message}`);
-        }
-        await sleep(120);
-      }
-
-      if (!info?.thumburl) {
-        const found = await searchCommonsForPlate(st);
-        if (found) {
-          fileName = found.title;
-          info = found.info;
-        }
-      }
-
-      if (info?.thumburl) {
-        const ext = /\.png$/i.test(info.thumburl) || info.mime === 'image/png' ? 'png' : 'jpg';
-        const dest = path.join(OUT_DIR, `${lower}.${ext}`);
-        try {
-          const bytes = await downloadFile(info.thumburl, dest);
-          savedFile = `${lower}.${ext}`;
-          downloadedCount++;
-          console.log(`  [OK] ${st.code} (${st.name}) <- ${fileName} (${Math.round(bytes / 1024)} KB)`);
-        } catch (e) {
-          console.warn(`  [FAIL download] ${st.code}: ${e.message}`);
-        }
-        await sleep(180);
-      }
+    const isMulti = validPlates.length >= 2;
+    for (const plate of validPlates) {
+      const itemName = isMulti ? `${st.name} — ${plate.variant}` : st.name;
+      const aliases = isMulti ? [st.name, ...st.aliases] : [...st.aliases];
+      flagItems.push({
+        name: itemName,
+        imageUrl: `/plates/us/${plate.file}`,
+        code: st.code,
+        subtext: plate.subtext,
+        aliases,
+      });
     }
+  }
 
-    if (!savedFile) {
-      const dest = path.join(OUT_DIR, `${lower}.svg`);
-      fs.writeFileSync(dest, generateFallbackSvg(st), 'utf8');
-      savedFile = `${lower}.svg`;
-      fallbackCount++;
-      console.log(`  [SVG fallback] ${st.code} (${st.name})`);
+  // Clean up replaced SVG fallbacks if their real photo counterparts now exist
+  for (const svg of svgFallbacks) {
+    const code = svg.replace('.svg', '');
+    const hasReal = flagItems.some((item) => item.imageUrl.startsWith(`/plates/us/${code}.`) && !item.imageUrl.endsWith('.svg'));
+    const svgPath = path.join(OUT_DIR, svg);
+    if (hasReal && fs.existsSync(svgPath)) {
+      fs.unlinkSync(svgPath);
+      console.log(`  [CLEANUP] Removed replaced SVG fallback: ${svg}`);
     }
+  }
 
-    flagItems.push({
-      name: st.name,
-      imageUrl: `/plates/us/${savedFile}`,
-      code: st.code,
-      subtext: st.subtext,
-      aliases: st.aliases,
-    });
+  // Verify uniqueness of names
+  const names = new Set();
+  for (const item of flagItems) {
+    if (names.has(item.name)) {
+      throw new Error(`Duplicate flagItem name detected: ${item.name}`);
+    }
+    names.add(item.name);
   }
 
   const quizConfig = [
     {
       id: 'usa-license-plates',
-      title: 'USA License Plates',
+      title: `USA License Plates (${flagItems.length})`,
       category: 'flags',
       format: 'flag',
       countryOrRegion: 'United States',
@@ -270,7 +525,7 @@ async function main() {
   ];
 
   fs.writeFileSync(OUT_JSON, JSON.stringify(quizConfig, null, 2) + '\n', 'utf8');
-  console.log(`\nDone! Saved ${flagItems.length} US plates (${downloadedCount} real photos, ${fallbackCount} SVG fallbacks) -> ${OUT_JSON}`);
+  console.log(`\nDone! Saved ${flagItems.length} US plates across ${STATES.length} jurisdictions (${multiVariantStates} with multiple variants; ${reusedCount} reused, ${downloadedCount} downloaded, ${failedCount} failed) -> ${OUT_JSON}`);
 }
 
 main().catch((err) => {

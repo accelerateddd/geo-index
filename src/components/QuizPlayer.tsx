@@ -80,6 +80,7 @@ import {
 } from '../utils/geometry';
 import {
   FLAG_FILTER_DEFINITIONS,
+  REAL_WORLD_SCENES_LIST,
   getConflictingFilter,
 } from '../utils/flagEffects';
 import { getQuizFlagIconUrl } from '../utils/flagIcons';
@@ -1096,6 +1097,23 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         return { type: 'FeatureCollection', features: clippedBg };
       }
     }
+    // For polygon quizzes, dissolve the actual quiz dataset into a razor-sharp high-res outer border
+    // instead of falling back to low-res 110m worldCountries!
+    if (
+      format === 'map-polygon' &&
+      !isRiverOrLineQuiz &&
+      geoJsonData &&
+      geoJsonData.features.length > 0 &&
+      geoJsonData.features.length <= 600
+    ) {
+      const dissolvedOuter = dissolveFeaturesByItemName(
+        geoJsonData,
+        () => '__OUTER__'
+      );
+      if (dissolvedOuter && dissolvedOuter.features.length > 0) {
+        return dissolvedOuter;
+      }
+    }
     if (!worldCountries) return null;
     const isoTag = quiz.tags.find((t) => /^[A-Z]{3}$/.test(t));
     const matches = worldCountries.features.filter((f) => {
@@ -1111,7 +1129,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     });
     if (matches.length === 0) return null;
     return { type: 'FeatureCollection', features: matches };
-  }, [worldCountries, backgroundGeoJson, geoJsonData, quiz.tags, quiz.countryOrRegion]);
+  }, [worldCountries, backgroundGeoJson, geoJsonData, format, isRiverOrLineQuiz, quiz.tags, quiz.countryOrRegion]);
 
   // True polygon-intersection Hydro filtering (removes lakes like Lake Balkhash that exist completely outside the quiz territory)
   const localWaterLakes = useMemo<GeoJSON.FeatureCollection | null>(() => {
@@ -3429,6 +3447,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         item={lastWrongSubmission.guessedFlagItem}
                         displayMode={activeFlagDisplayMode}
                         activeFilters={activeFlagFilters}
+                        streetViewIntensity={activeStreetViewIntensity}
+                        streetViewPixelation={activeStreetViewPixelation}
+                        realWorldScene={activeRealWorldScene}
+                        hangingFoldLevel={activeHangingFoldLevel}
+                        sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
                         size="small"
                       />
                     </div>
@@ -3453,6 +3476,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       item={lastWrongSubmission.targetFlagItem}
                       displayMode={activeFlagDisplayMode}
                       activeFilters={activeFlagFilters}
+                      streetViewIntensity={activeStreetViewIntensity}
+                      streetViewPixelation={activeStreetViewPixelation}
+                      realWorldScene={activeRealWorldScene}
+                      hangingFoldLevel={activeHangingFoldLevel}
+                      sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
                       size="small"
                     />
                     {activeFlagDisplayMode !== 'standard' && (
@@ -4711,8 +4739,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         </div>
                       )}
 
-                      {/* 3B. Flag Display Modes & Multi-Select Layered Filters */}
-                      {isFlagQuiz && settings.mode === 'type-highlighted' && (
+                      {/* 3B. Flag Display Modes & Multi-Select Layered Filters (Type, Click & Learn) */}
+                      {isFlagQuiz && settings.mode !== 'list-all' && (
                         <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-3">
                           <div className="text-[11px] text-slate-400 font-bold">
                             3. FLAG_DISPLAY_MODE
@@ -4820,14 +4848,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                       HANGING SCENE
                                     </span>
                                     <div className="flex items-center gap-1 flex-wrap">
-                                      {(
-                                        [
-                                          { id: 'random', label: 'Random' },
-                                          { id: 'flagpole-sky', label: 'Flagpole' },
-                                          { id: 'balcony-hang', label: 'Balcony' },
-                                          { id: 'roadside-pole', label: 'Roadside' },
-                                        ] as const
-                                      ).map((sc) => (
+                                      {REAL_WORLD_SCENES_LIST.map((sc) => (
                                         <button
                                           key={sc.id}
                                           type="button"
@@ -5141,13 +5162,26 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                               : 'bg-slate-900 border-slate-800 hover:border-slate-600'
                           }`}
                         >
-                          <div className="h-14 w-full flex items-center justify-center">
-                            <img
-                              src={resolveAssetUrl(item.imageUrl)}
-                              alt="Flag"
-                              className="max-h-14 max-w-full object-contain rounded-sm"
-                              loading="lazy"
-                            />
+                          <div className="h-14 w-full flex items-center justify-center overflow-hidden">
+                            {activeFlagDisplayMode !== 'standard' ? (
+                              <FlagVisualRenderer
+                                item={item}
+                                displayMode={activeFlagDisplayMode}
+                                activeFilters={activeFlagFilters}
+                                streetViewIntensity={activeStreetViewIntensity}
+                                streetViewPixelation={activeStreetViewPixelation}
+                                realWorldScene={activeRealWorldScene}
+                                hangingFoldLevel={activeHangingFoldLevel}
+                                size="small"
+                              />
+                            ) : (
+                              <img
+                                src={resolveAssetUrl(item.imageUrl)}
+                                alt="Flag"
+                                className="max-h-14 max-w-full object-contain rounded-sm"
+                                loading="lazy"
+                              />
+                            )}
                           </div>
                           {(isFlashed ||
                             status === 'correct' ||
@@ -6248,6 +6282,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             item={lastWrongSubmission.guessedFlagItem}
                             displayMode={activeFlagDisplayMode}
                             activeFilters={activeFlagFilters}
+                            streetViewIntensity={activeStreetViewIntensity}
+                            streetViewPixelation={activeStreetViewPixelation}
+                            realWorldScene={activeRealWorldScene}
+                            hangingFoldLevel={activeHangingFoldLevel}
+                            sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
                             size="small"
                           />
                         </div>
@@ -6259,6 +6298,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             item={lastWrongSubmission.targetFlagItem}
                             displayMode={activeFlagDisplayMode}
                             activeFilters={activeFlagFilters}
+                            streetViewIntensity={activeStreetViewIntensity}
+                            streetViewPixelation={activeStreetViewPixelation}
+                            realWorldScene={activeRealWorldScene}
+                            hangingFoldLevel={activeHangingFoldLevel}
+                            sceneSeedOverride={`${lastWrongSubmission.targetFlagItem.name}-${lastWrongSubmission.targetFlagItem.imageUrl}`}
                             size="small"
                           />
                         </div>
