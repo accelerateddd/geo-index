@@ -618,12 +618,16 @@ const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];
 const braMuniStateQuizzes = braMuniAll.filter((q) => !q.isMegaQuiz);
 const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
 
+const indiaDistrictsList = (
+  Array.isArray(indiaDistrictsQuiz) ? indiaDistrictsQuiz : [indiaDistrictsQuiz]
+) as unknown as QuizConfig[];
+
 const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
   PERIODIC_TABLE_QUIZ,
   ...(usPlatesQuiz as unknown as QuizConfig[]),
   ...(extraQuizzes as unknown as QuizConfig[]),
-  ...(indiaDistrictsQuiz as unknown as QuizConfig[]),
+  ...indiaDistrictsList,
   ...(riverQuizzes as unknown as QuizConfig[]),
   ...(generatedAdm1 as unknown as QuizConfig[]).map((q) => ({
     ...q,
