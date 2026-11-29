@@ -22,7 +22,9 @@ export type MapDisplayStyle =
   | 'centroid-dot' // Country outline visible, subdivisions replaced by centroid dots (or single dot if isolateTargetInCountry is true)
   | 'isolated-outline-in-country' // Legacy alias for all-outlines + isolateTargetInCountry=true
   | 'isolated-shape' // No map, just a high-def picture/SVG of the target subdivision shape (Type only)
-  | 'unit-vectors'; // No shape drawn; unit vectors from centroid to N closest centroids with labels (Type only)
+  | 'unit-vectors' // No shape drawn; unit vectors from centroid to N closest centroids with labels (Type only)
+  | 'neighbor-deduction' // Drill mode: list of bordering subdivisions (minimal disambiguating set or all) -> type target
+  | 'gmaps-pinpoint'; // Drill mode: standard Google Map with no outlines -> click inside or close to boundary for distance score
 
 export type ListAllDisplayStyle =
   | 'map-outlines' // Standard map with all outlines visible; fills in as you list items
@@ -34,9 +36,16 @@ export type ListAllOrderMode =
   | 'alphabetical' // Easier: slots are ordered A-Z so blank slots between named items give alphabetical hints
   | 'blind'; // Hardest: no progress or named list is shown, and quiz only ends when you press Submit
 
-export type FlagDisplayMode = 'standard' | 'filtered' | 'pie-chart';
+export type FlagDisplayMode = 'standard' | 'filtered' | 'real-world' | 'pie-chart';
+
+export type RealWorldFlagScene =
+  | 'random'
+  | 'flagpole-sky'
+  | 'balcony-hang'
+  | 'roadside-pole';
 
 export type FlagFilterId =
+  | 'streetview-blur'
   | 'pixelate'
   | 'swirl'
   | 'grayscale'
@@ -49,6 +58,8 @@ export type FlagFilterId =
   | 'slice-shuffle'
   | 'edge-detect';
 
+export type NativeScriptDisplayMode = 'off' | 'native-only' | 'both';
+
 export interface QuizPlaySettings {
   mode: QuizMode;
   typingMatchMode: TypingMatchMode;
@@ -57,6 +68,8 @@ export interface QuizPlaySettings {
   isolateTargetInCountry?: boolean;
   vectorNeighborsCount: number; // Customisable N for unit-vectors mode (1 to totalItems - 1)
   randomRotation?: boolean; // Optional random rotation/alignment for isolated-shape mode
+  /** For neighbor-deduction mode: show minimum bordering set needed to disambiguate, or all neighbors */
+  neighborDeductionScope?: 'minimal' | 'all';
   // List-All mode settings:
   listAllDisplayStyle?: ListAllDisplayStyle;
   listAllShowOuterBorder?: boolean; // For 'map-reveal-borders': whether to show outer country/continent outline
@@ -65,9 +78,13 @@ export interface QuizPlaySettings {
   learnClusterCount?: number; // Number of regional bunches/sub-quizzes N (1 = no split, 2..25 = N contiguous regional clusters)
   // Mega quiz settings:
   megaDisambiguationMode?: MegaDisambiguationMode; // 'prompt-wider-region' | 'click-active-region'
-  // Flag mode settings:
-  flagDisplayMode?: FlagDisplayMode; // Display mode for flag type quizzes
+  // Flag / License Plate mode settings:
+  flagDisplayMode?: FlagDisplayMode; // Display mode for flag/plate type quizzes
   flagFilters?: FlagFilterId[]; // Active layered filters when flagDisplayMode === 'filtered'
+  /** Street View camera blur/pixelation intensity (0..100) for flags & license plates */
+  flagStreetViewIntensity?: number;
+  /** Real-world hanging flag scene selector when flagDisplayMode === 'real-world' */
+  flagRealWorldScene?: RealWorldFlagScene;
   // Special Top-N Cities Relative Position Quiz settings:
   specialCitiesCount?: number; // N largest cities to plot (3 to 12)
   showCapitalStar?: boolean; // Show star for capital city
@@ -77,6 +94,10 @@ export interface QuizPlaySettings {
   scaleCitiesByPopulation?: boolean; // Legacy compatibility flag
   showScaleReference?: boolean; // Show corner non-country geographical reference silhouette at matching scale
   showBroaderRegionBorders?: boolean; // Slightly highlight borders of broader sub-regions (enabled by default)
+  /** Show broader dotted outline + faint clickable infill around small or disjoint island/exclave subdivisions */
+  showDisjointHalos?: boolean;
+  /** Native script / local spelling display mode across Click & Type quizzes */
+  nativeScriptMode?: NativeScriptDisplayMode;
   /** Selected digit prefix level for Area Code quizzes (1 = 1st digit e.g. 9s, 2 = 2 digits, 3 = 3 digits) */
   areaCodeDigitLevel?: 1 | 2 | 3;
 }
@@ -85,7 +106,8 @@ export type QuizFormat =
   | 'map-polygon'
   | 'map-point'
   | 'flag'
-  | 'special-country-cities';
+  | 'special-country-cities'
+  | 'periodic-table';
 
 export interface CityPointItem {
   name: string;
@@ -183,9 +205,36 @@ export interface QuizConfig {
   maxDigitLevel?: 1 | 2 | 3;
 }
 
+export type DeckDirection = 'type' | 'click';
+
+export type DrillModeId =
+  | 'unit-vectors'
+  | 'neighbor-deduction'
+  | 'gmaps-pinpoint'
+  | 'minefield-no-outlines'
+  | 'centroid-dot-name';
+
+export interface RevisionDeck {
+  id: string;
+  name: string;
+  quizIds: string[];
+  createdAt: number;
+}
+
+export interface GlobalTrackedDefaults {
+  typeMapStyle: MapDisplayStyle;
+  clickMapStyle: MapDisplayStyle;
+}
+
 export interface QuizAttempt {
   id: string;
   quizId: string;
+  /** Deck ID this attempt was recorded under (attempts only affect priority scores for this deck) */
+  deckId?: string;
+  /** Review direction ('type' = Map->Name, 'click' = Name->Map) */
+  direction?: DeckDirection;
+  /** Untracked drill attempts never affect deck priority scores */
+  isDrill?: boolean;
   timestamp: number; // ms since epoch
   scorePercent: number; // 0 - 100
   correctCount: number;

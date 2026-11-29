@@ -1,14 +1,19 @@
 import type {
+  DeckDirection,
+  GlobalTrackedDefaults,
   MegaQuizProgressSnapshot,
   QuizAttempt,
   QuizConfig,
   QuizPlaySettings,
+  RevisionDeck,
 } from '../types/quiz';
 import { resolveAssetUrl } from './assetUrl';
 
 const ATTEMPTS_STORAGE_KEY = 'geoquiz_attempts_v1';
 const CUSTOM_QUIZZES_META_KEY = 'geoquiz_custom_quizzes_meta_v1';
 const ENROLLED_REVISION_IDS_KEY = 'geoquiz_enrolled_revision_ids_v1';
+const DECKS_STORAGE_KEY = 'geoquiz_revision_decks_v1';
+const GLOBAL_TRACKED_DEFAULTS_KEY = 'geoquiz_global_tracked_defaults_v1';
 const TRACKED_PRESETS_KEY = 'geoquiz_tracked_presets_v1';
 const GLOBAL_CONFIG_CACHE_KEY = 'geoquiz_global_config_cache_v2';
 const OWNER_UNLOCKED_KEY = 'geoquiz_owner_unlocked_v2';
@@ -591,11 +596,45 @@ export function normalizeAnswer(input: string): string {
     .trim();
 }
 
+export function normalizeUnicodeAnswer(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/['’`.,\-–—()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function isAnswerMatch(
   userInput: string,
   targetName: string,
-  aliases?: Record<string, string[]>
+  aliases?: Record<string, string[]>,
+  nativeName?: string
 ): boolean {
+  const rawTrimmed = userInput.trim();
+  if (!rawTrimmed) return false;
+
+  // Check Unicode / Native script exact match first (for Cyrillic, Devanagari, Tamil, Kanji, Arabic, Greek, Hangul, Thai, etc.)
+  const normUnicodeInput = normalizeUnicodeAnswer(rawTrimmed);
+  if (nativeName) {
+    const normNative = normalizeUnicodeAnswer(nativeName);
+    if (normNative && normUnicodeInput === normNative) return true;
+    // Also allow matching without common native administrative suffixes if separated by space
+    const firstWordNative = normNative.split(' ')[0];
+    if (firstWordNative.length >= 2 && normUnicodeInput === firstWordNative && normNative.includes(' ')) {
+      // Only match first word when second word is an admin term like область/край/район/республика
+      if (/(область|край|республика|округ|автоном|район|провинц|префектур|община|општина|муниципал|जिले|जिला|मंडल)$/i.test(normNative)) {
+        return true;
+      }
+    }
+  }
+
+  const targetAliases = aliases?.[targetName] || [];
+  for (const alias of targetAliases) {
+    if (normalizeUnicodeAnswer(alias) === normUnicodeInput) return true;
+  }
+
   const normInput = normalizeAnswer(userInput);
   if (!normInput) return false;
 
@@ -616,10 +655,86 @@ export function isAnswerMatch(
     candidates.add(`${strippedTarget} county`);
   }
 
-  const targetAliases = aliases?.[targetName] || [];
   for (const alias of targetAliases) {
     candidates.add(normalizeAnswer(alias));
   }
 
   return candidates.has(normInput);
+}
+
+// ─── Decks & Global Tracked Mode Defaults ─────────────────────────────────────
+
+export const DEFAULT_GLOBAL_TRACKED_DEFAULTS: GlobalTrackedDefaults = {
+  typeMapStyle: 'all-outlines',
+  clickMapStyle: 'all-outlines',
+};
+
+export function loadGlobalTrackedDefaults(): GlobalTrackedDefaults {
+  try {
+    const raw = localStorage.getItem(GLOBAL_TRACKED_DEFAULTS_KEY);
+    if (!raw) return { ...DEFAULT_GLOBAL_TRACKED_DEFAULTS };
+    const parsed = JSON.parse(raw) as Partial<GlobalTrackedDefaults>;
+    return {
+      typeMapStyle: parsed.typeMapStyle || 'all-outlines',
+      clickMapStyle: parsed.clickMapStyle || 'all-outlines',
+    };
+  } catch {
+    return { ...DEFAULT_GLOBAL_TRACKED_DEFAULTS };
+  }
+}
+
+export function saveGlobalTrackedDefaults(
+  next: GlobalTrackedDefaults
+): GlobalTrackedDefaults {
+  localStorage.setItem(GLOBAL_TRACKED_DEFAULTS_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function loadDecks(legacyEnrolledIds: string[] = []): RevisionDeck[] {
+  try {
+    const raw = localStorage.getItem(DECKS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed as RevisionDeck[];
+      }
+    }
+  } catch {
+    // ignore
+  }
+  const initial: RevisionDeck[] = [
+    {
+      id: 'deck-general',
+      name: 'General Deck',
+      quizIds: legacyEnrolledIds,
+      createdAt: Date.now(),
+    },
+  ];
+  localStorage.setItem(DECKS_STORAGE_KEY, JSON.stringify(initial));
+  return initial;
+}
+
+export function saveDecks(decks: RevisionDeck[]): RevisionDeck[] {
+  localStorage.setItem(DECKS_STORAGE_KEY, JSON.stringify(decks));
+  return decks;
+}
+
+export function clearAttemptsForQuizInDeck(
+  quizId: string,
+  deckId?: string,
+  direction?: DeckDirection
+): QuizAttempt[] {
+  const existing = loadAttempts();
+  const next = existing.filter((a) => {
+    if (a.quizId !== quizId) return true;
+    if (deckId && a.deckId !== deckId) return true;
+    if (direction) {
+      const attDir: DeckDirection =
+        a.direction || (a.mode === 'click-named' ? 'click' : 'type');
+      if (attDir !== direction) return true;
+    }
+    return false;
+  });
+  localStorage.setItem(ATTEMPTS_STORAGE_KEY, JSON.stringify(next));
+  return next;
 }

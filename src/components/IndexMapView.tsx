@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
 import { CheckCircle2, MinusCircle, Play, PlusCircle, ShieldAlert, X } from 'lucide-react';
 import type { QuizAttempt, QuizConfig } from '../types/quiz';
 import { computeQuizStats } from '../utils/revisionAlgorithm';
@@ -21,35 +22,11 @@ interface IndexMapViewProps {
 let cachedCountries: GeoJSON.FeatureCollection | null = null;
 
 function ZoomTracker({ onZoomChange }: { onZoomChange: (z: number) => void }) {
-  const map = useMapEvents({
+  useMapEvents({
     zoomend: (e) => {
       onZoomChange(e.target.getZoom());
     },
   });
-
-  useEffect(() => {
-    const container = map.getContainer();
-    const handleWheel = (e: WheelEvent) => {
-      e.stopPropagation();
-      e.preventDefault();
-      if (e.deltaY === 0) return;
-      const currentZoom = map.getZoom();
-      const minZ = map.getMinZoom();
-      const maxZ = map.getMaxZoom() || 18;
-      const rawPx =
-        e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
-      const zoomStep = -rawPx / 400;
-      const nextZoom = Math.max(minZ, Math.min(maxZ, currentZoom + zoomStep));
-      if (Math.abs(nextZoom - currentZoom) < 0.001) return;
-      const mouseLatLng = map.mouseEventToLatLng(e as unknown as MouseEvent);
-      map.setZoomAround(mouseLatLng, nextZoom, { animate: false });
-    };
-    container.addEventListener('wheel', handleWheel, { capture: true, passive: false });
-    return () => {
-      container.removeEventListener('wheel', handleWheel, { capture: true });
-    };
-  }, [map]);
-
   return null;
 }
 
@@ -68,6 +45,7 @@ export const IndexMapView: React.FC<IndexMapViewProps> = ({
   );
   const [selectedCountryKey, setSelectedCountryKey] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(2);
+  const mapRenderer = useMemo(() => L.svg({ padding: 2.5 }), []);
 
   useEffect(() => {
     if (!cachedCountries) {
@@ -193,9 +171,10 @@ export const IndexMapView: React.FC<IndexMapViewProps> = ({
             zoom={2}
             minZoom={2}
             maxZoom={10}
-            zoomSnap={0}
-            zoomDelta={0.25}
-            wheelPxPerZoomLevel={120}
+            zoomSnap={0.25}
+            zoomDelta={0.5}
+            wheelPxPerZoomLevel={90}
+            renderer={mapRenderer}
             className="w-full h-full z-0"
             attributionControl={false}
           >

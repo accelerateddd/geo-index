@@ -17,30 +17,43 @@ import {
   Unlock,
 } from 'lucide-react';
 import { BUILT_IN_QUIZZES } from './data/quizzes';
-import type { QuizAttempt, QuizCategory, QuizConfig } from './types/quiz';
+import type {
+  DeckDirection,
+  DrillModeId,
+  GlobalTrackedDefaults,
+  QuizAttempt,
+  QuizCategory,
+  QuizConfig,
+  QuizPlaySettings,
+  RevisionDeck,
+} from './types/quiz';
 import { buildRevisionQueue, computeQuizStats } from './utils/revisionAlgorithm';
 import {
-  clearAttemptsForQuiz,
+  clearAttemptsForQuizInDeck,
   fetchLiveGlobalConfig,
   loadAttempts,
   loadCachedGlobalConfig,
   loadCustomQuizzesMeta,
+  loadDecks,
   loadEnrolledQuizIds,
+  loadGlobalTrackedDefaults,
   loadOwnerGithubToken,
   loadOwnerUnlocked,
   saveAttempt,
   saveCachedGlobalConfig,
+  saveDecks,
+  saveGlobalTrackedDefaults,
   saveOwnerCustomPassword,
   saveOwnerGithubToken,
   saveOwnerUnlocked,
   syncGlobalConfigToGitHub,
-  toggleQuizEnrollment,
   verifyOwnerPassword,
   type GlobalSiteConfig,
 } from './utils/storage';
 import { getQuizFlagIconUrl } from './utils/flagIcons';
 import { QuizPlayer } from './components/QuizPlayer';
-import { RevisionTab } from './components/RevisionTab';
+import { DecksTab } from './components/DecksTab';
+import { PeriodicTableQuizPlayer } from './components/PeriodicTableQuizPlayer';
 import { IndexMapView } from './components/IndexMapView';
 import { CoverageNotesTab } from './components/CoverageNotesTab';
 
@@ -70,11 +83,23 @@ export function App() {
 
   const [attempts, setAttempts] = useState<QuizAttempt[]>(() => loadAttempts());
   const [customQuizzes] = useState<QuizConfig[]>(() => loadCustomQuizzesMeta());
-  const [enrolledIds, setEnrolledIds] = useState<string[]>(() =>
-    loadEnrolledQuizIds([])
+  const [decks, setDecks] = useState<RevisionDeck[]>(() =>
+    loadDecks(loadEnrolledQuizIds([]))
   );
-  const [selectedQueueTags, setSelectedQueueTags] = useState<string[]>([]);
-  const [simulatedDaysOffset, setSimulatedDaysOffset] = useState(0);
+  const [activeDeckId, setActiveDeckId] = useState<string>(() => {
+    const initial = loadDecks(loadEnrolledQuizIds([]));
+    return initial[0]?.id || 'deck-general';
+  });
+  const [activeDeckDirection, setActiveDeckDirection] =
+    useState<DeckDirection>('type');
+  const [globalTrackedDefaults, setGlobalTrackedDefaults] =
+    useState<GlobalTrackedDefaults>(() => loadGlobalTrackedDefaults());
+
+  const activeDeck = useMemo(
+    () => decks.find((d) => d.id === activeDeckId) || decks[0],
+    [decks, activeDeckId]
+  );
+  const enrolledIds = activeDeck?.quizIds || [];
 
   // Global Verified Data & Mega Quiz Default Overrides (visible to everyone, editable by Owner)
   const [globalConfig, setGlobalConfig] = useState<GlobalSiteConfig>(() =>
@@ -101,6 +126,11 @@ export function App() {
     quiz: QuizConfig;
     subset?: string[] | null;
     fromQueue?: boolean;
+    deckId?: string;
+    direction?: DeckDirection;
+    varietyMode?: boolean;
+    drillMode?: DrillModeId;
+    initialSettingsOverride?: Partial<QuizPlaySettings>;
   } | null>(null);
 
   const [selectedCategory, setSelectedCategory] = useState<QuizCategory | 'all'>('all');
@@ -118,31 +148,57 @@ export function App() {
     }));
   }, [customQuizzes, verifiedIds]);
 
-  const simulatedNow = useMemo(
-    () => Date.now() + simulatedDaysOffset * 1000 * 60 * 60 * 24,
-    [simulatedDaysOffset, attempts]
-  );
+  const simulatedNow = useMemo(() => Date.now(), [attempts]);
 
   const revisionQueue = useMemo(
-    () => buildRevisionQueue(allQuizzes, enrolledIds, attempts, simulatedNow),
-    [allQuizzes, enrolledIds, attempts, simulatedNow]
+    () =>
+      buildRevisionQueue(
+        allQuizzes,
+        enrolledIds,
+        attempts,
+        simulatedNow,
+        activeDeck?.id,
+        activeDeckDirection
+      ),
+    [allQuizzes, enrolledIds, attempts, simulatedNow, activeDeck?.id, activeDeckDirection]
   );
 
-  const scopedRevisionQueue = useMemo(() => {
-    if (selectedQueueTags.length === 0) return revisionQueue;
-    const tagSet = new Set(selectedQueueTags);
-    return revisionQueue.filter((item) => item.quiz.tags.some((t) => tagSet.has(t)));
-  }, [revisionQueue, selectedQueueTags]);
-
-  const unenrolledQuizzes = useMemo(() => {
-    const enrolledSet = new Set(enrolledIds);
-    return allQuizzes.filter((q) => !enrolledSet.has(q.id));
-  }, [allQuizzes, enrolledIds]);
-
-  function handleToggleQueueTag(tag: string) {
-    setSelectedQueueTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+  function buildSessionSettingsOverride(opts: {
+    direction: DeckDirection;
+    drillMode?: DrillModeId;
+    neighborScope?: 'minimal' | 'all';
+  }): Partial<QuizPlaySettings> {
+    if (opts.drillMode) {
+      switch (opts.drillMode) {
+        case 'unit-vectors':
+          return { mode: 'type-highlighted', mapDisplayStyle: 'unit-vectors' };
+        case 'neighbor-deduction':
+          return {
+            mode: 'type-highlighted',
+            mapDisplayStyle: 'neighbor-deduction',
+            neighborDeductionScope: opts.neighborScope || 'minimal',
+          };
+        case 'gmaps-pinpoint':
+          return { mode: 'click-named', mapDisplayStyle: 'gmaps-pinpoint' };
+        case 'minefield-no-outlines':
+          return { mode: 'click-named', mapDisplayStyle: 'minefield-no-outlines' };
+        case 'centroid-dot-name':
+          return {
+            mode: 'type-highlighted',
+            mapDisplayStyle: 'centroid-dot',
+            isolateTargetInCountry: true,
+          };
+      }
+    }
+    return opts.direction === 'click'
+      ? {
+          mode: 'click-named',
+          mapDisplayStyle: globalTrackedDefaults.clickMapStyle,
+        }
+      : {
+          mode: 'type-highlighted',
+          mapDisplayStyle: globalTrackedDefaults.typeMapStyle,
+        };
   }
 
   function handleStartQuiz(
@@ -153,17 +209,111 @@ export function App() {
     setActiveQuizSession({ quiz, subset, fromQueue });
   }
 
+  function handleStartDeckQuiz(
+    quiz: QuizConfig,
+    opts: {
+      deckId: string;
+      direction: DeckDirection;
+      varietyMode?: boolean;
+      drillMode?: DrillModeId;
+      neighborScope?: 'minimal' | 'all';
+    }
+  ) {
+    setActiveQuizSession({
+      quiz,
+      subset: null,
+      fromQueue: true,
+      deckId: opts.deckId,
+      direction: opts.direction,
+      varietyMode: opts.varietyMode,
+      drillMode: opts.drillMode,
+      initialSettingsOverride: buildSessionSettingsOverride(opts),
+    });
+  }
+
   function handleQuizComplete(attempt: QuizAttempt) {
-    const updated = saveAttempt(attempt);
+    const taggedAttempt: QuizAttempt = {
+      ...attempt,
+      deckId: activeQuizSession?.deckId,
+      direction:
+        activeQuizSession?.direction ||
+        (attempt.mode === 'click-named' ? 'click' : 'type'),
+      isDrill: Boolean(activeQuizSession?.drillMode),
+    };
+    // Untracked drill attempts never modify deck priority scores
+    if (taggedAttempt.isDrill) return;
+    const updated = saveAttempt(taggedAttempt);
     setAttempts(updated);
   }
 
-  function handleToggleEnroll(quizId: string) {
-    setEnrolledIds((prev) => toggleQuizEnrollment(quizId, prev));
+  function handleToggleQuizInDeck(deckId: string, quizId: string) {
+    setDecks((prev) => {
+      const next = prev.map((d) => {
+        if (d.id !== deckId) return d;
+        const exists = d.quizIds.includes(quizId);
+        return {
+          ...d,
+          quizIds: exists
+            ? d.quizIds.filter((id) => id !== quizId)
+            : [...d.quizIds, quizId],
+        };
+      });
+      saveDecks(next);
+      return next;
+    });
   }
 
-  function handleResetQuizStats(quizId: string) {
-    const updated = clearAttemptsForQuiz(quizId);
+  function handleToggleEnroll(quizId: string) {
+    if (!activeDeck) return;
+    handleToggleQuizInDeck(activeDeck.id, quizId);
+  }
+
+  function handleCreateDeck(name: string) {
+    const newDeck: RevisionDeck = {
+      id: `deck-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      name,
+      quizIds: [],
+      createdAt: Date.now(),
+    };
+    setDecks((prev) => {
+      const next = [...prev, newDeck];
+      saveDecks(next);
+      return next;
+    });
+    setActiveDeckId(newDeck.id);
+  }
+
+  function handleRenameDeck(deckId: string, name: string) {
+    setDecks((prev) => {
+      const next = prev.map((d) => (d.id === deckId ? { ...d, name } : d));
+      saveDecks(next);
+      return next;
+    });
+  }
+
+  function handleDeleteDeck(deckId: string) {
+    setDecks((prev) => {
+      const next = prev.filter((d) => d.id !== deckId);
+      if (next.length === 0) return prev;
+      saveDecks(next);
+      if (activeDeckId === deckId) {
+        setActiveDeckId(next[0].id);
+      }
+      return next;
+    });
+  }
+
+  function handleChangeGlobalTrackedDefaults(next: GlobalTrackedDefaults) {
+    setGlobalTrackedDefaults(next);
+    saveGlobalTrackedDefaults(next);
+  }
+
+  function handleResetQuizStatsInDeck(quizId: string) {
+    const updated = clearAttemptsForQuizInDeck(
+      quizId,
+      activeDeck?.id,
+      activeDeckDirection
+    );
     setAttempts(updated);
   }
 
@@ -292,10 +442,7 @@ export function App() {
           >
             <Brain className="w-3.5 h-3.5 shrink-0" />
             <span>
-              <span className="hidden xs:inline">REVISION </span>
-              <span className="xs:hidden">REV </span>[
-              {scopedRevisionQueue.length}
-              {selectedQueueTags.length > 0 ? `/${revisionQueue.length}` : ''}]
+              DECKS [{decks.length}]
             </span>
           </button>
 
@@ -496,56 +643,90 @@ export function App() {
 
       <main className="flex-1">
         {activeQuizSession ? (
-          <QuizPlayer
-            key={`${activeQuizSession.quiz.id}-${
-              activeQuizSession.subset ? activeQuizSession.subset.join(',') : 'all'
-            }`}
-            quiz={
-              allQuizzes.find((q) => q.id === activeQuizSession.quiz.id) ||
-              activeQuizSession.quiz
-            }
-            allQuizzes={allQuizzes}
-            practiceSubset={activeQuizSession.subset}
-            verifiedIds={verifiedIds}
-            isOwnerMode={isOwnerMode}
-            onToggleVerified={handleToggleVerified}
-            globalMegaDefaultOverrides={
-              globalConfig.megaQuizDefaultOverrides[activeQuizSession.quiz.id] ||
-              EMPTY_MEGA_OVERRIDES
-            }
-            onSaveGlobalMegaDefaultOverrides={handleSaveGlobalMegaDefaultOverrides}
-            onComplete={handleQuizComplete}
-            onExit={() => setActiveQuizSession(null)}
-            onNextInRevisionQueue={
-              activeQuizSession.fromQueue && scopedRevisionQueue.length > 0
-                ? () => {
-                    const nextTop = scopedRevisionQueue[0];
-                    if (nextTop) {
-                      setActiveQuizSession({
-                        quiz: nextTop.quiz,
-                        subset: null,
-                        fromQueue: true,
-                      });
+          activeQuizSession.quiz.format === 'periodic-table' ? (
+            <PeriodicTableQuizPlayer
+              key={activeQuizSession.quiz.id}
+              quiz={activeQuizSession.quiz}
+              onComplete={handleQuizComplete}
+              onExit={() => setActiveQuizSession(null)}
+            />
+          ) : (
+            <QuizPlayer
+              key={`${activeQuizSession.quiz.id}-${activeQuizSession.deckId || 'free'}-${activeQuizSession.drillMode || activeQuizSession.direction || 'default'}-${
+                activeQuizSession.subset ? activeQuizSession.subset.join(',') : 'all'
+              }`}
+              quiz={
+                allQuizzes.find((q) => q.id === activeQuizSession.quiz.id) ||
+                activeQuizSession.quiz
+              }
+              allQuizzes={allQuizzes}
+              practiceSubset={activeQuizSession.subset}
+              initialSettingsOverride={activeQuizSession.initialSettingsOverride}
+              isUntrackedDrill={Boolean(activeQuizSession.drillMode)}
+              verifiedIds={verifiedIds}
+              isOwnerMode={isOwnerMode}
+              onToggleVerified={handleToggleVerified}
+              globalMegaDefaultOverrides={
+                globalConfig.megaQuizDefaultOverrides[activeQuizSession.quiz.id] ||
+                EMPTY_MEGA_OVERRIDES
+              }
+              onSaveGlobalMegaDefaultOverrides={handleSaveGlobalMegaDefaultOverrides}
+              onComplete={handleQuizComplete}
+              onExit={() => setActiveQuizSession(null)}
+              onNextInRevisionQueue={
+                activeQuizSession.fromQueue && revisionQueue.length > 0
+                  ? () => {
+                      if (activeQuizSession.varietyMode || activeQuizSession.drillMode) {
+                        const pool = revisionQueue.filter(
+                          (item) =>
+                            !activeQuizSession.drillMode ||
+                            (item.quiz.format || 'map-polygon') === 'map-polygon'
+                        );
+                        const pick =
+                          pool[Math.floor(Math.random() * Math.max(1, pool.length))] ||
+                          revisionQueue[0];
+                        if (pick) {
+                          setActiveQuizSession({
+                            ...activeQuizSession,
+                            quiz: pick.quiz,
+                            subset: null,
+                          });
+                        }
+                      } else {
+                        const nextTop = revisionQueue[0];
+                        if (nextTop) {
+                          setActiveQuizSession({
+                            ...activeQuizSession,
+                            quiz: nextTop.quiz,
+                            subset: null,
+                          });
+                        }
+                      }
                     }
-                  }
-                : undefined
-            }
-          />
+                  : undefined
+              }
+            />
+          )
         ) : activeTab === 'revision' ? (
-          <RevisionTab
+          <DecksTab
+            decks={decks}
+            activeDeckId={activeDeck?.id || ''}
+            onSelectDeck={setActiveDeckId}
+            onCreateDeck={handleCreateDeck}
+            onRenameDeck={handleRenameDeck}
+            onDeleteDeck={handleDeleteDeck}
+            onToggleQuizInDeck={handleToggleQuizInDeck}
+            activeDirection={activeDeckDirection}
+            onChangeDirection={setActiveDeckDirection}
+            globalTrackedDefaults={globalTrackedDefaults}
+            onChangeGlobalTrackedDefaults={handleChangeGlobalTrackedDefaults}
             queue={revisionQueue}
-            unenrolledQuizzes={unenrolledQuizzes}
-            selectedQueueTags={selectedQueueTags}
+            allQuizzes={allQuizzes}
             verifiedIds={verifiedIds}
             isOwnerMode={isOwnerMode}
             onToggleVerified={handleToggleVerified}
-            onToggleQueueTag={handleToggleQueueTag}
-            onClearQueueTags={() => setSelectedQueueTags([])}
-            onStartQuiz={handleStartQuiz}
-            onToggleEnroll={handleToggleEnroll}
-            onSimulateDaysOffset={setSimulatedDaysOffset}
-            simulatedDaysOffset={simulatedDaysOffset}
-            onResetQuizStats={handleResetQuizStats}
+            onStartDeckQuiz={handleStartDeckQuiz}
+            onResetQuizStatsInDeck={handleResetQuizStatsInDeck}
             nowTimestamp={simulatedNow}
           />
         ) : activeTab === 'coverage' ? (

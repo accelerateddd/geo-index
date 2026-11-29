@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { MapContainer, TileLayer, GeoJSON, CircleMarker, Marker, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, CircleMarker, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import confetti from 'canvas-confetti';
 import {
@@ -37,9 +37,11 @@ import type {
   ListAllOrderMode,
   MapDisplayStyle,
   MegaDisambiguationMode,
+  NativeScriptDisplayMode,
   QuizAttempt,
   QuizConfig,
   QuizPlaySettings,
+  RealWorldFlagScene,
   SpecialCountryCitiesItem,
 } from '../types/quiz';
 import {
@@ -59,10 +61,14 @@ import {
   clipSubdivisionsAgainstLakes,
   computeBroaderRegionBordersGeoJson,
   computeClosestUnitVectors,
+  computeDisjointOrSmallHalosGeoJson,
+  computeDistanceToFeatureKm,
   computeFeatureAreaEquivalentSpan,
   computeFeatureCollectionBBox,
   computeFeaturesBBox,
   computeGraphColoringForClusters,
+  computeMinimalDisambiguatingNeighbors,
+  computePolygonAdjacencyMap,
   computeSpatialNeighborsMap,
   computeSubdivisionCentroid,
   dissolveFeaturesByItemName,
@@ -87,6 +93,8 @@ interface QuizPlayerProps {
   quiz: QuizConfig;
   allQuizzes?: QuizConfig[];
   practiceSubset?: string[] | null;
+  initialSettingsOverride?: Partial<QuizPlaySettings>;
+  isUntrackedDrill?: boolean;
   verifiedIds?: string[];
   isOwnerMode?: boolean;
   onToggleVerified?: (id: string) => void;
@@ -98,6 +106,22 @@ interface QuizPlayerProps {
   onComplete: (attempt: QuizAttempt) => void;
   onExit: () => void;
   onNextInRevisionQueue?: () => void;
+}
+
+function PinpointMapClickListener({
+  enabled,
+  onPinpointClick,
+}: {
+  enabled: boolean;
+  onPinpointClick: (lat: number, lng: number) => void;
+}) {
+  useMapEvents({
+    click: (e) => {
+      if (!enabled) return;
+      onPinpointClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
 }
 
 interface RegionStatus {
@@ -370,14 +394,20 @@ const FLAG_DISPLAY_MODES_INFO: Array<{
 }> = [
   {
     id: 'standard',
-    label: 'STANDARD_FLAG',
-    shortDesc: 'Displays the unaltered high-detail flag image.',
+    label: 'STANDARD_IMAGE',
+    shortDesc: 'Displays the unaltered high-detail flag or license plate image.',
   },
   {
     id: 'filtered',
-    label: 'FILTERED_FLAG (MULTI-LAYER)',
+    label: 'FILTERED (STREET VIEW BLUR & MULTI-LAYER)',
     shortDesc:
-      'Applies a customisable stack of visual filters (Pixelate, Swirl, B&W, Colour Blind, etc.).',
+      'Applies customizable Street View distance blur/pixelation and layered visual filters.',
+  },
+  {
+    id: 'real-world',
+    label: 'REAL-WORLD HANGING FLAG',
+    shortDesc:
+      'Projects the flag onto a 3D waving flagpole, balcony window, or roadside bracket with cloth folds & lighting.',
   },
   {
     id: 'pie-chart',
@@ -410,6 +440,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   quiz,
   allQuizzes = [],
   practiceSubset = null,
+  initialSettingsOverride,
+  isUntrackedDrill = false,
   verifiedIds = [],
   isOwnerMode = false,
   onToggleVerified,
@@ -431,7 +463,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   });
   const [settings, setSettings] = useState<QuizPlaySettings>(() => {
     const base = getTrackedPresetForQuiz(quiz.id);
-    return isMegaQuiz ? { ...base, mode: 'list-all' } : base;
+    const merged = isMegaQuiz ? { ...base, mode: 'list-all' as const } : base;
+    return initialSettingsOverride ? { ...merged, ...initialSettingsOverride } : merged;
   });
 
   const [hasStarted, setHasStarted] = useState<boolean>(false);
@@ -499,7 +532,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   >('flash');
   const [showLearnClusterDropdown, setShowLearnClusterDropdown] = useState<boolean>(false);
   const [learnClusterSearch, setLearnClusterSearch] = useState<string>('');
-  const [quizBaseTileLayer, setQuizBaseTileLayer] = useState<'none' | 'roadmap' | 'hybrid'>('none');
+  const [quizBaseTileLayer, setQuizBaseTileLayer] = useState<'none' | 'roadmap' | 'hybrid'>(
+    initialSettingsOverride?.mapDisplayStyle === 'gmaps-pinpoint' ? 'roadmap' : 'none'
+  );
+  const [pinpointScores, setPinpointScores] = useState<number[]>([]);
+  const [lastPinpointResult, setLastPinpointResult] = useState<{
+    lat: number;
+    lng: number;
+    targetName: string;
+    distKm: number;
+    score: number;
+  } | null>(null);
 
   const [inputValue, setInputValue] = useState('');
   const [feedbackBanner, setFeedbackBanner] = useState<{
@@ -530,9 +573,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   useEffect(() => {
     const basePreset = getTrackedPresetForQuiz(quiz.id);
     const preset = isMegaQuiz ? { ...basePreset, mode: 'list-all' as const } : basePreset;
+    const merged = initialSettingsOverride ? { ...preset, ...initialSettingsOverride } : preset;
     setTrackedPreset(preset);
-    setSettings(preset);
-    setHasStarted(false);
+    setSettings(merged);
+    if (merged.mapDisplayStyle === 'gmaps-pinpoint') {
+      setQuizBaseTileLayer('roadmap');
+    }
+    setPinpointScores([]);
+    setLastPinpointResult(null);
+    setHasStarted(Boolean(initialSettingsOverride));
     setShowOptionsPanel(false);
     setShowItemsList(false);
     setShowMegaSlotEditor(false);
@@ -544,7 +593,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     setActiveLearnClusterIndices([]);
     setLearnPartitionMethod('equal-count');
     setLearnSubPracticeMode('flash');
-  }, [quiz.id, isMegaQuiz]);
+  }, [quiz.id, isMegaQuiz, initialSettingsOverride]);
 
   // Load major lakes & reservoirs + world country outlines
   useEffect(() => {
@@ -573,8 +622,33 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
   }, [isFlagQuiz]);
 
+  // Extract nativeName (Cyrillic, Devanagari, Tamil, Kanji, Arabic, etc.) from GeoJSON features
+  const nativeNameByItem = useMemo<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    if (!geoJsonData) return map;
+    const prop = quiz.nameProperty || 'name';
+    for (const f of geoJsonData.features) {
+      const p = f.properties || {};
+      const itemName = String(p[prop] || p.name || p.NAME || '').trim();
+      const nat = String(p.nativeName || p.name_local || '').trim();
+      if (itemName && nat && nat !== itemName) {
+        map[itemName] = nat;
+      }
+    }
+    return map;
+  }, [geoJsonData, quiz.nameProperty]);
+
+  const hasNativeScripts = useMemo(
+    () => Object.keys(nativeNameByItem).length > 0,
+    [nativeNameByItem]
+  );
+
   const effectiveAliases = useMemo(() => {
     const map: Record<string, string[]> = { ...(quiz.aliases || {}) };
+    // Automatically add native script spellings as accepted typed answers
+    for (const [eng, nat] of Object.entries(nativeNameByItem)) {
+      map[eng] = [...(map[eng] || []), nat];
+    }
     if (quiz.cityItems) {
       for (const c of quiz.cityItems) {
         if (c.aliases && c.aliases.length > 0) {
@@ -966,10 +1040,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }
 
   function formatDisplayItemName(itemKey: string): string {
-    if (!isMegaQuiz) return itemKey;
-    const meta = megaItemMetaMap[itemKey];
-    if (!meta) return itemKey;
-    return `${meta.displayName} (${meta.widerRegion})`;
+    const baseLabel = !isMegaQuiz
+      ? itemKey
+      : (() => {
+          const meta = megaItemMetaMap[itemKey];
+          return meta ? `${meta.displayName} (${meta.widerRegion})` : itemKey;
+        })();
+    const scriptMode: NativeScriptDisplayMode = settings.nativeScriptMode || 'off';
+    if (scriptMode === 'off') return baseLabel;
+    const nat = nativeNameByItem[itemKey];
+    if (!nat) return baseLabel;
+    if (scriptMode === 'native-only') return nat;
+    return `${nat} (${baseLabel})`;
   }
 
   const isRiverOrLineQuiz = useMemo(() => {
@@ -1820,7 +1902,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       ? megaItemMetaMap[currentTargetName]?.displayName || currentTargetName
       : currentTargetName;
 
-    if (isAnswerMatch(trimmed, targetDisplayName, effectiveAliases)) {
+    const isMatch =
+      settings.mapDisplayStyle === 'neighbor-deduction' &&
+      currentNeighborPrompt &&
+      currentNeighborPrompt.validAnswers.length > 0
+        ? currentNeighborPrompt.validAnswers.some((cand) =>
+            isAnswerMatch(trimmed, cand, effectiveAliases)
+          )
+        : isAnswerMatch(trimmed, targetDisplayName, effectiveAliases);
+
+    if (isMatch) {
       setLastWrongSubmission(null);
       markCurrentAsCorrect();
     } else {
@@ -2244,9 +2335,114 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     settings.vectorNeighborsCount,
   ]);
 
+  const disjointHalosGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
+    if (!settings.showDisjointHalos || !effectiveGeoJsonData || format !== 'map-polygon') {
+      return null;
+    }
+    return computeDisjointOrSmallHalosGeoJson(
+      effectiveGeoJsonData,
+      quiz.nameProperty || 'name'
+    );
+  }, [settings.showDisjointHalos, effectiveGeoJsonData, format, quiz.nameProperty]);
+
+  const polygonAdjacencyMap = useMemo<Record<string, string[]>>(() => {
+    if (settings.mapDisplayStyle !== 'neighbor-deduction' || !effectiveGeoJsonData) {
+      return {};
+    }
+    return computePolygonAdjacencyMap(
+      effectiveGeoJsonData,
+      quiz.nameProperty || 'name'
+    );
+  }, [settings.mapDisplayStyle, effectiveGeoJsonData, quiz.nameProperty]);
+
+  const currentNeighborPrompt = useMemo(() => {
+    if (settings.mapDisplayStyle !== 'neighbor-deduction' || !currentTargetName) {
+      return null;
+    }
+    return computeMinimalDisambiguatingNeighbors(
+      currentTargetName,
+      polygonAdjacencyMap,
+      settings.neighborDeductionScope || 'minimal'
+    );
+  }, [
+    settings.mapDisplayStyle,
+    currentTargetName,
+    polygonAdjacencyMap,
+    settings.neighborDeductionScope,
+  ]);
+
+  const handlePinpointMapClick = (lat: number, lng: number) => {
+    if (
+      !hasStarted ||
+      isFinished ||
+      settings.mapDisplayStyle !== 'gmaps-pinpoint' ||
+      !currentTargetName
+    ) {
+      return;
+    }
+    const feats = featuresByName[currentTargetName] || [];
+    let minKm = Infinity;
+    for (const f of feats) {
+      const d = computeDistanceToFeatureKm(lat, lng, f);
+      if (d < minKm) minKm = d;
+    }
+    const bbox = effectiveGeoJsonData
+      ? computeFeatureCollectionBBox(effectiveGeoJsonData)
+      : null;
+    const spanKm = bbox
+      ? Math.max(
+          40,
+          Math.hypot(bbox.maxLon - bbox.minLon, bbox.maxLat - bbox.minLat) * 111
+        )
+      : 300;
+    const decayScaleKm = Math.max(20, spanKm * 0.14);
+    const score =
+      minKm <= 0.001
+        ? 100
+        : Math.max(0, Math.round(100 * Math.exp(-minKm / decayScaleKm)));
+
+    const nextScores = [...pinpointScores, score];
+    setPinpointScores(nextScores);
+    setLastPinpointResult({
+      lat,
+      lng,
+      targetName: currentTargetName,
+      distKm: minKm,
+      score,
+    });
+
+    const isGood = score >= 60;
+    const updatedStatuses: Record<string, RegionStatus> = {
+      ...regionStatuses,
+      [currentTargetName]: {
+        ...regionStatuses[currentTargetName],
+        state: isGood ? 'correct' : 'missed',
+      },
+    };
+    setRegionStatuses(updatedStatuses);
+    setFeedbackBanner({
+      type: isGood ? 'correct' : 'missed',
+      text:
+        minKm <= 0.001
+          ? `Inside ${formatDisplayItemName(currentTargetName)}! (100% — Avg: ${Math.round(
+              nextScores.reduce((a, b) => a + b, 0) / nextScores.length
+            )}%)`
+          : `${minKm.toFixed(1)} km from ${formatDisplayItemName(
+              currentTargetName
+            )} (+${score}% — Avg: ${Math.round(
+              nextScores.reduce((a, b) => a + b, 0) / nextScores.length
+            )}%)`,
+    });
+
+    const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
+    advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
+  };
+
   const maxNeighbors = Math.max(1, totalCount - 1);
   const activeFlagDisplayMode: FlagDisplayMode = settings.flagDisplayMode || 'standard';
   const activeFlagFilters: FlagFilterId[] = settings.flagFilters || ['pixelate'];
+  const activeStreetViewIntensity: number = settings.flagStreetViewIntensity ?? 55;
+  const activeRealWorldScene: RealWorldFlagScene = settings.flagRealWorldScene || 'random';
 
   const showInteractiveMap =
     !isFlagQuiz &&
@@ -2257,9 +2453,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       (effectivePlayMode === 'list-all' && activeListAllDisplayStyle !== 'no-map-list') ||
       (effectivePlayMode === 'type-highlighted' &&
         settings.mapDisplayStyle !== 'isolated-shape' &&
-        settings.mapDisplayStyle !== 'unit-vectors'));
+        settings.mapDisplayStyle !== 'unit-vectors' &&
+        settings.mapDisplayStyle !== 'neighbor-deduction'));
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${Object.keys(learnFlashReveals).join(',')}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   return (
     <div className="flex flex-col h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 overflow-hidden font-mono">
@@ -2317,6 +2514,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 </>
               )}
             </span>
+            {isUntrackedDrill && (
+              <span className="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold shrink-0">
+                UNTRACKED DRILL
+              </span>
+            )}
           </div>
         </div>
 
@@ -2450,6 +2652,54 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 </button>
               )}
 
+              {!isRiverOrLineQuiz && format === 'map-polygon' && (
+                <button
+                  onClick={() =>
+                    setSettings((s) => ({
+                      ...s,
+                      showDisjointHalos: !Boolean(s.showDisjointHalos),
+                    }))
+                  }
+                  title="Show broader dotted outline & clickable faint infill around small or disjoint island subdivisions"
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                    Boolean(settings.showDisjointHalos)
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-300 font-bold'
+                      : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Focus className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">Halos</span>
+                </button>
+              )}
+
+              {hasNativeScripts && (
+                <button
+                  onClick={() =>
+                    setSettings((s) => {
+                      const cur = s.nativeScriptMode || 'off';
+                      const next: NativeScriptDisplayMode =
+                        cur === 'off' ? 'native-only' : cur === 'native-only' ? 'both' : 'off';
+                      return { ...s, nativeScriptMode: next };
+                    })
+                  }
+                  title="Cycle Native Script display: English Only → Native Script Only → Both"
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                    (settings.nativeScriptMode || 'off') !== 'off'
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold'
+                      : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">
+                    {settings.nativeScriptMode === 'native-only'
+                      ? 'Script: Native'
+                      : settings.nativeScriptMode === 'both'
+                      ? 'Script: Both'
+                      : 'Script: EN'}
+                  </span>
+                </button>
+              )}
+
               {!isRiverOrLineQuiz && (
                 <button
                   onClick={() => setShowHydroOverlay((v) => !v)}
@@ -2536,7 +2786,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
       {/* LEARN MODE GROUP SELECTOR & SUB-PRACTICE BAR */}
       {hasStarted && !isFinished && !loading && settings.mode === 'learn' && (
-        <div className="bg-slate-900/95 border-b border-slate-800 px-3 py-1.5 z-10 flex flex-col gap-1.5">
+        <div className="relative bg-slate-900/95 border-b border-slate-800 px-3 py-1.5 z-[60] flex flex-col gap-1.5">
           <div className="max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">
@@ -2635,7 +2885,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     </button>
 
                     {showLearnClusterDropdown && (
-                      <div className="absolute left-0 top-full mt-1 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-50 space-y-2">
+                      <div className="absolute left-0 top-full mt-1 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-[1200] space-y-2">
                         <div className="flex items-center gap-1.5">
                           <div className="relative flex-1">
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2 top-1/2 -translate-y-1/2" />
@@ -4366,6 +4616,99 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                   );
                                 })}
                               </div>
+
+                              {activeFlagFilters.includes('streetview-blur') && (
+                                <div className="pt-2 border-t border-slate-800 space-y-1">
+                                  <div className="flex items-center justify-between text-[11px]">
+                                    <span className="font-bold text-amber-300">
+                                      STREET VIEW DISTANCE / CAMERA BLUR INTENSITY
+                                    </span>
+                                    <span className="text-white font-bold">
+                                      {activeStreetViewIntensity}%
+                                    </span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={10}
+                                    max={100}
+                                    step={5}
+                                    value={activeStreetViewIntensity}
+                                    onChange={(e) =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        flagStreetViewIntensity: Number(e.target.value),
+                                      }))
+                                    }
+                                    className="w-full accent-amber-500"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {activeFlagDisplayMode === 'real-world' && (
+                            <div className="pt-2.5 border-t border-slate-800 space-y-2.5">
+                              <div className="text-[11px] text-emerald-300 font-bold">
+                                REAL-WORLD HANGING SCENE
+                              </div>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                {(
+                                  [
+                                    { id: 'random', label: 'Random Mix' },
+                                    { id: 'flagpole-sky', label: 'Flagpole / Sky' },
+                                    { id: 'balcony-hang', label: 'Balcony Window' },
+                                    { id: 'roadside-pole', label: 'Roadside Pole' },
+                                  ] as const
+                                ).map((sc) => (
+                                  <button
+                                    key={sc.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        flagRealWorldScene: sc.id,
+                                      }))
+                                    }
+                                    className={`px-2 py-1.5 rounded border text-[11px] font-bold cursor-pointer ${
+                                      activeRealWorldScene === sc.id
+                                        ? 'bg-emerald-600/25 border-emerald-400 text-white'
+                                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    {sc.label}
+                                  </button>
+                                ))}
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 pt-1">
+                                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={activeFlagFilters.includes('streetview-blur')}
+                                    onChange={() => toggleFlagFilter('streetview-blur')}
+                                    className="accent-amber-500"
+                                  />
+                                  <span>
+                                    Add Street View Distance Blur ({activeStreetViewIntensity}%)
+                                  </span>
+                                </label>
+                                {activeFlagFilters.includes('streetview-blur') && (
+                                  <input
+                                    type="range"
+                                    min={10}
+                                    max={100}
+                                    step={5}
+                                    value={activeStreetViewIntensity}
+                                    onChange={(e) =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        flagStreetViewIntensity: Number(e.target.value),
+                                      }))
+                                    }
+                                    className="w-32 accent-amber-500"
+                                  />
+                                )}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -4577,6 +4920,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       item={currentFlagItem}
                       displayMode={activeFlagDisplayMode}
                       activeFilters={activeFlagFilters}
+                      streetViewIntensity={activeStreetViewIntensity}
+                      realWorldScene={activeRealWorldScene}
                       size="large"
                     />
                     {activeFlagDisplayMode === 'filtered' && activeFlagFilters.length > 0 && (
@@ -4759,6 +5104,72 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             </div>
           )}
 
+        {/* 3b. BORDERING DIVISIONS (NEIGHBOR DEDUCTION) DRILL VIEW */}
+        {!isFlagQuiz &&
+          !isSpecialCitiesQuiz &&
+          !loading &&
+          effectivePlayMode === 'type-highlighted' &&
+          settings.mapDisplayStyle === 'neighbor-deduction' &&
+          currentTargetName &&
+          currentNeighborPrompt && (
+            <div className="flex-1 flex flex-col items-center justify-center p-6 bg-slate-950">
+              <div className="max-w-xl w-full bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4 shadow-2xl">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                  <div>
+                    <div className="text-xs font-black text-amber-300 uppercase">
+                      Bordering Divisions Deduction
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      Name a subdivision that borders{' '}
+                      {settings.neighborDeductionScope === 'all'
+                        ? 'all of these divisions'
+                        : 'these disambiguating neighbors'}
+                      :
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSettings((s) => ({
+                        ...s,
+                        neighborDeductionScope:
+                          s.neighborDeductionScope === 'all' ? 'minimal' : 'all',
+                      }))
+                    }
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[10px] font-bold cursor-pointer shrink-0"
+                  >
+                    {settings.neighborDeductionScope === 'all'
+                      ? 'Showing: All Borders'
+                      : 'Showing: Minimum Set'}
+                  </button>
+                </div>
+
+                {currentNeighborPrompt.shownNeighbors.length === 0 ? (
+                  <div className="p-4 rounded-lg bg-slate-950 border border-dashed border-sky-500/40 text-center text-xs text-sky-300 font-bold">
+                    Island / Isolated Subdivision (0 land borders) — any isolated subdivision in this quiz is accepted!
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {currentNeighborPrompt.shownNeighbors.map((n) => (
+                      <span
+                        key={n}
+                        className="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-400/50 text-white text-sm font-bold"
+                      >
+                        {formatDisplayItemName(n)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {currentNeighborPrompt.validAnswers.length > 1 && (
+                  <div className="text-[10px] text-slate-400">
+                    Note: {currentNeighborPrompt.validAnswers.length} subdivisions match this border signature — any valid match will be accepted.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
         {/* 4. INTERACTIVE MAP VIEW */}
         {showInteractiveMap && (
           <MapContainer
@@ -4774,6 +5185,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             zoomControl={true}
             attributionControl={false}
             preferCanvas={isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120}
+            renderer={
+              isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120
+                ? L.canvas({ padding: 2.0 })
+                : L.svg({ padding: 2.0 })
+            }
           >
             <MapBoundsController
               geoJsonData={effectiveGeoJsonData}
@@ -4785,17 +5201,94 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               onZoomChange={setMapZoom}
             />
 
-            {/* Optional Translucent Google Map / Satellite Base Tile Layer */}
-            {quizBaseTileLayer !== 'none' && (
+            <PinpointMapClickListener
+              enabled={
+                hasStarted &&
+                !isFinished &&
+                settings.mapDisplayStyle === 'gmaps-pinpoint'
+              }
+              onPinpointClick={handlePinpointMapClick}
+            />
+
+            {/* Optional Translucent Google Map / Satellite Base Tile Layer (always on in Google Map Pinpoint mode) */}
+            {(quizBaseTileLayer !== 'none' ||
+              settings.mapDisplayStyle === 'gmaps-pinpoint') && (
               <TileLayer
-                key={`quiz-base-tiles-${quizBaseTileLayer}`}
+                key={`quiz-base-tiles-${
+                  settings.mapDisplayStyle === 'gmaps-pinpoint'
+                    ? 'roadmap'
+                    : quizBaseTileLayer
+                }`}
                 url={
-                  quizBaseTileLayer === 'roadmap'
-                    ? 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
-                    : 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
+                  quizBaseTileLayer === 'hybrid' &&
+                  settings.mapDisplayStyle !== 'gmaps-pinpoint'
+                    ? 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
+                    : 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
                 }
                 maxZoom={20}
               />
+            )}
+
+            {/* Small / Disjoint Subdivision Broad Dotted Halos (clickable + clear visual grouping) */}
+            {disjointHalosGeoJson &&
+              disjointHalosGeoJson.features.length > 0 &&
+              settings.mapDisplayStyle !== 'gmaps-pinpoint' && (
+                <GeoJSON
+                  key={`disjoint-halos-${mapLayerSyncKey}`}
+                  data={disjointHalosGeoJson}
+                  style={(feature) => {
+                    const regionName = feature ? getFeatureName(feature) : '';
+                    const isTarget =
+                      effectivePlayMode === 'type-highlighted' &&
+                      regionName === currentTargetName;
+                    const status = regionStatuses[regionName]?.state;
+                    return {
+                      color: isTarget
+                        ? '#facc15'
+                        : status === 'correct'
+                        ? '#22c55e'
+                        : status === 'missed'
+                        ? '#f43f5e'
+                        : '#94a3b8',
+                      weight: isTarget ? 2.2 : 1.4,
+                      dashArray: '4 5',
+                      fillColor: isTarget
+                        ? '#facc15'
+                        : status === 'correct'
+                        ? '#22c55e'
+                        : '#6366f1',
+                      fillOpacity: isTarget ? 0.16 : 0.06,
+                    };
+                  }}
+                  onEachFeature={(feature, layer) => {
+                    const regionName = getFeatureName(feature);
+                    layer.on('click', () => {
+                      if (effectivePlayMode === 'click-named' || effectivePlayMode === 'learn') {
+                        handleTargetClickSelection(regionName);
+                      }
+                    });
+                  }}
+                />
+              )}
+
+            {/* Pinpoint Drill Last Click Marker */}
+            {settings.mapDisplayStyle === 'gmaps-pinpoint' && lastPinpointResult && (
+              <CircleMarker
+                center={[lastPinpointResult.lat, lastPinpointResult.lng]}
+                radius={7}
+                pathOptions={{
+                  fillColor: lastPinpointResult.score >= 60 ? '#22c55e' : '#f43f5e',
+                  fillOpacity: 1,
+                  color: '#ffffff',
+                  weight: 2,
+                }}
+              >
+                <Tooltip permanent direction="top" className="region-tooltip">
+                  {lastPinpointResult.distKm <= 0.001
+                    ? `${formatDisplayItemName(lastPinpointResult.targetName)}: Inside! (100%)`
+                    : `${formatDisplayItemName(lastPinpointResult.targetName)}: ${lastPinpointResult.distKm.toFixed(1)} km (+${lastPinpointResult.score}%)`}
+                </Tooltip>
+              </CircleMarker>
             )}
 
             {/* Background Country/Continent Border for River Quizzes, Centroid-Dot, Single-Outline-In-Country, Minefield Click Mode, and Borderless Reveal List Mode */}
@@ -4839,10 +5332,30 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
             {effectiveGeoJsonData && (
               <GeoJSON
-                key={`subdivisions-${mapLayerSyncKey}`}
+                key={`subdivisions-${mapLayerSyncKey}-${lastPinpointResult?.targetName || 'none'}`}
                 data={effectiveGeoJsonData}
+                interactive={settings.mapDisplayStyle !== 'gmaps-pinpoint'}
                 style={(feature) => {
                   const hasBaseTiles = quizBaseTileLayer !== 'none';
+                  if (settings.mapDisplayStyle === 'gmaps-pinpoint') {
+                    const rn = feature ? getFeatureName(feature) : '';
+                    const isJustRevealed = lastPinpointResult?.targetName === rn;
+                    if (isJustRevealed) {
+                      return {
+                        fillColor:
+                          lastPinpointResult!.score >= 60 ? '#22c55e' : '#f59e0b',
+                        fillOpacity: 0.35,
+                        color:
+                          lastPinpointResult!.score >= 60 ? '#4ade80' : '#fbbf24',
+                        weight: 2.5,
+                      };
+                    }
+                    return {
+                      fillOpacity: 0,
+                      opacity: 0,
+                      weight: 0,
+                    };
+                  }
                   if (format === 'map-point') {
                     if (
                       (effectivePlayMode === 'click-named' &&

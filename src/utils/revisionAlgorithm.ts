@@ -1,4 +1,10 @@
-import type { QuizAttempt, QuizConfig, QuizRevisionStats, RevisionQueueItem } from '../types/quiz';
+import type {
+  DeckDirection,
+  QuizAttempt,
+  QuizConfig,
+  QuizRevisionStats,
+  RevisionQueueItem,
+} from '../types/quiz';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -278,13 +284,29 @@ export function buildRevisionQueue(
   quizzes: QuizConfig[],
   enrolledIds: string[],
   attempts: QuizAttempt[],
-  now: number = Date.now()
+  now: number = Date.now(),
+  deckId?: string,
+  direction?: DeckDirection
 ): RevisionQueueItem[] {
   const enrolledSet = new Set(enrolledIds);
+  // Filter attempts strictly to this deck + direction (excluding untracked drill runs)
+  const scopedAttempts = attempts.filter((a) => {
+    if (a.isDrill) return false;
+    if (deckId) {
+      if (a.deckId !== deckId) return false;
+    }
+    if (direction) {
+      const attDir: DeckDirection =
+        a.direction || (a.mode === 'click-named' ? 'click' : 'type');
+      if (attDir !== direction) return false;
+    }
+    return true;
+  });
+
   return quizzes
     .filter((q) => enrolledSet.has(q.id))
     .map((quiz) => {
-      const stats = computeQuizStats(quiz.id, attempts);
+      const stats = computeQuizStats(quiz.id, scopedAttempts);
       return evaluateRevisionItem(quiz, stats, now);
     })
     .sort((a, b) => {

@@ -1,0 +1,537 @@
+[
+  {
+    "id": "jpn-regions",
+    "title": "Japan: Regions (8)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Japan",
+    "geoJsonUrl": "/data/extra/jpn-regions.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Hokkaido": [
+        "Hokkaidō"
+      ],
+      "Tohoku": [
+        "Tōhoku"
+      ],
+      "Kanto": [
+        "Kantō"
+      ],
+      "Chubu": [
+        "Chūbu"
+      ],
+      "Kansai": [
+        "Kinki"
+      ],
+      "Chugoku": [
+        "Chūgoku"
+      ],
+      "Kyushu": [
+        "Kyūshū",
+        "Kyushu-Okinawa",
+        "Kyushu and Okinawa"
+      ]
+    },
+    "defaultCenter": [
+      36.5,
+      138
+    ],
+    "defaultZoom": 5,
+    "totalItems": 8,
+    "tags": [
+      "JPN",
+      "regions",
+      "macro-regions"
+    ],
+    "verified": true
+  },
+  {
+    "id": "vnm-provinces-2025",
+    "title": "Vietnam: Provinces — Post-2025 Merger (34)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Vietnam",
+    "geoJsonUrl": "/data/extra/vnm-provinces-2025.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Hà Nội": [
+        "Hanoi",
+        "Ha Noi"
+      ],
+      "Huế": [
+        "Hue",
+        "Thua Thien Hue",
+        "Thừa Thiên Huế"
+      ],
+      "Lai Châu": [
+        "Lai Chau"
+      ],
+      "Điện Biên": [
+        "Dien Bien"
+      ],
+      "Sơn La": [
+        "Son La"
+      ],
+      "Lạng Sơn": [
+        "Lang Son"
+      ],
+      "Quảng Ninh": [
+        "Quang Ninh"
+      ],
+      "Thanh Hóa": [
+        "Thanh Hoa"
+      ],
+      "Nghệ An": [
+        "Nghe An"
+      ],
+      "Hà Tĩnh": [
+        "Ha Tinh"
+      ],
+      "Cao Bằng": [
+        "Cao Bang"
+      ],
+      "Tuyên Quang": [
+        "Tuyen Quang"
+      ],
+      "Lào Cai": [
+        "Lao Cai"
+      ],
+      "Thái Nguyên": [
+        "Thai Nguyen"
+      ],
+      "Phú Thọ": [
+        "Phu Tho"
+      ],
+      "Bắc Ninh": [
+        "Bac Ninh"
+      ],
+      "Hưng Yên": [
+        "Hung Yen"
+      ],
+      "Hải Phòng": [
+        "Haiphong",
+        "Hai Phong"
+      ],
+      "Ninh Bình": [
+        "Ninh Binh"
+      ],
+      "Quảng Trị": [
+        "Quang Tri"
+      ],
+      "Đà Nẵng": [
+        "Da Nang",
+        "Danang"
+      ],
+      "Quảng Ngãi": [
+        "Quang Ngai"
+      ],
+      "Đắk Lắk": [
+        "Dak Lak",
+        "Dac Lac"
+      ],
+      "Khánh Hòa": [
+        "Khanh Hoa"
+      ],
+      "Lâm Đồng": [
+        "Lam Dong"
+      ],
+      "TP. Hồ Chí Minh": [
+        "Ho Chi Minh City",
+        "Ho Chi Minh",
+        "HCMC",
+        "Saigon",
+        "Hồ Chí Minh"
+      ],
+      "Đồng Nai": [
+        "Dong Nai"
+      ],
+      "Tây Ninh": [
+        "Tay Ninh"
+      ],
+      "Đồng Tháp": [
+        "Dong Thap"
+      ],
+      "Vĩnh Long": [
+        "Vinh Long"
+      ],
+      "Cần Thơ": [
+        "Can Tho"
+      ],
+      "Cà Mau": [
+        "Ca Mau"
+      ]
+    },
+    "defaultCenter": [
+      16,
+      106.5
+    ],
+    "defaultZoom": 5,
+    "totalItems": 34,
+    "tags": [
+      "VNM",
+      "1st-level-divisions",
+      "2025-merger"
+    ],
+    "verified": true
+  },
+  {
+    "id": "dnk-municipalities",
+    "title": "Denmark: Municipalities / Kommuner (98)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Denmark",
+    "geoJsonUrl": "/data/extra/dnk-municipalities.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/dnk.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Ærø": [
+        "Aero"
+      ],
+      "Sønderborg": [
+        "Sonderborg"
+      ],
+      "Aabenraa": [
+        "Åbenrå"
+      ],
+      "Næstved": [
+        "Naestved"
+      ],
+      "Tønder": [
+        "Tonder"
+      ],
+      "Fanø": [
+        "Fano"
+      ],
+      "Køge": [
+        "Koge"
+      ],
+      "Solrød": [
+        "Solrod"
+      ],
+      "Sorø": [
+        "Soro"
+      ],
+      "Dragør": [
+        "Dragor"
+      ],
+      "Ishøj": [
+        "Ishoj"
+      ],
+      "Vallensbæk": [
+        "Vallensbaek"
+      ],
+      "Tårnby": [
+        "Tarnby"
+      ],
+      "Brøndby": [
+        "Brondby"
+      ],
+      "Copenhagen": [
+        "København",
+        "Kobenhavn"
+      ],
+      "Høje-Taastrup": [
+        "Hoje-Taastrup"
+      ],
+      "Rødovre": [
+        "Rodovre"
+      ],
+      "Holbæk": [
+        "Holbaek"
+      ],
+      "Lyngby-Taarbæk": [
+        "Lyngby-Taarbaek"
+      ],
+      "Furesø": [
+        "Fureso"
+      ],
+      "Hørsholm": [
+        "Horsholm"
+      ],
+      "Hillerød": [
+        "Hillerod"
+      ],
+      "Samsø": [
+        "Samso"
+      ],
+      "Halsnæs": [
+        "Halsnaes"
+      ],
+      "Helsingør": [
+        "Helsingor"
+      ],
+      "Ringkøbing-Skjern": [
+        "Ringkobing-Skjern"
+      ],
+      "Aarhus": [
+        "Århus"
+      ],
+      "Morsø": [
+        "Morso"
+      ],
+      "Aalborg": [
+        "Ålborg"
+      ],
+      "Læsø": [
+        "Laeso"
+      ],
+      "Brønderslev": [
+        "Bronderslev"
+      ],
+      "Hjørring": [
+        "Hjorring"
+      ],
+      "Allerød": [
+        "Allerod"
+      ]
+    },
+    "defaultCenter": [
+      56.15,
+      10.4
+    ],
+    "defaultZoom": 7,
+    "totalItems": 98,
+    "tags": [
+      "DNK",
+      "2nd-level-divisions",
+      "municipalities"
+    ],
+    "verified": true
+  },
+  {
+    "id": "civ-regions",
+    "title": "Ivory Coast: Regions & Autonomous Districts (33)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Ivory Coast",
+    "geoJsonUrl": "/data/extra/civ-regions.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/civ.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Agnéby-Tiassa": [
+        "Agneby-Tiassa"
+      ],
+      "Bagoué": [
+        "Bagoue"
+      ],
+      "Bélier": [
+        "Belier"
+      ],
+      "Béré": [
+        "Bere"
+      ],
+      "Abidjan": [
+        "District Autonome d'Abidjan",
+        "Abidjan Autonomous District"
+      ],
+      "Yamoussoukro": [
+        "District Autonome de Yamoussoukro",
+        "Yamoussoukro Autonomous District"
+      ],
+      "Gbêkê": [
+        "Gbeke"
+      ],
+      "Gbôklé": [
+        "Gbokle"
+      ],
+      "Gôh": [
+        "Goh"
+      ],
+      "Grands-Ponts": [
+        "Grands Ponts"
+      ],
+      "Guémon": [
+        "Guemon"
+      ],
+      "Indénié-Djuablin": [
+        "Indenie-Djuablin"
+      ],
+      "Lôh-Djiboua": [
+        "Loh-Djiboua"
+      ],
+      "Marahoué": [
+        "Marahoue"
+      ],
+      "Mé": [
+        "Me",
+        "La Mé"
+      ],
+      "San-Pédro": [
+        "San Pedro"
+      ],
+      "Sud-Comoé": [
+        "Sud-Comoe"
+      ],
+      "N'Zi": [
+        "Nzi"
+      ]
+    },
+    "defaultCenter": [
+      7.54,
+      -5.55
+    ],
+    "defaultZoom": 6,
+    "totalItems": 33,
+    "tags": [
+      "CIV",
+      "2nd-level-divisions",
+      "regions"
+    ],
+    "verified": true
+  },
+  {
+    "id": "gbr-scotland-councils",
+    "title": "Scotland: Council Areas (32)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "United Kingdom",
+    "geoJsonUrl": "/data/extra/gbr-scotland-councils.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Edinburgh": [
+        "City of Edinburgh"
+      ],
+      "Glasgow": [
+        "Glasgow City"
+      ],
+      "Aberdeen": [
+        "Aberdeen City"
+      ],
+      "Dundee": [
+        "Dundee City"
+      ],
+      "Outer Hebrides": [
+        "Na h-Eileanan Siar",
+        "Eilean Siar",
+        "Western Isles"
+      ],
+      "Orkney Islands": [
+        "Orkney"
+      ],
+      "Shetland Islands": [
+        "Shetland"
+      ],
+      "Argyll and Bute": [
+        "Argyll & Bute"
+      ],
+      "Dumfries and Galloway": [
+        "Dumfries & Galloway"
+      ],
+      "Perth and Kinross": [
+        "Perth & Kinross"
+      ]
+    },
+    "defaultCenter": [
+      56.8,
+      -4.2
+    ],
+    "defaultZoom": 6,
+    "totalItems": 32,
+    "tags": [
+      "GBR",
+      "UK-SCT",
+      "1st-level-divisions",
+      "scotland"
+    ],
+    "verified": true
+  },
+  {
+    "id": "gbr-wales-principal",
+    "title": "Wales: Principal Areas (22)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "United Kingdom",
+    "geoJsonUrl": "/data/extra/gbr-wales-principal.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Anglesey": [
+        "Isle of Anglesey",
+        "Ynys Môn",
+        "Ynys Mon"
+      ],
+      "Cardiff": [
+        "Caerdydd"
+      ],
+      "Swansea": [
+        "Abertawe"
+      ],
+      "Newport": [
+        "Casnewydd"
+      ],
+      "Carmarthenshire": [
+        "Sir Gaerfyrddin"
+      ],
+      "Pembrokeshire": [
+        "Sir Benfro"
+      ],
+      "Rhondda Cynon Taf": [
+        "Rhondda Cynon Taff",
+        "RCT"
+      ],
+      "Neath Port Talbot": [
+        "Castell-nedd Port Talbot"
+      ],
+      "Vale of Glamorgan": [
+        "Bro Morgannwg"
+      ]
+    },
+    "defaultCenter": [
+      52.4,
+      -3.7
+    ],
+    "defaultZoom": 7,
+    "totalItems": 22,
+    "tags": [
+      "GBR",
+      "UK-WLS",
+      "1st-level-divisions",
+      "wales"
+    ],
+    "verified": true
+  },
+  {
+    "id": "gbr-england-historic",
+    "title": "England: Historic Counties (39)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "United Kingdom",
+    "geoJsonUrl": "/data/extra/gbr-england-historic.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "County Durham": [
+        "Durham"
+      ],
+      "Shropshire": [
+        "Salop"
+      ],
+      "Hampshire": [
+        "Southamptonshire"
+      ],
+      "Devon": [
+        "Devonshire"
+      ],
+      "Dorset": [
+        "Dorsetshire"
+      ],
+      "Somerset": [
+        "Somersetshire"
+      ],
+      "Rutland": [
+        "Rutlandshire"
+      ]
+    },
+    "defaultCenter": [
+      52.8,
+      -1.6
+    ],
+    "defaultZoom": 6,
+    "totalItems": 39,
+    "tags": [
+      "GBR",
+      "UK-ENG",
+      "historic-counties",
+      "england"
+    ],
+    "verified": true
+  }
+]

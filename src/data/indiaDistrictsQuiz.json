@@ -1,0 +1,22 @@
+{
+  "id": "ind-districts",
+  "title": "India Districts",
+  "category": "niche-subdivisions",
+  "format": "map-polygon",
+  "countryOrRegion": "India",
+  "geoJsonUrl": "/data/extra/ind-districts.geojson",
+  "backgroundGeoJsonUrl": "/data/adm1/ind.geojson",
+  "iconFlagUrl": "/data/flags/world/in.svg",
+  "nameProperty": "name",
+  "widerRegionProperty": "widerRegion",
+  "defaultCenter": [
+    22.5,
+    80.5
+  ],
+  "defaultZoom": 5,
+  "totalItems": 734,
+  "tags": [
+    "2nd-level-divisions",
+    "native-script"
+  ]
+}

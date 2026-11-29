@@ -110,7 +110,6 @@ import {
   CoverageMapGeneratorModal,
   type MapViewportBounds,
 } from './CoverageMapGeneratorModal';
-import { CoverageAutoScannerModal } from './CoverageAutoScannerModal';
 
 const GOOGLE_ROADMAP_TILES =
   'https://mt1.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}';
@@ -647,10 +646,8 @@ export const CoverageNotesTab: React.FC = () => {
   >(null);
   const isResizingSidebarRef = useRef<boolean>(false);
 
-  // Meta Map Image Generator Modal & Auto-Scanner Modal State
+  // Meta Map Image Generator Modal State
   const [showImageGeneratorModal, setShowImageGeneratorModal] =
-    useState<boolean>(false);
-  const [showAutoScannerModal, setShowAutoScannerModal] =
     useState<boolean>(false);
 
   // Tags & Filters Panel + Boolean Expression + Auto-Meta Filters
@@ -2913,17 +2910,6 @@ export const CoverageNotesTab: React.FC = () => {
                 Active
               </span>
             )}
-          </button>
-
-          {/* Auto-Scanner (Car Colour / Blur & Meta AI) Button */}
-          <button
-            type="button"
-            onClick={() => setShowAutoScannerModal(true)}
-            title="Google Car & Coverage Meta Auto-Scanner (Mode A Zero-Training Car Classifier + Mode B Interactive Visual Classifier)"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-indigo-500/50 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-[11px] font-bold cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Auto-Scanner</span>
           </button>
 
           {/* Meta Map / Infographic Image Generator Button */}
@@ -5790,67 +5776,6 @@ export const CoverageNotesTab: React.FC = () => {
         sideLineTags={sideLineTags}
         poiTags={poiTags}
         currentViewportBounds={currentViewportBounds}
-      />
-
-      {/* Google Car & Coverage Meta Auto-Scanner Modal */}
-      <CoverageAutoScannerModal
-        isOpen={showAutoScannerModal}
-        onClose={() => setShowAutoScannerModal(false)}
-        notebookId={activeNotebookId}
-        tagTree={tagTree}
-        poiTags={poiTags}
-        currentViewportBounds={currentViewportBounds}
-        onFlyToLocation={(lat, lng, zoom) => {
-          setFlyTarget({
-            center: [lat, lng],
-            zoom: zoom || 7,
-            seq: Date.now(),
-          });
-        }}
-        onInspectPanoOnMap={(lat, lng) => {
-          openStreetViewAt(lat, lng);
-        }}
-        onCommitScannedAnnotations={(newPins, newTagsToCreate) => {
-          let nextTree = [...tagTree];
-          const tagIdByName = new Map<string, string>();
-          for (const t of nextTree) {
-            tagIdByName.set(t.name.toLowerCase(), t.id);
-          }
-          if (newTagsToCreate.length > 0) {
-            for (const nt of newTagsToCreate) {
-              const key = nt.name.toLowerCase();
-              if (!tagIdByName.has(key)) {
-                const createdId = `tag-auto-${Date.now()}-${Math.random()
-                  .toString(36)
-                  .slice(2, 6)}`;
-                nextTree.push({
-                  id: createdId,
-                  name: nt.name,
-                  parentId: null,
-                  color: nt.color,
-                });
-                tagIdByName.set(key, createdId);
-              }
-            }
-            setTagTree(nextTree);
-            saveCoverageTagTree(nextTree);
-            syncActivePresetData(nextTree, sideLineTags, poiTags);
-          }
-          if (newPins.length > 0) {
-            const linkedPins = newPins.map((p) => {
-              const labelKey = (p.autoCarLabel || p.label || '').toLowerCase();
-              const matchedTagId = tagIdByName.get(labelKey);
-              if (matchedTagId && !(p.tagIds || []).includes(matchedTagId)) {
-                return {
-                  ...p,
-                  tagIds: [...(p.tagIds || []), matchedTagId],
-                };
-              }
-              return p;
-            });
-            commitAnnotations([...annotations, ...linkedPins]);
-          }
-        }}
       />
     </div>
   );

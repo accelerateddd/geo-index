@@ -1,0 +1,482 @@
+[
+  {
+    "id": "usa-license-plates",
+    "title": "USA License Plates",
+    "category": "flags",
+    "format": "flag",
+    "countryOrRegion": "United States",
+    "countryIso2": "US",
+    "iconFlagUrl": "/data/flags/world/us.svg",
+    "totalItems": 51,
+    "tags": [
+      "usa-plates",
+      "flags",
+      "license-plates",
+      "special"
+    ],
+    "flagItems": [
+      {
+        "name": "Alabama",
+        "imageUrl": "/plates/us/al.jpg",
+        "code": "AL",
+        "subtext": "Heart of Dixie",
+        "aliases": [
+          "AL"
+        ]
+      },
+      {
+        "name": "Alaska",
+        "imageUrl": "/plates/us/ak.jpg",
+        "code": "AK",
+        "subtext": "The Last Frontier",
+        "aliases": [
+          "AK"
+        ]
+      },
+      {
+        "name": "Arizona",
+        "imageUrl": "/plates/us/az.svg",
+        "code": "AZ",
+        "subtext": "Grand Canyon State",
+        "aliases": [
+          "AZ"
+        ]
+      },
+      {
+        "name": "Arkansas",
+        "imageUrl": "/plates/us/ar.jpg",
+        "code": "AR",
+        "subtext": "The Natural State",
+        "aliases": [
+          "AR"
+        ]
+      },
+      {
+        "name": "California",
+        "imageUrl": "/plates/us/ca.jpg",
+        "code": "CA",
+        "subtext": "Golden State",
+        "aliases": [
+          "CA"
+        ]
+      },
+      {
+        "name": "Colorado",
+        "imageUrl": "/plates/us/co.jpg",
+        "code": "CO",
+        "subtext": "Centennial State",
+        "aliases": [
+          "CO"
+        ]
+      },
+      {
+        "name": "Connecticut",
+        "imageUrl": "/plates/us/ct.jpg",
+        "code": "CT",
+        "subtext": "Constitution State",
+        "aliases": [
+          "CT"
+        ]
+      },
+      {
+        "name": "Delaware",
+        "imageUrl": "/plates/us/de.png",
+        "code": "DE",
+        "subtext": "The First State",
+        "aliases": [
+          "DE"
+        ]
+      },
+      {
+        "name": "District of Columbia",
+        "imageUrl": "/plates/us/dc.png",
+        "code": "DC",
+        "subtext": "Taxation Without Representation",
+        "aliases": [
+          "DC",
+          "Washington, D.C.",
+          "Washington DC",
+          "Washington D.C."
+        ]
+      },
+      {
+        "name": "Florida",
+        "imageUrl": "/plates/us/fl.jpg",
+        "code": "FL",
+        "subtext": "Sunshine State",
+        "aliases": [
+          "FL"
+        ]
+      },
+      {
+        "name": "Georgia",
+        "imageUrl": "/plates/us/ga.jpg",
+        "code": "GA",
+        "subtext": "Peach State",
+        "aliases": [
+          "GA"
+        ]
+      },
+      {
+        "name": "Hawaii",
+        "imageUrl": "/plates/us/hi.jpg",
+        "code": "HI",
+        "subtext": "Aloha State",
+        "aliases": [
+          "HI"
+        ]
+      },
+      {
+        "name": "Idaho",
+        "imageUrl": "/plates/us/id.jpg",
+        "code": "ID",
+        "subtext": "Famous Potatoes",
+        "aliases": [
+          "ID"
+        ]
+      },
+      {
+        "name": "Illinois",
+        "imageUrl": "/plates/us/il.svg",
+        "code": "IL",
+        "subtext": "Land of Lincoln",
+        "aliases": [
+          "IL"
+        ]
+      },
+      {
+        "name": "Indiana",
+        "imageUrl": "/plates/us/in.jpg",
+        "code": "IN",
+        "subtext": "Hoosier State",
+        "aliases": [
+          "IN"
+        ]
+      },
+      {
+        "name": "Iowa",
+        "imageUrl": "/plates/us/ia.jpg",
+        "code": "IA",
+        "subtext": "Hawkeye State",
+        "aliases": [
+          "IA"
+        ]
+      },
+      {
+        "name": "Kansas",
+        "imageUrl": "/plates/us/ks.jpg",
+        "code": "KS",
+        "subtext": "Sunflower State",
+        "aliases": [
+          "KS"
+        ]
+      },
+      {
+        "name": "Kentucky",
+        "imageUrl": "/plates/us/ky.jpg",
+        "code": "KY",
+        "subtext": "Bluegrass State",
+        "aliases": [
+          "KY"
+        ]
+      },
+      {
+        "name": "Louisiana",
+        "imageUrl": "/plates/us/la.jpg",
+        "code": "LA",
+        "subtext": "Sportsman's Paradise",
+        "aliases": [
+          "LA"
+        ]
+      },
+      {
+        "name": "Maine",
+        "imageUrl": "/plates/us/me.jpg",
+        "code": "ME",
+        "subtext": "Vacationland",
+        "aliases": [
+          "ME"
+        ]
+      },
+      {
+        "name": "Maryland",
+        "imageUrl": "/plates/us/md.jpg",
+        "code": "MD",
+        "subtext": "Old Line State",
+        "aliases": [
+          "MD"
+        ]
+      },
+      {
+        "name": "Massachusetts",
+        "imageUrl": "/plates/us/ma.png",
+        "code": "MA",
+        "subtext": "The Spirit of America",
+        "aliases": [
+          "MA"
+        ]
+      },
+      {
+        "name": "Michigan",
+        "imageUrl": "/plates/us/mi.jpg",
+        "code": "MI",
+        "subtext": "Pure Michigan",
+        "aliases": [
+          "MI"
+        ]
+      },
+      {
+        "name": "Minnesota",
+        "imageUrl": "/plates/us/mn.png",
+        "code": "MN",
+        "subtext": "10,000 Lakes",
+        "aliases": [
+          "MN"
+        ]
+      },
+      {
+        "name": "Mississippi",
+        "imageUrl": "/plates/us/ms.jpg",
+        "code": "MS",
+        "subtext": "Magnolia State",
+        "aliases": [
+          "MS"
+        ]
+      },
+      {
+        "name": "Missouri",
+        "imageUrl": "/plates/us/mo.png",
+        "code": "MO",
+        "subtext": "Show-Me State",
+        "aliases": [
+          "MO"
+        ]
+      },
+      {
+        "name": "Montana",
+        "imageUrl": "/plates/us/mt.jpg",
+        "code": "MT",
+        "subtext": "Big Sky Country",
+        "aliases": [
+          "MT"
+        ]
+      },
+      {
+        "name": "Nebraska",
+        "imageUrl": "/plates/us/ne.jpg",
+        "code": "NE",
+        "subtext": "Cornhusker State",
+        "aliases": [
+          "NE"
+        ]
+      },
+      {
+        "name": "Nevada",
+        "imageUrl": "/plates/us/nv.jpg",
+        "code": "NV",
+        "subtext": "Home Means Nevada",
+        "aliases": [
+          "NV"
+        ]
+      },
+      {
+        "name": "New Hampshire",
+        "imageUrl": "/plates/us/nh.jpg",
+        "code": "NH",
+        "subtext": "Live Free or Die",
+        "aliases": [
+          "NH"
+        ]
+      },
+      {
+        "name": "New Jersey",
+        "imageUrl": "/plates/us/nj.jpg",
+        "code": "NJ",
+        "subtext": "Garden State",
+        "aliases": [
+          "NJ"
+        ]
+      },
+      {
+        "name": "New Mexico",
+        "imageUrl": "/plates/us/nm.jpg",
+        "code": "NM",
+        "subtext": "Land of Enchantment",
+        "aliases": [
+          "NM"
+        ]
+      },
+      {
+        "name": "New York",
+        "imageUrl": "/plates/us/ny.jpg",
+        "code": "NY",
+        "subtext": "Excelsior",
+        "aliases": [
+          "NY"
+        ]
+      },
+      {
+        "name": "North Carolina",
+        "imageUrl": "/plates/us/nc.png",
+        "code": "NC",
+        "subtext": "First in Flight",
+        "aliases": [
+          "NC"
+        ]
+      },
+      {
+        "name": "North Dakota",
+        "imageUrl": "/plates/us/nd.jpg",
+        "code": "ND",
+        "subtext": "Peace Garden State",
+        "aliases": [
+          "ND"
+        ]
+      },
+      {
+        "name": "Ohio",
+        "imageUrl": "/plates/us/oh.png",
+        "code": "OH",
+        "subtext": "Birthplace of Aviation",
+        "aliases": [
+          "OH"
+        ]
+      },
+      {
+        "name": "Oklahoma",
+        "imageUrl": "/plates/us/ok.svg",
+        "code": "OK",
+        "subtext": "Explore Oklahoma",
+        "aliases": [
+          "OK"
+        ]
+      },
+      {
+        "name": "Oregon",
+        "imageUrl": "/plates/us/or.jpg",
+        "code": "OR",
+        "subtext": "Beaver State",
+        "aliases": [
+          "OR"
+        ]
+      },
+      {
+        "name": "Pennsylvania",
+        "imageUrl": "/plates/us/pa.jpg",
+        "code": "PA",
+        "subtext": "Keystone State",
+        "aliases": [
+          "PA"
+        ]
+      },
+      {
+        "name": "Rhode Island",
+        "imageUrl": "/plates/us/ri.jpg",
+        "code": "RI",
+        "subtext": "Ocean State",
+        "aliases": [
+          "RI"
+        ]
+      },
+      {
+        "name": "South Carolina",
+        "imageUrl": "/plates/us/sc.svg",
+        "code": "SC",
+        "subtext": "While I Breathe, I Hope",
+        "aliases": [
+          "SC"
+        ]
+      },
+      {
+        "name": "South Dakota",
+        "imageUrl": "/plates/us/sd.jpg",
+        "code": "SD",
+        "subtext": "Great Faces. Great Places.",
+        "aliases": [
+          "SD"
+        ]
+      },
+      {
+        "name": "Tennessee",
+        "imageUrl": "/plates/us/tn.png",
+        "code": "TN",
+        "subtext": "Volunteer State",
+        "aliases": [
+          "TN"
+        ]
+      },
+      {
+        "name": "Texas",
+        "imageUrl": "/plates/us/tx.png",
+        "code": "TX",
+        "subtext": "The Lone Star State",
+        "aliases": [
+          "TX"
+        ]
+      },
+      {
+        "name": "Utah",
+        "imageUrl": "/plates/us/ut.png",
+        "code": "UT",
+        "subtext": "Life Elevated",
+        "aliases": [
+          "UT"
+        ]
+      },
+      {
+        "name": "Vermont",
+        "imageUrl": "/plates/us/vt.jpg",
+        "code": "VT",
+        "subtext": "Green Mountain State",
+        "aliases": [
+          "VT"
+        ]
+      },
+      {
+        "name": "Virginia",
+        "imageUrl": "/plates/us/va.jpg",
+        "code": "VA",
+        "subtext": "Virginia is for Lovers",
+        "aliases": [
+          "VA"
+        ]
+      },
+      {
+        "name": "Washington",
+        "imageUrl": "/plates/us/wa.jpg",
+        "code": "WA",
+        "subtext": "Evergreen State",
+        "aliases": [
+          "WA"
+        ]
+      },
+      {
+        "name": "West Virginia",
+        "imageUrl": "/plates/us/wv.png",
+        "code": "WV",
+        "subtext": "Wild, Wonderful",
+        "aliases": [
+          "WV"
+        ]
+      },
+      {
+        "name": "Wisconsin",
+        "imageUrl": "/plates/us/wi.jpg",
+        "code": "WI",
+        "subtext": "America's Dairyland",
+        "aliases": [
+          "WI"
+        ]
+      },
+      {
+        "name": "Wyoming",
+        "imageUrl": "/plates/us/wy.svg",
+        "code": "WY",
+        "subtext": "Equality State",
+        "aliases": [
+          "WY"
+        ]
+      }
+    ]
+  }
+]

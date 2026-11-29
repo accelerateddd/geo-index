@@ -12,6 +12,10 @@ import usaCountyQuizzes from './usaCountyQuizzes.json';
 import ausLgaQuizzes from './ausLgaQuizzes.json';
 import sydneySuburbQuizzes from './sydneySuburbQuizzes.json';
 import generatedNewQuizzes from './generatedNewQuizzes.json';
+import extraQuizzes from './extraQuizzes.json';
+import braMuniQuizzes from './braMuniQuizzes.json';
+import usPlatesQuiz from './usPlatesQuiz.json';
+import indiaDistrictsQuiz from './indiaDistrictsQuiz.json';
 
 const UGANDA_ALIASES: Record<string, string[]> = {
   'Kampala': ['Kampala City'],
@@ -599,8 +603,27 @@ const CORE_QUIZZES: QuizConfig[] = [
   },
 ];
 
+const PERIODIC_TABLE_QUIZ: QuizConfig = {
+  id: 'periodic-table-118',
+  title: 'Periodic Table of Elements (118) — X → Y',
+  category: 'leisure',
+  format: 'periodic-table',
+  countryOrRegion: 'World',
+  totalItems: 118,
+  tags: ['periodic-table', 'special', 'science'],
+  verified: true,
+};
+
+const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];
+const braMuniStateQuizzes = braMuniAll.filter((q) => !q.isMegaQuiz);
+const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
+
 const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
+  PERIODIC_TABLE_QUIZ,
+  ...(usPlatesQuiz as unknown as QuizConfig[]),
+  ...(extraQuizzes as unknown as QuizConfig[]),
+  ...(indiaDistrictsQuiz as unknown as QuizConfig[]),
   ...(riverQuizzes as unknown as QuizConfig[]),
   ...(generatedAdm1 as unknown as QuizConfig[]).map((q) => ({
     ...q,
@@ -609,6 +632,7 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...(ausLgaQuizzes as unknown as QuizConfig[]),
   ...(sydneySuburbQuizzes as unknown as QuizConfig[]),
   ...(usaCountyQuizzes as unknown as QuizConfig[]),
+  ...braMuniStateQuizzes,
   ...(generatedNewQuizzes as unknown as QuizConfig[]),
 ];
 
@@ -625,7 +649,8 @@ function buildWorldSubdivisionsMegaQuiz(allBase: QuizConfig[]): QuizConfig {
       q.tags.includes('usa-counties') ||
       q.tags.includes('aus-lga') ||
       q.tags.includes('sydney-suburbs') ||
-      q.tags.includes('area-codes')
+      q.tags.includes('area-codes') ||
+      q.tags.includes('bra-municipalities')
     ) {
       continue;
     }
@@ -745,6 +770,7 @@ function buildSydneySuburbsMegaQuiz(): QuizConfig {
 export const MEGA_QUIZZES: QuizConfig[] = [
   buildWorldSubdivisionsMegaQuiz(BASE_QUIZZES),
   buildUsaCountiesMegaQuiz(),
+  ...braMuniMegaQuizzes,
   buildSydneySuburbsMegaQuiz(),
 ];
 

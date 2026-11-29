@@ -1,4 +1,4 @@
-import type { FlagFilterId } from '../types/quiz';
+import type { FlagFilterId, RealWorldFlagScene } from '../types/quiz';
 
 export interface FlagFilterMeta {
   id: FlagFilterId;
@@ -8,6 +8,13 @@ export interface FlagFilterMeta {
 }
 
 export const FLAG_FILTER_DEFINITIONS: FlagFilterMeta[] = [
+  {
+    id: 'streetview-blur',
+    label: 'STREET VIEW BLUR',
+    shortDesc:
+      'Simulates viewing a flag or license plate from a distance in Google Street View (combined blur, low-res downsampling & camera haze).',
+    excludes: [],
+  },
   {
     id: 'pixelate',
     label: 'PIXELATE',
@@ -154,12 +161,59 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
 }
 
+export function applyStreetViewDegradationToCanvas(
+  canvas: HTMLCanvasElement,
+  intensityPercent: number
+): void {
+  const t = Math.max(0, Math.min(1, intensityPercent / 100));
+  if (t <= 0.01) return;
+
+  const width = canvas.width;
+  const height = canvas.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return;
+
+  // Step 1: Downsample to simulate distance / low-res Street View camera sensor
+  const downsampleFactor = 1 + t * 6.5; // up to ~7.5x smaller resolution
+  const smallW = Math.max(14, Math.round(width / downsampleFactor));
+  const smallH = Math.max(10, Math.round(height / downsampleFactor));
+
+  const tiny = document.createElement('canvas');
+  tiny.width = smallW;
+  tiny.height = smallH;
+  const tctx = tiny.getContext('2d');
+  if (!tctx) return;
+  tctx.imageSmoothingEnabled = true;
+  tctx.drawImage(canvas, 0, 0, smallW, smallH);
+
+  // Step 2: Re-upscale with slight pixelation + Gaussian blur + subtle daylight haze/desaturation
+  const mid = document.createElement('canvas');
+  mid.width = width;
+  mid.height = height;
+  const mctx = mid.getContext('2d');
+  if (!mctx) return;
+  // Blend between crisp blocky pixelation and smooth blur
+  mctx.imageSmoothingEnabled = t < 0.45;
+  mctx.drawImage(tiny, 0, 0, smallW, smallH, 0, 0, width, height);
+
+  const blurPx = (0.6 + t * 7.8).toFixed(2);
+  const sat = (1 - t * 0.14).toFixed(2);
+  const contrast = (1 - t * 0.12).toFixed(2);
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.filter = `blur(${blurPx}px) saturate(${sat}) contrast(${contrast})`;
+  ctx.drawImage(mid, 0, 0, width, height);
+  ctx.restore();
+}
+
 export function applyFlagFiltersToCanvas(
   img: HTMLImageElement,
   canvas: HTMLCanvasElement,
   activeFilters: FlagFilterId[],
   width: number = 420,
-  height: number = 280
+  height: number = 280,
+  streetViewIntensity: number = 55
 ): void {
   canvas.width = width;
   canvas.height = height;
@@ -403,6 +457,329 @@ export function applyFlagFiltersToCanvas(
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(tiny, 0, 0, cols, rows, 0, 0, width, height);
     }
+  }
+
+  // 8. Street View Distance / Camera Quality Blur + Pixelation
+  if (filterSet.has('streetview-blur')) {
+    applyStreetViewDegradationToCanvas(canvas, streetViewIntensity);
+  }
+}
+
+/**
+ * Projects a flat flag image onto a realistic 3D waving/draped real-world scene
+ * (flagpole against sky, balcony window hanging, or angled roadside storefront pole)
+ * using per-column/per-pixel cloth wave displacement, perspective foreshortening,
+ * and directional daylight cloth-fold shading.
+ */
+export function renderRealWorldFlagScene(
+  img: HTMLImageElement,
+  canvas: HTMLCanvasElement,
+  scene: RealWorldFlagScene,
+  seedKey: string,
+  width: number = 460,
+  height: number = 310,
+  streetViewIntensity: number = 0
+): void {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return;
+
+  // Deterministic hash from seedKey so each flag picks a consistent scene/wind phase when scene === 'random'
+  let hash = 2166136261;
+  for (let i = 0; i < seedKey.length; i++) {
+    hash ^= seedKey.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const rand01 = (offset: number) => {
+    const x = Math.sin((hash + offset * 9973) * 0.0001) * 10000;
+    return x - Math.floor(x);
+  };
+
+  const resolvedScene: Exclude<RealWorldFlagScene, 'random'> =
+    scene === 'random'
+      ? (['flagpole-sky', 'balcony-hang', 'roadside-pole'] as const)[
+          Math.abs(hash) % 3
+        ]
+      : scene;
+
+  // Prepare source flag pixel buffer
+  const srcW = 300;
+  const srcH = 200;
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = srcW;
+  srcCanvas.height = srcH;
+  const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+  if (!sctx) return;
+  sctx.drawImage(img, 0, 0, srcW, srcH);
+  const srcData = sctx.getImageData(0, 0, srcW, srcH).data;
+
+  // Helper to sample bilinearly from flag texture (u, v in [0, 1])
+  const sampleFlag = (u: number, v: number): [number, number, number] => {
+    const fx = Math.max(0, Math.min(srcW - 1.001, u * (srcW - 1)));
+    const fy = Math.max(0, Math.min(srcH - 1.001, v * (srcH - 1)));
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const i00 = (y0 * srcW + x0) * 4;
+    const i10 = (y0 * srcW + x0 + 1) * 4;
+    const i01 = ((y0 + 1) * srcW + x0) * 4;
+    const i11 = ((y0 + 1) * srcW + x0 + 1) * 4;
+    const lerp = (c: number) => {
+      const top = srcData[i00 + c] * (1 - tx) + srcData[i10 + c] * tx;
+      const bot = srcData[i01 + c] * (1 - tx) + srcData[i11 + c] * tx;
+      return top * (1 - ty) + bot * ty;
+    };
+    return [lerp(0), lerp(1), lerp(2)];
+  };
+
+  if (resolvedScene === 'flagpole-sky') {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+    skyGrad.addColorStop(0, '#1d4ed8');
+    skyGrad.addColorStop(0.55, '#60a5fa');
+    skyGrad.addColorStop(1, '#bfdbfe');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    for (let c = 0; c < 6; c++) {
+      const cx = rand01(c + 1) * width;
+      const cy = 35 + rand01(c + 11) * (height * 0.55);
+      const rx = 45 + rand01(c + 21) * 75;
+      const ry = 16 + rand01(c + 31) * 24;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const poleX = Math.round(width * 0.22);
+    const poleTop = Math.round(height * 0.08);
+    const poleGrad = ctx.createLinearGradient(poleX - 5, 0, poleX + 6, 0);
+    poleGrad.addColorStop(0, '#475569');
+    poleGrad.addColorStop(0.4, '#e2e8f0');
+    poleGrad.addColorStop(0.75, '#94a3b8');
+    poleGrad.addColorStop(1, '#334155');
+    ctx.fillStyle = poleGrad;
+    ctx.fillRect(poleX - 4, poleTop + 8, 9, height - poleTop);
+
+    ctx.beginPath();
+    ctx.arc(poleX + 0.5, poleTop + 5, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#eab308';
+    ctx.fill();
+    ctx.strokeStyle = '#854d0e';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const flagW = Math.round(width * 0.56);
+    const flagH = Math.round(flagW * 0.64);
+    const flagX0 = poleX + 4;
+    const flagY0 = poleTop + 20;
+    const phase = rand01(50) * Math.PI * 2;
+    const freq = 2.6 + rand01(51) * 1.1;
+
+    const frame = ctx.getImageData(0, 0, width, height);
+    const fd = frame.data;
+
+    for (let uPx = 0; uPx < flagW; uPx++) {
+      const u = uPx / (flagW - 1);
+      const wave1 = Math.sin(u * Math.PI * freq + phase);
+      const wave2 = Math.sin(u * Math.PI * (freq * 1.9) + phase * 1.4) * 0.35;
+      const dWaveDu =
+        Math.cos(u * Math.PI * freq + phase) * Math.PI * freq +
+        Math.cos(u * Math.PI * (freq * 1.9) + phase * 1.4) *
+          0.35 *
+          Math.PI *
+          freq *
+          1.9;
+
+      const droopY = u * u * 16;
+      const ampY = 12 * Math.pow(u, 0.78);
+      const screenX = Math.round(flagX0 + uPx * (0.94 - 0.04 * u));
+      if (screenX < 0 || screenX >= width) continue;
+
+      for (let vPx = 0; vPx < flagH; vPx++) {
+        const v = vPx / (flagH - 1);
+        const diagonalRipple =
+          Math.sin((u * freq + v * 0.65) * Math.PI + phase) * 6 * u;
+        const screenY = Math.round(
+          flagY0 +
+            vPx * (1 - 0.05 * u) +
+            droopY +
+            (wave1 + wave2) * ampY +
+            diagonalRipple
+        );
+        if (screenY < 0 || screenY >= height) continue;
+
+        const [r, g, b] = sampleFlag(u, v);
+        const shade = Math.max(
+          0.54,
+          Math.min(1.18, 0.94 + (dWaveDu / 14) * 0.24 * Math.pow(u, 0.5))
+        );
+        const idx = (screenY * width + screenX) * 4;
+        fd[idx] = Math.min(255, Math.round(r * shade));
+        fd[idx + 1] = Math.min(255, Math.round(g * shade));
+        fd[idx + 2] = Math.min(255, Math.round(b * shade));
+        fd[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(poleX + 1, flagY0 + 3, 5, 3);
+    ctx.fillRect(poleX + 1, flagY0 + flagH - 8, 5, 3);
+  } else if (resolvedScene === 'balcony-hang') {
+    const wallGrad = ctx.createLinearGradient(0, 0, width, height);
+    wallGrad.addColorStop(0, '#d6c7b2');
+    wallGrad.addColorStop(0.5, '#c8b69e');
+    wallGrad.addColorStop(1, '#a89680');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = 'rgba(80,65,50,0.12)';
+    ctx.lineWidth = 1;
+    for (let y = 24; y < height; y += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+
+    const winX = Math.round(width * 0.24);
+    const winW = Math.round(width * 0.52);
+    const winY = Math.round(height * 0.05);
+    const winH = Math.round(height * 0.42);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(winX, winY, winW, winH);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(winX, winY, winW, winH);
+    ctx.beginPath();
+    ctx.moveTo(winX + winW / 2, winY);
+    ctx.lineTo(winX + winW / 2, winY + winH);
+    ctx.stroke();
+
+    const railY = Math.round(height * 0.36);
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(Math.round(width * 0.14), railY, Math.round(width * 0.72), 8);
+    for (let bx = Math.round(width * 0.16); bx <= width * 0.84; bx += 22) {
+      ctx.fillRect(bx, railY + 8, 4, height - railY);
+    }
+
+    const flagX0 = Math.round(width * 0.25);
+    const flagW = Math.round(width * 0.5);
+    const flagY0 = railY + 4;
+    const flagH = Math.round(height * 0.56);
+    ctx.fillStyle = 'rgba(15,23,42,0.35)';
+    ctx.fillRect(flagX0 + 8, flagY0 + 8, flagW, flagH);
+
+    const phase = rand01(70) * Math.PI * 2;
+    const frame = ctx.getImageData(0, 0, width, height);
+    const fd = frame.data;
+
+    for (let uPx = 0; uPx < flagW; uPx++) {
+      const u = uPx / (flagW - 1);
+      const foldWave = Math.sin(u * Math.PI * 5.2 + phase);
+      const foldSlope = Math.cos(u * Math.PI * 5.2 + phase);
+
+      for (let vPx = 0; vPx < flagH; vPx++) {
+        const v = vPx / (flagH - 1);
+        const swayX = foldWave * 4.5 * v;
+        const swayY = Math.sin(u * Math.PI * 2.5 + phase) * 5 * v;
+        const sx = Math.round(flagX0 + uPx + swayX);
+        const sy = Math.round(flagY0 + vPx + swayY);
+        if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
+
+        const [r, g, b] = sampleFlag(u, v);
+        const topShadow = v < 0.08 ? 0.68 + (v / 0.08) * 0.32 : 1.0;
+        const shade = Math.max(
+          0.55,
+          Math.min(1.14, (0.93 + foldSlope * 0.16 * (0.3 + 0.7 * v)) * topShadow)
+        );
+        const idx = (sy * width + sx) * 4;
+        fd[idx] = Math.min(255, Math.round(r * shade));
+        fd[idx + 1] = Math.min(255, Math.round(g * shade));
+        fd[idx + 2] = Math.min(255, Math.round(b * shade));
+        fd[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(Math.round(width * 0.14), railY, Math.round(width * 0.72), 6);
+  } else {
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, '#38bdf8');
+    bgGrad.addColorStop(0.65, '#bae6fd');
+    bgGrad.addColorStop(1, '#e2e8f0');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(0, 0, Math.round(width * 0.2), height);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(Math.round(width * 0.19), 0, 6, height);
+
+    const bx = Math.round(width * 0.2);
+    const by = Math.round(height * 0.74);
+    const tipX = Math.round(width * 0.74);
+    const tipY = Math.round(height * 0.14);
+
+    const phase = rand01(90) * Math.PI * 2;
+    const frame = ctx.getImageData(0, 0, width, height);
+    const fd = frame.data;
+
+    const stepsU = 220;
+    const stepsV = 150;
+    const poleStartU = 0.24;
+    const poleEndU = 0.94;
+    const dropH = Math.round(height * 0.44);
+
+    for (let iu = 0; iu < stepsU; iu++) {
+      const u = iu / (stepsU - 1);
+      const tPole = poleStartU + u * (poleEndU - poleStartU);
+      const anchorX = bx + (tipX - bx) * tPole;
+      const anchorY = by + (tipY - by) * tPole;
+
+      const wave = Math.sin(u * Math.PI * 3.8 + phase);
+      const slope = Math.cos(u * Math.PI * 3.8 + phase);
+
+      for (let iv = 0; iv < stepsV; iv++) {
+        const v = iv / (stepsV - 1);
+        const px = Math.round(anchorX - v * 28 + wave * 9 * v);
+        const py = Math.round(anchorY + v * dropH + Math.cos(u * Math.PI * 2 + phase) * 5 * v);
+        if (px < 0 || px >= width || py < 0 || py >= height) continue;
+
+        const [r, g, b] = sampleFlag(u, v);
+        const shade = Math.max(
+          0.56,
+          Math.min(1.15, 0.92 + slope * 0.18 * (0.25 + 0.75 * v))
+        );
+        const idx = (py * width + px) * 4;
+        fd[idx] = Math.min(255, Math.round(r * shade));
+        fd[idx + 1] = Math.min(255, Math.round(g * shade));
+        fd[idx + 2] = Math.min(255, Math.round(b * shade));
+        fd[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#eab308';
+    ctx.fill();
+  }
+
+  if (streetViewIntensity > 0) {
+    applyStreetViewDegradationToCanvas(canvas, streetViewIntensity);
   }
 }
 

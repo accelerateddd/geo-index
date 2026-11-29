@@ -1,0 +1,8046 @@
+[
+  {
+    "id": "bra-munis-ac",
+    "title": "Brazil (Acre): Municipalities (22)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ac.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Acrelândia": [
+        "Acrelandia"
+      ],
+      "Brasiléia": [
+        "Brasileia"
+      ],
+      "Epitaciolândia": [
+        "Epitaciolandia"
+      ],
+      "Feijó": [
+        "Feijo"
+      ],
+      "Jordão": [
+        "Jordao"
+      ],
+      "Mâncio Lima": [
+        "Mancio Lima"
+      ],
+      "Plácido de Castro": [
+        "Placido de Castro"
+      ],
+      "Tarauacá": [
+        "Tarauaca"
+      ]
+    },
+    "defaultCenter": [
+      -9.1278,
+      -70.3074
+    ],
+    "defaultZoom": 7,
+    "totalItems": 22,
+    "tags": [
+      "BRA",
+      "BR-AC",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-al",
+    "title": "Brazil (Alagoas): Municipalities (102)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-al.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Água Branca": [
+        "Agua Branca"
+      ],
+      "Barra de Santo Antônio": [
+        "Barra de Santo Antonio"
+      ],
+      "Barra de São Miguel": [
+        "Barra de Sao Miguel"
+      ],
+      "Belém": [
+        "Belem"
+      ],
+      "Chã Preta": [
+        "Cha Preta"
+      ],
+      "Coité do Nóia": [
+        "Coite do Noia"
+      ],
+      "Colônia Leopoldina": [
+        "Colonia Leopoldina"
+      ],
+      "Craíbas": [
+        "Craibas"
+      ],
+      "Jacaré dos Homens": [
+        "Jacare dos Homens"
+      ],
+      "Jacuípe": [
+        "Jacuipe"
+      ],
+      "Jequiá da Praia": [
+        "Jequia da Praia"
+      ],
+      "Jundiá": [
+        "Jundia"
+      ],
+      "Maceió": [
+        "Maceio"
+      ],
+      "Minador do Negrão": [
+        "Minador do Negrao"
+      ],
+      "Monteirópolis": [
+        "Monteiropolis"
+      ],
+      "Olho d'Água das Flores": [
+        "Olho d'Agua das Flores"
+      ],
+      "Olho d'Água do Casado": [
+        "Olho d'Agua do Casado"
+      ],
+      "Olho d'Água Grande": [
+        "Olho d'Agua Grande"
+      ],
+      "Olivença": [
+        "Olivenca"
+      ],
+      "Palmeira dos Índios": [
+        "Palmeira dos Indios"
+      ],
+      "Pão de Açúcar": [
+        "Pao de Acucar"
+      ],
+      "Piaçabuçu": [
+        "Piacabucu"
+      ],
+      "Poço das Trincheiras": [
+        "Poco das Trincheiras"
+      ],
+      "Porto Real do Colégio": [
+        "Porto Real do Colegio"
+      ],
+      "Santana do Mundaú": [
+        "Santana do Mundau"
+      ],
+      "São Brás": [
+        "Sao Bras"
+      ],
+      "São José da Laje": [
+        "Sao Jose da Laje"
+      ],
+      "São José da Tapera": [
+        "Sao Jose da Tapera"
+      ],
+      "São Luís do Quitunde": [
+        "Sao Luis do Quitunde"
+      ],
+      "São Miguel dos Campos": [
+        "Sao Miguel dos Campos"
+      ],
+      "São Miguel dos Milagres": [
+        "Sao Miguel dos Milagres"
+      ],
+      "São Sebastião": [
+        "Sao Sebastiao"
+      ],
+      "Teotônio Vilela": [
+        "Teotonio Vilela"
+      ],
+      "União dos Palmares": [
+        "Uniao dos Palmares"
+      ],
+      "Viçosa": [
+        "Vicosa"
+      ]
+    },
+    "defaultCenter": [
+      -9.6564,
+      -36.6952
+    ],
+    "defaultZoom": 8,
+    "totalItems": 102,
+    "tags": [
+      "BRA",
+      "BR-AL",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-ap",
+    "title": "Brazil (Amapá): Municipalities (16)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ap.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Amapá": [
+        "Amapa"
+      ],
+      "Calçoene": [
+        "Calcoene"
+      ],
+      "Macapá": [
+        "Macapa"
+      ],
+      "Mazagão": [
+        "Mazagao"
+      ],
+      "Pracuúba": [
+        "Pracuuba"
+      ],
+      "Vitória do Jari": [
+        "Vitoria do Jari"
+      ]
+    },
+    "defaultCenter": [
+      1.6365,
+      -52.3764
+    ],
+    "defaultZoom": 7,
+    "totalItems": 16,
+    "tags": [
+      "BRA",
+      "BR-AP",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-am",
+    "title": "Brazil (Amazonas): Municipalities (62)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-am.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Alvarães": [
+        "Alvaraes"
+      ],
+      "Amaturá": [
+        "Amatura"
+      ],
+      "Anamã": [
+        "Anama"
+      ],
+      "Apuí": [
+        "Apui"
+      ],
+      "Careiro da Várzea": [
+        "Careiro da Varzea"
+      ],
+      "Codajás": [
+        "Codajas"
+      ],
+      "Eirunepé": [
+        "Eirunepe"
+      ],
+      "Guajará": [
+        "Guajara"
+      ],
+      "Humaitá": [
+        "Humaita"
+      ],
+      "Japurá": [
+        "Japura"
+      ],
+      "Juruá": [
+        "Jurua"
+      ],
+      "Jutaí": [
+        "Jutai"
+      ],
+      "Lábrea": [
+        "Labrea"
+      ],
+      "Manicoré": [
+        "Manicore"
+      ],
+      "Maraã": [
+        "Maraa"
+      ],
+      "Maués": [
+        "Maues"
+      ],
+      "Nhamundá": [
+        "Nhamunda"
+      ],
+      "Novo Airão": [
+        "Novo Airao"
+      ],
+      "Novo Aripuanã": [
+        "Novo Aripuana"
+      ],
+      "Santo Antônio do Içá": [
+        "Santo Antonio do Ica"
+      ],
+      "São Gabriel da Cachoeira": [
+        "Sao Gabriel da Cachoeira"
+      ],
+      "São Paulo de Olivença": [
+        "Sao Paulo de Olivenca"
+      ],
+      "São Sebastião do Uatumã": [
+        "Sao Sebastiao do Uatuma"
+      ],
+      "Tapauá": [
+        "Tapaua"
+      ],
+      "Tefé": [
+        "Tefe"
+      ],
+      "Urucará": [
+        "Urucara"
+      ]
+    },
+    "defaultCenter": [
+      -3.7852,
+      -64.95
+    ],
+    "defaultZoom": 5,
+    "totalItems": 62,
+    "tags": [
+      "BRA",
+      "BR-AM",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-ba",
+    "title": "Brazil (Bahia): Municipalities (417)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ba.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Abaíra": [
+        "Abaira"
+      ],
+      "Abaré": [
+        "Abare"
+      ],
+      "Água Fria": [
+        "Agua Fria"
+      ],
+      "Érico Cardoso": [
+        "Erico Cardoso"
+      ],
+      "Alcobaça": [
+        "Alcobaca"
+      ],
+      "Amélia Rodrigues": [
+        "Amelia Rodrigues"
+      ],
+      "América Dourada": [
+        "America Dourada"
+      ],
+      "Anagé": [
+        "Anage"
+      ],
+      "Andaraí": [
+        "Andarai"
+      ],
+      "Antônio Cardoso": [
+        "Antonio Cardoso"
+      ],
+      "Antônio Gonçalves": [
+        "Antonio Goncalves"
+      ],
+      "Aporá": [
+        "Apora"
+      ],
+      "Araçás": [
+        "Aracas"
+      ],
+      "Aratuípe": [
+        "Aratuipe"
+      ],
+      "Baianópolis": [
+        "Baianopolis"
+      ],
+      "Banzaê": [
+        "Banzae"
+      ],
+      "Barra do Choça": [
+        "Barra do Choca"
+      ],
+      "Botuporã": [
+        "Botupora"
+      ],
+      "Brejões": [
+        "Brejoes"
+      ],
+      "Brejolândia": [
+        "Brejolandia"
+      ],
+      "Brotas de Macaúbas": [
+        "Brotas de Macaubas"
+      ],
+      "Cabaceiras do Paraguaçu": [
+        "Cabaceiras do Paraguacu"
+      ],
+      "Caculé": [
+        "Cacule"
+      ],
+      "Caém": [
+        "Caem"
+      ],
+      "Caetité": [
+        "Caetite"
+      ],
+      "Caldeirão Grande": [
+        "Caldeirao Grande"
+      ],
+      "Camaçari": [
+        "Camacari"
+      ],
+      "Canápolis": [
+        "Canapolis"
+      ],
+      "Cândido Sales": [
+        "Candido Sales"
+      ],
+      "Cansanção": [
+        "Cansancao"
+      ],
+      "Caraíbas": [
+        "Caraibas"
+      ],
+      "Catolândia": [
+        "Catolandia"
+      ],
+      "Chorrochó": [
+        "Chorrocho"
+      ],
+      "Cícero Dantas": [
+        "Cicero Dantas"
+      ],
+      "Cipó": [
+        "Cipo"
+      ],
+      "Conceição da Feira": [
+        "Conceicao da Feira"
+      ],
+      "Conceição do Almeida": [
+        "Conceicao do Almeida"
+      ],
+      "Conceição do Coité": [
+        "Conceicao do Coite"
+      ],
+      "Conceição do Jacuípe": [
+        "Conceicao do Jacuipe"
+      ],
+      "Condeúba": [
+        "Condeuba"
+      ],
+      "Contendas do Sincorá": [
+        "Contendas do Sincora"
+      ],
+      "Coração de Maria": [
+        "Coracao de Maria"
+      ],
+      "Coronel João Sá": [
+        "Coronel Joao Sa"
+      ],
+      "Cravolândia": [
+        "Cravolandia"
+      ],
+      "Crisópolis": [
+        "Crisopolis"
+      ],
+      "Cristópolis": [
+        "Cristopolis"
+      ],
+      "Curaçá": [
+        "Curaca"
+      ],
+      "Dário Meira": [
+        "Dario Meira"
+      ],
+      "Dias d'Ávila": [
+        "Dias d'Avila"
+      ],
+      "Dom Basílio": [
+        "Dom Basilio"
+      ],
+      "Elísio Medrado": [
+        "Elisio Medrado"
+      ],
+      "Eunápolis": [
+        "Eunapolis"
+      ],
+      "Fátima": [
+        "Fatima"
+      ],
+      "Filadélfia": [
+        "Filadelfia"
+      ],
+      "Gavião": [
+        "Gaviao"
+      ],
+      "Glória": [
+        "Gloria"
+      ],
+      "Heliópolis": [
+        "Heliopolis"
+      ],
+      "Iaçu": [
+        "Iacu"
+      ],
+      "Ibiassucê": [
+        "Ibiassuce"
+      ],
+      "Ibicaraí": [
+        "Ibicarai"
+      ],
+      "Ibicuí": [
+        "Ibicui"
+      ],
+      "Ibirapuã": [
+        "Ibirapua"
+      ],
+      "Ibititá": [
+        "Ibitita"
+      ],
+      "Igaporã": [
+        "Igapora"
+      ],
+      "Igrapiúna": [
+        "Igrapiuna"
+      ],
+      "Iguaí": [
+        "Iguai"
+      ],
+      "Ilhéus": [
+        "Ilheus"
+      ],
+      "Ipecaetá": [
+        "Ipecaeta"
+      ],
+      "Ipiaú": [
+        "Ipiau"
+      ],
+      "Ipirá": [
+        "Ipira"
+      ],
+      "Irará": [
+        "Irara"
+      ],
+      "Irecê": [
+        "Irece"
+      ],
+      "Itacaré": [
+        "Itacare"
+      ],
+      "Itaeté": [
+        "Itaete"
+      ],
+      "Itagibá": [
+        "Itagiba"
+      ],
+      "Itaguaçu da Bahia": [
+        "Itaguacu da Bahia"
+      ],
+      "Itaju do Colônia": [
+        "Itaju do Colonia"
+      ],
+      "Itajuípe": [
+        "Itajuipe"
+      ],
+      "Itambé": [
+        "Itambe"
+      ],
+      "Itanhém": [
+        "Itanhem"
+      ],
+      "Itapé": [
+        "Itape"
+      ],
+      "Itiruçu": [
+        "Itirucu"
+      ],
+      "Itiúba": [
+        "Itiuba"
+      ],
+      "Itororó": [
+        "Itororo"
+      ],
+      "Ituaçu": [
+        "Ituacu"
+      ],
+      "Ituberá": [
+        "Itubera"
+      ],
+      "Jandaíra": [
+        "Jandaira"
+      ],
+      "Jequié": [
+        "Jequie"
+      ],
+      "Jiquiriçá": [
+        "Jiquirica"
+      ],
+      "Jitaúna": [
+        "Jitauna"
+      ],
+      "João Dourado": [
+        "Joao Dourado"
+      ],
+      "Jucuruçu": [
+        "Jucurucu"
+      ],
+      "Lajedão": [
+        "Lajedao"
+      ],
+      "Lamarão": [
+        "Lamarao"
+      ],
+      "Lapão": [
+        "Lapao"
+      ],
+      "Lençóis": [
+        "Lencois"
+      ],
+      "Licínio de Almeida": [
+        "Licinio de Almeida"
+      ],
+      "Luís Eduardo Magalhães": [
+        "Luis Eduardo Magalhaes"
+      ],
+      "Macaúbas": [
+        "Macaubas"
+      ],
+      "Macururé": [
+        "Macurure"
+      ],
+      "Mansidão": [
+        "Mansidao"
+      ],
+      "Maracás": [
+        "Maracas"
+      ],
+      "Maraú": [
+        "Marau"
+      ],
+      "Marcionílio Souza": [
+        "Marcionilio Souza"
+      ],
+      "Mata de São João": [
+        "Mata de Sao Joao"
+      ],
+      "Morpará": [
+        "Morpara"
+      ],
+      "Morro do Chapéu": [
+        "Morro do Chapeu"
+      ],
+      "Mucugê": [
+        "Mucuge"
+      ],
+      "Muquém do São Francisco": [
+        "Muquem do Sao Francisco"
+      ],
+      "Mutuípe": [
+        "Mutuipe"
+      ],
+      "Nazaré": [
+        "Nazare"
+      ],
+      "Nilo Peçanha": [
+        "Nilo Pecanha"
+      ],
+      "Nova Canaã": [
+        "Nova Canaa"
+      ],
+      "Nova Fátima": [
+        "Nova Fatima"
+      ],
+      "Nova Ibiá": [
+        "Nova Ibia"
+      ],
+      "Nova Redenção": [
+        "Nova Redencao"
+      ],
+      "Nova Viçosa": [
+        "Nova Vicosa"
+      ],
+      "Ouriçangas": [
+        "Ouricangas"
+      ],
+      "Ourolândia": [
+        "Ourolandia"
+      ],
+      "Pé de Serra": [
+        "Pe de Serra"
+      ],
+      "Pedrão": [
+        "Pedrao"
+      ],
+      "Piatã": [
+        "Piata"
+      ],
+      "Pilão Arcado": [
+        "Pilao Arcado"
+      ],
+      "Pindaí": [
+        "Pindai"
+      ],
+      "Pindobaçu": [
+        "Pindobacu"
+      ],
+      "Piraí do Norte": [
+        "Pirai do Norte"
+      ],
+      "Piripá": [
+        "Piripa"
+      ],
+      "Poções": [
+        "Pocoes"
+      ],
+      "Potiraguá": [
+        "Potiragua"
+      ],
+      "Presidente Jânio Quadros": [
+        "Presidente Janio Quadros"
+      ],
+      "Retirolândia": [
+        "Retirolandia"
+      ],
+      "Riachão das Neves": [
+        "Riachao das Neves"
+      ],
+      "Riachão do Jacuípe": [
+        "Riachao do Jacuipe"
+      ],
+      "Ribeirão do Largo": [
+        "Ribeirao do Largo"
+      ],
+      "Rio do Antônio": [
+        "Rio do Antonio"
+      ],
+      "Santa Bárbara": [
+        "Santa Barbara"
+      ],
+      "Santa Brígida": [
+        "Santa Brigida"
+      ],
+      "Santa Cruz Cabrália": [
+        "Santa Cruz Cabralia"
+      ],
+      "Santa Cruz da Vitória": [
+        "Santa Cruz da Vitoria"
+      ],
+      "Santa Inês": [
+        "Santa Ines"
+      ],
+      "Santa Maria da Vitória": [
+        "Santa Maria da Vitoria"
+      ],
+      "Santanópolis": [
+        "Santanopolis"
+      ],
+      "Santa Rita de Cássia": [
+        "Santa Rita de Cassia"
+      ],
+      "Santo Antônio de Jesus": [
+        "Santo Antonio de Jesus"
+      ],
+      "Santo Estêvão": [
+        "Santo Estevao"
+      ],
+      "São Desidério": [
+        "Sao Desiderio"
+      ],
+      "São Domingos": [
+        "Sao Domingos"
+      ],
+      "São Félix": [
+        "Sao Felix"
+      ],
+      "São Félix do Coribe": [
+        "Sao Felix do Coribe"
+      ],
+      "São Felipe": [
+        "Sao Felipe"
+      ],
+      "São Francisco do Conde": [
+        "Sao Francisco do Conde"
+      ],
+      "São Gabriel": [
+        "Sao Gabriel"
+      ],
+      "São Gonçalo dos Campos": [
+        "Sao Goncalo dos Campos"
+      ],
+      "São José da Vitória": [
+        "Sao Jose da Vitoria"
+      ],
+      "São José do Jacuípe": [
+        "Sao Jose do Jacuipe"
+      ],
+      "São Miguel das Matas": [
+        "Sao Miguel das Matas"
+      ],
+      "São Sebastião do Passé": [
+        "Sao Sebastiao do Passe"
+      ],
+      "Sapeaçu": [
+        "Sapeacu"
+      ],
+      "Sátiro Dias": [
+        "Satiro Dias"
+      ],
+      "Saúde": [
+        "Saude"
+      ],
+      "Sebastião Laranjeiras": [
+        "Sebastiao Laranjeiras"
+      ],
+      "Sento Sé": [
+        "Sento Se"
+      ],
+      "Serrolândia": [
+        "Serrolandia"
+      ],
+      "Simões Filho": [
+        "Simoes Filho"
+      ],
+      "Sítio do Mato": [
+        "Sitio do Mato"
+      ],
+      "Sítio do Quinto": [
+        "Sitio do Quinto"
+      ],
+      "Tanhaçu": [
+        "Tanhacu"
+      ],
+      "Taperoá": [
+        "Taperoa"
+      ],
+      "Tapiramutá": [
+        "Tapiramuta"
+      ],
+      "Teofilândia": [
+        "Teofilandia"
+      ],
+      "Teolândia": [
+        "Teolandia"
+      ],
+      "Uauá": [
+        "Uaua"
+      ],
+      "Ubaíra": [
+        "Ubaira"
+      ],
+      "Ubatã": [
+        "Ubata"
+      ],
+      "Uibaí": [
+        "Uibai"
+      ],
+      "Uruçuca": [
+        "Urucuca"
+      ],
+      "Valença": [
+        "Valenca"
+      ],
+      "Várzea da Roça": [
+        "Varzea da Roca"
+      ],
+      "Várzea do Poço": [
+        "Varzea do Poco"
+      ],
+      "Várzea Nova": [
+        "Varzea Nova"
+      ],
+      "Vitória da Conquista": [
+        "Vitoria da Conquista"
+      ],
+      "Wenceslau Guimarães": [
+        "Wenceslau Guimaraes"
+      ]
+    },
+    "defaultCenter": [
+      -13.4384,
+      -41.959
+    ],
+    "defaultZoom": 6,
+    "totalItems": 417,
+    "tags": [
+      "BRA",
+      "BR-BA",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-ce",
+    "title": "Brazil (Ceará): Municipalities (184)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ce.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Acaraú": [
+        "Acarau"
+      ],
+      "Alcântaras": [
+        "Alcantaras"
+      ],
+      "Apuiarés": [
+        "Apuiares"
+      ],
+      "Ararendá": [
+        "Ararenda"
+      ],
+      "Assaré": [
+        "Assare"
+      ],
+      "Banabuiú": [
+        "Banabuiu"
+      ],
+      "Baturité": [
+        "Baturite"
+      ],
+      "Canindé": [
+        "Caninde"
+      ],
+      "Cariré": [
+        "Carire"
+      ],
+      "Caririaçu": [
+        "Caririacu"
+      ],
+      "Cariús": [
+        "Carius"
+      ],
+      "Choró": [
+        "Choro"
+      ],
+      "Coreaú": [
+        "Coreau"
+      ],
+      "Crateús": [
+        "Crateus"
+      ],
+      "Croatá": [
+        "Croata"
+      ],
+      "Ereré": [
+        "Erere"
+      ],
+      "Eusébio": [
+        "Eusebio"
+      ],
+      "Graça": [
+        "Graca"
+      ],
+      "Groaíras": [
+        "Groairas"
+      ],
+      "Guaiúba": [
+        "Guaiuba"
+      ],
+      "Hidrolândia": [
+        "Hidrolandia"
+      ],
+      "Icapuí": [
+        "Icapui"
+      ],
+      "Icó": [
+        "Ico"
+      ],
+      "Independência": [
+        "Independencia"
+      ],
+      "Irauçuba": [
+        "Iraucuba"
+      ],
+      "Itaiçaba": [
+        "Itaicaba"
+      ],
+      "Itapajé": [
+        "Itapaje"
+      ],
+      "Itapiúna": [
+        "Itapiuna"
+      ],
+      "Jucás": [
+        "Jucas"
+      ],
+      "Maracanaú": [
+        "Maracanau"
+      ],
+      "Martinópole": [
+        "Martinopole"
+      ],
+      "Massapê": [
+        "Massape"
+      ],
+      "Milhã": [
+        "Milha"
+      ],
+      "Miraíma": [
+        "Miraima"
+      ],
+      "Missão Velha": [
+        "Missao Velha"
+      ],
+      "Mombaça": [
+        "Mombaca"
+      ],
+      "Moraújo": [
+        "Moraujo"
+      ],
+      "Orós": [
+        "Oros"
+      ],
+      "Pacujá": [
+        "Pacuja"
+      ],
+      "Palmácia": [
+        "Palmacia"
+      ],
+      "Quiterianópolis": [
+        "Quiterianopolis"
+      ],
+      "Quixadá": [
+        "Quixada"
+      ],
+      "Quixelô": [
+        "Quixelo"
+      ],
+      "Quixeré": [
+        "Quixere"
+      ],
+      "Redenção": [
+        "Redencao"
+      ],
+      "Santana do Acaraú": [
+        "Santana do Acarau"
+      ],
+      "Santa Quitéria": [
+        "Santa Quiteria"
+      ],
+      "São Benedito": [
+        "Sao Benedito"
+      ],
+      "São Gonçalo do Amarante": [
+        "Sao Goncalo do Amarante"
+      ],
+      "São João do Jaguaribe": [
+        "Sao Joao do Jaguaribe"
+      ],
+      "São Luís do Curu": [
+        "Sao Luis do Curu"
+      ],
+      "Senador Sá": [
+        "Senador Sa"
+      ],
+      "Solonópole": [
+        "Solonopole"
+      ],
+      "Tauá": [
+        "Taua"
+      ],
+      "Tejuçuoca": [
+        "Tejucuoca"
+      ],
+      "Tianguá": [
+        "Tiangua"
+      ],
+      "Várzea Alegre": [
+        "Varzea Alegre"
+      ],
+      "Viçosa do Ceará": [
+        "Vicosa do Ceara"
+      ]
+    },
+    "defaultCenter": [
+      -5.3212,
+      -39.3384
+    ],
+    "defaultZoom": 7,
+    "totalItems": 184,
+    "tags": [
+      "BRA",
+      "BR-CE",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-df",
+    "title": "Brazil (Distrito Federal): Municipalities (1)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-df.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Brasília": [
+        "Brasilia"
+      ]
+    },
+    "defaultCenter": [
+      -15.7765,
+      -47.7969
+    ],
+    "defaultZoom": 9,
+    "totalItems": 1,
+    "tags": [
+      "BRA",
+      "BR-DF",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-es",
+    "title": "Brazil (Espírito Santo): Municipalities (78)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-es.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Afonso Cláudio": [
+        "Afonso Claudio"
+      ],
+      "Águia Branca": [
+        "Aguia Branca"
+      ],
+      "Água Doce do Norte": [
+        "Agua Doce do Norte"
+      ],
+      "Apiacá": [
+        "Apiaca"
+      ],
+      "Atílio Vivacqua": [
+        "Atilio Vivacqua"
+      ],
+      "Barra de São Francisco": [
+        "Barra de Sao Francisco"
+      ],
+      "Boa Esperança": [
+        "Boa Esperanca"
+      ],
+      "Conceição da Barra": [
+        "Conceicao da Barra"
+      ],
+      "Conceição do Castelo": [
+        "Conceicao do Castelo"
+      ],
+      "Divino de São Lourenço": [
+        "Divino de Sao Lourenco"
+      ],
+      "Fundão": [
+        "Fundao"
+      ],
+      "Guaçuí": [
+        "Guacui"
+      ],
+      "Ibiraçu": [
+        "Ibiracu"
+      ],
+      "Itaguaçu": [
+        "Itaguacu"
+      ],
+      "Iúna": [
+        "Iuna"
+      ],
+      "Jaguaré": [
+        "Jaguare"
+      ],
+      "Jerônimo Monteiro": [
+        "Jeronimo Monteiro"
+      ],
+      "João Neiva": [
+        "Joao Neiva"
+      ],
+      "Mantenópolis": [
+        "Mantenopolis"
+      ],
+      "Marataízes": [
+        "Marataizes"
+      ],
+      "Marilândia": [
+        "Marilandia"
+      ],
+      "Nova Venécia": [
+        "Nova Venecia"
+      ],
+      "Pedro Canário": [
+        "Pedro Canario"
+      ],
+      "Piúma": [
+        "Piuma"
+      ],
+      "Santa Maria de Jetibá": [
+        "Santa Maria de Jetiba"
+      ],
+      "São Domingos do Norte": [
+        "Sao Domingos do Norte"
+      ],
+      "São Gabriel da Palha": [
+        "Sao Gabriel da Palha"
+      ],
+      "São José do Calçado": [
+        "Sao Jose do Calcado"
+      ],
+      "São Mateus": [
+        "Sao Mateus"
+      ],
+      "São Roque do Canaã": [
+        "Sao Roque do Canaa"
+      ],
+      "Vila Pavão": [
+        "Vila Pavao"
+      ],
+      "Vila Valério": [
+        "Vila Valerio"
+      ],
+      "Vitória": [
+        "Vitoria"
+      ]
+    },
+    "defaultCenter": [
+      -19.5964,
+      -35.5896
+    ],
+    "defaultZoom": 6,
+    "totalItems": 78,
+    "tags": [
+      "BRA",
+      "BR-ES",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-go",
+    "title": "Brazil (Goiás): Municipalities (246)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-go.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Abadia de Goiás": [
+        "Abadia de Goias"
+      ],
+      "Abadiânia": [
+        "Abadiania"
+      ],
+      "Acreúna": [
+        "Acreuna"
+      ],
+      "Adelândia": [
+        "Adelandia"
+      ],
+      "Água Fria de Goiás": [
+        "Agua Fria de Goias"
+      ],
+      "Água Limpa": [
+        "Agua Limpa"
+      ],
+      "Águas Lindas de Goiás": [
+        "Aguas Lindas de Goias"
+      ],
+      "Alexânia": [
+        "Alexania"
+      ],
+      "Aloândia": [
+        "Aloandia"
+      ],
+      "Alto Paraíso de Goiás": [
+        "Alto Paraiso de Goias"
+      ],
+      "Amorinópolis": [
+        "Amorinopolis"
+      ],
+      "Anápolis": [
+        "Anapolis"
+      ],
+      "Aparecida de Goiânia": [
+        "Aparecida de Goiania"
+      ],
+      "Aporé": [
+        "Apore"
+      ],
+      "Araçu": [
+        "Aracu"
+      ],
+      "Aragarças": [
+        "Aragarcas"
+      ],
+      "Aragoiânia": [
+        "Aragoiania"
+      ],
+      "Arenópolis": [
+        "Arenopolis"
+      ],
+      "Aruanã": [
+        "Aruana"
+      ],
+      "Aurilândia": [
+        "Aurilandia"
+      ],
+      "Avelinópolis": [
+        "Avelinopolis"
+      ],
+      "Bela Vista de Goiás": [
+        "Bela Vista de Goias"
+      ],
+      "Bom Jardim de Goiás": [
+        "Bom Jardim de Goias"
+      ],
+      "Bom Jesus de Goiás": [
+        "Bom Jesus de Goias"
+      ],
+      "Bonfinópolis": [
+        "Bonfinopolis"
+      ],
+      "Bonópolis": [
+        "Bonopolis"
+      ],
+      "Britânia": [
+        "Britania"
+      ],
+      "Buriti de Goiás": [
+        "Buriti de Goias"
+      ],
+      "Buritinópolis": [
+        "Buritinopolis"
+      ],
+      "Cachoeira de Goiás": [
+        "Cachoeira de Goias"
+      ],
+      "Caçu": [
+        "Cacu"
+      ],
+      "Caiapônia": [
+        "Caiaponia"
+      ],
+      "Campestre de Goiás": [
+        "Campestre de Goias"
+      ],
+      "Campinaçu": [
+        "Campinacu"
+      ],
+      "Campo Alegre de Goiás": [
+        "Campo Alegre de Goias"
+      ],
+      "Campo Limpo de Goiás": [
+        "Campo Limpo de Goias"
+      ],
+      "Castelândia": [
+        "Castelandia"
+      ],
+      "Catalão": [
+        "Catalao"
+      ],
+      "Caturaí": [
+        "Caturai"
+      ],
+      "Chapadão do Céu": [
+        "Chapadao do Ceu"
+      ],
+      "Cocalzinho de Goiás": [
+        "Cocalzinho de Goias"
+      ],
+      "Córrego do Ouro": [
+        "Corrego do Ouro"
+      ],
+      "Corumbá de Goiás": [
+        "Corumba de Goias"
+      ],
+      "Corumbaíba": [
+        "Corumbaiba"
+      ],
+      "Cristianópolis": [
+        "Cristianopolis"
+      ],
+      "Crixás": [
+        "Crixas"
+      ],
+      "Cromínia": [
+        "Crominia"
+      ],
+      "Damianópolis": [
+        "Damianopolis"
+      ],
+      "Damolândia": [
+        "Damolandia"
+      ],
+      "Davinópolis": [
+        "Davinopolis"
+      ],
+      "Doverlândia": [
+        "Doverlandia"
+      ],
+      "Edéia": [
+        "Edeia"
+      ],
+      "Firminópolis": [
+        "Firminopolis"
+      ],
+      "Flores de Goiás": [
+        "Flores de Goias"
+      ],
+      "Gameleira de Goiás": [
+        "Gameleira de Goias"
+      ],
+      "Divinópolis de Goiás": [
+        "Divinopolis de Goias"
+      ],
+      "Goianápolis": [
+        "Goianapolis"
+      ],
+      "Goianésia": [
+        "Goianesia"
+      ],
+      "Goiânia": [
+        "Goiania"
+      ],
+      "Goiás": [
+        "Goias"
+      ],
+      "Gouvelândia": [
+        "Gouvelandia"
+      ],
+      "Guapó": [
+        "Guapo"
+      ],
+      "Guaraíta": [
+        "Guaraita"
+      ],
+      "Guarani de Goiás": [
+        "Guarani de Goias"
+      ],
+      "Heitoraí": [
+        "Heitorai"
+      ],
+      "Hidrolândia": [
+        "Hidrolandia"
+      ],
+      "Inaciolândia": [
+        "Inaciolandia"
+      ],
+      "Ipiranga de Goiás": [
+        "Ipiranga de Goias"
+      ],
+      "Iporá": [
+        "Ipora"
+      ],
+      "Israelândia": [
+        "Israelandia"
+      ],
+      "Itaberaí": [
+        "Itaberai"
+      ],
+      "Itajá": [
+        "Itaja"
+      ],
+      "Itapirapuã": [
+        "Itapirapua"
+      ],
+      "Itarumã": [
+        "Itaruma"
+      ],
+      "Itauçu": [
+        "Itaucu"
+      ],
+      "Ivolândia": [
+        "Ivolandia"
+      ],
+      "Jaraguá": [
+        "Jaragua"
+      ],
+      "Jataí": [
+        "Jatai"
+      ],
+      "Jesúpolis": [
+        "Jesupolis"
+      ],
+      "Joviânia": [
+        "Joviania"
+      ],
+      "Leopoldo de Bulhões": [
+        "Leopoldo de Bulhoes"
+      ],
+      "Luziânia": [
+        "Luziania"
+      ],
+      "Mambaí": [
+        "Mambai"
+      ],
+      "Marzagão": [
+        "Marzagao"
+      ],
+      "Matrinchã": [
+        "Matrincha"
+      ],
+      "Maurilândia": [
+        "Maurilandia"
+      ],
+      "Mimoso de Goiás": [
+        "Mimoso de Goias"
+      ],
+      "Minaçu": [
+        "Minacu"
+      ],
+      "Moiporá": [
+        "Moipora"
+      ],
+      "Monte Alegre de Goiás": [
+        "Monte Alegre de Goias"
+      ],
+      "Montes Claros de Goiás": [
+        "Montes Claros de Goias"
+      ],
+      "Morro Agudo de Goiás": [
+        "Morro Agudo de Goias"
+      ],
+      "Mossâmedes": [
+        "Mossamedes"
+      ],
+      "Mozarlândia": [
+        "Mozarlandia"
+      ],
+      "Mutunópolis": [
+        "Mutunopolis"
+      ],
+      "Nazário": [
+        "Nazario"
+      ],
+      "Nerópolis": [
+        "Neropolis"
+      ],
+      "Niquelândia": [
+        "Niquelandia"
+      ],
+      "Nova América": [
+        "Nova America"
+      ],
+      "Nova Crixás": [
+        "Nova Crixas"
+      ],
+      "Nova Glória": [
+        "Nova Gloria"
+      ],
+      "Nova Iguaçu de Goiás": [
+        "Nova Iguacu de Goias"
+      ],
+      "Ouro Verde de Goiás": [
+        "Ouro Verde de Goias"
+      ],
+      "Palestina de Goiás": [
+        "Palestina de Goias"
+      ],
+      "Palmeiras de Goiás": [
+        "Palmeiras de Goias"
+      ],
+      "Palminópolis": [
+        "Palminopolis"
+      ],
+      "Panamá": [
+        "Panama"
+      ],
+      "Paraúna": [
+        "Parauna"
+      ],
+      "Perolândia": [
+        "Perolandia"
+      ],
+      "Petrolina de Goiás": [
+        "Petrolina de Goias"
+      ],
+      "Pilar de Goiás": [
+        "Pilar de Goias"
+      ],
+      "Pirenópolis": [
+        "Pirenopolis"
+      ],
+      "Porteirão": [
+        "Porteirao"
+      ],
+      "Portelândia": [
+        "Portelandia"
+      ],
+      "Quirinópolis": [
+        "Quirinopolis"
+      ],
+      "Rianápolis": [
+        "Rianapolis"
+      ],
+      "Sanclerlândia": [
+        "Sanclerlandia"
+      ],
+      "Santa Bárbara de Goiás": [
+        "Santa Barbara de Goias"
+      ],
+      "Santa Cruz de Goiás": [
+        "Santa Cruz de Goias"
+      ],
+      "Santa Fé de Goiás": [
+        "Santa Fe de Goias"
+      ],
+      "Santa Helena de Goiás": [
+        "Santa Helena de Goias"
+      ],
+      "Santa Rosa de Goiás": [
+        "Santa Rosa de Goias"
+      ],
+      "Santa Tereza de Goiás": [
+        "Santa Tereza de Goias"
+      ],
+      "Santa Terezinha de Goiás": [
+        "Santa Terezinha de Goias"
+      ],
+      "Santo Antônio da Barra": [
+        "Santo Antonio da Barra"
+      ],
+      "Santo Antônio de Goiás": [
+        "Santo Antonio de Goias"
+      ],
+      "Santo Antônio do Descoberto": [
+        "Santo Antonio do Descoberto"
+      ],
+      "São Domingos": [
+        "Sao Domingos"
+      ],
+      "São Francisco de Goiás": [
+        "Sao Francisco de Goias"
+      ],
+      "São João d'Aliança": [
+        "Sao Joao d'Alianca"
+      ],
+      "São João da Paraúna": [
+        "Sao Joao da Parauna"
+      ],
+      "São Luís de Montes Belos": [
+        "Sao Luis de Montes Belos"
+      ],
+      "São Luiz do Norte": [
+        "Sao Luiz do Norte"
+      ],
+      "São Miguel do Araguaia": [
+        "Sao Miguel do Araguaia"
+      ],
+      "São Miguel do Passa Quatro": [
+        "Sao Miguel do Passa Quatro"
+      ],
+      "São Patrício": [
+        "Sao Patricio"
+      ],
+      "São Simão": [
+        "Sao Simao"
+      ],
+      "Serranópolis": [
+        "Serranopolis"
+      ],
+      "Silvânia": [
+        "Silvania"
+      ],
+      "Simolândia": [
+        "Simolandia"
+      ],
+      "Sítio d'Abadia": [
+        "Sitio d'Abadia"
+      ],
+      "Taquaral de Goiás": [
+        "Taquaral de Goias"
+      ],
+      "Teresina de Goiás": [
+        "Teresina de Goias"
+      ],
+      "Terezópolis de Goiás": [
+        "Terezopolis de Goias"
+      ],
+      "Três Ranchos": [
+        "Tres Ranchos"
+      ],
+      "Turvânia": [
+        "Turvania"
+      ],
+      "Turvelândia": [
+        "Turvelandia"
+      ],
+      "Uruaçu": [
+        "Uruacu"
+      ],
+      "Urutaí": [
+        "Urutai"
+      ],
+      "Valparaíso de Goiás": [
+        "Valparaiso de Goias"
+      ],
+      "Varjão": [
+        "Varjao"
+      ],
+      "Vianópolis": [
+        "Vianopolis"
+      ],
+      "Vicentinópolis": [
+        "Vicentinopolis"
+      ],
+      "Vila Propício": [
+        "Vila Propicio"
+      ]
+    },
+    "defaultCenter": [
+      -15.9471,
+      -49.5778
+    ],
+    "defaultZoom": 7,
+    "totalItems": 246,
+    "tags": [
+      "BRA",
+      "BR-GO",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-ma",
+    "title": "Brazil (Maranhão): Municipalities (217)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ma.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Açailândia": [
+        "Acailandia"
+      ],
+      "Água Doce do Maranhão": [
+        "Agua Doce do Maranhao"
+      ],
+      "Alcântara": [
+        "Alcantara"
+      ],
+      "Altamira do Maranhão": [
+        "Altamira do Maranhao"
+      ],
+      "Alto Alegre do Maranhão": [
+        "Alto Alegre do Maranhao"
+      ],
+      "Alto Alegre do Pindaré": [
+        "Alto Alegre do Pindare"
+      ],
+      "Alto Parnaíba": [
+        "Alto Parnaiba"
+      ],
+      "Amapá do Maranhão": [
+        "Amapa do Maranhao"
+      ],
+      "Amarante do Maranhão": [
+        "Amarante do Maranhao"
+      ],
+      "Apicum-Açu": [
+        "Apicum-Acu"
+      ],
+      "Araguanã": [
+        "Araguana"
+      ],
+      "Axixá": [
+        "Axixa"
+      ],
+      "Barão de Grajaú": [
+        "Barao de Grajau"
+      ],
+      "Belágua": [
+        "Belagua"
+      ],
+      "Bela Vista do Maranhão": [
+        "Bela Vista do Maranhao"
+      ],
+      "Bequimão": [
+        "Bequimao"
+      ],
+      "Cajapió": [
+        "Cajapio"
+      ],
+      "Campestre do Maranhão": [
+        "Campestre do Maranhao"
+      ],
+      "Cândido Mendes": [
+        "Candido Mendes"
+      ],
+      "Central do Maranhão": [
+        "Central do Maranhao"
+      ],
+      "Centro Novo do Maranhão": [
+        "Centro Novo do Maranhao"
+      ],
+      "Cidelândia": [
+        "Cidelandia"
+      ],
+      "Codó": [
+        "Codo"
+      ],
+      "Conceição do Lago-Açu": [
+        "Conceicao do Lago-Acu"
+      ],
+      "Coroatá": [
+        "Coroata"
+      ],
+      "Davinópolis": [
+        "Davinopolis"
+      ],
+      "Esperantinópolis": [
+        "Esperantinopolis"
+      ],
+      "Feira Nova do Maranhão": [
+        "Feira Nova do Maranhao"
+      ],
+      "Fernando Falcão": [
+        "Fernando Falcao"
+      ],
+      "Gonçalves Dias": [
+        "Goncalves Dias"
+      ],
+      "Governador Edison Lobão": [
+        "Governador Edison Lobao"
+      ],
+      "Governador Eugênio Barros": [
+        "Governador Eugenio Barros"
+      ],
+      "Graça Aranha": [
+        "Graca Aranha"
+      ],
+      "Grajaú": [
+        "Grajau"
+      ],
+      "Guimarães": [
+        "Guimaraes"
+      ],
+      "Igarapé do Meio": [
+        "Igarape do Meio"
+      ],
+      "Igarapé Grande": [
+        "Igarape Grande"
+      ],
+      "Itaipava do Grajaú": [
+        "Itaipava do Grajau"
+      ],
+      "Itinga do Maranhão": [
+        "Itinga do Maranhao"
+      ],
+      "Jatobá": [
+        "Jatoba"
+      ],
+      "João Lisboa": [
+        "Joao Lisboa"
+      ],
+      "Joselândia": [
+        "Joselandia"
+      ],
+      "Junco do Maranhão": [
+        "Junco do Maranhao"
+      ],
+      "Lagoa Grande do Maranhão": [
+        "Lagoa Grande do Maranhao"
+      ],
+      "Luís Domingues": [
+        "Luis Domingues"
+      ],
+      "Magalhães de Almeida": [
+        "Magalhaes de Almeida"
+      ],
+      "Maracaçumé": [
+        "Maracacume"
+      ],
+      "Marajá do Sena": [
+        "Maraja do Sena"
+      ],
+      "Maranhãozinho": [
+        "Maranhaozinho"
+      ],
+      "Matões": [
+        "Matoes"
+      ],
+      "Matões do Norte": [
+        "Matoes do Norte"
+      ],
+      "Milagres do Maranhão": [
+        "Milagres do Maranhao"
+      ],
+      "Monção": [
+        "Moncao"
+      ],
+      "Nova Olinda do Maranhão": [
+        "Nova Olinda do Maranhao"
+      ],
+      "Olho d'Água das Cunhãs": [
+        "Olho d'Agua das Cunhas"
+      ],
+      "Olinda Nova do Maranhão": [
+        "Olinda Nova do Maranhao"
+      ],
+      "Paço do Lumiar": [
+        "Paco do Lumiar"
+      ],
+      "Palmeirândia": [
+        "Palmeirandia"
+      ],
+      "Pedro do Rosário": [
+        "Pedro do Rosario"
+      ],
+      "Peritoró": [
+        "Peritoro"
+      ],
+      "Pindaré-Mirim": [
+        "Pindare-Mirim"
+      ],
+      "Poção de Pedras": [
+        "Pocao de Pedras"
+      ],
+      "Porto Rico do Maranhão": [
+        "Porto Rico do Maranhao"
+      ],
+      "Presidente Médici": [
+        "Presidente Medici"
+      ],
+      "Riachão": [
+        "Riachao"
+      ],
+      "Rosário": [
+        "Rosario"
+      ],
+      "Sambaíba": [
+        "Sambaiba"
+      ],
+      "Santa Filomena do Maranhão": [
+        "Santa Filomena do Maranhao"
+      ],
+      "Santa Inês": [
+        "Santa Ines"
+      ],
+      "Santa Luzia do Paruá": [
+        "Santa Luzia do Parua"
+      ],
+      "Santa Quitéria do Maranhão": [
+        "Santa Quiteria do Maranhao"
+      ],
+      "Santana do Maranhão": [
+        "Santana do Maranhao"
+      ],
+      "Santo Amaro do Maranhão": [
+        "Santo Amaro do Maranhao"
+      ],
+      "Santo Antônio dos Lopes": [
+        "Santo Antonio dos Lopes"
+      ],
+      "São Benedito do Rio Preto": [
+        "Sao Benedito do Rio Preto"
+      ],
+      "São Bento": [
+        "Sao Bento"
+      ],
+      "São Bernardo": [
+        "Sao Bernardo"
+      ],
+      "São Domingos do Azeitão": [
+        "Sao Domingos do Azeitao"
+      ],
+      "São Domingos do Maranhão": [
+        "Sao Domingos do Maranhao"
+      ],
+      "São Félix de Balsas": [
+        "Sao Felix de Balsas"
+      ],
+      "São Francisco do Brejão": [
+        "Sao Francisco do Brejao"
+      ],
+      "São Francisco do Maranhão": [
+        "Sao Francisco do Maranhao"
+      ],
+      "São João Batista": [
+        "Sao Joao Batista"
+      ],
+      "São João do Carú": [
+        "Sao Joao do Caru"
+      ],
+      "São João do Paraíso": [
+        "Sao Joao do Paraiso"
+      ],
+      "São João do Soter": [
+        "Sao Joao do Soter"
+      ],
+      "São João dos Patos": [
+        "Sao Joao dos Patos"
+      ],
+      "São José de Ribamar": [
+        "Sao Jose de Ribamar"
+      ],
+      "São José dos Basílios": [
+        "Sao Jose dos Basilios"
+      ],
+      "São Luís": [
+        "Sao Luis"
+      ],
+      "São Luís Gonzaga do Maranhão": [
+        "Sao Luis Gonzaga do Maranhao"
+      ],
+      "São Mateus do Maranhão": [
+        "Sao Mateus do Maranhao"
+      ],
+      "São Pedro da Água Branca": [
+        "Sao Pedro da Agua Branca"
+      ],
+      "São Pedro dos Crentes": [
+        "Sao Pedro dos Crentes"
+      ],
+      "São Raimundo das Mangabeiras": [
+        "Sao Raimundo das Mangabeiras"
+      ],
+      "São Raimundo do Doca Bezerra": [
+        "Sao Raimundo do Doca Bezerra"
+      ],
+      "São Roberto": [
+        "Sao Roberto"
+      ],
+      "São Vicente Ferrer": [
+        "Sao Vicente Ferrer"
+      ],
+      "Serrano do Maranhão": [
+        "Serrano do Maranhao"
+      ],
+      "Sítio Novo": [
+        "Sitio Novo"
+      ],
+      "Sucupira do Riachão": [
+        "Sucupira do Riachao"
+      ],
+      "Tufilândia": [
+        "Tufilandia"
+      ],
+      "Turiaçu": [
+        "Turiacu"
+      ],
+      "Turilândia": [
+        "Turilandia"
+      ],
+      "Tutóia": [
+        "Tutoia"
+      ],
+      "Vila Nova dos Martírios": [
+        "Vila Nova dos Martirios"
+      ],
+      "Vitória do Mearim": [
+        "Vitoria do Mearim"
+      ],
+      "Zé Doca": [
+        "Ze Doca"
+      ]
+    },
+    "defaultCenter": [
+      -5.6556,
+      -45.2755
+    ],
+    "defaultZoom": 6,
+    "totalItems": 217,
+    "tags": [
+      "BRA",
+      "BR-MA",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-mt",
+    "title": "Brazil (Mato Grosso): Municipalities (141)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-mt.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Água Boa": [
+        "Agua Boa"
+      ],
+      "Alto Garças": [
+        "Alto Garcas"
+      ],
+      "Apiacás": [
+        "Apiacas"
+      ],
+      "Arenápolis": [
+        "Arenapolis"
+      ],
+      "Aripuanã": [
+        "Aripuana"
+      ],
+      "Barão de Melgaço": [
+        "Barao de Melgaco"
+      ],
+      "Barra do Garças": [
+        "Barra do Garcas"
+      ],
+      "Cáceres": [
+        "Caceres"
+      ],
+      "Campinápolis": [
+        "Campinapolis"
+      ],
+      "Campos de Júlio": [
+        "Campos de Julio"
+      ],
+      "Chapada dos Guimarães": [
+        "Chapada dos Guimaraes"
+      ],
+      "Cláudia": [
+        "Claudia"
+      ],
+      "Colíder": [
+        "Colider"
+      ],
+      "Cotriguaçu": [
+        "Cotriguacu"
+      ],
+      "Cuiabá": [
+        "Cuiaba"
+      ],
+      "Curvelândia": [
+        "Curvelandia"
+      ],
+      "Figueirópolis D'Oeste": [
+        "Figueiropolis D'Oeste"
+      ],
+      "Gaúcha do Norte": [
+        "Gaucha do Norte"
+      ],
+      "Glória D'Oeste": [
+        "Gloria D'Oeste"
+      ],
+      "Guarantã do Norte": [
+        "Guaranta do Norte"
+      ],
+      "Indiavaí": [
+        "Indiavai"
+      ],
+      "Itanhangá": [
+        "Itanhanga"
+      ],
+      "Itaúba": [
+        "Itauba"
+      ],
+      "Juína": [
+        "Juina"
+      ],
+      "Vila Bela da Santíssima Trindade": [
+        "Vila Bela da Santissima Trindade"
+      ],
+      "Marcelândia": [
+        "Marcelandia"
+      ],
+      "Matupá": [
+        "Matupa"
+      ],
+      "Nortelândia": [
+        "Nortelandia"
+      ],
+      "Nova Nazaré": [
+        "Nova Nazare"
+      ],
+      "Nova Brasilândia": [
+        "Nova Brasilandia"
+      ],
+      "Nova Canaã do Norte": [
+        "Nova Canaa do Norte"
+      ],
+      "Nova Olímpia": [
+        "Nova Olimpia"
+      ],
+      "Nova Ubiratã": [
+        "Nova Ubirata"
+      ],
+      "Novo São Joaquim": [
+        "Novo Sao Joaquim"
+      ],
+      "Paranaíta": [
+        "Paranaita"
+      ],
+      "Novo Santo Antônio": [
+        "Novo Santo Antonio"
+      ],
+      "Poconé": [
+        "Pocone"
+      ],
+      "Porto dos Gaúchos": [
+        "Porto dos Gauchos"
+      ],
+      "Porto Esperidião": [
+        "Porto Esperidiao"
+      ],
+      "Poxoréu": [
+        "Poxoreu"
+      ],
+      "Querência": [
+        "Querencia"
+      ],
+      "São José dos Quatro Marcos": [
+        "Sao Jose dos Quatro Marcos"
+      ],
+      "Reserva do Cabaçal": [
+        "Reserva do Cabacal"
+      ],
+      "Ribeirão Cascalheira": [
+        "Ribeirao Cascalheira"
+      ],
+      "Ribeirãozinho": [
+        "Ribeiraozinho"
+      ],
+      "São José do Povo": [
+        "Sao Jose do Povo"
+      ],
+      "São José do Rio Claro": [
+        "Sao Jose do Rio Claro"
+      ],
+      "São José do Xingu": [
+        "Sao Jose do Xingu"
+      ],
+      "São Pedro da Cipa": [
+        "Sao Pedro da Cipa"
+      ],
+      "Rondolândia": [
+        "Rondolandia"
+      ],
+      "Rondonópolis": [
+        "Rondonopolis"
+      ],
+      "Rosário Oeste": [
+        "Rosario Oeste"
+      ],
+      "Salto do Céu": [
+        "Salto do Ceu"
+      ],
+      "Santo Antônio do Leste": [
+        "Santo Antonio do Leste"
+      ],
+      "Santo Antônio do Leverger": [
+        "Santo Antonio do Leverger"
+      ],
+      "São Félix do Araguaia": [
+        "Sao Felix do Araguaia"
+      ],
+      "Tabaporã": [
+        "Tabapora"
+      ],
+      "Tangará da Serra": [
+        "Tangara da Serra"
+      ],
+      "Torixoréu": [
+        "Torixoreu"
+      ],
+      "União do Sul": [
+        "Uniao do Sul"
+      ],
+      "Vale de São Domingos": [
+        "Vale de Sao Domingos"
+      ],
+      "Várzea Grande": [
+        "Varzea Grande"
+      ],
+      "Nova Marilândia": [
+        "Nova Marilandia"
+      ],
+      "Nova Maringá": [
+        "Nova Maringa"
+      ]
+    },
+    "defaultCenter": [
+      -12.6952,
+      -55.929
+    ],
+    "defaultZoom": 6,
+    "totalItems": 141,
+    "tags": [
+      "BRA",
+      "BR-MT",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-ms",
+    "title": "Brazil (Mato Grosso do Sul): Municipalities (79)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ms.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Água Clara": [
+        "Agua Clara"
+      ],
+      "Alcinópolis": [
+        "Alcinopolis"
+      ],
+      "Anastácio": [
+        "Anastacio"
+      ],
+      "Anaurilândia": [
+        "Anaurilandia"
+      ],
+      "Angélica": [
+        "Angelica"
+      ],
+      "Antônio João": [
+        "Antonio Joao"
+      ],
+      "Batayporã": [
+        "Bataypora"
+      ],
+      "Brasilândia": [
+        "Brasilandia"
+      ],
+      "Caarapó": [
+        "Caarapo"
+      ],
+      "Camapuã": [
+        "Camapua"
+      ],
+      "Cassilândia": [
+        "Cassilandia"
+      ],
+      "Chapadão do Sul": [
+        "Chapadao do Sul"
+      ],
+      "Corumbá": [
+        "Corumba"
+      ],
+      "Deodápolis": [
+        "Deodapolis"
+      ],
+      "Dois Irmãos do Buriti": [
+        "Dois Irmaos do Buriti"
+      ],
+      "Fátima do Sul": [
+        "Fatima do Sul"
+      ],
+      "Figueirão": [
+        "Figueirao"
+      ],
+      "Glória de Dourados": [
+        "Gloria de Dourados"
+      ],
+      "Inocência": [
+        "Inocencia"
+      ],
+      "Itaporã": [
+        "Itapora"
+      ],
+      "Itaquiraí": [
+        "Itaquirai"
+      ],
+      "Japorã": [
+        "Japora"
+      ],
+      "Jateí": [
+        "Jatei"
+      ],
+      "Ladário": [
+        "Ladario"
+      ],
+      "Laguna Carapã": [
+        "Laguna Carapa"
+      ],
+      "Naviraí": [
+        "Navirai"
+      ],
+      "Paraíso das Águas": [
+        "Paraiso das Aguas"
+      ],
+      "Paranaíba": [
+        "Paranaiba"
+      ],
+      "Ponta Porã": [
+        "Ponta Pora"
+      ],
+      "São Gabriel do Oeste": [
+        "Sao Gabriel do Oeste"
+      ],
+      "Selvíria": [
+        "Selviria"
+      ],
+      "Sidrolândia": [
+        "Sidrolandia"
+      ],
+      "Três Lagoas": [
+        "Tres Lagoas"
+      ]
+    },
+    "defaultCenter": [
+      -20.6172,
+      -54.5462
+    ],
+    "defaultZoom": 7,
+    "totalItems": 79,
+    "tags": [
+      "BRA",
+      "BR-MS",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-mg",
+    "title": "Brazil (Minas Gerais): Municipalities (852)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-mg.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Abaeté": [
+        "Abaete"
+      ],
+      "Açucena": [
+        "Acucena"
+      ],
+      "Água Boa": [
+        "Agua Boa"
+      ],
+      "Água Comprida": [
+        "Agua Comprida"
+      ],
+      "Águas Formosas": [
+        "Aguas Formosas"
+      ],
+      "Águas Vermelhas": [
+        "Aguas Vermelhas"
+      ],
+      "Aimorés": [
+        "Aimores"
+      ],
+      "Além Paraíba": [
+        "Alem Paraiba"
+      ],
+      "Alpinópolis": [
+        "Alpinopolis"
+      ],
+      "Alto Caparaó": [
+        "Alto Caparao"
+      ],
+      "Alvinópolis": [
+        "Alvinopolis"
+      ],
+      "Cachoeira de Pajeú": [
+        "Cachoeira de Pajeu"
+      ],
+      "Andrelândia": [
+        "Andrelandia"
+      ],
+      "Angelândia": [
+        "Angelandia"
+      ],
+      "Antônio Carlos": [
+        "Antonio Carlos"
+      ],
+      "Antônio Dias": [
+        "Antonio Dias"
+      ],
+      "Antônio Prado de Minas": [
+        "Antonio Prado de Minas"
+      ],
+      "Araçaí": [
+        "Aracai"
+      ],
+      "Araçuaí": [
+        "Aracuai"
+      ],
+      "Araporã": [
+        "Arapora"
+      ],
+      "Arapuá": [
+        "Arapua"
+      ],
+      "Araújos": [
+        "Araujos"
+      ],
+      "Araxá": [
+        "Araxa"
+      ],
+      "Ataléia": [
+        "Ataleia"
+      ],
+      "Bambuí": [
+        "Bambui"
+      ],
+      "Barão de Cocais": [
+        "Barao de Cocais"
+      ],
+      "Barão de Monte Alto": [
+        "Barao de Monte Alto"
+      ],
+      "Bertópolis": [
+        "Bertopolis"
+      ],
+      "Boa Esperança": [
+        "Boa Esperanca"
+      ],
+      "Bocaiúva": [
+        "Bocaiuva"
+      ],
+      "Bonfinópolis de Minas": [
+        "Bonfinopolis de Minas"
+      ],
+      "Brasilândia de Minas": [
+        "Brasilandia de Minas"
+      ],
+      "Brasília de Minas": [
+        "Brasilia de Minas"
+      ],
+      "Brás Pires": [
+        "Bras Pires"
+      ],
+      "Braúnas": [
+        "Braunas"
+      ],
+      "Brazópolis": [
+        "Brazopolis"
+      ],
+      "Bueno Brandão": [
+        "Bueno Brandao"
+      ],
+      "Buenópolis": [
+        "Buenopolis"
+      ],
+      "Caetanópolis": [
+        "Caetanopolis"
+      ],
+      "Caeté": [
+        "Caete"
+      ],
+      "Cambuí": [
+        "Cambui"
+      ],
+      "Campanário": [
+        "Campanario"
+      ],
+      "Canaã": [
+        "Canaa"
+      ],
+      "Canápolis": [
+        "Canapolis"
+      ],
+      "Caparaó": [
+        "Caparao"
+      ],
+      "Capinópolis": [
+        "Capinopolis"
+      ],
+      "Capitão Andrade": [
+        "Capitao Andrade"
+      ],
+      "Capitão Enéas": [
+        "Capitao Eneas"
+      ],
+      "Capitólio": [
+        "Capitolio"
+      ],
+      "Caraí": [
+        "Carai"
+      ],
+      "Caranaíba": [
+        "Caranaiba"
+      ],
+      "Carandaí": [
+        "Carandai"
+      ],
+      "Careaçu": [
+        "Careacu"
+      ],
+      "Carmésia": [
+        "Carmesia"
+      ],
+      "Carmo do Paranaíba": [
+        "Carmo do Paranaiba"
+      ],
+      "Carmópolis de Minas": [
+        "Carmopolis de Minas"
+      ],
+      "Carvalhópolis": [
+        "Carvalhopolis"
+      ],
+      "Cássia": [
+        "Cassia"
+      ],
+      "Conceição da Barra de Minas": [
+        "Conceicao da Barra de Minas"
+      ],
+      "Cedro do Abaeté": [
+        "Cedro do Abaete"
+      ],
+      "Chácara": [
+        "Chacara"
+      ],
+      "Chalé": [
+        "Chale"
+      ],
+      "Chapada Gaúcha": [
+        "Chapada Gaucha"
+      ],
+      "Cipotânea": [
+        "Cipotanea"
+      ],
+      "Claro dos Poções": [
+        "Claro dos Pocoes"
+      ],
+      "Cláudio": [
+        "Claudio"
+      ],
+      "Conceição da Aparecida": [
+        "Conceicao da Aparecida"
+      ],
+      "Conceição das Pedras": [
+        "Conceicao das Pedras"
+      ],
+      "Conceição das Alagoas": [
+        "Conceicao das Alagoas"
+      ],
+      "Conceição de Ipanema": [
+        "Conceicao de Ipanema"
+      ],
+      "Conceição do Mato Dentro": [
+        "Conceicao do Mato Dentro"
+      ],
+      "Conceição do Pará": [
+        "Conceicao do Para"
+      ],
+      "Conceição do Rio Verde": [
+        "Conceicao do Rio Verde"
+      ],
+      "Conceição dos Ouros": [
+        "Conceicao dos Ouros"
+      ],
+      "Cônego Marinho": [
+        "Conego Marinho"
+      ],
+      "Consolação": [
+        "Consolacao"
+      ],
+      "Coração de Jesus": [
+        "Coracao de Jesus"
+      ],
+      "Cordislândia": [
+        "Cordislandia"
+      ],
+      "Córrego Danta": [
+        "Corrego Danta"
+      ],
+      "Córrego do Bom Jesus": [
+        "Corrego do Bom Jesus"
+      ],
+      "Córrego Fundo": [
+        "Corrego Fundo"
+      ],
+      "Córrego Novo": [
+        "Corrego Novo"
+      ],
+      "Couto de Magalhães de Minas": [
+        "Couto de Magalhaes de Minas"
+      ],
+      "Crisólita": [
+        "Crisolita"
+      ],
+      "Cristália": [
+        "Cristalia"
+      ],
+      "Crucilândia": [
+        "Crucilandia"
+      ],
+      "Cruzília": [
+        "Cruzilia"
+      ],
+      "Delfinópolis": [
+        "Delfinopolis"
+      ],
+      "Dionísio": [
+        "Dionisio"
+      ],
+      "Divinésia": [
+        "Divinesia"
+      ],
+      "Divinolândia de Minas": [
+        "Divinolandia de Minas"
+      ],
+      "Divinópolis": [
+        "Divinopolis"
+      ],
+      "Divisópolis": [
+        "Divisopolis"
+      ],
+      "Dom Silvério": [
+        "Dom Silverio"
+      ],
+      "Dom Viçoso": [
+        "Dom Vicoso"
+      ],
+      "Dona Euzébia": [
+        "Dona Euzebia"
+      ],
+      "Dores de Guanhães": [
+        "Dores de Guanhaes"
+      ],
+      "Dores do Indaiá": [
+        "Dores do Indaia"
+      ],
+      "Doresópolis": [
+        "Doresopolis"
+      ],
+      "Durandé": [
+        "Durande"
+      ],
+      "Elói Mendes": [
+        "Eloi Mendes"
+      ],
+      "Ervália": [
+        "Ervalia"
+      ],
+      "Espírito Santo do Dourado": [
+        "Espirito Santo do Dourado"
+      ],
+      "Estrela do Indaiá": [
+        "Estrela do Indaia"
+      ],
+      "Eugenópolis": [
+        "Eugenopolis"
+      ],
+      "Ewbank da Câmara": [
+        "Ewbank da Camara"
+      ],
+      "Felício dos Santos": [
+        "Felicio dos Santos"
+      ],
+      "São Gonçalo do Rio Preto": [
+        "Sao Goncalo do Rio Preto"
+      ],
+      "Felixlândia": [
+        "Felixlandia"
+      ],
+      "Francisco Badaró": [
+        "Francisco Badaro"
+      ],
+      "Francisco Sá": [
+        "Francisco Sa"
+      ],
+      "Franciscópolis": [
+        "Franciscopolis"
+      ],
+      "Frei Inocêncio": [
+        "Frei Inocencio"
+      ],
+      "Funilândia": [
+        "Funilandia"
+      ],
+      "Galiléia": [
+        "Galileia"
+      ],
+      "Glaucilândia": [
+        "Glaucilandia"
+      ],
+      "Goianá": [
+        "Goiana"
+      ],
+      "Gonçalves": [
+        "Goncalves"
+      ],
+      "Grão Mogol": [
+        "Grao Mogol"
+      ],
+      "Guanhães": [
+        "Guanhaes"
+      ],
+      "Guapé": [
+        "Guape"
+      ],
+      "Guaranésia": [
+        "Guaranesia"
+      ],
+      "Guarará": [
+        "Guarara"
+      ],
+      "Guaxupé": [
+        "Guaxupe"
+      ],
+      "Guimarânia": [
+        "Guimarania"
+      ],
+      "Gurinhatã": [
+        "Gurinhata"
+      ],
+      "Ibiá": [
+        "Ibia"
+      ],
+      "Ibiaí": [
+        "Ibiai"
+      ],
+      "Ibirité": [
+        "Ibirite"
+      ],
+      "Ibitiúra de Minas": [
+        "Ibitiura de Minas"
+      ],
+      "Icaraí de Minas": [
+        "Icarai de Minas"
+      ],
+      "Igarapé": [
+        "Igarape"
+      ],
+      "Ilicínea": [
+        "Ilicinea"
+      ],
+      "Imbé de Minas": [
+        "Imbe de Minas"
+      ],
+      "Indianópolis": [
+        "Indianopolis"
+      ],
+      "Ingaí": [
+        "Ingai"
+      ],
+      "Inhaúma": [
+        "Inhauma"
+      ],
+      "Ipiaçu": [
+        "Ipiacu"
+      ],
+      "Ipuiúna": [
+        "Ipuiuna"
+      ],
+      "Iraí de Minas": [
+        "Irai de Minas"
+      ],
+      "Itaipé": [
+        "Itaipe"
+      ],
+      "Itajubá": [
+        "Itajuba"
+      ],
+      "Itambé do Mato Dentro": [
+        "Itambe do Mato Dentro"
+      ],
+      "Itatiaiuçu": [
+        "Itatiaiucu"
+      ],
+      "Itaú de Minas": [
+        "Itau de Minas"
+      ],
+      "Itaúna": [
+        "Itauna"
+      ],
+      "Jacuí": [
+        "Jacui"
+      ],
+      "Jaguaraçu": [
+        "Jaguaracu"
+      ],
+      "Jaíba": [
+        "Jaiba"
+      ],
+      "Janaúba": [
+        "Janauba"
+      ],
+      "Januária": [
+        "Januaria"
+      ],
+      "Japaraíba": [
+        "Japaraiba"
+      ],
+      "Jequitaí": [
+        "Jequitai"
+      ],
+      "Jequitibá": [
+        "Jequitiba"
+      ],
+      "Jesuânia": [
+        "Jesuania"
+      ],
+      "Joaíma": [
+        "Joaima"
+      ],
+      "Joanésia": [
+        "Joanesia"
+      ],
+      "João Monlevade": [
+        "Joao Monlevade"
+      ],
+      "João Pinheiro": [
+        "Joao Pinheiro"
+      ],
+      "Joaquim Felício": [
+        "Joaquim Felicio"
+      ],
+      "Jordânia": [
+        "Jordania"
+      ],
+      "José Gonçalves de Minas": [
+        "Jose Goncalves de Minas"
+      ],
+      "José Raydan": [
+        "Jose Raydan"
+      ],
+      "Josenópolis": [
+        "Josenopolis"
+      ],
+      "Nova União": [
+        "Nova Uniao"
+      ],
+      "Juvenília": [
+        "Juvenilia"
+      ],
+      "Luislândia": [
+        "Luislandia"
+      ],
+      "Luminárias": [
+        "Luminarias"
+      ],
+      "Manhuaçu": [
+        "Manhuacu"
+      ],
+      "Maria da Fé": [
+        "Maria da Fe"
+      ],
+      "Mário Campos": [
+        "Mario Campos"
+      ],
+      "Maripá de Minas": [
+        "Maripa de Minas"
+      ],
+      "Marliéria": [
+        "Marlieria"
+      ],
+      "Marmelópolis": [
+        "Marmelopolis"
+      ],
+      "Materlândia": [
+        "Materlandia"
+      ],
+      "Matipó": [
+        "Matipo"
+      ],
+      "Mercês": [
+        "Merces"
+      ],
+      "Miraí": [
+        "Mirai"
+      ],
+      "Miravânia": [
+        "Miravania"
+      ],
+      "Montalvânia": [
+        "Montalvania"
+      ],
+      "Monte Sião": [
+        "Monte Siao"
+      ],
+      "Morro da Garça": [
+        "Morro da Garca"
+      ],
+      "Muriaé": [
+        "Muriae"
+      ],
+      "Natalândia": [
+        "Natalandia"
+      ],
+      "Natércia": [
+        "Natercia"
+      ],
+      "Nova Belém": [
+        "Nova Belem"
+      ],
+      "Nova Módica": [
+        "Nova Modica"
+      ],
+      "Olhos-d'Água": [
+        "Olhos-d'Agua"
+      ],
+      "Olímpio Noronha": [
+        "Olimpio Noronha"
+      ],
+      "Onça de Pitangui": [
+        "Onca de Pitangui"
+      ],
+      "Oratórios": [
+        "Oratorios"
+      ],
+      "Orizânia": [
+        "Orizania"
+      ],
+      "Padre Paraíso": [
+        "Padre Paraiso"
+      ],
+      "Palmópolis": [
+        "Palmopolis"
+      ],
+      "Pará de Minas": [
+        "Para de Minas"
+      ],
+      "Paraguaçu": [
+        "Paraguacu"
+      ],
+      "Paraisópolis": [
+        "Paraisopolis"
+      ],
+      "Passabém": [
+        "Passabem"
+      ],
+      "Patrocínio": [
+        "Patrocinio"
+      ],
+      "Patrocínio do Muriaé": [
+        "Patrocinio do Muriae"
+      ],
+      "Paula Cândido": [
+        "Paula Candido"
+      ],
+      "Pavão": [
+        "Pavao"
+      ],
+      "Peçanha": [
+        "Pecanha"
+      ],
+      "Pedra do Indaiá": [
+        "Pedra do Indaia"
+      ],
+      "Pedrinópolis": [
+        "Pedrinopolis"
+      ],
+      "Perdigão": [
+        "Perdigao"
+      ],
+      "Perdões": [
+        "Perdoes"
+      ],
+      "Pingo d'Água": [
+        "Pingo d'Agua"
+      ],
+      "Pintópolis": [
+        "Pintopolis"
+      ],
+      "Piranguçu": [
+        "Pirangucu"
+      ],
+      "Piraúba": [
+        "Pirauba"
+      ],
+      "Poço Fundo": [
+        "Poco Fundo"
+      ],
+      "Poços de Caldas": [
+        "Pocos de Caldas"
+      ],
+      "Pompéu": [
+        "Pompeu"
+      ],
+      "Poté": [
+        "Pote"
+      ],
+      "Pratápolis": [
+        "Pratapolis"
+      ],
+      "Presidente Olegário": [
+        "Presidente Olegario"
+      ],
+      "Alto Jequitibá": [
+        "Alto Jequitiba"
+      ],
+      "Ribeirão das Neves": [
+        "Ribeirao das Neves"
+      ],
+      "Ribeirão Vermelho": [
+        "Ribeirao Vermelho"
+      ],
+      "Rio Paranaíba": [
+        "Rio Paranaiba"
+      ],
+      "Ritápolis": [
+        "Ritapolis"
+      ],
+      "Rosário da Limeira": [
+        "Rosario da Limeira"
+      ],
+      "Sabará": [
+        "Sabara"
+      ],
+      "Sabinópolis": [
+        "Sabinopolis"
+      ],
+      "Santa Bárbara": [
+        "Santa Barbara"
+      ],
+      "Santa Bárbara do Leste": [
+        "Santa Barbara do Leste"
+      ],
+      "Santa Bárbara do Monte Verde": [
+        "Santa Barbara do Monte Verde"
+      ],
+      "Santa Bárbara do Tugúrio": [
+        "Santa Barbara do Tugurio"
+      ],
+      "Santa Efigênia de Minas": [
+        "Santa Efigenia de Minas"
+      ],
+      "Santa Fé de Minas": [
+        "Santa Fe de Minas"
+      ],
+      "Santa Maria do Suaçuí": [
+        "Santa Maria do Suacui"
+      ],
+      "Santana do Garambéu": [
+        "Santana do Garambeu"
+      ],
+      "Santana do Jacaré": [
+        "Santana do Jacare"
+      ],
+      "Santana do Manhuaçu": [
+        "Santana do Manhuacu"
+      ],
+      "Santana do Paraíso": [
+        "Santana do Paraiso"
+      ],
+      "Santa Rita do Sapucaí": [
+        "Santa Rita do Sapucai"
+      ],
+      "Santa Vitória": [
+        "Santa Vitoria"
+      ],
+      "Santo Antônio do Amparo": [
+        "Santo Antonio do Amparo"
+      ],
+      "Santo Antônio do Aventureiro": [
+        "Santo Antonio do Aventureiro"
+      ],
+      "Santo Antônio do Grama": [
+        "Santo Antonio do Grama"
+      ],
+      "Santo Antônio do Itambé": [
+        "Santo Antonio do Itambe"
+      ],
+      "Santo Antônio do Jacinto": [
+        "Santo Antonio do Jacinto"
+      ],
+      "Santo Antônio do Monte": [
+        "Santo Antonio do Monte"
+      ],
+      "Santo Antônio do Retiro": [
+        "Santo Antonio do Retiro"
+      ],
+      "Santo Antônio do Rio Abaixo": [
+        "Santo Antonio do Rio Abaixo"
+      ],
+      "Santo Hipólito": [
+        "Santo Hipolito"
+      ],
+      "São Bento Abade": [
+        "Sao Bento Abade"
+      ],
+      "São Brás do Suaçuí": [
+        "Sao Bras do Suacui"
+      ],
+      "São Domingos das Dores": [
+        "Sao Domingos das Dores"
+      ],
+      "São Domingos do Prata": [
+        "Sao Domingos do Prata"
+      ],
+      "São Félix de Minas": [
+        "Sao Felix de Minas"
+      ],
+      "São Francisco": [
+        "Sao Francisco"
+      ],
+      "São Francisco de Paula": [
+        "Sao Francisco de Paula"
+      ],
+      "São Francisco de Sales": [
+        "Sao Francisco de Sales"
+      ],
+      "São Francisco do Glória": [
+        "Sao Francisco do Gloria"
+      ],
+      "São Geraldo": [
+        "Sao Geraldo"
+      ],
+      "São Geraldo da Piedade": [
+        "Sao Geraldo da Piedade"
+      ],
+      "São Geraldo do Baixio": [
+        "Sao Geraldo do Baixio"
+      ],
+      "São Gonçalo do Abaeté": [
+        "Sao Goncalo do Abaete"
+      ],
+      "São Gonçalo do Pará": [
+        "Sao Goncalo do Para"
+      ],
+      "São Gonçalo do Rio Abaixo": [
+        "Sao Goncalo do Rio Abaixo"
+      ],
+      "São Gonçalo do Sapucaí": [
+        "Sao Goncalo do Sapucai"
+      ],
+      "São Gotardo": [
+        "Sao Gotardo"
+      ],
+      "São João Batista do Glória": [
+        "Sao Joao Batista do Gloria"
+      ],
+      "São João da Lagoa": [
+        "Sao Joao da Lagoa"
+      ],
+      "São João da Mata": [
+        "Sao Joao da Mata"
+      ],
+      "São João da Ponte": [
+        "Sao Joao da Ponte"
+      ],
+      "São João das Missões": [
+        "Sao Joao das Missoes"
+      ],
+      "São João del Rei": [
+        "Sao Joao del Rei"
+      ],
+      "São João do Manhuaçu": [
+        "Sao Joao do Manhuacu"
+      ],
+      "São João do Manteninha": [
+        "Sao Joao do Manteninha"
+      ],
+      "São João do Oriente": [
+        "Sao Joao do Oriente"
+      ],
+      "São João do Pacuí": [
+        "Sao Joao do Pacui"
+      ],
+      "São João do Paraíso": [
+        "Sao Joao do Paraiso"
+      ],
+      "São João Evangelista": [
+        "Sao Joao Evangelista"
+      ],
+      "São João Nepomuceno": [
+        "Sao Joao Nepomuceno"
+      ],
+      "São Joaquim de Bicas": [
+        "Sao Joaquim de Bicas"
+      ],
+      "São José da Barra": [
+        "Sao Jose da Barra"
+      ],
+      "São José da Lapa": [
+        "Sao Jose da Lapa"
+      ],
+      "São José da Safira": [
+        "Sao Jose da Safira"
+      ],
+      "São José da Varginha": [
+        "Sao Jose da Varginha"
+      ],
+      "São José do Alegre": [
+        "Sao Jose do Alegre"
+      ],
+      "São José do Divino": [
+        "Sao Jose do Divino"
+      ],
+      "São José do Goiabal": [
+        "Sao Jose do Goiabal"
+      ],
+      "São José do Jacuri": [
+        "Sao Jose do Jacuri"
+      ],
+      "São José do Mantimento": [
+        "Sao Jose do Mantimento"
+      ],
+      "São Lourenço": [
+        "Sao Lourenco"
+      ],
+      "São Miguel do Anta": [
+        "Sao Miguel do Anta"
+      ],
+      "São Pedro da União": [
+        "Sao Pedro da Uniao"
+      ],
+      "São Pedro dos Ferros": [
+        "Sao Pedro dos Ferros"
+      ],
+      "São Pedro do Suaçuí": [
+        "Sao Pedro do Suacui"
+      ],
+      "São Romão": [
+        "Sao Romao"
+      ],
+      "São Roque de Minas": [
+        "Sao Roque de Minas"
+      ],
+      "São Sebastião da Bela Vista": [
+        "Sao Sebastiao da Bela Vista"
+      ],
+      "São Sebastião da Vargem Alegre": [
+        "Sao Sebastiao da Vargem Alegre"
+      ],
+      "São Sebastião do Anta": [
+        "Sao Sebastiao do Anta"
+      ],
+      "São Sebastião do Maranhão": [
+        "Sao Sebastiao do Maranhao"
+      ],
+      "São Sebastião do Oeste": [
+        "Sao Sebastiao do Oeste"
+      ],
+      "São Sebastião do Paraíso": [
+        "Sao Sebastiao do Paraiso"
+      ],
+      "São Sebastião do Rio Preto": [
+        "Sao Sebastiao do Rio Preto"
+      ],
+      "São Sebastião do Rio Verde": [
+        "Sao Sebastiao do Rio Verde"
+      ],
+      "São Tiago": [
+        "Sao Tiago"
+      ],
+      "São Tomás de Aquino": [
+        "Sao Tomas de Aquino"
+      ],
+      "São Tomé das Letras": [
+        "Sao Tome das Letras"
+      ],
+      "São Vicente de Minas": [
+        "Sao Vicente de Minas"
+      ],
+      "Sapucaí-Mirim": [
+        "Sapucai-Mirim"
+      ],
+      "Sardoá": [
+        "Sardoa"
+      ],
+      "Senador José Bento": [
+        "Senador Jose Bento"
+      ],
+      "Senador Modestino Gonçalves": [
+        "Senador Modestino Goncalves"
+      ],
+      "Senhora dos Remédios": [
+        "Senhora dos Remedios"
+      ],
+      "Serra dos Aimorés": [
+        "Serra dos Aimores"
+      ],
+      "Serranópolis de Minas": [
+        "Serranopolis de Minas"
+      ],
+      "Silveirânia": [
+        "Silveirania"
+      ],
+      "Silvianópolis": [
+        "Silvianopolis"
+      ],
+      "Simão Pereira": [
+        "Simao Pereira"
+      ],
+      "Simonésia": [
+        "Simonesia"
+      ],
+      "Sobrália": [
+        "Sobralia"
+      ],
+      "Tapiraí": [
+        "Tapirai"
+      ],
+      "Taquaraçu de Minas": [
+        "Taquaracu de Minas"
+      ],
+      "Teófilo Otoni": [
+        "Teofilo Otoni"
+      ],
+      "Timóteo": [
+        "Timoteo"
+      ],
+      "Três Corações": [
+        "Tres Coracoes"
+      ],
+      "Três Marias": [
+        "Tres Marias"
+      ],
+      "Três Pontas": [
+        "Tres Pontas"
+      ],
+      "Turvolândia": [
+        "Turvolandia"
+      ],
+      "Ubá": [
+        "Uba"
+      ],
+      "Ubaí": [
+        "Ubai"
+      ],
+      "Uberlândia": [
+        "Uberlandia"
+      ],
+      "Unaí": [
+        "Unai"
+      ],
+      "União de Minas": [
+        "Uniao de Minas"
+      ],
+      "Urucânia": [
+        "Urucania"
+      ],
+      "Varjão de Minas": [
+        "Varjao de Minas"
+      ],
+      "Várzea da Palma": [
+        "Varzea da Palma"
+      ],
+      "Varzelândia": [
+        "Varzelandia"
+      ],
+      "Verdelândia": [
+        "Verdelandia"
+      ],
+      "Veríssimo": [
+        "Verissimo"
+      ],
+      "Viçosa": [
+        "Vicosa"
+      ],
+      "Virgínia": [
+        "Virginia"
+      ],
+      "Virginópolis": [
+        "Virginopolis"
+      ],
+      "Virgolândia": [
+        "Virgolandia"
+      ]
+    },
+    "defaultCenter": [
+      -18.5782,
+      -45.4515
+    ],
+    "defaultZoom": 6,
+    "totalItems": 852,
+    "tags": [
+      "BRA",
+      "BR-MG",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-pa",
+    "title": "Brazil (Pará): Municipalities (144)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-pa.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Acará": [
+        "Acara"
+      ],
+      "Afuá": [
+        "Afua"
+      ],
+      "Água Azul do Norte": [
+        "Agua Azul do Norte"
+      ],
+      "Anajás": [
+        "Anajas"
+      ],
+      "Augusto Corrêa": [
+        "Augusto Correa"
+      ],
+      "Aurora do Pará": [
+        "Aurora do Para"
+      ],
+      "Baião": [
+        "Baiao"
+      ],
+      "Belém": [
+        "Belem"
+      ],
+      "Bragança": [
+        "Braganca"
+      ],
+      "Cachoeira do Piriá": [
+        "Cachoeira do Piria"
+      ],
+      "Cametá": [
+        "Cameta"
+      ],
+      "Canaã dos Carajás": [
+        "Canaa dos Carajas"
+      ],
+      "Capitão Poço": [
+        "Capitao Poco"
+      ],
+      "Conceição do Araguaia": [
+        "Conceicao do Araguaia"
+      ],
+      "Concórdia do Pará": [
+        "Concordia do Para"
+      ],
+      "Curionópolis": [
+        "Curionopolis"
+      ],
+      "Curuá": [
+        "Curua"
+      ],
+      "Curuçá": [
+        "Curuca"
+      ],
+      "Eldorado do Carajás": [
+        "Eldorado do Carajas"
+      ],
+      "Garrafão do Norte": [
+        "Garrafao do Norte"
+      ],
+      "Goianésia do Pará": [
+        "Goianesia do Para"
+      ],
+      "Gurupá": [
+        "Gurupa"
+      ],
+      "Igarapé-Açu": [
+        "Igarape-Acu"
+      ],
+      "Igarapé-Miri": [
+        "Igarape-Miri"
+      ],
+      "Ipixuna do Pará": [
+        "Ipixuna do Para"
+      ],
+      "Jacundá": [
+        "Jacunda"
+      ],
+      "Mãe do Rio": [
+        "Mae do Rio"
+      ],
+      "Magalhães Barata": [
+        "Magalhaes Barata"
+      ],
+      "Marabá": [
+        "Maraba"
+      ],
+      "Maracanã": [
+        "Maracana"
+      ],
+      "Medicilândia": [
+        "Medicilandia"
+      ],
+      "Melgaço": [
+        "Melgaco"
+      ],
+      "Mojuí dos Campos": [
+        "Mojui dos Campos"
+      ],
+      "Muaná": [
+        "Muana"
+      ],
+      "Nova Esperança do Piriá": [
+        "Nova Esperanca do Piria"
+      ],
+      "Óbidos": [
+        "Obidos"
+      ],
+      "Oeiras do Pará": [
+        "Oeiras do Para"
+      ],
+      "Oriximiná": [
+        "Oriximina"
+      ],
+      "Ourém": [
+        "Ourem"
+      ],
+      "Ourilândia do Norte": [
+        "Ourilandia do Norte"
+      ],
+      "Pacajá": [
+        "Pacaja"
+      ],
+      "Palestina do Pará": [
+        "Palestina do Para"
+      ],
+      "Piçarra": [
+        "Picarra"
+      ],
+      "Redenção": [
+        "Redencao"
+      ],
+      "Rondon do Pará": [
+        "Rondon do Para"
+      ],
+      "Rurópolis": [
+        "Ruropolis"
+      ],
+      "Salinópolis": [
+        "Salinopolis"
+      ],
+      "Santa Bárbara do Pará": [
+        "Santa Barbara do Para"
+      ],
+      "Santa Izabel do Pará": [
+        "Santa Izabel do Para"
+      ],
+      "Santa Luzia do Pará": [
+        "Santa Luzia do Para"
+      ],
+      "Santa Maria do Pará": [
+        "Santa Maria do Para"
+      ],
+      "Santarém": [
+        "Santarem"
+      ],
+      "Santarém Novo": [
+        "Santarem Novo"
+      ],
+      "Santo Antônio do Tauá": [
+        "Santo Antonio do Taua"
+      ],
+      "São Caetano de Odivelas": [
+        "Sao Caetano de Odivelas"
+      ],
+      "São Domingos do Araguaia": [
+        "Sao Domingos do Araguaia"
+      ],
+      "São Domingos do Capim": [
+        "Sao Domingos do Capim"
+      ],
+      "São Félix do Xingu": [
+        "Sao Felix do Xingu"
+      ],
+      "São Francisco do Pará": [
+        "Sao Francisco do Para"
+      ],
+      "São Geraldo do Araguaia": [
+        "Sao Geraldo do Araguaia"
+      ],
+      "São João da Ponta": [
+        "Sao Joao da Ponta"
+      ],
+      "São João de Pirabas": [
+        "Sao Joao de Pirabas"
+      ],
+      "São João do Araguaia": [
+        "Sao Joao do Araguaia"
+      ],
+      "São Miguel do Guamá": [
+        "Sao Miguel do Guama"
+      ],
+      "São Sebastião da Boa Vista": [
+        "Sao Sebastiao da Boa Vista"
+      ],
+      "Senador José Porfírio": [
+        "Senador Jose Porfirio"
+      ],
+      "Tailândia": [
+        "Tailandia"
+      ],
+      "Tomé-Açu": [
+        "Tome-Acu"
+      ],
+      "Trairão": [
+        "Trairao"
+      ],
+      "Tucumã": [
+        "Tucuma"
+      ],
+      "Tucuruí": [
+        "Tucurui"
+      ],
+      "Ulianópolis": [
+        "Ulianopolis"
+      ],
+      "Uruará": [
+        "Uruara"
+      ],
+      "Vitória do Xingu": [
+        "Vitoria do Xingu"
+      ]
+    },
+    "defaultCenter": [
+      -3.625,
+      -52.4798
+    ],
+    "defaultZoom": 6,
+    "totalItems": 144,
+    "tags": [
+      "BRA",
+      "BR-PA",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-pb",
+    "title": "Brazil (Paraíba): Municipalities (223)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-pb.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Água Branca": [
+        "Agua Branca"
+      ],
+      "Algodão de Jandaíra": [
+        "Algodao de Jandaira"
+      ],
+      "São João do Rio do Peixe": [
+        "Sao Joao do Rio do Peixe"
+      ],
+      "Araçagi": [
+        "Aracagi"
+      ],
+      "Areia de Baraúnas": [
+        "Areia de Baraunas"
+      ],
+      "Assunção": [
+        "Assuncao"
+      ],
+      "Baía da Traição": [
+        "Baia da Traicao"
+      ],
+      "Baraúna": [
+        "Barauna"
+      ],
+      "Barra de São Miguel": [
+        "Barra de Sao Miguel"
+      ],
+      "Belém": [
+        "Belem"
+      ],
+      "Belém do Brejo do Cruz": [
+        "Belem do Brejo do Cruz"
+      ],
+      "Bonito de Santa Fé": [
+        "Bonito de Santa Fe"
+      ],
+      "Boqueirão": [
+        "Boqueirao"
+      ],
+      "Caaporã": [
+        "Caapora"
+      ],
+      "Cachoeira dos Índios": [
+        "Cachoeira dos Indios"
+      ],
+      "Caiçara": [
+        "Caicara"
+      ],
+      "Caldas Brandão": [
+        "Caldas Brandao"
+      ],
+      "Camalaú": [
+        "Camalau"
+      ],
+      "Caraúbas": [
+        "Caraubas"
+      ],
+      "Catolé do Rocha": [
+        "Catole do Rocha"
+      ],
+      "Caturité": [
+        "Caturite"
+      ],
+      "Conceição": [
+        "Conceicao"
+      ],
+      "Cruz do Espírito Santo": [
+        "Cruz do Espirito Santo"
+      ],
+      "Cuité": [
+        "Cuite"
+      ],
+      "Cuité de Mamanguape": [
+        "Cuite de Mamanguape"
+      ],
+      "Damião": [
+        "Damiao"
+      ],
+      "Dona Inês": [
+        "Dona Ines"
+      ],
+      "Esperança": [
+        "Esperanca"
+      ],
+      "Gurinhém": [
+        "Gurinhem"
+      ],
+      "Gurjão": [
+        "Gurjao"
+      ],
+      "Ingá": [
+        "Inga"
+      ],
+      "Jacaraú": [
+        "Jacarau"
+      ],
+      "Jericó": [
+        "Jerico"
+      ],
+      "João Pessoa": [
+        "Joao Pessoa"
+      ],
+      "Juarez Távora": [
+        "Juarez Tavora"
+      ],
+      "Junco do Seridó": [
+        "Junco do Serido"
+      ],
+      "Mãe d'Água": [
+        "Mae d'Agua"
+      ],
+      "Manaíra": [
+        "Manaira"
+      ],
+      "Marcação": [
+        "Marcacao"
+      ],
+      "Marizópolis": [
+        "Marizopolis"
+      ],
+      "Maturéia": [
+        "Matureia"
+      ],
+      "Olho d'Água": [
+        "Olho d'Agua"
+      ],
+      "Piancó": [
+        "Pianco"
+      ],
+      "Picuí": [
+        "Picui"
+      ],
+      "Pilões": [
+        "Piloes"
+      ],
+      "Pilõezinhos": [
+        "Piloezinhos"
+      ],
+      "Poço Dantas": [
+        "Poco Dantas"
+      ],
+      "Poço de José de Moura": [
+        "Poco de Jose de Moura"
+      ],
+      "Puxinanã": [
+        "Puxinana"
+      ],
+      "Remígio": [
+        "Remigio"
+      ],
+      "Pedro Régis": [
+        "Pedro Regis"
+      ],
+      "Riachão": [
+        "Riachao"
+      ],
+      "Riachão do Bacamarte": [
+        "Riachao do Bacamarte"
+      ],
+      "Riachão do Poço": [
+        "Riachao do Poco"
+      ],
+      "Riacho de Santo Antônio": [
+        "Riacho de Santo Antonio"
+      ],
+      "Salgado de São Félix": [
+        "Salgado de Sao Felix"
+      ],
+      "Santa Cecília": [
+        "Santa Cecilia"
+      ],
+      "Santa Inês": [
+        "Santa Ines"
+      ],
+      "Santo André": [
+        "Santo Andre"
+      ],
+      "São Bento": [
+        "Sao Bento"
+      ],
+      "São Bentinho": [
+        "Sao Bentinho"
+      ],
+      "São Domingos do Cariri": [
+        "Sao Domingos do Cariri"
+      ],
+      "São Domingos": [
+        "Sao Domingos"
+      ],
+      "São Francisco": [
+        "Sao Francisco"
+      ],
+      "São João do Cariri": [
+        "Sao Joao do Cariri"
+      ],
+      "São João do Tigre": [
+        "Sao Joao do Tigre"
+      ],
+      "São José da Lagoa Tapada": [
+        "Sao Jose da Lagoa Tapada"
+      ],
+      "São José de Caiana": [
+        "Sao Jose de Caiana"
+      ],
+      "São José de Espinharas": [
+        "Sao Jose de Espinharas"
+      ],
+      "São José dos Ramos": [
+        "Sao Jose dos Ramos"
+      ],
+      "São José de Piranhas": [
+        "Sao Jose de Piranhas"
+      ],
+      "São José de Princesa": [
+        "Sao Jose de Princesa"
+      ],
+      "São José do Bonfim": [
+        "Sao Jose do Bonfim"
+      ],
+      "São José do Brejo do Cruz": [
+        "Sao Jose do Brejo do Cruz"
+      ],
+      "São José do Sabugi": [
+        "Sao Jose do Sabugi"
+      ],
+      "São José dos Cordeiros": [
+        "Sao Jose dos Cordeiros"
+      ],
+      "São Mamede": [
+        "Sao Mamede"
+      ],
+      "São Miguel de Taipu": [
+        "Sao Miguel de Taipu"
+      ],
+      "São Sebastião de Lagoa de Roça": [
+        "Sao Sebastiao de Lagoa de Roca"
+      ],
+      "São Sebastião do Umbuzeiro": [
+        "Sao Sebastiao do Umbuzeiro"
+      ],
+      "Sapé": [
+        "Sape"
+      ],
+      "São Vicente do Seridó": [
+        "Sao Vicente do Serido"
+      ],
+      "Sertãozinho": [
+        "Sertaozinho"
+      ],
+      "Solânea": [
+        "Solanea"
+      ],
+      "Sossêgo": [
+        "Sossego"
+      ],
+      "Sumé": [
+        "Sume"
+      ],
+      "Taperoá": [
+        "Taperoa"
+      ],
+      "Tenório": [
+        "Tenorio"
+      ],
+      "Uiraúna": [
+        "Uirauna"
+      ],
+      "Várzea": [
+        "Varzea"
+      ],
+      "Vieirópolis": [
+        "Vieiropolis"
+      ],
+      "Zabelê": [
+        "Zabele"
+      ]
+    },
+    "defaultCenter": [
+      -7.1644,
+      -36.7797
+    ],
+    "defaultZoom": 8,
+    "totalItems": 223,
+    "tags": [
+      "BRA",
+      "BR-PB",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-pr",
+    "title": "Brazil (Paraná): Municipalities (399)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-pr.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Abatiá": [
+        "Abatia"
+      ],
+      "Adrianópolis": [
+        "Adrianopolis"
+      ],
+      "Almirante Tamandaré": [
+        "Almirante Tamandare"
+      ],
+      "Altamira do Paraná": [
+        "Altamira do Parana"
+      ],
+      "Altônia": [
+        "Altonia"
+      ],
+      "Alto Paraná": [
+        "Alto Parana"
+      ],
+      "Amaporã": [
+        "Amapora"
+      ],
+      "Ampére": [
+        "Ampere"
+      ],
+      "Andirá": [
+        "Andira"
+      ],
+      "Ângulo": [
+        "Angulo"
+      ],
+      "Antônio Olinto": [
+        "Antonio Olinto"
+      ],
+      "Arapuã": [
+        "Arapua"
+      ],
+      "Araucária": [
+        "Araucaria"
+      ],
+      "Ariranha do Ivaí": [
+        "Ariranha do Ivai"
+      ],
+      "Assaí": [
+        "Assai"
+      ],
+      "Barracão": [
+        "Barracao"
+      ],
+      "Barra do Jacaré": [
+        "Barra do Jacare"
+      ],
+      "Bela Vista do Paraíso": [
+        "Bela Vista do Paraiso"
+      ],
+      "Boa Esperança": [
+        "Boa Esperanca"
+      ],
+      "Boa Esperança do Iguaçu": [
+        "Boa Esperanca do Iguacu"
+      ],
+      "Boa Ventura de São Roque": [
+        "Boa Ventura de Sao Roque"
+      ],
+      "Bocaiúva do Sul": [
+        "Bocaiuva do Sul"
+      ],
+      "Borrazópolis": [
+        "Borrazopolis"
+      ],
+      "Brasilândia do Sul": [
+        "Brasilandia do Sul"
+      ],
+      "Cafelândia": [
+        "Cafelandia"
+      ],
+      "Califórnia": [
+        "California"
+      ],
+      "Cambará": [
+        "Cambara"
+      ],
+      "Cambé": [
+        "Cambe"
+      ],
+      "Campina do Simão": [
+        "Campina do Simao"
+      ],
+      "Campo Mourão": [
+        "Campo Mourao"
+      ],
+      "Cândido de Abreu": [
+        "Candido de Abreu"
+      ],
+      "Candói": [
+        "Candoi"
+      ],
+      "Capitão Leônidas Marques": [
+        "Capitao Leonidas Marques"
+      ],
+      "Carambeí": [
+        "Carambei"
+      ],
+      "Carlópolis": [
+        "Carlopolis"
+      ],
+      "Centenário do Sul": [
+        "Centenario do Sul"
+      ],
+      "Céu Azul": [
+        "Ceu Azul"
+      ],
+      "Cidade Gaúcha": [
+        "Cidade Gaucha"
+      ],
+      "Clevelândia": [
+        "Clevelandia"
+      ],
+      "Corbélia": [
+        "Corbelia"
+      ],
+      "Cornélio Procópio": [
+        "Cornelio Procopio"
+      ],
+      "Corumbataí do Sul": [
+        "Corumbatai do Sul"
+      ],
+      "Cruzeiro do Iguaçu": [
+        "Cruzeiro do Iguacu"
+      ],
+      "Curiúva": [
+        "Curiuva"
+      ],
+      "Enéas Marques": [
+        "Eneas Marques"
+      ],
+      "Engenheiro Beltrão": [
+        "Engenheiro Beltrao"
+      ],
+      "Esperança Nova": [
+        "Esperanca Nova"
+      ],
+      "Espigão Alto do Iguaçu": [
+        "Espigao Alto do Iguacu"
+      ],
+      "Fênix": [
+        "Fenix"
+      ],
+      "Floraí": [
+        "Florai"
+      ],
+      "Florestópolis": [
+        "Florestopolis"
+      ],
+      "Flórida": [
+        "Florida"
+      ],
+      "Foz do Iguaçu": [
+        "Foz do Iguacu"
+      ],
+      "Francisco Beltrão": [
+        "Francisco Beltrao"
+      ],
+      "Foz do Jordão": [
+        "Foz do Jordao"
+      ],
+      "Goioerê": [
+        "Goioere"
+      ],
+      "Guaíra": [
+        "Guaira"
+      ],
+      "Guairaçá": [
+        "Guairaca"
+      ],
+      "Guaraniaçu": [
+        "Guaraniacu"
+      ],
+      "Guaraqueçaba": [
+        "Guaraquecaba"
+      ],
+      "Honório Serpa": [
+        "Honorio Serpa"
+      ],
+      "Ibiporã": [
+        "Ibipora"
+      ],
+      "Icaraíma": [
+        "Icaraima"
+      ],
+      "Iguaraçu": [
+        "Iguaracu"
+      ],
+      "Imbaú": [
+        "Imbau"
+      ],
+      "Inácio Martins": [
+        "Inacio Martins"
+      ],
+      "Inajá": [
+        "Inaja"
+      ],
+      "Indianópolis": [
+        "Indianopolis"
+      ],
+      "Iporã": [
+        "Ipora"
+      ],
+      "Itaguajé": [
+        "Itaguaje"
+      ],
+      "Itaipulândia": [
+        "Itaipulandia"
+      ],
+      "Itambaracá": [
+        "Itambaraca"
+      ],
+      "Itambé": [
+        "Itambe"
+      ],
+      "Itaperuçu": [
+        "Itaperucu"
+      ],
+      "Itaúna do Sul": [
+        "Itauna do Sul"
+      ],
+      "Ivaí": [
+        "Ivai"
+      ],
+      "Ivaiporã": [
+        "Ivaipora"
+      ],
+      "Ivaté": [
+        "Ivate"
+      ],
+      "Jaguapitã": [
+        "Jaguapita"
+      ],
+      "Jaguariaíva": [
+        "Jaguariaiva"
+      ],
+      "Janiópolis": [
+        "Janiopolis"
+      ],
+      "Japurá": [
+        "Japura"
+      ],
+      "Jesuítas": [
+        "Jesuitas"
+      ],
+      "Joaquim Távora": [
+        "Joaquim Tavora"
+      ],
+      "Jundiaí do Sul": [
+        "Jundiai do Sul"
+      ],
+      "Kaloré": [
+        "Kalore"
+      ],
+      "Leópolis": [
+        "Leopolis"
+      ],
+      "Lidianópolis": [
+        "Lidianopolis"
+      ],
+      "Lupionópolis": [
+        "Lupionopolis"
+      ],
+      "Mamborê": [
+        "Mambore"
+      ],
+      "Mandaguaçu": [
+        "Mandaguacu"
+      ],
+      "Manfrinópolis": [
+        "Manfrinopolis"
+      ],
+      "Marechal Cândido Rondon": [
+        "Marechal Candido Rondon"
+      ],
+      "Marilândia do Sul": [
+        "Marilandia do Sul"
+      ],
+      "Maringá": [
+        "Maringa"
+      ],
+      "Mariópolis": [
+        "Mariopolis"
+      ],
+      "Maripá": [
+        "Maripa"
+      ],
+      "Matelândia": [
+        "Matelandia"
+      ],
+      "Mauá da Serra": [
+        "Maua da Serra"
+      ],
+      "Nossa Senhora das Graças": [
+        "Nossa Senhora das Gracas"
+      ],
+      "Nova Aliança do Ivaí": [
+        "Nova Alianca do Ivai"
+      ],
+      "Nova América da Colina": [
+        "Nova America da Colina"
+      ],
+      "Nova Esperança": [
+        "Nova Esperanca"
+      ],
+      "Nova Esperança do Sudoeste": [
+        "Nova Esperanca do Sudoeste"
+      ],
+      "Nova Fátima": [
+        "Nova Fatima"
+      ],
+      "Nova Olímpia": [
+        "Nova Olimpia"
+      ],
+      "Nova Santa Bárbara": [
+        "Nova Santa Barbara"
+      ],
+      "Nova Prata do Iguaçu": [
+        "Nova Prata do Iguacu"
+      ],
+      "Paiçandu": [
+        "Paicandu"
+      ],
+      "Paraíso do Norte": [
+        "Paraiso do Norte"
+      ],
+      "Paranaguá": [
+        "Paranagua"
+      ],
+      "Paranavaí": [
+        "Paranavai"
+      ],
+      "Pérola": [
+        "Perola"
+      ],
+      "Pérola d'Oeste": [
+        "Perola d'Oeste"
+      ],
+      "Piên": [
+        "Pien"
+      ],
+      "Pinhalão": [
+        "Pinhalao"
+      ],
+      "Pinhal de São Bento": [
+        "Pinhal de Sao Bento"
+      ],
+      "Pinhão": [
+        "Pinhao"
+      ],
+      "Piraí do Sul": [
+        "Pirai do Sul"
+      ],
+      "Planaltina do Paraná": [
+        "Planaltina do Parana"
+      ],
+      "Pontal do Paraná": [
+        "Pontal do Parana"
+      ],
+      "Porto Vitória": [
+        "Porto Vitoria"
+      ],
+      "Prudentópolis": [
+        "Prudentopolis"
+      ],
+      "Quarto Centenário": [
+        "Quarto Centenario"
+      ],
+      "Quatiguá": [
+        "Quatigua"
+      ],
+      "Quedas do Iguaçu": [
+        "Quedas do Iguacu"
+      ],
+      "Querência do Norte": [
+        "Querencia do Norte"
+      ],
+      "Ramilândia": [
+        "Ramilandia"
+      ],
+      "Rebouças": [
+        "Reboucas"
+      ],
+      "Renascença": [
+        "Renascenca"
+      ],
+      "Reserva do Iguaçu": [
+        "Reserva do Iguacu"
+      ],
+      "Ribeirão Claro": [
+        "Ribeirao Claro"
+      ],
+      "Ribeirão do Pinhal": [
+        "Ribeirao do Pinhal"
+      ],
+      "Rio Bonito do Iguaçu": [
+        "Rio Bonito do Iguacu"
+      ],
+      "Rio Branco do Ivaí": [
+        "Rio Branco do Ivai"
+      ],
+      "Rolândia": [
+        "Rolandia"
+      ],
+      "Rosário do Ivaí": [
+        "Rosario do Ivai"
+      ],
+      "Sabáudia": [
+        "Sabaudia"
+      ],
+      "Salto do Itararé": [
+        "Salto do Itarare"
+      ],
+      "Santa Amélia": [
+        "Santa Amelia"
+      ],
+      "Santa Cecília do Pavão": [
+        "Santa Cecilia do Pavao"
+      ],
+      "Santa Fé": [
+        "Santa Fe"
+      ],
+      "Santa Inês": [
+        "Santa Ines"
+      ],
+      "Santa Isabel do Ivaí": [
+        "Santa Isabel do Ivai"
+      ],
+      "Santa Lúcia": [
+        "Santa Lucia"
+      ],
+      "Santa Mônica": [
+        "Santa Monica"
+      ],
+      "Santana do Itararé": [
+        "Santana do Itarare"
+      ],
+      "Santo Antônio da Platina": [
+        "Santo Antonio da Platina"
+      ],
+      "Santo Antônio do Caiuá": [
+        "Santo Antonio do Caiua"
+      ],
+      "Santo Antônio do Paraíso": [
+        "Santo Antonio do Paraiso"
+      ],
+      "Santo Antônio do Sudoeste": [
+        "Santo Antonio do Sudoeste"
+      ],
+      "Santo Inácio": [
+        "Santo Inacio"
+      ],
+      "São Carlos do Ivaí": [
+        "Sao Carlos do Ivai"
+      ],
+      "São Jerônimo da Serra": [
+        "Sao Jeronimo da Serra"
+      ],
+      "São João": [
+        "Sao Joao"
+      ],
+      "São João do Caiuá": [
+        "Sao Joao do Caiua"
+      ],
+      "São João do Ivaí": [
+        "Sao Joao do Ivai"
+      ],
+      "São João do Triunfo": [
+        "Sao Joao do Triunfo"
+      ],
+      "São Jorge d'Oeste": [
+        "Sao Jorge d'Oeste"
+      ],
+      "São Jorge do Ivaí": [
+        "Sao Jorge do Ivai"
+      ],
+      "São Jorge do Patrocínio": [
+        "Sao Jorge do Patrocinio"
+      ],
+      "São José da Boa Vista": [
+        "Sao Jose da Boa Vista"
+      ],
+      "São José das Palmeiras": [
+        "Sao Jose das Palmeiras"
+      ],
+      "São José dos Pinhais": [
+        "Sao Jose dos Pinhais"
+      ],
+      "São Manoel do Paraná": [
+        "Sao Manoel do Parana"
+      ],
+      "São Mateus do Sul": [
+        "Sao Mateus do Sul"
+      ],
+      "São Miguel do Iguaçu": [
+        "Sao Miguel do Iguacu"
+      ],
+      "São Pedro do Iguaçu": [
+        "Sao Pedro do Iguacu"
+      ],
+      "São Pedro do Ivaí": [
+        "Sao Pedro do Ivai"
+      ],
+      "São Pedro do Paraná": [
+        "Sao Pedro do Parana"
+      ],
+      "São Sebastião da Amoreira": [
+        "Sao Sebastiao da Amoreira"
+      ],
+      "São Tomé": [
+        "Sao Tome"
+      ],
+      "Saudade do Iguaçu": [
+        "Saudade do Iguacu"
+      ],
+      "Sengés": [
+        "Senges"
+      ],
+      "Serranópolis do Iguaçu": [
+        "Serranopolis do Iguacu"
+      ],
+      "Sertanópolis": [
+        "Sertanopolis"
+      ],
+      "Telêmaco Borba": [
+        "Telemaco Borba"
+      ],
+      "Três Barras do Paraná": [
+        "Tres Barras do Parana"
+      ],
+      "Tunas do Paraná": [
+        "Tunas do Parana"
+      ],
+      "Tupãssi": [
+        "Tupassi"
+      ],
+      "Ubiratã": [
+        "Ubirata"
+      ],
+      "União da Vitória": [
+        "Uniao da Vitoria"
+      ],
+      "Uraí": [
+        "Urai"
+      ],
+      "Verê": [
+        "Vere"
+      ],
+      "Alto Paraíso": [
+        "Alto Paraiso"
+      ],
+      "Xambrê": [
+        "Xambre"
+      ]
+    },
+    "defaultCenter": [
+      -24.6167,
+      -51.3216
+    ],
+    "defaultZoom": 7,
+    "totalItems": 399,
+    "tags": [
+      "BRA",
+      "BR-PR",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-pe",
+    "title": "Brazil (Pernambuco): Municipalities (185)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-pe.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Afrânio": [
+        "Afranio"
+      ],
+      "Água Preta": [
+        "Agua Preta"
+      ],
+      "Águas Belas": [
+        "Aguas Belas"
+      ],
+      "Aliança": [
+        "Alianca"
+      ],
+      "Araçoiaba": [
+        "Aracoiaba"
+      ],
+      "Belém de Maria": [
+        "Belem de Maria"
+      ],
+      "Belém do São Francisco": [
+        "Belem do Sao Francisco"
+      ],
+      "Betânia": [
+        "Betania"
+      ],
+      "Bodocó": [
+        "Bodoco"
+      ],
+      "Brejão": [
+        "Brejao"
+      ],
+      "Buíque": [
+        "Buique"
+      ],
+      "Cabrobó": [
+        "Cabrobo"
+      ],
+      "Caetés": [
+        "Caetes"
+      ],
+      "Calçado": [
+        "Calcado"
+      ],
+      "Camocim de São Félix": [
+        "Camocim de Sao Felix"
+      ],
+      "Carnaíba": [
+        "Carnaiba"
+      ],
+      "Chã de Alegria": [
+        "Cha de Alegria"
+      ],
+      "Chã Grande": [
+        "Cha Grande"
+      ],
+      "Cortês": [
+        "Cortes"
+      ],
+      "Custódia": [
+        "Custodia"
+      ],
+      "Glória do Goitá": [
+        "Gloria do Goita"
+      ],
+      "Gravatá": [
+        "Gravata"
+      ],
+      "Inajá": [
+        "Inaja"
+      ],
+      "Itaíba": [
+        "Itaiba"
+      ],
+      "Ilha de Itamaracá": [
+        "Ilha de Itamaraca"
+      ],
+      "Itambé": [
+        "Itambe"
+      ],
+      "Jaboatão dos Guararapes": [
+        "Jaboatao dos Guararapes"
+      ],
+      "Jataúba": [
+        "Jatauba"
+      ],
+      "Jatobá": [
+        "Jatoba"
+      ],
+      "João Alfredo": [
+        "Joao Alfredo"
+      ],
+      "Nazaré da Mata": [
+        "Nazare da Mata"
+      ],
+      "Orobó": [
+        "Orobo"
+      ],
+      "Orocó": [
+        "Oroco"
+      ],
+      "Petrolândia": [
+        "Petrolandia"
+      ],
+      "Poção": [
+        "Pocao"
+      ],
+      "Quipapá": [
+        "Quipapa"
+      ],
+      "Ribeirão": [
+        "Ribeirao"
+      ],
+      "Sairé": [
+        "Saire"
+      ],
+      "Saloá": [
+        "Saloa"
+      ],
+      "Sanharó": [
+        "Sanharo"
+      ],
+      "Santa Maria do Cambucá": [
+        "Santa Maria do Cambuca"
+      ],
+      "São Benedito do Sul": [
+        "Sao Benedito do Sul"
+      ],
+      "São Bento do Una": [
+        "Sao Bento do Una"
+      ],
+      "São Caitano": [
+        "Sao Caitano"
+      ],
+      "São João": [
+        "Sao Joao"
+      ],
+      "São Joaquim do Monte": [
+        "Sao Joaquim do Monte"
+      ],
+      "São José da Coroa Grande": [
+        "Sao Jose da Coroa Grande"
+      ],
+      "São José do Belmonte": [
+        "Sao Jose do Belmonte"
+      ],
+      "São José do Egito": [
+        "Sao Jose do Egito"
+      ],
+      "São Lourenço da Mata": [
+        "Sao Lourenco da Mata"
+      ],
+      "São Vicente Férrer": [
+        "Sao Vicente Ferrer"
+      ],
+      "Sertânia": [
+        "Sertania"
+      ],
+      "Sirinhaém": [
+        "Sirinhaem"
+      ],
+      "Moreilândia": [
+        "Moreilandia"
+      ],
+      "Solidão": [
+        "Solidao"
+      ],
+      "Tacaimbó": [
+        "Tacaimbo"
+      ],
+      "Tamandaré": [
+        "Tamandare"
+      ],
+      "Timbaúba": [
+        "Timbauba"
+      ],
+      "Tracunhaém": [
+        "Tracunhaem"
+      ],
+      "Vertente do Lério": [
+        "Vertente do Lerio"
+      ],
+      "Vicência": [
+        "Vicencia"
+      ],
+      "Vitória de Santo Antão": [
+        "Vitoria de Santo Antao"
+      ],
+      "Xexéu": [
+        "Xexeu"
+      ]
+    },
+    "defaultCenter": [
+      -6.6451,
+      -36.8693
+    ],
+    "defaultZoom": 7,
+    "totalItems": 185,
+    "tags": [
+      "BRA",
+      "BR-PE",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-pi",
+    "title": "Brazil (Piauí): Municipalities (224)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-pi.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Acauã": [
+        "Acaua"
+      ],
+      "Agricolândia": [
+        "Agricolandia"
+      ],
+      "Água Branca": [
+        "Agua Branca"
+      ],
+      "Alagoinha do Piauí": [
+        "Alagoinha do Piaui"
+      ],
+      "Alegrete do Piauí": [
+        "Alegrete do Piaui"
+      ],
+      "Alto Longá": [
+        "Alto Longa"
+      ],
+      "Alvorada do Gurguéia": [
+        "Alvorada do Gurgueia"
+      ],
+      "Angical do Piauí": [
+        "Angical do Piaui"
+      ],
+      "Anísio de Abreu": [
+        "Anisio de Abreu"
+      ],
+      "Antônio Almeida": [
+        "Antonio Almeida"
+      ],
+      "Assunção do Piauí": [
+        "Assuncao do Piaui"
+      ],
+      "Barra D'Alcântara": [
+        "Barra D'Alcantara"
+      ],
+      "Barreiras do Piauí": [
+        "Barreiras do Piaui"
+      ],
+      "Bela Vista do Piauí": [
+        "Bela Vista do Piaui"
+      ],
+      "Belém do Piauí": [
+        "Belem do Piaui"
+      ],
+      "Bertolínia": [
+        "Bertolinia"
+      ],
+      "Betânia do Piauí": [
+        "Betania do Piaui"
+      ],
+      "Bom Princípio do Piauí": [
+        "Bom Principio do Piaui"
+      ],
+      "Bonfim do Piauí": [
+        "Bonfim do Piaui"
+      ],
+      "Boqueirão do Piauí": [
+        "Boqueirao do Piaui"
+      ],
+      "Brejo do Piauí": [
+        "Brejo do Piaui"
+      ],
+      "Cabeceiras do Piauí": [
+        "Cabeceiras do Piaui"
+      ],
+      "Cajazeiras do Piauí": [
+        "Cajazeiras do Piaui"
+      ],
+      "Caldeirão Grande do Piauí": [
+        "Caldeirao Grande do Piaui"
+      ],
+      "Campinas do Piauí": [
+        "Campinas do Piaui"
+      ],
+      "Campo Grande do Piauí": [
+        "Campo Grande do Piaui"
+      ],
+      "Campo Largo do Piauí": [
+        "Campo Largo do Piaui"
+      ],
+      "Capitão de Campos": [
+        "Capitao de Campos"
+      ],
+      "Capitão Gervásio Oliveira": [
+        "Capitao Gervasio Oliveira"
+      ],
+      "Caraúbas do Piauí": [
+        "Caraubas do Piaui"
+      ],
+      "Caridade do Piauí": [
+        "Caridade do Piaui"
+      ],
+      "Castelo do Piauí": [
+        "Castelo do Piaui"
+      ],
+      "Caxingó": [
+        "Caxingo"
+      ],
+      "Colônia do Gurguéia": [
+        "Colonia do Gurgueia"
+      ],
+      "Colônia do Piauí": [
+        "Colonia do Piaui"
+      ],
+      "Conceição do Canindé": [
+        "Conceicao do Caninde"
+      ],
+      "Coronel José Dias": [
+        "Coronel Jose Dias"
+      ],
+      "Cristalândia do Piauí": [
+        "Cristalandia do Piaui"
+      ],
+      "Curimatá": [
+        "Curimata"
+      ],
+      "Curral Novo do Piauí": [
+        "Curral Novo do Piaui"
+      ],
+      "Demerval Lobão": [
+        "Demerval Lobao"
+      ],
+      "Domingos Mourão": [
+        "Domingos Mourao"
+      ],
+      "Dom Inocêncio": [
+        "Dom Inocencio"
+      ],
+      "Elesbão Veloso": [
+        "Elesbao Veloso"
+      ],
+      "Fartura do Piauí": [
+        "Fartura do Piaui"
+      ],
+      "Flores do Piauí": [
+        "Flores do Piaui"
+      ],
+      "Floresta do Piauí": [
+        "Floresta do Piaui"
+      ],
+      "Francinópolis": [
+        "Francinopolis"
+      ],
+      "Gilbués": [
+        "Gilbues"
+      ],
+      "Hugo Napoleão": [
+        "Hugo Napoleao"
+      ],
+      "Ipiranga do Piauí": [
+        "Ipiranga do Piaui"
+      ],
+      "Isaías Coelho": [
+        "Isaias Coelho"
+      ],
+      "Itainópolis": [
+        "Itainopolis"
+      ],
+      "Jacobina do Piauí": [
+        "Jacobina do Piaui"
+      ],
+      "Jaicós": [
+        "Jaicos"
+      ],
+      "Jatobá do Piauí": [
+        "Jatoba do Piaui"
+      ],
+      "João Costa": [
+        "Joao Costa"
+      ],
+      "José de Freitas": [
+        "Jose de Freitas"
+      ],
+      "Juazeiro do Piauí": [
+        "Juazeiro do Piaui"
+      ],
+      "Júlio Borges": [
+        "Julio Borges"
+      ],
+      "Lagoinha do Piauí": [
+        "Lagoinha do Piaui"
+      ],
+      "Lagoa do Barro do Piauí": [
+        "Lagoa do Barro do Piaui"
+      ],
+      "Lagoa de São Francisco": [
+        "Lagoa de Sao Francisco"
+      ],
+      "Lagoa do Piauí": [
+        "Lagoa do Piaui"
+      ],
+      "Lagoa do Sítio": [
+        "Lagoa do Sitio"
+      ],
+      "Luís Correia": [
+        "Luis Correia"
+      ],
+      "Luzilândia": [
+        "Luzilandia"
+      ],
+      "Manoel Emídio": [
+        "Manoel Emidio"
+      ],
+      "Marcolândia": [
+        "Marcolandia"
+      ],
+      "Massapê do Piauí": [
+        "Massape do Piaui"
+      ],
+      "Matias Olímpio": [
+        "Matias Olimpio"
+      ],
+      "Miguel Leão": [
+        "Miguel Leao"
+      ],
+      "Milton Brandão": [
+        "Milton Brandao"
+      ],
+      "Monsenhor Hipólito": [
+        "Monsenhor Hipolito"
+      ],
+      "Monte Alegre do Piauí": [
+        "Monte Alegre do Piaui"
+      ],
+      "Morro Cabeça no Tempo": [
+        "Morro Cabeca no Tempo"
+      ],
+      "Morro do Chapéu do Piauí": [
+        "Morro do Chapeu do Piaui"
+      ],
+      "Nazaré do Piauí": [
+        "Nazare do Piaui"
+      ],
+      "Nazária": [
+        "Nazaria"
+      ],
+      "Nossa Senhora de Nazaré": [
+        "Nossa Senhora de Nazare"
+      ],
+      "Nossa Senhora dos Remédios": [
+        "Nossa Senhora dos Remedios"
+      ],
+      "Novo Oriente do Piauí": [
+        "Novo Oriente do Piaui"
+      ],
+      "Novo Santo Antônio": [
+        "Novo Santo Antonio"
+      ],
+      "Olho D'Água do Piauí": [
+        "Olho D'Agua do Piaui"
+      ],
+      "Pajeú do Piauí": [
+        "Pajeu do Piaui"
+      ],
+      "Palmeira do Piauí": [
+        "Palmeira do Piaui"
+      ],
+      "Paquetá": [
+        "Paqueta"
+      ],
+      "Parnaguá": [
+        "Parnagua"
+      ],
+      "Parnaíba": [
+        "Parnaiba"
+      ],
+      "Passagem Franca do Piauí": [
+        "Passagem Franca do Piaui"
+      ],
+      "Patos do Piauí": [
+        "Patos do Piaui"
+      ],
+      "Pau D'Arco do Piauí": [
+        "Pau D'Arco do Piaui"
+      ],
+      "Porto Alegre do Piauí": [
+        "Porto Alegre do Piaui"
+      ],
+      "Prata do Piauí": [
+        "Prata do Piaui"
+      ],
+      "Redenção do Gurguéia": [
+        "Redencao do Gurgueia"
+      ],
+      "Regeneração": [
+        "Regeneracao"
+      ],
+      "Ribeira do Piauí": [
+        "Ribeira do Piaui"
+      ],
+      "Ribeiro Gonçalves": [
+        "Ribeiro Goncalves"
+      ],
+      "Rio Grande do Piauí": [
+        "Rio Grande do Piaui"
+      ],
+      "Santa Cruz do Piauí": [
+        "Santa Cruz do Piaui"
+      ],
+      "Santana do Piauí": [
+        "Santana do Piaui"
+      ],
+      "Santa Rosa do Piauí": [
+        "Santa Rosa do Piaui"
+      ],
+      "Santo Antônio de Lisboa": [
+        "Santo Antonio de Lisboa"
+      ],
+      "Santo Antônio dos Milagres": [
+        "Santo Antonio dos Milagres"
+      ],
+      "Santo Inácio do Piauí": [
+        "Santo Inacio do Piaui"
+      ],
+      "São Braz do Piauí": [
+        "Sao Braz do Piaui"
+      ],
+      "São Félix do Piauí": [
+        "Sao Felix do Piaui"
+      ],
+      "São Francisco de Assis do Piauí": [
+        "Sao Francisco de Assis do Piaui"
+      ],
+      "São Francisco do Piauí": [
+        "Sao Francisco do Piaui"
+      ],
+      "São Gonçalo do Gurguéia": [
+        "Sao Goncalo do Gurgueia"
+      ],
+      "São Gonçalo do Piauí": [
+        "Sao Goncalo do Piaui"
+      ],
+      "São João da Canabrava": [
+        "Sao Joao da Canabrava"
+      ],
+      "São João da Fronteira": [
+        "Sao Joao da Fronteira"
+      ],
+      "São João da Serra": [
+        "Sao Joao da Serra"
+      ],
+      "São João da Varjota": [
+        "Sao Joao da Varjota"
+      ],
+      "São João do Arraial": [
+        "Sao Joao do Arraial"
+      ],
+      "São João do Piauí": [
+        "Sao Joao do Piaui"
+      ],
+      "São José do Divino": [
+        "Sao Jose do Divino"
+      ],
+      "São José do Peixe": [
+        "Sao Jose do Peixe"
+      ],
+      "São José do Piauí": [
+        "Sao Jose do Piaui"
+      ],
+      "São Julião": [
+        "Sao Juliao"
+      ],
+      "São Lourenço do Piauí": [
+        "Sao Lourenco do Piaui"
+      ],
+      "São Luis do Piauí": [
+        "Sao Luis do Piaui"
+      ],
+      "São Miguel da Baixa Grande": [
+        "Sao Miguel da Baixa Grande"
+      ],
+      "São Miguel do Fidalgo": [
+        "Sao Miguel do Fidalgo"
+      ],
+      "São Miguel do Tapuio": [
+        "Sao Miguel do Tapuio"
+      ],
+      "São Pedro do Piauí": [
+        "Sao Pedro do Piaui"
+      ],
+      "São Raimundo Nonato": [
+        "Sao Raimundo Nonato"
+      ],
+      "Sebastião Barros": [
+        "Sebastiao Barros"
+      ],
+      "Sebastião Leal": [
+        "Sebastiao Leal"
+      ],
+      "Simões": [
+        "Simoes"
+      ],
+      "Simplício Mendes": [
+        "Simplicio Mendes"
+      ],
+      "Socorro do Piauí": [
+        "Socorro do Piaui"
+      ],
+      "Tamboril do Piauí": [
+        "Tamboril do Piaui"
+      ],
+      "Tanque do Piauí": [
+        "Tanque do Piaui"
+      ],
+      "União": [
+        "Uniao"
+      ],
+      "Uruçuí": [
+        "Urucui"
+      ],
+      "Valença do Piauí": [
+        "Valenca do Piaui"
+      ],
+      "Várzea Branca": [
+        "Varzea Branca"
+      ],
+      "Várzea Grande": [
+        "Varzea Grande"
+      ],
+      "Vila Nova do Piauí": [
+        "Vila Nova do Piaui"
+      ]
+    },
+    "defaultCenter": [
+      -6.8392,
+      -43.1993
+    ],
+    "defaultZoom": 6,
+    "totalItems": 224,
+    "tags": [
+      "BRA",
+      "BR-PI",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-rj",
+    "title": "Brazil (Rio de Janeiro): Municipalities (92)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-rj.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Aperibé": [
+        "Aperibe"
+      ],
+      "Armação dos Búzios": [
+        "Armacao dos Buzios"
+      ],
+      "Barra do Piraí": [
+        "Barra do Pirai"
+      ],
+      "Conceição de Macabu": [
+        "Conceicao de Macabu"
+      ],
+      "Itaboraí": [
+        "Itaborai"
+      ],
+      "Itaguaí": [
+        "Itaguai"
+      ],
+      "Laje do Muriaé": [
+        "Laje do Muriae"
+      ],
+      "Macaé": [
+        "Macae"
+      ],
+      "Magé": [
+        "Mage"
+      ],
+      "Maricá": [
+        "Marica"
+      ],
+      "Nilópolis": [
+        "Nilopolis"
+      ],
+      "Niterói": [
+        "Niteroi"
+      ],
+      "Nova Iguaçu": [
+        "Nova Iguacu"
+      ],
+      "Paraíba do Sul": [
+        "Paraiba do Sul"
+      ],
+      "Petrópolis": [
+        "Petropolis"
+      ],
+      "Piraí": [
+        "Pirai"
+      ],
+      "Porciúncula": [
+        "Porciuncula"
+      ],
+      "Quissamã": [
+        "Quissama"
+      ],
+      "Santo Antônio de Pádua": [
+        "Santo Antonio de Padua"
+      ],
+      "São Francisco de Itabapoana": [
+        "Sao Francisco de Itabapoana"
+      ],
+      "São Fidélis": [
+        "Sao Fidelis"
+      ],
+      "São Gonçalo": [
+        "Sao Goncalo"
+      ],
+      "São João da Barra": [
+        "Sao Joao da Barra"
+      ],
+      "São João de Meriti": [
+        "Sao Joao de Meriti"
+      ],
+      "São José de Ubá": [
+        "Sao Jose de Uba"
+      ],
+      "São José do Vale do Rio Preto": [
+        "Sao Jose do Vale do Rio Preto"
+      ],
+      "São Pedro da Aldeia": [
+        "Sao Pedro da Aldeia"
+      ],
+      "São Sebastião do Alto": [
+        "Sao Sebastiao do Alto"
+      ],
+      "Seropédica": [
+        "Seropedica"
+      ],
+      "Tanguá": [
+        "Tangua"
+      ],
+      "Teresópolis": [
+        "Teresopolis"
+      ],
+      "Três Rios": [
+        "Tres Rios"
+      ],
+      "Valença": [
+        "Valenca"
+      ]
+    },
+    "defaultCenter": [
+      -22.0663,
+      -42.9236
+    ],
+    "defaultZoom": 8,
+    "totalItems": 92,
+    "tags": [
+      "BRA",
+      "BR-RJ",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-rn",
+    "title": "Brazil (Rio Grande do Norte): Municipalities (167)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-rn.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Açu": [
+        "Acu"
+      ],
+      "Água Nova": [
+        "Agua Nova"
+      ],
+      "Antônio Martins": [
+        "Antonio Martins"
+      ],
+      "Arês": [
+        "Ares"
+      ],
+      "Baía Formosa": [
+        "Baia Formosa"
+      ],
+      "Baraúna": [
+        "Barauna"
+      ],
+      "Bodó": [
+        "Bodo"
+      ],
+      "Caiçara do Norte": [
+        "Caicara do Norte"
+      ],
+      "Caiçara do Rio do Vento": [
+        "Caicara do Rio do Vento"
+      ],
+      "Caicó": [
+        "Caico"
+      ],
+      "Caraúbas": [
+        "Caraubas"
+      ],
+      "Carnaúba dos Dantas": [
+        "Carnauba dos Dantas"
+      ],
+      "Ceará-Mirim": [
+        "Ceara-Mirim"
+      ],
+      "Cerro Corá": [
+        "Cerro Cora"
+      ],
+      "Coronel João Pessoa": [
+        "Coronel Joao Pessoa"
+      ],
+      "Espírito Santo": [
+        "Espirito Santo"
+      ],
+      "Florânia": [
+        "Florania"
+      ],
+      "Guamaré": [
+        "Guamare"
+      ],
+      "Ipanguaçu": [
+        "Ipanguacu"
+      ],
+      "Itajá": [
+        "Itaja"
+      ],
+      "Itaú": [
+        "Itau"
+      ],
+      "Jaçanã": [
+        "Jacana"
+      ],
+      "Jandaíra": [
+        "Jandaira"
+      ],
+      "Janduís": [
+        "Janduis"
+      ],
+      "Januário Cicco": [
+        "Januario Cicco"
+      ],
+      "Jardim do Seridó": [
+        "Jardim do Serido"
+      ],
+      "João Câmara": [
+        "Joao Camara"
+      ],
+      "João Dias": [
+        "Joao Dias"
+      ],
+      "José da Penha": [
+        "Jose da Penha"
+      ],
+      "Jundiá": [
+        "Jundia"
+      ],
+      "Lucrécia": [
+        "Lucrecia"
+      ],
+      "Luís Gomes": [
+        "Luis Gomes"
+      ],
+      "Macaíba": [
+        "Macaiba"
+      ],
+      "Mossoró": [
+        "Mossoro"
+      ],
+      "Nísia Floresta": [
+        "Nisia Floresta"
+      ],
+      "Olho d'Água do Borges": [
+        "Olho d'Agua do Borges"
+      ],
+      "Paraná": [
+        "Parana"
+      ],
+      "Paraú": [
+        "Parau"
+      ],
+      "Pendências": [
+        "Pendencias"
+      ],
+      "Pilões": [
+        "Piloes"
+      ],
+      "Poço Branco": [
+        "Poco Branco"
+      ],
+      "Santana do Seridó": [
+        "Santana do Serido"
+      ],
+      "Santo Antônio": [
+        "Santo Antonio"
+      ],
+      "São Bento do Norte": [
+        "Sao Bento do Norte"
+      ],
+      "São Bento do Trairí": [
+        "Sao Bento do Trairi"
+      ],
+      "São Fernando": [
+        "Sao Fernando"
+      ],
+      "São Francisco do Oeste": [
+        "Sao Francisco do Oeste"
+      ],
+      "São Gonçalo do Amarante": [
+        "Sao Goncalo do Amarante"
+      ],
+      "São João do Sabugi": [
+        "Sao Joao do Sabugi"
+      ],
+      "São José de Mipibu": [
+        "Sao Jose de Mipibu"
+      ],
+      "São José do Campestre": [
+        "Sao Jose do Campestre"
+      ],
+      "São José do Seridó": [
+        "Sao Jose do Serido"
+      ],
+      "São Miguel": [
+        "Sao Miguel"
+      ],
+      "São Miguel do Gostoso": [
+        "Sao Miguel do Gostoso"
+      ],
+      "São Paulo do Potengi": [
+        "Sao Paulo do Potengi"
+      ],
+      "São Pedro": [
+        "Sao Pedro"
+      ],
+      "São Rafael": [
+        "Sao Rafael"
+      ],
+      "São Tomé": [
+        "Sao Tome"
+      ],
+      "São Vicente": [
+        "Sao Vicente"
+      ],
+      "Senador Elói de Souza": [
+        "Senador Eloi de Souza"
+      ],
+      "Serra de São Bento": [
+        "Serra de Sao Bento"
+      ],
+      "Sítio Novo": [
+        "Sitio Novo"
+      ],
+      "Tangará": [
+        "Tangara"
+      ],
+      "Timbaúba dos Batistas": [
+        "Timbauba dos Batistas"
+      ],
+      "Várzea": [
+        "Varzea"
+      ],
+      "Viçosa": [
+        "Vicosa"
+      ]
+    },
+    "defaultCenter": [
+      -5.907,
+      -36.7758
+    ],
+    "defaultZoom": 8,
+    "totalItems": 167,
+    "tags": [
+      "BRA",
+      "BR-RN",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-rs",
+    "title": "Brazil (Rio Grande do Sul): Municipalities (497)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-rs.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Aceguá": [
+        "Acegua"
+      ],
+      "Água Santa": [
+        "Agua Santa"
+      ],
+      "Almirante Tamandaré do Sul": [
+        "Almirante Tamandare do Sul"
+      ],
+      "André da Rocha": [
+        "Andre da Rocha"
+      ],
+      "Antônio Prado": [
+        "Antonio Prado"
+      ],
+      "Arambaré": [
+        "Arambare"
+      ],
+      "Araricá": [
+        "Ararica"
+      ],
+      "Áurea": [
+        "Aurea"
+      ],
+      "Bagé": [
+        "Bage"
+      ],
+      "Balneário Pinhal": [
+        "Balneario Pinhal"
+      ],
+      "Barão": [
+        "Barao"
+      ],
+      "Barão de Cotegipe": [
+        "Barao de Cotegipe"
+      ],
+      "Barão do Triunfo": [
+        "Barao do Triunfo"
+      ],
+      "Barracão": [
+        "Barracao"
+      ],
+      "Barra do Quaraí": [
+        "Barra do Quarai"
+      ],
+      "Bento Gonçalves": [
+        "Bento Goncalves"
+      ],
+      "Boa Vista das Missões": [
+        "Boa Vista das Missoes"
+      ],
+      "Boa Vista do Buricá": [
+        "Boa Vista do Burica"
+      ],
+      "Bom Princípio": [
+        "Bom Principio"
+      ],
+      "Boqueirão do Leão": [
+        "Boqueirao do Leao"
+      ],
+      "Butiá": [
+        "Butia"
+      ],
+      "Caçapava do Sul": [
+        "Cacapava do Sul"
+      ],
+      "Caibaté": [
+        "Caibate"
+      ],
+      "Caiçara": [
+        "Caicara"
+      ],
+      "Camaquã": [
+        "Camaqua"
+      ],
+      "Cambará do Sul": [
+        "Cambara do Sul"
+      ],
+      "Campina das Missões": [
+        "Campina das Missoes"
+      ],
+      "Candelária": [
+        "Candelaria"
+      ],
+      "Cândido Godói": [
+        "Candido Godoi"
+      ],
+      "Canguçu": [
+        "Cangucu"
+      ],
+      "Capão Bonito do Sul": [
+        "Capao Bonito do Sul"
+      ],
+      "Capão da Canoa": [
+        "Capao da Canoa"
+      ],
+      "Capão do Cipó": [
+        "Capao do Cipo"
+      ],
+      "Capão do Leão": [
+        "Capao do Leao"
+      ],
+      "Capitão": [
+        "Capitao"
+      ],
+      "Caraá": [
+        "Caraa"
+      ],
+      "Catuípe": [
+        "Catuipe"
+      ],
+      "Centenário": [
+        "Centenario"
+      ],
+      "Chuí": [
+        "Chui"
+      ],
+      "Ciríaco": [
+        "Ciriaco"
+      ],
+      "Cotiporã": [
+        "Cotipora"
+      ],
+      "Dois Irmãos": [
+        "Dois Irmaos"
+      ],
+      "Dois Irmãos das Missões": [
+        "Dois Irmaos das Missoes"
+      ],
+      "Dom Pedro de Alcântara": [
+        "Dom Pedro de Alcantara"
+      ],
+      "Doutor Maurício Cardoso": [
+        "Doutor Mauricio Cardoso"
+      ],
+      "Entre-Ijuís": [
+        "Entre-Ijuis"
+      ],
+      "Esperança do Sul": [
+        "Esperanca do Sul"
+      ],
+      "Estação": [
+        "Estacao"
+      ],
+      "Estância Velha": [
+        "Estancia Velha"
+      ],
+      "Eugênio de Castro": [
+        "Eugenio de Castro"
+      ],
+      "General Câmara": [
+        "General Camara"
+      ],
+      "Getúlio Vargas": [
+        "Getulio Vargas"
+      ],
+      "Giruá": [
+        "Girua"
+      ],
+      "Gravataí": [
+        "Gravatai"
+      ],
+      "Guaíba": [
+        "Guaiba"
+      ],
+      "Guaporé": [
+        "Guapore"
+      ],
+      "Guarani das Missões": [
+        "Guarani das Missoes"
+      ],
+      "Humaitá": [
+        "Humaita"
+      ],
+      "Ibiaçá": [
+        "Ibiaca"
+      ],
+      "Ibirapuitã": [
+        "Ibirapuita"
+      ],
+      "Ibirubá": [
+        "Ibiruba"
+      ],
+      "Ijuí": [
+        "Ijui"
+      ],
+      "Ilópolis": [
+        "Ilopolis"
+      ],
+      "Imbé": [
+        "Imbe"
+      ],
+      "Independência": [
+        "Independencia"
+      ],
+      "Inhacorá": [
+        "Inhacora"
+      ],
+      "Ipê": [
+        "Ipe"
+      ],
+      "Iraí": [
+        "Irai"
+      ],
+      "Ivorá": [
+        "Ivora"
+      ],
+      "Jaguarão": [
+        "Jaguarao"
+      ],
+      "Jóia": [
+        "Joia"
+      ],
+      "Júlio de Castilhos": [
+        "Julio de Castilhos"
+      ],
+      "Lagoão": [
+        "Lagoao"
+      ],
+      "Lagoa dos Três Cantos": [
+        "Lagoa dos Tres Cantos"
+      ],
+      "Maçambará": [
+        "Macambara"
+      ],
+      "Maquiné": [
+        "Maquine"
+      ],
+      "Maratá": [
+        "Marata"
+      ],
+      "Mato Leitão": [
+        "Mato Leitao"
+      ],
+      "Minas do Leão": [
+        "Minas do Leao"
+      ],
+      "Miraguaí": [
+        "Miraguai"
+      ],
+      "Mormaço": [
+        "Mormaco"
+      ],
+      "Muçum": [
+        "Mucum"
+      ],
+      "Muitos Capões": [
+        "Muitos Capoes"
+      ],
+      "Não-Me-Toque": [
+        "Nao-Me-Toque"
+      ],
+      "Nova Araçá": [
+        "Nova Araca"
+      ],
+      "Nova Bréscia": [
+        "Nova Brescia"
+      ],
+      "Nova Candelária": [
+        "Nova Candelaria"
+      ],
+      "Nova Esperança do Sul": [
+        "Nova Esperanca do Sul"
+      ],
+      "Nova Pádua": [
+        "Nova Padua"
+      ],
+      "Nova Petrópolis": [
+        "Nova Petropolis"
+      ],
+      "Osório": [
+        "Osorio"
+      ],
+      "Palmeira das Missões": [
+        "Palmeira das Missoes"
+      ],
+      "Paraí": [
+        "Parai"
+      ],
+      "Paraíso do Sul": [
+        "Paraiso do Sul"
+      ],
+      "Parobé": [
+        "Parobe"
+      ],
+      "Pedro Osório": [
+        "Pedro Osorio"
+      ],
+      "Pejuçara": [
+        "Pejucara"
+      ],
+      "Picada Café": [
+        "Picada Cafe"
+      ],
+      "Pirapó": [
+        "Pirapo"
+      ],
+      "Poço das Antas": [
+        "Poco das Antas"
+      ],
+      "Pontão": [
+        "Pontao"
+      ],
+      "Portão": [
+        "Portao"
+      ],
+      "Porto Mauá": [
+        "Porto Maua"
+      ],
+      "Protásio Alves": [
+        "Protasio Alves"
+      ],
+      "Quaraí": [
+        "Quarai"
+      ],
+      "Quatro Irmãos": [
+        "Quatro Irmaos"
+      ],
+      "Restinga Sêca": [
+        "Restinga Seca"
+      ],
+      "Rio dos Índios": [
+        "Rio dos Indios"
+      ],
+      "Rosário do Sul": [
+        "Rosario do Sul"
+      ],
+      "Sagrada Família": [
+        "Sagrada Familia"
+      ],
+      "Salto do Jacuí": [
+        "Salto do Jacui"
+      ],
+      "Salvador das Missões": [
+        "Salvador das Missoes"
+      ],
+      "Santa Bárbara do Sul": [
+        "Santa Barbara do Sul"
+      ],
+      "Santa Cecília do Sul": [
+        "Santa Cecilia do Sul"
+      ],
+      "Santa Vitória do Palmar": [
+        "Santa Vitoria do Palmar"
+      ],
+      "Santo Ângelo": [
+        "Santo Angelo"
+      ],
+      "Santo Antônio do Palma": [
+        "Santo Antonio do Palma"
+      ],
+      "Santo Antônio da Patrulha": [
+        "Santo Antonio da Patrulha"
+      ],
+      "Santo Antônio das Missões": [
+        "Santo Antonio das Missoes"
+      ],
+      "Santo Antônio do Planalto": [
+        "Santo Antonio do Planalto"
+      ],
+      "São Borja": [
+        "Sao Borja"
+      ],
+      "São Domingos do Sul": [
+        "Sao Domingos do Sul"
+      ],
+      "São Francisco de Assis": [
+        "Sao Francisco de Assis"
+      ],
+      "São Francisco de Paula": [
+        "Sao Francisco de Paula"
+      ],
+      "São Gabriel": [
+        "Sao Gabriel"
+      ],
+      "São Jerônimo": [
+        "Sao Jeronimo"
+      ],
+      "São João da Urtiga": [
+        "Sao Joao da Urtiga"
+      ],
+      "São João do Polêsine": [
+        "Sao Joao do Polesine"
+      ],
+      "São Jorge": [
+        "Sao Jorge"
+      ],
+      "São José das Missões": [
+        "Sao Jose das Missoes"
+      ],
+      "São José do Herval": [
+        "Sao Jose do Herval"
+      ],
+      "São José do Hortêncio": [
+        "Sao Jose do Hortencio"
+      ],
+      "São José do Inhacorá": [
+        "Sao Jose do Inhacora"
+      ],
+      "São José do Norte": [
+        "Sao Jose do Norte"
+      ],
+      "São José do Ouro": [
+        "Sao Jose do Ouro"
+      ],
+      "São José do Sul": [
+        "Sao Jose do Sul"
+      ],
+      "São José dos Ausentes": [
+        "Sao Jose dos Ausentes"
+      ],
+      "São Leopoldo": [
+        "Sao Leopoldo"
+      ],
+      "São Lourenço do Sul": [
+        "Sao Lourenco do Sul"
+      ],
+      "São Luiz Gonzaga": [
+        "Sao Luiz Gonzaga"
+      ],
+      "São Marcos": [
+        "Sao Marcos"
+      ],
+      "São Martinho": [
+        "Sao Martinho"
+      ],
+      "São Martinho da Serra": [
+        "Sao Martinho da Serra"
+      ],
+      "São Miguel das Missões": [
+        "Sao Miguel das Missoes"
+      ],
+      "São Nicolau": [
+        "Sao Nicolau"
+      ],
+      "São Paulo das Missões": [
+        "Sao Paulo das Missoes"
+      ],
+      "São Pedro da Serra": [
+        "Sao Pedro da Serra"
+      ],
+      "São Pedro das Missões": [
+        "Sao Pedro das Missoes"
+      ],
+      "São Pedro do Butiá": [
+        "Sao Pedro do Butia"
+      ],
+      "São Pedro do Sul": [
+        "Sao Pedro do Sul"
+      ],
+      "São Sebastião do Caí": [
+        "Sao Sebastiao do Cai"
+      ],
+      "São Sepé": [
+        "Sao Sepe"
+      ],
+      "São Valentim": [
+        "Sao Valentim"
+      ],
+      "São Valentim do Sul": [
+        "Sao Valentim do Sul"
+      ],
+      "São Valério do Sul": [
+        "Sao Valerio do Sul"
+      ],
+      "São Vendelino": [
+        "Sao Vendelino"
+      ],
+      "São Vicente do Sul": [
+        "Sao Vicente do Sul"
+      ],
+      "Serafina Corrêa": [
+        "Serafina Correa"
+      ],
+      "Sério": [
+        "Serio"
+      ],
+      "Sertão": [
+        "Sertao"
+      ],
+      "Sertão Santana": [
+        "Sertao Santana"
+      ],
+      "Tabaí": [
+        "Tabai"
+      ],
+      "Taquaruçu do Sul": [
+        "Taquarucu do Sul"
+      ],
+      "Teutônia": [
+        "Teutonia"
+      ],
+      "Tramandaí": [
+        "Tramandai"
+      ],
+      "Três Arroios": [
+        "Tres Arroios"
+      ],
+      "Três Cachoeiras": [
+        "Tres Cachoeiras"
+      ],
+      "Três Coroas": [
+        "Tres Coroas"
+      ],
+      "Três de Maio": [
+        "Tres de Maio"
+      ],
+      "Três Forquilhas": [
+        "Tres Forquilhas"
+      ],
+      "Três Palmeiras": [
+        "Tres Palmeiras"
+      ],
+      "Três Passos": [
+        "Tres Passos"
+      ],
+      "Tupanciretã": [
+        "Tupancireta"
+      ],
+      "Turuçu": [
+        "Turucu"
+      ],
+      "União da Serra": [
+        "Uniao da Serra"
+      ],
+      "Venâncio Aires": [
+        "Venancio Aires"
+      ],
+      "Veranópolis": [
+        "Veranopolis"
+      ],
+      "Vespasiano Corrêa": [
+        "Vespasiano Correa"
+      ],
+      "Viamão": [
+        "Viamao"
+      ],
+      "Vila Lângaro": [
+        "Vila Langaro"
+      ],
+      "Vista Gaúcha": [
+        "Vista Gaucha"
+      ],
+      "Vitória das Missões": [
+        "Vitoria das Missoes"
+      ],
+      "Westfália": [
+        "Westfalia"
+      ],
+      "Xangri-lá": [
+        "Xangri-la"
+      ]
+    },
+    "defaultCenter": [
+      -30.4166,
+      -53.6705
+    ],
+    "defaultZoom": 7,
+    "totalItems": 497,
+    "tags": [
+      "BRA",
+      "BR-RS",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-ro",
+    "title": "Brazil (Rondônia): Municipalities (52)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-ro.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Espigão D'Oeste": [
+        "Espigao D'Oeste"
+      ],
+      "Guajará-Mirim": [
+        "Guajara-Mirim"
+      ],
+      "Ji-Paraná": [
+        "Ji-Parana"
+      ],
+      "Nova Brasilândia D'Oeste": [
+        "Nova Brasilandia D'Oeste"
+      ],
+      "Presidente Médici": [
+        "Presidente Medici"
+      ],
+      "São Miguel do Guaporé": [
+        "Sao Miguel do Guapore"
+      ],
+      "Nova Mamoré": [
+        "Nova Mamore"
+      ],
+      "Alto Paraíso": [
+        "Alto Paraiso"
+      ],
+      "Cacaulândia": [
+        "Cacaulandia"
+      ],
+      "Campo Novo de Rondônia": [
+        "Campo Novo de Rondonia"
+      ],
+      "Itapuã do Oeste": [
+        "Itapua do Oeste"
+      ],
+      "Nova União": [
+        "Nova Uniao"
+      ],
+      "Primavera de Rondônia": [
+        "Primavera de Rondonia"
+      ],
+      "São Felipe D'Oeste": [
+        "Sao Felipe D'Oeste"
+      ],
+      "São Francisco do Guaporé": [
+        "Sao Francisco do Guapore"
+      ],
+      "Teixeirópolis": [
+        "Teixeiropolis"
+      ],
+      "Urupá": [
+        "Urupa"
+      ],
+      "Vale do Paraíso": [
+        "Vale do Paraiso"
+      ]
+    },
+    "defaultCenter": [
+      -10.8345,
+      -63.2923
+    ],
+    "defaultZoom": 7,
+    "totalItems": 52,
+    "tags": [
+      "BRA",
+      "BR-RO",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-rr",
+    "title": "Brazil (Roraima): Municipalities (15)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-rr.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Cantá": [
+        "Canta"
+      ],
+      "Caracaraí": [
+        "Caracarai"
+      ],
+      "Mucajaí": [
+        "Mucajai"
+      ],
+      "Rorainópolis": [
+        "Rorainopolis"
+      ],
+      "São João da Baliza": [
+        "Sao Joao da Baliza"
+      ],
+      "São Luiz": [
+        "Sao Luiz"
+      ],
+      "Uiramutã": [
+        "Uiramuta"
+      ]
+    },
+    "defaultCenter": [
+      1.8448,
+      -61.8559
+    ],
+    "defaultZoom": 7,
+    "totalItems": 15,
+    "tags": [
+      "BRA",
+      "BR-RR",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-sc",
+    "title": "Brazil (Santa Catarina): Municipalities (295)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-sc.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Agrolândia": [
+        "Agrolandia"
+      ],
+      "Agronômica": [
+        "Agronomica"
+      ],
+      "Água Doce": [
+        "Agua Doce"
+      ],
+      "Águas de Chapecó": [
+        "Aguas de Chapeco"
+      ],
+      "Águas Frias": [
+        "Aguas Frias"
+      ],
+      "Águas Mornas": [
+        "Aguas Mornas"
+      ],
+      "Anitápolis": [
+        "Anitapolis"
+      ],
+      "Antônio Carlos": [
+        "Antonio Carlos"
+      ],
+      "Apiúna": [
+        "Apiuna"
+      ],
+      "Arabutã": [
+        "Arabuta"
+      ],
+      "Araranguá": [
+        "Ararangua"
+      ],
+      "Armazém": [
+        "Armazem"
+      ],
+      "Balneário Arroio do Silva": [
+        "Balneario Arroio do Silva"
+      ],
+      "Balneário Camboriú": [
+        "Balneario Camboriu"
+      ],
+      "Balneário Barra do Sul": [
+        "Balneario Barra do Sul"
+      ],
+      "Balneário Gaivota": [
+        "Balneario Gaivota"
+      ],
+      "Biguaçu": [
+        "Biguacu"
+      ],
+      "Botuverá": [
+        "Botuvera"
+      ],
+      "Braço do Norte": [
+        "Braco do Norte"
+      ],
+      "Braço do Trombudo": [
+        "Braco do Trombudo"
+      ],
+      "Brunópolis": [
+        "Brunopolis"
+      ],
+      "Caçador": [
+        "Cacador"
+      ],
+      "Camboriú": [
+        "Camboriu"
+      ],
+      "Capão Alto": [
+        "Capao Alto"
+      ],
+      "Campo Erê": [
+        "Campo Ere"
+      ],
+      "Chapadão do Lageado": [
+        "Chapadao do Lageado"
+      ],
+      "Chapecó": [
+        "Chapeco"
+      ],
+      "Concórdia": [
+        "Concordia"
+      ],
+      "Corupá": [
+        "Corupa"
+      ],
+      "Criciúma": [
+        "Criciuma"
+      ],
+      "Cunha Porã": [
+        "Cunha Pora"
+      ],
+      "Cunhataí": [
+        "Cunhatai"
+      ],
+      "Dionísio Cerqueira": [
+        "Dionisio Cerqueira"
+      ],
+      "Flor do Sertão": [
+        "Flor do Sertao"
+      ],
+      "Florianópolis": [
+        "Florianopolis"
+      ],
+      "Frei Rogério": [
+        "Frei Rogerio"
+      ],
+      "Galvão": [
+        "Galvao"
+      ],
+      "Grão Pará": [
+        "Grao Para"
+      ],
+      "Guarujá do Sul": [
+        "Guaruja do Sul"
+      ],
+      "Guatambú": [
+        "Guatambu"
+      ],
+      "Ibicaré": [
+        "Ibicare"
+      ],
+      "Içara": [
+        "Icara"
+      ],
+      "Imaruí": [
+        "Imarui"
+      ],
+      "Iomerê": [
+        "Iomere"
+      ],
+      "Iporã do Oeste": [
+        "Ipora do Oeste"
+      ],
+      "Ipuaçu": [
+        "Ipuacu"
+      ],
+      "Irineópolis": [
+        "Irineopolis"
+      ],
+      "Itá": [
+        "Ita"
+      ],
+      "Itaiópolis": [
+        "Itaiopolis"
+      ],
+      "Itajaí": [
+        "Itajai"
+      ],
+      "Itapoá": [
+        "Itapoa"
+      ],
+      "Jaborá": [
+        "Jabora"
+      ],
+      "Jaraguá do Sul": [
+        "Jaragua do Sul"
+      ],
+      "Jardinópolis": [
+        "Jardinopolis"
+      ],
+      "Joaçaba": [
+        "Joacaba"
+      ],
+      "José Boiteux": [
+        "Jose Boiteux"
+      ],
+      "Jupiá": [
+        "Jupia"
+      ],
+      "Lacerdópolis": [
+        "Lacerdopolis"
+      ],
+      "Lauro Müller": [
+        "Lauro Muller"
+      ],
+      "Lebon Régis": [
+        "Lebon Regis"
+      ],
+      "Lindóia do Sul": [
+        "Lindoia do Sul"
+      ],
+      "Maracajá": [
+        "Maracaja"
+      ],
+      "Mondaí": [
+        "Mondai"
+      ],
+      "Morro da Fumaça": [
+        "Morro da Fumaca"
+      ],
+      "Otacílio Costa": [
+        "Otacilio Costa"
+      ],
+      "Palhoça": [
+        "Palhoca"
+      ],
+      "Paraíso": [
+        "Paraiso"
+      ],
+      "Petrolândia": [
+        "Petrolandia"
+      ],
+      "Balneário Piçarras": [
+        "Balneario Picarras"
+      ],
+      "Porto União": [
+        "Porto Uniao"
+      ],
+      "Presidente Getúlio": [
+        "Presidente Getulio"
+      ],
+      "Romelândia": [
+        "Romelandia"
+      ],
+      "Sangão": [
+        "Sangao"
+      ],
+      "Santa Cecília": [
+        "Santa Cecilia"
+      ],
+      "São Bernardino": [
+        "Sao Bernardino"
+      ],
+      "São Bento do Sul": [
+        "Sao Bento do Sul"
+      ],
+      "São Bonifácio": [
+        "Sao Bonifacio"
+      ],
+      "São Carlos": [
+        "Sao Carlos"
+      ],
+      "São Cristóvão do Sul": [
+        "Sao Cristovao do Sul"
+      ],
+      "São Domingos": [
+        "Sao Domingos"
+      ],
+      "São Francisco do Sul": [
+        "Sao Francisco do Sul"
+      ],
+      "São João do Oeste": [
+        "Sao Joao do Oeste"
+      ],
+      "São João Batista": [
+        "Sao Joao Batista"
+      ],
+      "São João do Itaperiú": [
+        "Sao Joao do Itaperiu"
+      ],
+      "São João do Sul": [
+        "Sao Joao do Sul"
+      ],
+      "São Joaquim": [
+        "Sao Joaquim"
+      ],
+      "São José": [
+        "Sao Jose"
+      ],
+      "São José do Cedro": [
+        "Sao Jose do Cedro"
+      ],
+      "São José do Cerrito": [
+        "Sao Jose do Cerrito"
+      ],
+      "São Lourenço do Oeste": [
+        "Sao Lourenco do Oeste"
+      ],
+      "São Ludgero": [
+        "Sao Ludgero"
+      ],
+      "São Martinho": [
+        "Sao Martinho"
+      ],
+      "São Miguel da Boa Vista": [
+        "Sao Miguel da Boa Vista"
+      ],
+      "São Miguel do Oeste": [
+        "Sao Miguel do Oeste"
+      ],
+      "São Pedro de Alcântara": [
+        "Sao Pedro de Alcantara"
+      ],
+      "Siderópolis": [
+        "Sideropolis"
+      ],
+      "Taió": [
+        "Taio"
+      ],
+      "Tangará": [
+        "Tangara"
+      ],
+      "Timbé do Sul": [
+        "Timbe do Sul"
+      ],
+      "Timbó": [
+        "Timbo"
+      ],
+      "Timbó Grande": [
+        "Timbo Grande"
+      ],
+      "Três Barras": [
+        "Tres Barras"
+      ],
+      "Treze Tílias": [
+        "Treze Tilias"
+      ],
+      "Tubarão": [
+        "Tubarao"
+      ],
+      "Tunápolis": [
+        "Tunapolis"
+      ],
+      "União do Oeste": [
+        "Uniao do Oeste"
+      ],
+      "Vargeão": [
+        "Vargeao"
+      ],
+      "Xanxerê": [
+        "Xanxere"
+      ],
+      "Zortéa": [
+        "Zortea"
+      ],
+      "Balneário Rincão": [
+        "Balneario Rincao"
+      ]
+    },
+    "defaultCenter": [
+      -27.65,
+      -51.097
+    ],
+    "defaultZoom": 7,
+    "totalItems": 295,
+    "tags": [
+      "BRA",
+      "BR-SC",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-sp",
+    "title": "Brazil (São Paulo): Municipalities (645)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-sp.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Aguaí": [
+        "Aguai"
+      ],
+      "Águas da Prata": [
+        "Aguas da Prata"
+      ],
+      "Águas de Lindóia": [
+        "Aguas de Lindoia"
+      ],
+      "Águas de Santa Bárbara": [
+        "Aguas de Santa Barbara"
+      ],
+      "Águas de São Pedro": [
+        "Aguas de Sao Pedro"
+      ],
+      "Altinópolis": [
+        "Altinopolis"
+      ],
+      "Alumínio": [
+        "Aluminio"
+      ],
+      "Álvares Florence": [
+        "Alvares Florence"
+      ],
+      "Álvares Machado": [
+        "Alvares Machado"
+      ],
+      "Álvaro de Carvalho": [
+        "Alvaro de Carvalho"
+      ],
+      "Alvinlândia": [
+        "Alvinlandia"
+      ],
+      "Américo Brasiliense": [
+        "Americo Brasiliense"
+      ],
+      "Américo de Campos": [
+        "Americo de Campos"
+      ],
+      "Analândia": [
+        "Analandia"
+      ],
+      "Apiaí": [
+        "Apiai"
+      ],
+      "Araçariguama": [
+        "Aracariguama"
+      ],
+      "Araçatuba": [
+        "Aracatuba"
+      ],
+      "Araçoiaba da Serra": [
+        "Aracoiaba da Serra"
+      ],
+      "Arapeí": [
+        "Arapei"
+      ],
+      "Arco-Íris": [
+        "Arco-Iris"
+      ],
+      "Areiópolis": [
+        "Areiopolis"
+      ],
+      "Arujá": [
+        "Aruja"
+      ],
+      "Aspásia": [
+        "Aspasia"
+      ],
+      "Avaí": [
+        "Avai"
+      ],
+      "Avaré": [
+        "Avare"
+      ],
+      "Bálsamo": [
+        "Balsamo"
+      ],
+      "Barão de Antonina": [
+        "Barao de Antonina"
+      ],
+      "Barra do Chapéu": [
+        "Barra do Chapeu"
+      ],
+      "Boa Esperança do Sul": [
+        "Boa Esperanca do Sul"
+      ],
+      "Bom Jesus dos Perdões": [
+        "Bom Jesus dos Perdoes"
+      ],
+      "Bom Sucesso de Itararé": [
+        "Bom Sucesso de Itarare"
+      ],
+      "Borá": [
+        "Bora"
+      ],
+      "Boracéia": [
+        "Boraceia"
+      ],
+      "Bragança Paulista": [
+        "Braganca Paulista"
+      ],
+      "Braúna": [
+        "Brauna"
+      ],
+      "Cabrália Paulista": [
+        "Cabralia Paulista"
+      ],
+      "Cabreúva": [
+        "Cabreuva"
+      ],
+      "Caçapava": [
+        "Cacapava"
+      ],
+      "Cafelândia": [
+        "Cafelandia"
+      ],
+      "Caiuá": [
+        "Caiua"
+      ],
+      "Campos do Jordão": [
+        "Campos do Jordao"
+      ],
+      "Cananéia": [
+        "Cananeia"
+      ],
+      "Cândido Mota": [
+        "Candido Mota"
+      ],
+      "Cândido Rodrigues": [
+        "Candido Rodrigues"
+      ],
+      "Capão Bonito": [
+        "Capao Bonito"
+      ],
+      "Carapicuíba": [
+        "Carapicuiba"
+      ],
+      "Cássia dos Coqueiros": [
+        "Cassia dos Coqueiros"
+      ],
+      "Catiguá": [
+        "Catigua"
+      ],
+      "Cerqueira César": [
+        "Cerqueira Cesar"
+      ],
+      "Cesário Lange": [
+        "Cesario Lange"
+      ],
+      "Colômbia": [
+        "Colombia"
+      ],
+      "Cordeirópolis": [
+        "Cordeiropolis"
+      ],
+      "Corumbataí": [
+        "Corumbatai"
+      ],
+      "Cosmópolis": [
+        "Cosmopolis"
+      ],
+      "Cruzália": [
+        "Cruzalia"
+      ],
+      "Cubatão": [
+        "Cubatao"
+      ],
+      "Divinolândia": [
+        "Divinolandia"
+      ],
+      "Dois Córregos": [
+        "Dois Corregos"
+      ],
+      "Dolcinópolis": [
+        "Dolcinopolis"
+      ],
+      "Echaporã": [
+        "Echapora"
+      ],
+      "Elisiário": [
+        "Elisiario"
+      ],
+      "Embaúba": [
+        "Embauba"
+      ],
+      "Embu-Guaçu": [
+        "Embu-Guacu"
+      ],
+      "Emilianópolis": [
+        "Emilianopolis"
+      ],
+      "Espírito Santo do Pinhal": [
+        "Espirito Santo do Pinhal"
+      ],
+      "Espírito Santo do Turvo": [
+        "Espirito Santo do Turvo"
+      ],
+      "Fernandópolis": [
+        "Fernandopolis"
+      ],
+      "Fernão": [
+        "Fernao"
+      ],
+      "Flórida Paulista": [
+        "Florida Paulista"
+      ],
+      "Florínea": [
+        "Florinea"
+      ],
+      "Gália": [
+        "Galia"
+      ],
+      "Garça": [
+        "Garca"
+      ],
+      "Gastão Vidigal": [
+        "Gastao Vidigal"
+      ],
+      "Gavião Peixoto": [
+        "Gaviao Peixoto"
+      ],
+      "Glicério": [
+        "Glicerio"
+      ],
+      "Guaiçara": [
+        "Guaicara"
+      ],
+      "Guaimbê": [
+        "Guaimbe"
+      ],
+      "Guaíra": [
+        "Guaira"
+      ],
+      "Guapiaçu": [
+        "Guapiacu"
+      ],
+      "Guará": [
+        "Guara"
+      ],
+      "Guaraçaí": [
+        "Guaracai"
+      ],
+      "Guarantã": [
+        "Guaranta"
+      ],
+      "Guaratinguetá": [
+        "Guaratingueta"
+      ],
+      "Guareí": [
+        "Guarei"
+      ],
+      "Guarujá": [
+        "Guaruja"
+      ],
+      "Guatapará": [
+        "Guatapara"
+      ],
+      "Guzolândia": [
+        "Guzolandia"
+      ],
+      "Herculândia": [
+        "Herculandia"
+      ],
+      "Hortolândia": [
+        "Hortolandia"
+      ],
+      "Ibaté": [
+        "Ibate"
+      ],
+      "Ibirá": [
+        "Ibira"
+      ],
+      "Ibiúna": [
+        "Ibiuna"
+      ],
+      "Icém": [
+        "Icem"
+      ],
+      "Iepê": [
+        "Iepe"
+      ],
+      "Igaraçu do Tietê": [
+        "Igaracu do Tiete"
+      ],
+      "Igaratá": [
+        "Igarata"
+      ],
+      "Indiaporã": [
+        "Indiapora"
+      ],
+      "Inúbia Paulista": [
+        "Inubia Paulista"
+      ],
+      "Iperó": [
+        "Ipero"
+      ],
+      "Ipeúna": [
+        "Ipeuna"
+      ],
+      "Ipiguá": [
+        "Ipigua"
+      ],
+      "Ipuã": [
+        "Ipua"
+      ],
+      "Iracemápolis": [
+        "Iracemapolis"
+      ],
+      "Irapuã": [
+        "Irapua"
+      ],
+      "Itaberá": [
+        "Itabera"
+      ],
+      "Itaí": [
+        "Itai"
+      ],
+      "Itanhaém": [
+        "Itanhaem"
+      ],
+      "Itapirapuã Paulista": [
+        "Itapirapua Paulista"
+      ],
+      "Itápolis": [
+        "Itapolis"
+      ],
+      "Itapuí": [
+        "Itapui"
+      ],
+      "Itararé": [
+        "Itarare"
+      ],
+      "Itirapuã": [
+        "Itirapua"
+      ],
+      "Jacareí": [
+        "Jacarei"
+      ],
+      "Jaguariúna": [
+        "Jaguariuna"
+      ],
+      "Jardinópolis": [
+        "Jardinopolis"
+      ],
+      "Jaú": [
+        "Jau"
+      ],
+      "Joanópolis": [
+        "Joanopolis"
+      ],
+      "João Ramalho": [
+        "Joao Ramalho"
+      ],
+      "José Bonifácio": [
+        "Jose Bonifacio"
+      ],
+      "Júlio Mesquita": [
+        "Julio Mesquita"
+      ],
+      "Jundiaí": [
+        "Jundiai"
+      ],
+      "Junqueirópolis": [
+        "Junqueiropolis"
+      ],
+      "Juquiá": [
+        "Juquia"
+      ],
+      "Lavínia": [
+        "Lavinia"
+      ],
+      "Lençóis Paulista": [
+        "Lencois Paulista"
+      ],
+      "Lindóia": [
+        "Lindoia"
+      ],
+      "Lucélia": [
+        "Lucelia"
+      ],
+      "Lucianópolis": [
+        "Lucianopolis"
+      ],
+      "Luís Antônio": [
+        "Luis Antonio"
+      ],
+      "Luiziânia": [
+        "Luiziania"
+      ],
+      "Lupércio": [
+        "Lupercio"
+      ],
+      "Lutécia": [
+        "Lutecia"
+      ],
+      "Macedônia": [
+        "Macedonia"
+      ],
+      "Mairiporã": [
+        "Mairipora"
+      ],
+      "Marabá Paulista": [
+        "Maraba Paulista"
+      ],
+      "Maracaí": [
+        "Maracai"
+      ],
+      "Mariápolis": [
+        "Mariapolis"
+      ],
+      "Marília": [
+        "Marilia"
+      ],
+      "Marinópolis": [
+        "Marinopolis"
+      ],
+      "Martinópolis": [
+        "Martinopolis"
+      ],
+      "Matão": [
+        "Matao"
+      ],
+      "Mauá": [
+        "Maua"
+      ],
+      "Mendonça": [
+        "Mendonca"
+      ],
+      "Mesópolis": [
+        "Mesopolis"
+      ],
+      "Miguelópolis": [
+        "Miguelopolis"
+      ],
+      "Mineiros do Tietê": [
+        "Mineiros do Tiete"
+      ],
+      "Mirandópolis": [
+        "Mirandopolis"
+      ],
+      "Mirassolândia": [
+        "Mirassolandia"
+      ],
+      "Mogi Guaçu": [
+        "Mogi Guacu"
+      ],
+      "Monções": [
+        "Moncoes"
+      ],
+      "Mongaguá": [
+        "Mongagua"
+      ],
+      "Monte Aprazível": [
+        "Monte Aprazivel"
+      ],
+      "Nazaré Paulista": [
+        "Nazare Paulista"
+      ],
+      "Nipoã": [
+        "Nipoa"
+      ],
+      "Nova Aliança": [
+        "Nova Alianca"
+      ],
+      "Nova Canaã Paulista": [
+        "Nova Canaa Paulista"
+      ],
+      "Nova Independência": [
+        "Nova Independencia"
+      ],
+      "Nova Luzitânia": [
+        "Nova Luzitania"
+      ],
+      "Ocauçu": [
+        "Ocaucu"
+      ],
+      "Óleo": [
+        "Oleo"
+      ],
+      "Olímpia": [
+        "Olimpia"
+      ],
+      "Orindiúva": [
+        "Orindiuva"
+      ],
+      "Orlândia": [
+        "Orlandia"
+      ],
+      "Paraguaçu Paulista": [
+        "Paraguacu Paulista"
+      ],
+      "Paraíso": [
+        "Paraiso"
+      ],
+      "Paranapuã": [
+        "Paranapua"
+      ],
+      "Parapuã": [
+        "Parapua"
+      ],
+      "Pariquera-Açu": [
+        "Pariquera-Acu"
+      ],
+      "Patrocínio Paulista": [
+        "Patrocinio Paulista"
+      ],
+      "Paulicéia": [
+        "Pauliceia"
+      ],
+      "Paulínia": [
+        "Paulinia"
+      ],
+      "Paulistânia": [
+        "Paulistania"
+      ],
+      "Pedranópolis": [
+        "Pedranopolis"
+      ],
+      "Penápolis": [
+        "Penapolis"
+      ],
+      "Peruíbe": [
+        "Peruibe"
+      ],
+      "Pirajuí": [
+        "Pirajui"
+      ],
+      "Poá": [
+        "Poa"
+      ],
+      "Pompéia": [
+        "Pompeia"
+      ],
+      "Pongaí": [
+        "Pongai"
+      ],
+      "Pradópolis": [
+        "Pradopolis"
+      ],
+      "Pratânia": [
+        "Pratania"
+      ],
+      "Presidente Epitácio": [
+        "Presidente Epitacio"
+      ],
+      "Promissão": [
+        "Promissao"
+      ],
+      "Quatá": [
+        "Quata"
+      ],
+      "Redenção da Serra": [
+        "Redencao da Serra"
+      ],
+      "Regente Feijó": [
+        "Regente Feijo"
+      ],
+      "Reginópolis": [
+        "Reginopolis"
+      ],
+      "Ribeirão Bonito": [
+        "Ribeirao Bonito"
+      ],
+      "Ribeirão Branco": [
+        "Ribeirao Branco"
+      ],
+      "Ribeirão Corrente": [
+        "Ribeirao Corrente"
+      ],
+      "Ribeirão do Sul": [
+        "Ribeirao do Sul"
+      ],
+      "Ribeirão dos Índios": [
+        "Ribeirao dos Indios"
+      ],
+      "Ribeirão Grande": [
+        "Ribeirao Grande"
+      ],
+      "Ribeirão Pires": [
+        "Ribeirao Pires"
+      ],
+      "Ribeirão Preto": [
+        "Ribeirao Preto"
+      ],
+      "Rincão": [
+        "Rincao"
+      ],
+      "Rinópolis": [
+        "Rinopolis"
+      ],
+      "Riolândia": [
+        "Riolandia"
+      ],
+      "Rubiácea": [
+        "Rubiacea"
+      ],
+      "Rubinéia": [
+        "Rubineia"
+      ],
+      "Salesópolis": [
+        "Salesopolis"
+      ],
+      "Salmourão": [
+        "Salmourao"
+      ],
+      "Santa Adélia": [
+        "Santa Adelia"
+      ],
+      "Santa Bárbara d'Oeste": [
+        "Santa Barbara d'Oeste"
+      ],
+      "Santa Cruz da Conceição": [
+        "Santa Cruz da Conceicao"
+      ],
+      "Santa Cruz da Esperança": [
+        "Santa Cruz da Esperanca"
+      ],
+      "Santa Fé do Sul": [
+        "Santa Fe do Sul"
+      ],
+      "Santa Lúcia": [
+        "Santa Lucia"
+      ],
+      "Santana de Parnaíba": [
+        "Santana de Parnaiba"
+      ],
+      "Santo Anastácio": [
+        "Santo Anastacio"
+      ],
+      "Santo André": [
+        "Santo Andre"
+      ],
+      "Santo Antônio da Alegria": [
+        "Santo Antonio da Alegria"
+      ],
+      "Santo Antônio de Posse": [
+        "Santo Antonio de Posse"
+      ],
+      "Santo Antônio do Aracanguá": [
+        "Santo Antonio do Aracangua"
+      ],
+      "Santo Antônio do Jardim": [
+        "Santo Antonio do Jardim"
+      ],
+      "Santo Antônio do Pinhal": [
+        "Santo Antonio do Pinhal"
+      ],
+      "Santópolis do Aguapeí": [
+        "Santopolis do Aguapei"
+      ],
+      "São Bento do Sapucaí": [
+        "Sao Bento do Sapucai"
+      ],
+      "São Bernardo do Campo": [
+        "Sao Bernardo do Campo"
+      ],
+      "São Caetano do Sul": [
+        "Sao Caetano do Sul"
+      ],
+      "São Carlos": [
+        "Sao Carlos"
+      ],
+      "São Francisco": [
+        "Sao Francisco"
+      ],
+      "São João da Boa Vista": [
+        "Sao Joao da Boa Vista"
+      ],
+      "São João das Duas Pontes": [
+        "Sao Joao das Duas Pontes"
+      ],
+      "São João de Iracema": [
+        "Sao Joao de Iracema"
+      ],
+      "São João do Pau d'Alho": [
+        "Sao Joao do Pau d'Alho"
+      ],
+      "São Joaquim da Barra": [
+        "Sao Joaquim da Barra"
+      ],
+      "São José da Bela Vista": [
+        "Sao Jose da Bela Vista"
+      ],
+      "São José do Barreiro": [
+        "Sao Jose do Barreiro"
+      ],
+      "São José do Rio Pardo": [
+        "Sao Jose do Rio Pardo"
+      ],
+      "São José do Rio Preto": [
+        "Sao Jose do Rio Preto"
+      ],
+      "São José dos Campos": [
+        "Sao Jose dos Campos"
+      ],
+      "São Lourenço da Serra": [
+        "Sao Lourenco da Serra"
+      ],
+      "São Luiz do Paraitinga": [
+        "Sao Luiz do Paraitinga"
+      ],
+      "São Manuel": [
+        "Sao Manuel"
+      ],
+      "São Miguel Arcanjo": [
+        "Sao Miguel Arcanjo"
+      ],
+      "São Paulo": [
+        "Sao Paulo"
+      ],
+      "São Pedro": [
+        "Sao Pedro"
+      ],
+      "São Pedro do Turvo": [
+        "Sao Pedro do Turvo"
+      ],
+      "São Roque": [
+        "Sao Roque"
+      ],
+      "São Sebastião": [
+        "Sao Sebastiao"
+      ],
+      "São Sebastião da Grama": [
+        "Sao Sebastiao da Grama"
+      ],
+      "São Simão": [
+        "Sao Simao"
+      ],
+      "São Vicente": [
+        "Sao Vicente"
+      ],
+      "Sarapuí": [
+        "Sarapui"
+      ],
+      "Sarutaiá": [
+        "Sarutaia"
+      ],
+      "Sebastianópolis do Sul": [
+        "Sebastianopolis do Sul"
+      ],
+      "Sertãozinho": [
+        "Sertaozinho"
+      ],
+      "Severínia": [
+        "Severinia"
+      ],
+      "Sumaré": [
+        "Sumare"
+      ],
+      "Suzanápolis": [
+        "Suzanapolis"
+      ],
+      "Tabapuã": [
+        "Tabapua"
+      ],
+      "Taboão da Serra": [
+        "Taboao da Serra"
+      ],
+      "Taguaí": [
+        "Taguai"
+      ],
+      "Taiaçu": [
+        "Taiacu"
+      ],
+      "Taiúva": [
+        "Taiuva"
+      ],
+      "Tambaú": [
+        "Tambau"
+      ],
+      "Tapiraí": [
+        "Tapirai"
+      ],
+      "Taquarivaí": [
+        "Taquarivai"
+      ],
+      "Tarumã": [
+        "Taruma"
+      ],
+      "Tatuí": [
+        "Tatui"
+      ],
+      "Taubaté": [
+        "Taubate"
+      ],
+      "Tejupá": [
+        "Tejupa"
+      ],
+      "Tietê": [
+        "Tiete"
+      ],
+      "Tremembé": [
+        "Tremembe"
+      ],
+      "Três Fronteiras": [
+        "Tres Fronteiras"
+      ],
+      "Tupã": [
+        "Tupa"
+      ],
+      "Turiúba": [
+        "Turiuba"
+      ],
+      "União Paulista": [
+        "Uniao Paulista"
+      ],
+      "Urânia": [
+        "Urania"
+      ],
+      "Urupês": [
+        "Urupes"
+      ],
+      "Valparaíso": [
+        "Valparaiso"
+      ],
+      "Várzea Paulista": [
+        "Varzea Paulista"
+      ],
+      "Vitória Brasil": [
+        "Vitoria Brasil"
+      ]
+    },
+    "defaultCenter": [
+      -22.5461,
+      -48.6367
+    ],
+    "defaultZoom": 7,
+    "totalItems": 645,
+    "tags": [
+      "BRA",
+      "BR-SP",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-se",
+    "title": "Brazil (Sergipe): Municipalities (75)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-se.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Amparo do São Francisco": [
+        "Amparo do Sao Francisco"
+      ],
+      "Aquidabã": [
+        "Aquidaba"
+      ],
+      "Arauá": [
+        "Araua"
+      ],
+      "Canindé de São Francisco": [
+        "Caninde de Sao Francisco"
+      ],
+      "Carmópolis": [
+        "Carmopolis"
+      ],
+      "Cedro de São João": [
+        "Cedro de Sao Joao"
+      ],
+      "Cristinápolis": [
+        "Cristinapolis"
+      ],
+      "Estância": [
+        "Estancia"
+      ],
+      "Japoatã": [
+        "Japoata"
+      ],
+      "Neópolis": [
+        "Neopolis"
+      ],
+      "Nossa Senhora da Glória": [
+        "Nossa Senhora da Gloria"
+      ],
+      "Pinhão": [
+        "Pinhao"
+      ],
+      "Poço Redondo": [
+        "Poco Redondo"
+      ],
+      "Poço Verde": [
+        "Poco Verde"
+      ],
+      "Propriá": [
+        "Propria"
+      ],
+      "Riachão do Dantas": [
+        "Riachao do Dantas"
+      ],
+      "Ribeirópolis": [
+        "Ribeiropolis"
+      ],
+      "Rosário do Catete": [
+        "Rosario do Catete"
+      ],
+      "Santana do São Francisco": [
+        "Santana do Sao Francisco"
+      ],
+      "São Cristóvão": [
+        "Sao Cristovao"
+      ],
+      "São Domingos": [
+        "Sao Domingos"
+      ],
+      "São Francisco": [
+        "Sao Francisco"
+      ],
+      "São Miguel do Aleixo": [
+        "Sao Miguel do Aleixo"
+      ],
+      "Simão Dias": [
+        "Simao Dias"
+      ],
+      "Umbaúba": [
+        "Umbauba"
+      ]
+    },
+    "defaultCenter": [
+      -10.5421,
+      -37.3193
+    ],
+    "defaultZoom": 8,
+    "totalItems": 75,
+    "tags": [
+      "BRA",
+      "BR-SE",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "bra-munis-to",
+    "title": "Brazil (Tocantins): Municipalities (139)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "geoJsonUrl": "/data/bra-munis/bra-to.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Abreulândia": [
+        "Abreulandia"
+      ],
+      "Aguiarnópolis": [
+        "Aguiarnopolis"
+      ],
+      "Aliança do Tocantins": [
+        "Alianca do Tocantins"
+      ],
+      "Ananás": [
+        "Ananas"
+      ],
+      "Araguaçu": [
+        "Araguacu"
+      ],
+      "Araguaína": [
+        "Araguaina"
+      ],
+      "Araguanã": [
+        "Araguana"
+      ],
+      "Augustinópolis": [
+        "Augustinopolis"
+      ],
+      "Axixá do Tocantins": [
+        "Axixa do Tocantins"
+      ],
+      "Babaçulândia": [
+        "Babaculandia"
+      ],
+      "Barrolândia": [
+        "Barrolandia"
+      ],
+      "Bernardo Sayão": [
+        "Bernardo Sayao"
+      ],
+      "Brasilândia do Tocantins": [
+        "Brasilandia do Tocantins"
+      ],
+      "Brejinho de Nazaré": [
+        "Brejinho de Nazare"
+      ],
+      "Carmolândia": [
+        "Carmolandia"
+      ],
+      "Centenário": [
+        "Centenario"
+      ],
+      "Conceição do Tocantins": [
+        "Conceicao do Tocantins"
+      ],
+      "Couto Magalhães": [
+        "Couto Magalhaes"
+      ],
+      "Cristalândia": [
+        "Cristalandia"
+      ],
+      "Crixás do Tocantins": [
+        "Crixas do Tocantins"
+      ],
+      "Darcinópolis": [
+        "Darcinopolis"
+      ],
+      "Dianópolis": [
+        "Dianopolis"
+      ],
+      "Divinópolis do Tocantins": [
+        "Divinopolis do Tocantins"
+      ],
+      "Dois Irmãos do Tocantins": [
+        "Dois Irmaos do Tocantins"
+      ],
+      "Dueré": [
+        "Duere"
+      ],
+      "Fátima": [
+        "Fatima"
+      ],
+      "Figueirópolis": [
+        "Figueiropolis"
+      ],
+      "Filadélfia": [
+        "Filadelfia"
+      ],
+      "Tabocão": [
+        "Tabocao"
+      ],
+      "Guaraí": [
+        "Guarai"
+      ],
+      "Itacajá": [
+        "Itacaja"
+      ],
+      "Itaporã do Tocantins": [
+        "Itapora do Tocantins"
+      ],
+      "Jaú do Tocantins": [
+        "Jau do Tocantins"
+      ],
+      "Lagoa da Confusão": [
+        "Lagoa da Confusao"
+      ],
+      "Luzinópolis": [
+        "Luzinopolis"
+      ],
+      "Marianópolis do Tocantins": [
+        "Marianopolis do Tocantins"
+      ],
+      "Maurilândia do Tocantins": [
+        "Maurilandia do Tocantins"
+      ],
+      "Muricilândia": [
+        "Muricilandia"
+      ],
+      "Nazaré": [
+        "Nazare"
+      ],
+      "Nova Rosalândia": [
+        "Nova Rosalandia"
+      ],
+      "Oliveira de Fátima": [
+        "Oliveira de Fatima"
+      ],
+      "Palmeirópolis": [
+        "Palmeiropolis"
+      ],
+      "Paraíso do Tocantins": [
+        "Paraiso do Tocantins"
+      ],
+      "Paranã": [
+        "Parana"
+      ],
+      "Colméia": [
+        "Colmeia"
+      ],
+      "Piraquê": [
+        "Piraque"
+      ],
+      "Recursolândia": [
+        "Recursolandia"
+      ],
+      "Rio da Conceição": [
+        "Rio da Conceicao"
+      ],
+      "Sandolândia": [
+        "Sandolandia"
+      ],
+      "Santa Fé do Araguaia": [
+        "Santa Fe do Araguaia"
+      ],
+      "São Bento do Tocantins": [
+        "Sao Bento do Tocantins"
+      ],
+      "São Félix do Tocantins": [
+        "Sao Felix do Tocantins"
+      ],
+      "São Miguel do Tocantins": [
+        "Sao Miguel do Tocantins"
+      ],
+      "São Salvador do Tocantins": [
+        "Sao Salvador do Tocantins"
+      ],
+      "São Sebastião do Tocantins": [
+        "Sao Sebastiao do Tocantins"
+      ],
+      "São Valério": [
+        "Sao Valerio"
+      ],
+      "Silvanópolis": [
+        "Silvanopolis"
+      ],
+      "Sítio Novo do Tocantins": [
+        "Sitio Novo do Tocantins"
+      ],
+      "Talismã": [
+        "Talisma"
+      ],
+      "Tocantínia": [
+        "Tocantinia"
+      ],
+      "Tocantinópolis": [
+        "Tocantinopolis"
+      ],
+      "Wanderlândia": [
+        "Wanderlandia"
+      ],
+      "Xambioá": [
+        "Xambioa"
+      ]
+    },
+    "defaultCenter": [
+      -9.3176,
+      -48.2207
+    ],
+    "defaultZoom": 6,
+    "totalItems": 139,
+    "tags": [
+      "BRA",
+      "BR-TO",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ]
+  },
+  {
+    "id": "mega-bra-municipalities",
+    "title": "Brazil Municipalities (All States) (5569)",
+    "category": "mega",
+    "format": "map-polygon",
+    "countryOrRegion": "Brazil",
+    "backgroundGeoJsonUrl": "/data/adm1/bra.geojson",
+    "defaultCenter": [
+      -14.235,
+      -51.9253
+    ],
+    "defaultZoom": 4,
+    "totalItems": 5569,
+    "tags": [
+      "BRA",
+      "mega-quiz",
+      "2nd-level-divisions",
+      "bra-municipalities"
+    ],
+    "isMegaQuiz": true,
+    "constituentQuizIds": [
+      "bra-munis-ac",
+      "bra-munis-al",
+      "bra-munis-ap",
+      "bra-munis-am",
+      "bra-munis-ba",
+      "bra-munis-ce",
+      "bra-munis-df",
+      "bra-munis-es",
+      "bra-munis-go",
+      "bra-munis-ma",
+      "bra-munis-mt",
+      "bra-munis-ms",
+      "bra-munis-mg",
+      "bra-munis-pa",
+      "bra-munis-pb",
+      "bra-munis-pr",
+      "bra-munis-pe",
+      "bra-munis-pi",
+      "bra-munis-rj",
+      "bra-munis-rn",
+      "bra-munis-rs",
+      "bra-munis-ro",
+      "bra-munis-rr",
+      "bra-munis-sc",
+      "bra-munis-sp",
+      "bra-munis-se",
+      "bra-munis-to"
+    ],
+    "megaSynthesisSlots": [
+      {
+        "slotKey": "Acre",
+        "slotLabel": "Acre",
+        "defaultQuizId": "bra-munis-ac",
+        "candidateQuizIds": [
+          "bra-munis-ac"
+        ]
+      },
+      {
+        "slotKey": "Alagoas",
+        "slotLabel": "Alagoas",
+        "defaultQuizId": "bra-munis-al",
+        "candidateQuizIds": [
+          "bra-munis-al"
+        ]
+      },
+      {
+        "slotKey": "Amapá",
+        "slotLabel": "Amapá",
+        "defaultQuizId": "bra-munis-ap",
+        "candidateQuizIds": [
+          "bra-munis-ap"
+        ]
+      },
+      {
+        "slotKey": "Amazonas",
+        "slotLabel": "Amazonas",
+        "defaultQuizId": "bra-munis-am",
+        "candidateQuizIds": [
+          "bra-munis-am"
+        ]
+      },
+      {
+        "slotKey": "Bahia",
+        "slotLabel": "Bahia",
+        "defaultQuizId": "bra-munis-ba",
+        "candidateQuizIds": [
+          "bra-munis-ba"
+        ]
+      },
+      {
+        "slotKey": "Ceará",
+        "slotLabel": "Ceará",
+        "defaultQuizId": "bra-munis-ce",
+        "candidateQuizIds": [
+          "bra-munis-ce"
+        ]
+      },
+      {
+        "slotKey": "Distrito Federal",
+        "slotLabel": "Distrito Federal",
+        "defaultQuizId": "bra-munis-df",
+        "candidateQuizIds": [
+          "bra-munis-df"
+        ]
+      },
+      {
+        "slotKey": "Espírito Santo",
+        "slotLabel": "Espírito Santo",
+        "defaultQuizId": "bra-munis-es",
+        "candidateQuizIds": [
+          "bra-munis-es"
+        ]
+      },
+      {
+        "slotKey": "Goiás",
+        "slotLabel": "Goiás",
+        "defaultQuizId": "bra-munis-go",
+        "candidateQuizIds": [
+          "bra-munis-go"
+        ]
+      },
+      {
+        "slotKey": "Maranhão",
+        "slotLabel": "Maranhão",
+        "defaultQuizId": "bra-munis-ma",
+        "candidateQuizIds": [
+          "bra-munis-ma"
+        ]
+      },
+      {
+        "slotKey": "Mato Grosso",
+        "slotLabel": "Mato Grosso",
+        "defaultQuizId": "bra-munis-mt",
+        "candidateQuizIds": [
+          "bra-munis-mt"
+        ]
+      },
+      {
+        "slotKey": "Mato Grosso do Sul",
+        "slotLabel": "Mato Grosso do Sul",
+        "defaultQuizId": "bra-munis-ms",
+        "candidateQuizIds": [
+          "bra-munis-ms"
+        ]
+      },
+      {
+        "slotKey": "Minas Gerais",
+        "slotLabel": "Minas Gerais",
+        "defaultQuizId": "bra-munis-mg",
+        "candidateQuizIds": [
+          "bra-munis-mg"
+        ]
+      },
+      {
+        "slotKey": "Pará",
+        "slotLabel": "Pará",
+        "defaultQuizId": "bra-munis-pa",
+        "candidateQuizIds": [
+          "bra-munis-pa"
+        ]
+      },
+      {
+        "slotKey": "Paraíba",
+        "slotLabel": "Paraíba",
+        "defaultQuizId": "bra-munis-pb",
+        "candidateQuizIds": [
+          "bra-munis-pb"
+        ]
+      },
+      {
+        "slotKey": "Paraná",
+        "slotLabel": "Paraná",
+        "defaultQuizId": "bra-munis-pr",
+        "candidateQuizIds": [
+          "bra-munis-pr"
+        ]
+      },
+      {
+        "slotKey": "Pernambuco",
+        "slotLabel": "Pernambuco",
+        "defaultQuizId": "bra-munis-pe",
+        "candidateQuizIds": [
+          "bra-munis-pe"
+        ]
+      },
+      {
+        "slotKey": "Piauí",
+        "slotLabel": "Piauí",
+        "defaultQuizId": "bra-munis-pi",
+        "candidateQuizIds": [
+          "bra-munis-pi"
+        ]
+      },
+      {
+        "slotKey": "Rio de Janeiro",
+        "slotLabel": "Rio de Janeiro",
+        "defaultQuizId": "bra-munis-rj",
+        "candidateQuizIds": [
+          "bra-munis-rj"
+        ]
+      },
+      {
+        "slotKey": "Rio Grande do Norte",
+        "slotLabel": "Rio Grande do Norte",
+        "defaultQuizId": "bra-munis-rn",
+        "candidateQuizIds": [
+          "bra-munis-rn"
+        ]
+      },
+      {
+        "slotKey": "Rio Grande do Sul",
+        "slotLabel": "Rio Grande do Sul",
+        "defaultQuizId": "bra-munis-rs",
+        "candidateQuizIds": [
+          "bra-munis-rs"
+        ]
+      },
+      {
+        "slotKey": "Rondônia",
+        "slotLabel": "Rondônia",
+        "defaultQuizId": "bra-munis-ro",
+        "candidateQuizIds": [
+          "bra-munis-ro"
+        ]
+      },
+      {
+        "slotKey": "Roraima",
+        "slotLabel": "Roraima",
+        "defaultQuizId": "bra-munis-rr",
+        "candidateQuizIds": [
+          "bra-munis-rr"
+        ]
+      },
+      {
+        "slotKey": "Santa Catarina",
+        "slotLabel": "Santa Catarina",
+        "defaultQuizId": "bra-munis-sc",
+        "candidateQuizIds": [
+          "bra-munis-sc"
+        ]
+      },
+      {
+        "slotKey": "São Paulo",
+        "slotLabel": "São Paulo",
+        "defaultQuizId": "bra-munis-sp",
+        "candidateQuizIds": [
+          "bra-munis-sp"
+        ]
+      },
+      {
+        "slotKey": "Sergipe",
+        "slotLabel": "Sergipe",
+        "defaultQuizId": "bra-munis-se",
+        "candidateQuizIds": [
+          "bra-munis-se"
+        ]
+      },
+      {
+        "slotKey": "Tocantins",
+        "slotLabel": "Tocantins",
+        "defaultQuizId": "bra-munis-to",
+        "candidateQuizIds": [
+          "bra-munis-to"
+        ]
+      }
+    ]
+  }
+]

@@ -1517,3 +1517,380 @@ export function computeGraphColoringForClusters(
 
   return assignedColorIdx.map((cIdx) => palette[cIdx % m]);
 }
+
+/**
+ * Computes a padded convex hull polygon around small or disjoint (archipelago/exclave)
+ * subdivisions so users can clearly see which islands belong together AND click the halo easily.
+ */
+export function computeDisjointOrSmallHalosGeoJson(
+  geoJson: GeoJSON.FeatureCollection,
+  nameProperty: string = 'name'
+): GeoJSON.FeatureCollection {
+  if (!geoJson.features.length) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+
+  const globalBBox = computeFeaturesBBox(geoJson.features);
+  const globalSpan = Math.max(
+    0.05,
+    globalBBox.maxLon - globalBBox.minLon,
+    globalBBox.maxLat - globalBBox.minLat
+  );
+  // Pad radius scaled to the overall map size (minimum ~0.04 deg, scaled nicely)
+  const padDeg = Math.max(0.03, Math.min(0.6, globalSpan * 0.016));
+
+  // Group features by item name
+  const byName = new Map<string, GeoJSON.Feature[]>();
+  for (const f of geoJson.features) {
+    const rawName = String(
+      f.properties?.[nameProperty] ||
+        f.properties?.name ||
+        f.properties?.NAME ||
+        ''
+    ).trim();
+    if (!rawName) continue;
+    const list = byName.get(rawName) || [];
+    list.push(f);
+    byName.set(rawName, list);
+  }
+
+  // Andrew's monotone chain convex hull on [lon, lat] points
+  const convexHull = (pts: Array<[number, number]>): Array<[number, number]> => {
+    if (pts.length <= 3) return pts;
+    const sorted = [...pts].sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+    const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+      (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower: Array<[number, number]> = [];
+    for (const p of sorted) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+        lower.pop();
+      }
+      lower.push(p);
+    }
+    const upper: Array<[number, number]> = [];
+    for (let i = sorted.length - 1; i >= 0; i--) {
+      const p = sorted[i];
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+        upper.pop();
+      }
+      upper.push(p);
+    }
+    lower.pop();
+    upper.pop();
+    return lower.concat(upper);
+  };
+
+  const haloFeatures: GeoJSON.Feature[] = [];
+
+  for (const [name, feats] of byName.entries()) {
+    // Collect outer rings and count disjoint polygon parts
+    const allPts: Array<[number, number]> = [];
+    let partCount = 0;
+    for (const f of feats) {
+      const g = f.geometry;
+      if (!g) continue;
+      if (g.type === 'Polygon') {
+        partCount++;
+        const ring = g.coordinates[0] || [];
+        const step = Math.max(1, Math.floor(ring.length / 48));
+        for (let i = 0; i < ring.length; i += step) {
+          allPts.push([ring[i][0], ring[i][1]]);
+        }
+      } else if (g.type === 'MultiPolygon') {
+        partCount += g.coordinates.length;
+        for (const poly of g.coordinates) {
+          const ring = poly[0] || [];
+          const step = Math.max(1, Math.floor(ring.length / 24));
+          for (let i = 0; i < ring.length; i += step) {
+            allPts.push([ring[i][0], ring[i][1]]);
+          }
+        }
+      }
+    }
+    if (allPts.length === 0) continue;
+
+    const bbox = computeFeaturesBBox(feats);
+    const spanLon = bbox.maxLon - bbox.minLon;
+    const spanLat = bbox.maxLat - bbox.minLat;
+    const itemSpan = Math.max(spanLon, spanLat);
+
+    // Trigger halo if: (a) small relative to map (< 5.5% of global span), OR (b) disjoint multi-part archipelago/exclave
+    const isSmall = itemSpan < globalSpan * 0.055;
+    const isDisjoint = partCount >= 2;
+    if (!isSmall && !isDisjoint) continue;
+    // Skip antimeridian-wrapping mega-spans (> 180 deg) so we don't draw a line across the whole world
+    if (spanLon > 160) continue;
+
+    // Expand each hull point outward from the item's center (and add 8-way circle padding around points for tiny dots)
+    const expandedPts: Array<[number, number]> = [];
+    const hullBase = allPts.length > 6 ? convexHull(allPts) : allPts;
+    const latMid = (bbox.minLat + bbox.maxLat) / 2;
+    const lonScale = 1 / Math.max(0.25, Math.cos((latMid * Math.PI) / 180));
+    const rx = padDeg * lonScale;
+    const ry = padDeg;
+
+    for (const [lon, lat] of hullBase) {
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4;
+        expandedPts.push([lon + Math.cos(ang) * rx, lat + Math.sin(ang) * ry]);
+      }
+    }
+
+    const paddedHull = convexHull(expandedPts);
+    if (paddedHull.length < 3) continue;
+    paddedHull.push(paddedHull[0]);
+
+    haloFeatures.push({
+      type: 'Feature',
+      properties: {
+        ...(feats[0].properties || {}),
+        [nameProperty]: name,
+        __isHalo: true,
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [paddedHull],
+      },
+    });
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features: haloFeatures,
+  };
+}
+
+/**
+ * Builds an adjacency map (itemName -> sorted array of bordering itemNames)
+ * from a GeoJSON FeatureCollection via quantized boundary vertex sharing.
+ */
+export function computePolygonAdjacencyMap(
+  geoJson: GeoJSON.FeatureCollection,
+  nameProperty: string = 'name'
+): Record<string, string[]> {
+  const cellToItems = new Map<string, Set<string>>();
+  const allNames = new Set<string>();
+
+  const registerCoord = (lon: number, lat: number, name: string) => {
+    // Quantize to ~0.015 deg (~1.6 km) grid + immediate neighbor cells to catch minor border gaps
+    const qx = Math.round(lon * 65);
+    const qy = Math.round(lat * 65);
+    const key = `${qx},${qy}`;
+    let set = cellToItems.get(key);
+    if (!set) {
+      set = new Set();
+      cellToItems.set(key, set);
+    }
+    set.add(name);
+  };
+
+  for (const f of geoJson.features) {
+    const name = String(
+      f.properties?.[nameProperty] || f.properties?.name || f.properties?.NAME || ''
+    ).trim();
+    if (!name || !f.geometry) continue;
+    allNames.add(name);
+
+    const g = f.geometry;
+    const rings: number[][][] =
+      g.type === 'Polygon'
+        ? g.coordinates
+        : g.type === 'MultiPolygon'
+        ? g.coordinates.flat()
+        : [];
+    for (const ring of rings) {
+      for (let i = 0; i < ring.length; i++) {
+        registerCoord(ring[i][0], ring[i][1], name);
+      }
+    }
+  }
+
+  const adj = new Map<string, Set<string>>();
+  for (const n of allNames) adj.set(n, new Set());
+
+  for (const items of cellToItems.values()) {
+    if (items.size < 2) continue;
+    const arr = Array.from(items);
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        adj.get(arr[i])!.add(arr[j]);
+        adj.get(arr[j])!.add(arr[i]);
+      }
+    }
+  }
+
+  const out: Record<string, string[]> = {};
+  for (const [k, s] of adj.entries()) {
+    out[k] = Array.from(s).sort();
+  }
+  return out;
+}
+
+/**
+ * Given a target subdivision and the full adjacency map, computes:
+ * - `shownNeighbors`: either ALL neighbors (`scope === 'all'`) or a minimal subset of
+ *   bordering subdivisions that uniquely disambiguates the target (`scope === 'minimal'`).
+ * - `validAnswers`: every subdivision whose neighbor list is a superset of `shownNeighbors`
+ *   (or exact match when `shownNeighbors` is empty, e.g. multiple islands with 0 borders!),
+ *   so when full disambiguation is impossible, ANY valid match is accepted.
+ */
+export function computeMinimalDisambiguatingNeighbors(
+  targetName: string,
+  adjacencyMap: Record<string, string[]>,
+  scope: 'minimal' | 'all'
+): { shownNeighbors: string[]; validAnswers: string[] } {
+  const allItems = Object.keys(adjacencyMap);
+  const targetNeighbors = adjacencyMap[targetName] || [];
+
+  if (targetNeighbors.length === 0) {
+    // Island / isolated subdivision with no land borders: accept any isolated item!
+    const allIsolated = allItems.filter((k) => (adjacencyMap[k] || []).length === 0);
+    return {
+      shownNeighbors: [],
+      validAnswers: allIsolated.length > 0 ? allIsolated : [targetName],
+    };
+  }
+
+  const neighborSets: Record<string, Set<string>> = {};
+  for (const k of allItems) {
+    neighborSets[k] = new Set(adjacencyMap[k] || []);
+  }
+
+  if (scope === 'all') {
+    const valid = allItems.filter((k) => {
+      const s = neighborSets[k];
+      return s.size === targetNeighbors.length && targetNeighbors.every((n) => s.has(n));
+    });
+    return {
+      shownNeighbors: targetNeighbors,
+      validAnswers: valid.length > 0 ? valid : [targetName],
+    };
+  }
+
+  // Greedy minimal hitting set: repeatedly pick the neighbor of `targetName`
+  // that eliminates the most remaining candidate subdivisions
+  const chosen: string[] = [];
+  let candidates = allItems.filter((k) => k !== targetName);
+
+  while (candidates.length > 0 && chosen.length < targetNeighbors.length) {
+    let bestNeighbor: string | null = null;
+    let bestEliminated = 0;
+
+    for (const n of targetNeighbors) {
+      if (chosen.includes(n)) continue;
+      let eliminated = 0;
+      for (const c of candidates) {
+        if (!neighborSets[c].has(n)) eliminated++;
+      }
+      if (eliminated > bestEliminated) {
+        bestEliminated = eliminated;
+        bestNeighbor = n;
+      }
+    }
+
+    if (!bestNeighbor || bestEliminated === 0) break;
+    chosen.push(bestNeighbor);
+    candidates = candidates.filter((c) => neighborSets[c].has(bestNeighbor!));
+  }
+
+  const validAnswers = allItems.filter(
+    (k) => chosen.every((n) => neighborSets[k].has(n))
+  );
+
+  return {
+    shownNeighbors: chosen,
+    validAnswers: validAnswers.length > 0 ? validAnswers : [targetName],
+  };
+}
+
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+function pointInRing(lon: number, lat: number, ring: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0],
+      yi = ring[i][1];
+    const xj = ring[j][0],
+      yj = ring[j][1];
+    const intersect =
+      yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-15) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Computes distance in kilometers from (lat, lng) to a GeoJSON Polygon/MultiPolygon feature.
+ * Returns `0` if (lat, lng) is strictly inside the polygon; otherwise returns the minimum
+ * great-circle distance in km to the nearest point on any boundary segment.
+ */
+export function computeDistanceToFeatureKm(
+  lat: number,
+  lng: number,
+  feature: GeoJSON.Feature
+): number {
+  const g = feature.geometry;
+  if (!g) return Infinity;
+
+  const polygons: number[][][][] =
+    g.type === 'Polygon'
+      ? [g.coordinates]
+      : g.type === 'MultiPolygon'
+      ? g.coordinates
+      : [];
+
+  // 1. Check strict point-in-polygon (outer ring minus holes)
+  for (const poly of polygons) {
+    if (poly.length === 0) continue;
+    if (pointInRing(lng, lat, poly[0])) {
+      let inHole = false;
+      for (let h = 1; h < poly.length; h++) {
+        if (pointInRing(lng, lat, poly[h])) {
+          inHole = true;
+          break;
+        }
+      }
+      if (!inHole) return 0;
+    }
+  }
+
+  // 2. Compute closest point on any boundary segment
+  let minKm = Infinity;
+  const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
+
+  for (const poly of polygons) {
+    for (const ring of poly) {
+      for (let i = 0; i < ring.length - 1; i++) {
+        const ax = ring[i][0],
+          ay = ring[i][1];
+        const bx = ring[i + 1][0],
+          by = ring[i + 1][1];
+
+        const dx = (bx - ax) * cosLat;
+        const dy = by - ay;
+        const lenSq = dx * dx + dy * dy;
+        let t = 0;
+        if (lenSq > 1e-14) {
+          t = (((lng - ax) * cosLat) * dx + (lat - ay) * dy) / lenSq;
+          t = Math.max(0, Math.min(1, t));
+        }
+        const projLon = ax + t * (bx - ax);
+        const projLat = ay + t * (by - ay);
+        const d = haversineKm(lat, lng, projLat, projLon);
+        if (d < minKm) minKm = d;
+      }
+    }
+  }
+
+  return minKm;
+}

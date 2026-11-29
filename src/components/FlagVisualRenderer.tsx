@@ -1,8 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { FlagDisplayMode, FlagFilterId, FlagQuizItem } from '../types/quiz';
+import type {
+  FlagDisplayMode,
+  FlagFilterId,
+  FlagQuizItem,
+  RealWorldFlagScene,
+} from '../types/quiz';
 import {
   applyFlagFiltersToCanvas,
   computeFlagColorPieSlices,
+  renderRealWorldFlagScene,
   type ColorPieSlice,
 } from '../utils/flagEffects';
 import { resolveAssetUrl } from '../utils/assetUrl';
@@ -11,6 +17,8 @@ interface FlagVisualRendererProps {
   item: FlagQuizItem;
   displayMode: FlagDisplayMode;
   activeFilters: FlagFilterId[];
+  streetViewIntensity?: number;
+  realWorldScene?: RealWorldFlagScene;
   size?: 'large' | 'small';
 }
 
@@ -18,6 +26,8 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
   item,
   displayMode,
   activeFilters,
+  streetViewIntensity = 55,
+  realWorldScene = 'random',
   size = 'large',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -39,7 +49,29 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
       if (displayMode === 'filtered' && canvasRef.current) {
         const w = size === 'large' ? 450 : 210;
         const h = size === 'large' ? 300 : 140;
-        applyFlagFiltersToCanvas(img, canvasRef.current, activeFilters, w, h);
+        applyFlagFiltersToCanvas(
+          img,
+          canvasRef.current,
+          activeFilters,
+          w,
+          h,
+          streetViewIntensity
+        );
+      } else if (displayMode === 'real-world' && canvasRef.current) {
+        const w = size === 'large' ? 460 : 220;
+        const h = size === 'large' ? 310 : 150;
+        const svBlur = activeFilters.includes('streetview-blur')
+          ? streetViewIntensity
+          : 0;
+        renderRealWorldFlagScene(
+          img,
+          canvasRef.current,
+          realWorldScene,
+          `${item.name}-${item.imageUrl}`,
+          w,
+          h,
+          svBlur
+        );
       } else if (displayMode === 'pie-chart') {
         const slices = computeFlagColorPieSlices(img);
         setPieSlices(slices);
@@ -52,7 +84,16 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [item.imageUrl, resolvedImageUrl, displayMode, activeFilters, size]);
+  }, [
+    item.imageUrl,
+    item.name,
+    resolvedImageUrl,
+    displayMode,
+    activeFilters,
+    streetViewIntensity,
+    realWorldScene,
+    size,
+  ]);
 
   if (displayMode === 'standard') {
     return (
@@ -68,7 +109,7 @@ export const FlagVisualRenderer: React.FC<FlagVisualRendererProps> = ({
     );
   }
 
-  if (displayMode === 'filtered') {
+  if (displayMode === 'filtered' || displayMode === 'real-world') {
     return (
       <canvas
         ref={canvasRef}
