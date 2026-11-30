@@ -395,7 +395,11 @@ export function App() {
   return (
     <div className="min-h-dvh flex flex-col bg-slate-950 text-slate-100 font-mono">
       {/* Compact Header */}
-      <header className="h-14 border-b border-slate-800 bg-slate-900 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-40">
+      <header
+        className={`h-14 border-b border-slate-800 bg-slate-900 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 z-40 ${
+          activeQuizSession ? 'sm:sticky sm:top-0' : 'sticky top-0'
+        }`}
+      >
         <div
           onClick={() => setActiveQuizSession(null)}
           className="flex items-center gap-2 cursor-pointer shrink-0"

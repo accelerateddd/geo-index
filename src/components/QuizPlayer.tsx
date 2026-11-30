@@ -202,6 +202,48 @@ const LEARN_CLUSTER_PALETTE = [
   '#14b8a6', // Teal
 ];
 
+function getVisibleMapInsets(map: L.Map): {
+  topInset: number;
+  bottomInset: number;
+  leftInset: number;
+  rightInset: number;
+} {
+  const container = map.getContainer();
+  if (!container) return { topInset: 0, bottomInset: 0, leftInset: 0, rightInset: 0 };
+  const rect = container.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const visTop = vv ? vv.offsetTop : 0;
+  const visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  const visLeft = vv ? vv.offsetLeft : 0;
+  const visRight = vv ? vv.offsetLeft + vv.width : window.innerWidth;
+
+  return {
+    topInset: Math.max(0, Math.min(rect.height * 0.45, visTop - rect.top)),
+    bottomInset: Math.max(0, Math.min(rect.height * 0.75, rect.bottom - visBottom)),
+    leftInset: Math.max(0, Math.min(rect.width * 0.4, visLeft - rect.left)),
+    rightInset: Math.max(0, Math.min(rect.width * 0.4, rect.right - visRight)),
+  };
+}
+
+function getKeyboardAdjustedCenter(
+  map: L.Map,
+  target: L.LatLngExpression,
+  zoom: number
+): L.LatLng {
+  const { topInset, bottomInset, leftInset, rightInset } = getVisibleMapInsets(map);
+  if (topInset < 2 && bottomInset < 2 && leftInset < 2 && rightInset < 2) {
+    return L.latLng(target);
+  }
+  const targetPt = map.project(target, zoom);
+  return map.unproject(
+    L.point(
+      targetPt.x + (rightInset - leftInset) / 2,
+      targetPt.y + (bottomInset - topInset) / 2
+    ),
+    zoom
+  );
+}
+
 function MapBoundsController({
   geoJsonData,
   cityPoints,
@@ -220,6 +262,24 @@ function MapBoundsController({
   onZoomChange?: (z: number) => void;
 }) {
   const map = useMap();
+  const [viewportTick, setViewportTick] = useState(0);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let timer: number | null = null;
+    const onViewportChange = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setViewportTick((t) => t + 1);
+      }, 140);
+    };
+    vv.addEventListener('resize', onViewportChange);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      vv.removeEventListener('resize', onViewportChange);
+    };
+  }, []);
 
   useEffect(() => {
     const reportZoom = () => onZoomChange?.(map.getZoom());
@@ -232,12 +292,17 @@ function MapBoundsController({
 
   useEffect(() => {
     try {
+      const { topInset, bottomInset, leftInset, rightInset } = getVisibleMapInsets(map);
       if (geoJsonData && geoJsonData.features.length > 0) {
         const layer = L.geoJSON(geoJsonData);
         const bounds = layer.getBounds();
         if (bounds.isValid()) {
           map.setMinZoom(1);
-          map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 });
+          map.fitBounds(bounds, {
+            paddingTopLeft: [24 + leftInset, 24 + topInset],
+            paddingBottomRight: [24 + rightInset, 24 + bottomInset],
+            maxZoom: 12,
+          });
           const fittedZoom = map.getBoundsZoom(bounds, false, L.point(24, 24));
           map.setMinZoom(Math.max(1, Math.min(fittedZoom, map.getZoom()) - 1));
           onZoomChange?.(map.getZoom());
@@ -250,7 +315,11 @@ function MapBoundsController({
         );
         if (bounds.isValid()) {
           map.setMinZoom(1);
-          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 });
+          map.fitBounds(bounds, {
+            paddingTopLeft: [40 + leftInset, 40 + topInset],
+            paddingBottomRight: [40 + rightInset, 40 + bottomInset],
+            maxZoom: 10,
+          });
           const fittedZoom = map.getBoundsZoom(bounds, false, L.point(40, 40));
           map.setMinZoom(Math.max(1, Math.min(fittedZoom, map.getZoom()) - 1));
           onZoomChange?.(map.getZoom());
@@ -265,31 +334,48 @@ function MapBoundsController({
     if (autoCameraMode === 'off') return;
     try {
       if (autoCameraMode === 'center') {
+        const zoom = map.getZoom();
         if (targetLatLng) {
-          map.panTo(targetLatLng, { animate: true, duration: 0.35 });
+          map.panTo(getKeyboardAdjustedCenter(map, targetLatLng, zoom), {
+            animate: true,
+            duration: 0.35,
+          });
         } else if (targetFeature) {
           const layer = L.geoJSON(targetFeature);
           const bounds = layer.getBounds();
           if (bounds.isValid()) {
-            map.panTo(bounds.getCenter(), { animate: true, duration: 0.35 });
+            map.panTo(getKeyboardAdjustedCenter(map, bounds.getCenter(), zoom), {
+              animate: true,
+              duration: 0.35,
+            });
           }
         }
         return;
       }
 
+      const { topInset, bottomInset, leftInset, rightInset } = getVisibleMapInsets(map);
       if (targetFeature) {
         const layer = L.geoJSON(targetFeature);
         const bounds = layer.getBounds();
         if (bounds.isValid()) {
-          map.flyToBounds(bounds, { padding: [90, 90], maxZoom: 9, duration: 0.4 });
+          const pad = bottomInset > 40 ? 40 : 90;
+          map.flyToBounds(bounds, {
+            paddingTopLeft: [pad + leftInset, pad + topInset],
+            paddingBottomRight: [pad + rightInset, pad + bottomInset],
+            maxZoom: 9,
+            duration: 0.4,
+          });
         }
       } else if (targetLatLng) {
-        map.flyTo(targetLatLng, Math.max(map.getZoom(), 6), { duration: 0.4 });
+        const targetZoom = Math.max(map.getZoom(), 6);
+        map.flyTo(getKeyboardAdjustedCenter(map, targetLatLng, targetZoom), targetZoom, {
+          duration: 0.4,
+        });
       }
     } catch {
       // ignore
     }
-  }, [targetFeature, targetLatLng, autoCameraMode, map]);
+  }, [targetFeature, targetLatLng, autoCameraMode, viewportTick, map]);
 
   return null;
 }
@@ -2147,13 +2233,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
   }
 
-  function triggerLearnFlashReveal(clickedName: string) {
+  function triggerLearnFlashReveal(clickedName: string, updateBanner: boolean = true) {
     const now = Date.now();
     setLearnFlashReveals((prev) => ({ ...prev, [clickedName]: now }));
-    setFeedbackBanner({
-      type: 'correct',
-      text: `FLASH CHECK: ${formatDisplayItemName(clickedName)}`,
-    });
+    if (updateBanner) {
+      setFeedbackBanner({
+        type: 'correct',
+        text: `FLASH CHECK: ${formatDisplayItemName(clickedName)}`,
+      });
+    }
     setTimeout(() => {
       setLearnFlashReveals((prev) => {
         if (prev[clickedName] !== now) return prev;
@@ -2161,7 +2249,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         delete copy[clickedName];
         return copy;
       });
-    }, 1850);
+    }, 2200);
   }
 
   function applyLearnClusterSelection(
@@ -2198,11 +2286,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }
 
   function handleTargetClickSelection(clickedName: string) {
-    if (!hasStarted || isFinished || isPaused) return;
+    if (!hasStarted || isPaused) return;
 
     // Learn Mode (Flash-Check on click)
     if (effectivePlayMode === 'learn') {
-      triggerLearnFlashReveal(clickedName);
+      triggerLearnFlashReveal(clickedName, true);
+      return;
+    }
+
+    const clickedStatus = regionStatuses[clickedName]?.state;
+    // Tapping/clicking an already-missed (red), already-correct (green), or finished region pops up its name cleanly on mobile & desktop
+    if (isFinished || clickedStatus === 'missed' || clickedStatus === 'correct') {
+      triggerLearnFlashReveal(clickedName, false);
       return;
     }
 
@@ -2599,7 +2694,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 overflow-hidden font-mono">
+    <div className="flex flex-col min-h-[calc(100dvh-56px)] sm:h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 sm:overflow-hidden font-mono">
       {/* Compact Technical HUD Bar */}
       <div className="bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 sm:px-5 sm:py-2 flex flex-wrap items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-2 min-w-0">
@@ -3268,10 +3363,146 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           </div>
         )}
 
-      {/* Input / Prompt Strip — Feedback Banner placed on its own row underneath so the input box always keeps full width on PC */}
+      {/* Feedback Banner & Wrong Flag Comparison (placed ABOVE the Prompt Bar so the Typing/Click Bar always sits directly above the map!) */}
+      {hasStarted && !isFinished && !loading && effectivePlayMode !== 'learn' && (feedbackBanner || (isFlagQuiz && lastWrongSubmission && lastWrongSubmission.targetFlagItem)) && (
+        <div className="bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 sm:px-5 z-10 space-y-1.5">
+          {feedbackBanner && (
+            <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
+              <div
+                className={`w-full px-3 py-1 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2 ${
+                  feedbackBanner.type === 'correct'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : feedbackBanner.type === 'skipped'
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                    : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {feedbackBanner.type === 'correct' ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <XCircle className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  {isFlagQuiz &&
+                    feedbackBanner.type === 'missed' &&
+                    lastWrongSubmission?.targetFlagItem && (
+                      <img
+                        src={resolveAssetUrl(lastWrongSubmission.targetFlagItem.imageUrl)}
+                        alt={lastWrongSubmission.targetFlagItem.name}
+                        className="h-8 w-auto rounded border border-slate-700 shrink-0"
+                      />
+                    )}
+                  <span className="truncate">{feedbackBanner.text}</span>
+                </div>
+
+                {lastWrongSubmission && feedbackBanner.type === 'missed' && (
+                  <button
+                    type="button"
+                    onClick={handleOverrideTypoAsCorrect}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer shrink-0"
+                    title="Mark previous answer as correct (identical visual / trivial typo)"
+                  >
+                    <Undo2 className="w-3 h-3" />
+                    {isFlagQuiz && activeFlagDisplayMode !== 'standard'
+                      ? 'MARK AS CORRECT (IDENTICAL / TYPO)'
+                      : 'MARK AS CORRECT (TYPO)'}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Flag Mistake Visual Side-by-Side Comparison */}
+          {isFlagQuiz &&
+            lastWrongSubmission &&
+            feedbackBanner?.type === 'missed' &&
+            lastWrongSubmission.targetFlagItem && (
+              <div className="max-w-4xl mx-auto bg-slate-950 border border-amber-500/40 rounded-lg p-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-6">
+                  {lastWrongSubmission.guessedFlagItem ? (
+                    <div className="flex items-center gap-3">
+                      <div className="text-xs">
+                        <div className="text-[10px] text-amber-300 font-bold">
+                          YOUR GUESS ({activeFlagDisplayMode.toUpperCase()})
+                        </div>
+                        <div className="font-bold text-white">
+                          {lastWrongSubmission.guessedFlagItem.name}
+                        </div>
+                      </div>
+                      <FlagVisualRenderer
+                        item={lastWrongSubmission.guessedFlagItem}
+                        displayMode={activeFlagDisplayMode}
+                        activeFilters={activeFlagFilters}
+                        streetViewIntensity={activeStreetViewIntensity}
+                        streetViewPixelation={activeStreetViewPixelation}
+                        realWorldScene={activeRealWorldScene}
+                        hangingFoldLevel={activeHangingFoldLevel}
+                        sceneSeedOverride={
+                          lastWrongSubmission.sceneSeed ||
+                          `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
+                        }
+                        size="small"
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-400">
+                      Guessed:{' '}
+                      <strong className="text-white">"{lastWrongSubmission.typedText}"</strong>{' '}
+                      (not matched to another flag in this quiz)
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3 border-l border-slate-800 pl-4">
+                    <div className="text-xs">
+                      <div className="text-[10px] text-emerald-400 font-bold">
+                        TARGET ({activeFlagDisplayMode.toUpperCase()})
+                      </div>
+                      <div className="font-bold text-white">
+                        {lastWrongSubmission.targetFlagItem.name}
+                      </div>
+                    </div>
+                    <FlagVisualRenderer
+                      item={lastWrongSubmission.targetFlagItem}
+                      displayMode={activeFlagDisplayMode}
+                      activeFilters={activeFlagFilters}
+                      streetViewIntensity={activeStreetViewIntensity}
+                      streetViewPixelation={activeStreetViewPixelation}
+                      realWorldScene={activeRealWorldScene}
+                      hangingFoldLevel={activeHangingFoldLevel}
+                      sceneSeedOverride={
+                        lastWrongSubmission.sceneSeed ||
+                        `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
+                      }
+                      size="small"
+                    />
+                    {activeFlagDisplayMode !== 'standard' && (
+                      <img
+                        src={resolveAssetUrl(lastWrongSubmission.targetFlagItem.imageUrl)}
+                        alt={lastWrongSubmission.targetFlagItem.name}
+                        className="h-12 w-auto object-contain rounded border border-slate-700"
+                        title="Unaltered Target Flag"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleOverrideTypoAsCorrect}
+                  className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  MARK AS CORRECT (IDENTICAL)
+                </button>
+              </div>
+            )}
+        </div>
+      )}
+
+      {/* Input / Click Prompt Strip — Sticky directly above the Map on mobile so header + HUD + Learn Mode bars scroll completely off-screen */}
       {hasStarted && !isFinished && !loading && effectivePlayMode !== 'learn' && (
-        <div className="bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 sm:px-5 sm:py-2 z-10 space-y-1.5">
-          {/* Row 1: Full-width Input Bar & Action Buttons */}
+        <div className="sticky top-0 sm:static bg-slate-900 border-b border-slate-800 px-2.5 py-1.5 sm:px-5 sm:py-2 z-50">
+          {/* Full-width Input Bar / Click Target Prompt */}
           <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
             {isSpecialCitiesQuiz ||
             effectivePlayMode === 'type-highlighted' ||
@@ -3432,143 +3663,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               </div>
             )}
           </div>
-
-          {/* Row 2: Dedicated Feedback & Mark-as-Correct Banner Row */}
-          {feedbackBanner && (
-            <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
-              <div
-                className={`w-full px-3 py-1 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2 ${
-                  feedbackBanner.type === 'correct'
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : feedbackBanner.type === 'skipped'
-                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                    : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {feedbackBanner.type === 'correct' ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
-                    <XCircle className="w-3.5 h-3.5 shrink-0" />
-                  )}
-                  {isFlagQuiz &&
-                    feedbackBanner.type === 'missed' &&
-                    lastWrongSubmission?.targetFlagItem && (
-                      <img
-                        src={resolveAssetUrl(lastWrongSubmission.targetFlagItem.imageUrl)}
-                        alt={lastWrongSubmission.targetFlagItem.name}
-                        className="h-8 w-auto rounded border border-slate-700 shrink-0"
-                      />
-                    )}
-                  <span className="truncate">{feedbackBanner.text}</span>
-                </div>
-
-                {lastWrongSubmission && feedbackBanner.type === 'missed' && (
-                  <button
-                    type="button"
-                    onClick={handleOverrideTypoAsCorrect}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer shrink-0"
-                    title="Mark previous answer as correct (identical visual / trivial typo)"
-                  >
-                    <Undo2 className="w-3 h-3" />
-                    {isFlagQuiz && activeFlagDisplayMode !== 'standard'
-                      ? 'MARK AS CORRECT (IDENTICAL / TYPO)'
-                      : 'MARK AS CORRECT (TYPO)'}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Side-by-Side Guessed Flag / Pie Chart Comparison Banner */}
-          {isFlagQuiz &&
-            lastWrongSubmission &&
-            feedbackBanner?.type === 'missed' &&
-            lastWrongSubmission.targetFlagItem && (
-              <div className="max-w-4xl mx-auto bg-slate-950 border border-amber-500/40 rounded-lg p-3 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-6">
-                  {lastWrongSubmission.guessedFlagItem ? (
-                    <div className="flex items-center gap-3">
-                      <div className="text-xs">
-                        <div className="text-[10px] text-amber-300 font-bold">
-                          YOUR GUESS ({activeFlagDisplayMode.toUpperCase()})
-                        </div>
-                        <div className="font-bold text-white">
-                          {lastWrongSubmission.guessedFlagItem.name}
-                        </div>
-                      </div>
-                      <FlagVisualRenderer
-                        item={lastWrongSubmission.guessedFlagItem}
-                        displayMode={activeFlagDisplayMode}
-                        activeFilters={activeFlagFilters}
-                        streetViewIntensity={activeStreetViewIntensity}
-                        streetViewPixelation={activeStreetViewPixelation}
-                        realWorldScene={activeRealWorldScene}
-                        hangingFoldLevel={activeHangingFoldLevel}
-                        sceneSeedOverride={
-                          lastWrongSubmission.sceneSeed ||
-                          `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
-                        }
-                        size="small"
-                      />
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-400">
-                      Guessed:{' '}
-                      <strong className="text-white">"{lastWrongSubmission.typedText}"</strong>{' '}
-                      (not matched to another flag in this quiz)
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-3 border-l border-slate-800 pl-4">
-                    <div className="text-xs">
-                      <div className="text-[10px] text-emerald-400 font-bold">
-                        TARGET ({activeFlagDisplayMode.toUpperCase()})
-                      </div>
-                      <div className="font-bold text-white">
-                        {lastWrongSubmission.targetFlagItem.name}
-                      </div>
-                    </div>
-                    <FlagVisualRenderer
-                      item={lastWrongSubmission.targetFlagItem}
-                      displayMode={activeFlagDisplayMode}
-                      activeFilters={activeFlagFilters}
-                      streetViewIntensity={activeStreetViewIntensity}
-                      streetViewPixelation={activeStreetViewPixelation}
-                      realWorldScene={activeRealWorldScene}
-                      hangingFoldLevel={activeHangingFoldLevel}
-                      sceneSeedOverride={
-                        lastWrongSubmission.sceneSeed ||
-                        `${lastWrongSubmission.targetFlagItem.name}-${sessionSeed}`
-                      }
-                      size="small"
-                    />
-                    {activeFlagDisplayMode !== 'standard' && (
-                      <img
-                        src={resolveAssetUrl(lastWrongSubmission.targetFlagItem.imageUrl)}
-                        alt={lastWrongSubmission.targetFlagItem.name}
-                        className="h-12 w-auto object-contain rounded border border-slate-700"
-                        title="Unaltered Target Flag"
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleOverrideTypoAsCorrect}
-                  className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  MARK AS CORRECT (IDENTICAL)
-                </button>
-              </div>
-            )}
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="relative flex-1 w-full h-full overflow-y-auto">
+      <div
+        className={`relative w-full ${
+          showInteractiveMap
+            ? 'h-[calc(100dvh-52px)] sm:h-full sm:flex-1 overflow-hidden'
+            : 'flex-1 h-full overflow-y-auto'
+        }`}
+      >
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950/90 z-30 text-xs text-slate-400">
             Loading dataset...
