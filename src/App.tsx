@@ -53,6 +53,8 @@ import { QuizPlayer } from './components/QuizPlayer';
 import { DecksTab } from './components/DecksTab';
 import { AddToDeckButton } from './components/AddToDeckButton';
 import { PeriodicTableQuizPlayer } from './components/PeriodicTableQuizPlayer';
+import { ScriptQuizPlayer } from './components/ScriptQuizPlayer';
+import { LanguageIdQuizPlayer } from './components/LanguageIdQuizPlayer';
 import { IndexMapView } from './components/IndexMapView';
 import { CoverageNotesTab } from './components/CoverageNotesTab';
 
@@ -663,6 +665,20 @@ export function App() {
               key={activeQuizSession.quiz.id}
               quiz={activeQuizSession.quiz}
               onComplete={handleQuizComplete}
+              onExit={() => setActiveQuizSession(null)}
+            />
+          ) : activeQuizSession.quiz.format === 'script-reading' ? (
+            <ScriptQuizPlayer
+              key={activeQuizSession.quiz.id}
+              quiz={activeQuizSession.quiz}
+              onCompleteAttempt={handleQuizComplete}
+              onExit={() => setActiveQuizSession(null)}
+            />
+          ) : activeQuizSession.quiz.format === 'language-id' ? (
+            <LanguageIdQuizPlayer
+              key={activeQuizSession.quiz.id}
+              quiz={activeQuizSession.quiz}
+              onCompleteAttempt={handleQuizComplete}
               onExit={() => setActiveQuizSession(null)}
             />
           ) : (

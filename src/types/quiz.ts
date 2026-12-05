@@ -139,7 +139,9 @@ export type QuizFormat =
   | 'map-point'
   | 'flag'
   | 'special-country-cities'
-  | 'periodic-table';
+  | 'periodic-table'
+  | 'script-reading'
+  | 'language-id';
 
 export interface CityPointItem {
   name: string;
@@ -213,6 +215,10 @@ export interface QuizConfig {
   backgroundGeoJsonUrl?: string;
   /** Optional URL for special quiz datasets */
   specialDataUrl?: string;
+  /** Key into SCRIPT_DATASETS when format === 'script-reading' */
+  scriptDatasetId?: string;
+  /** Key into LANGUAGE_ID_PRESETS when format === 'language-id' */
+  languagePresetId?: string;
   /** Optional small flag icon path to display next to the quiz in lists/selectors */
   iconFlagUrl?: string;
   customGeoJson?: GeoJSON.FeatureCollection;
