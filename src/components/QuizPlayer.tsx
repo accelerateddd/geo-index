@@ -141,6 +141,7 @@ interface MegaItemMeta {
 
 let cachedLakes: GeoJSON.FeatureCollection | null = null;
 let cachedWorldCountries: GeoJSON.FeatureCollection | null = null;
+let cachedWorldRoads: GeoJSON.FeatureCollection | null = null;
 const globalGeoJsonCache = new Map<string, GeoJSON.FeatureCollection>();
 const globalInflightGeoJson = new Map<string, Promise<GeoJSON.FeatureCollection | null>>();
 
@@ -643,6 +644,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   } | null>(null);
 
   const [waterLakes, setWaterLakes] = useState<GeoJSON.FeatureCollection | null>(cachedLakes);
+  const [worldRoads, setWorldRoads] = useState<GeoJSON.FeatureCollection | null>(cachedWorldRoads);
+  const [roadOverlayLevel, setRoadOverlayLevel] = useState<0 | 1 | 2 | 3>(0);
   const [worldCountries, setWorldCountries] = useState<GeoJSON.FeatureCollection | null>(
     cachedWorldCountries
   );
@@ -829,9 +832,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   useEffect(() => {
     let cancelled = false;
     async function loadQuizResources() {
+      const megaLoadSignature = `${quiz.id}-${quiz.isDiscontinuous ? settings.discontinuousDisplayMode || 'polygons' : 'std'}-${quiz.isDiscontinuous ? settings.voronoiStyle || 'smooth' : 'std'}-${quiz.isDiscontinuous ? settings.voronoiConformBorders !== false : 'std'}`;
       const isIncrementalSlotChange =
         isMegaQuiz &&
-        prevLoadedMegaQuizIdRef.current === quiz.id &&
+        prevLoadedMegaQuizIdRef.current === megaLoadSignature &&
         geoJsonData !== null &&
         quiz.megaSynthesisSlots &&
         quiz.megaSynthesisSlots.length > 0;
@@ -1095,7 +1099,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           };
 
           if (!cancelled) {
-            prevLoadedMegaQuizIdRef.current = quiz.id;
+            prevLoadedMegaQuizIdRef.current = megaLoadSignature;
             prevSlotOverridesRef.current = { ...slotOverrides };
             setMegaItemMetaMap(metaMap);
             setGeoJsonData(finalCollection);
@@ -1293,6 +1297,21 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
   }
 
+  // Lazy-load global major highways GeoJSON only when the user enables the Roads overlay
+  useEffect(() => {
+    if (roadOverlayLevel === 0 || worldRoads) return;
+    let cancelled = false;
+    fetchGeoJsonCached('/data/world-major-roads.geojson').then((data) => {
+      if (!cancelled && data) {
+        cachedWorldRoads = data;
+        setWorldRoads(data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [roadOverlayLevel, worldRoads]);
+
   // Lazy-load pre-generated Voronoi covering GeoJSON (smooth or exact) when selected on non-mega discontinuous quizzes
   useEffect(() => {
     if (
@@ -1472,6 +1491,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   ]);
 
   // Exact sub-quiz outlines (State division lines from backgroundGeoJson when available, or dissolved broader region borders)
+  const localMajorRoads = useMemo<GeoJSON.FeatureCollection | null>(() => {
+    if (roadOverlayLevel === 0 || !worldRoads || !effectiveGeoJsonData) return null;
+    const quizBox = computeFeatureCollectionBBox(effectiveGeoJsonData);
+    const matching = worldRoads.features.filter((f) => {
+      const lvl = Number(f.properties?.lvl ?? 3);
+      if (lvl > roadOverlayLevel) return false;
+      return bboxesIntersect(quizBox, computeFeaturesBBox([f]), 0.4);
+    });
+    return matching.length > 0
+      ? { type: 'FeatureCollection', features: matching }
+      : null;
+  }, [roadOverlayLevel, worldRoads, effectiveGeoJsonData]);
+
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (backgroundGeoJson && countryOutlineGeoJson && countryOutlineGeoJson.features.length > 1) {
       return countryOutlineGeoJson;
@@ -3109,6 +3141,34 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     : quizBaseTileLayer === 'hybrid'
                     ? 'Satellite'
                     : 'Base Map'}
+                </span>
+              </button>
+
+              {/* Major Highways / Arteries Overlay Toggle (No Place Names — L1 Arteries → L2 Highways → L3 Secondary) */}
+              <button
+                onClick={() =>
+                  setRoadOverlayLevel((prev) => ((prev + 1) % 4) as 0 | 1 | 2 | 3)
+                }
+                title="Cycle Major Roads Overlay (no place names): Off → L1 Major Arteries → L2 Highways → L3 All Main Roads"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                  roadOverlayLevel === 1
+                    ? 'bg-amber-500/20 border-amber-400 text-amber-300 font-bold'
+                    : roadOverlayLevel === 2
+                    ? 'bg-orange-500/20 border-orange-400 text-orange-300 font-bold'
+                    : roadOverlayLevel === 3
+                    ? 'bg-sky-500/20 border-sky-400 text-sky-300 font-bold'
+                    : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">
+                  {roadOverlayLevel === 0
+                    ? 'Roads'
+                    : roadOverlayLevel === 1
+                    ? 'Roads: L1'
+                    : roadOverlayLevel === 2
+                    ? 'Roads: L2'
+                    : 'Roads: L3'}
                 </span>
               </button>
 
@@ -6749,6 +6809,40 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   })}
                 />
               )}
+
+            {/* Major Highways / Arteries Overlay (Zero Place Names — Pure Road Orientation Geometry) */}
+            {roadOverlayLevel > 0 && localMajorRoads && (
+              <GeoJSON
+                key={`major-roads-${mapTopologyKey}-lvl-${roadOverlayLevel}`}
+                data={localMajorRoads}
+                interactive={false}
+                style={(feature) => {
+                  const lvl = Number(feature?.properties?.lvl ?? 3);
+                  if (lvl === 1) {
+                    return {
+                      color: '#f59e0b',
+                      weight: 2.1,
+                      opacity: 0.82,
+                      fill: false,
+                    };
+                  }
+                  if (lvl === 2) {
+                    return {
+                      color: '#fb923c',
+                      weight: 1.35,
+                      opacity: 0.62,
+                      fill: false,
+                    };
+                  }
+                  return {
+                    color: '#94a3b8',
+                    weight: 0.9,
+                    opacity: 0.45,
+                    fill: false,
+                  };
+                }}
+              />
+            )}
 
             {/* Discontinuous Region Points Mode (e.g. Argentine Localidades Censales as uniform or size-scaled dots) */}
             {isDiscontinuousPointsMode &&
