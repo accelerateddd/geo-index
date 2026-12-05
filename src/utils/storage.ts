@@ -597,6 +597,31 @@ export function normalizeAnswer(input: string): string {
     .trim();
 }
 
+export function normalizeAnswerCompactApostrophe(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/đ/g, 'd')
+    .replace(/ð/g, 'd')
+    .replace(/ł/g, 'l')
+    .replace(/ø/g, 'o')
+    .replace(/æ/g, 'ae')
+    .replace(/œ/g, 'oe')
+    .replace(/ß/g, 'ss')
+    .replace(/þ/g, 'th')
+    .replace(/ı/g, 'i')
+    .replace(/ħ/g, 'h')
+    .replace(/ŧ/g, 't')
+    .replace(/ŋ/g, 'ng')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’`]/g, '')
+    .replace(/[.-]/g, ' ')
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function normalizeUnicodeAnswer(raw: string): string {
   return raw
     .trim()
@@ -637,12 +662,19 @@ export function isAnswerMatch(
   }
 
   const normInput = normalizeAnswer(userInput);
-  if (!normInput) return false;
+  const normInputCompact = normalizeAnswerCompactApostrophe(userInput);
+  if (!normInput && !normInputCompact) return false;
 
   const candidates = new Set<string>();
-  const normTarget = normalizeAnswer(targetName);
-  candidates.add(normTarget);
+  const addCandidate = (raw: string) => {
+    const a = normalizeAnswer(raw);
+    const b = normalizeAnswerCompactApostrophe(raw);
+    if (a) candidates.add(a);
+    if (b) candidates.add(b);
+  };
+  addCandidate(targetName);
 
+  const normTarget = normalizeAnswer(targetName);
   const strippedTarget = normTarget
     .replace(
       /\b(district|county|parish|borough|census area|municipality|suburb|state|territory|region|city|province|river|oblast|republic|krai)$/,
@@ -650,17 +682,27 @@ export function isAnswerMatch(
     )
     .trim();
   if (strippedTarget.length >= 2) {
-    candidates.add(strippedTarget);
-    candidates.add(`${strippedTarget} city`);
-    candidates.add(`${strippedTarget} district`);
-    candidates.add(`${strippedTarget} county`);
+    addCandidate(strippedTarget);
+    addCandidate(`${strippedTarget} city`);
+    addCandidate(`${strippedTarget} district`);
+    addCandidate(`${strippedTarget} county`);
+  }
+
+  const strippedCompact = normalizeAnswerCompactApostrophe(targetName)
+    .replace(
+      /\b(district|county|parish|borough|census area|municipality|suburb|state|territory|region|city|province|river|oblast|republic|krai)$/,
+      ''
+    )
+    .trim();
+  if (strippedCompact.length >= 2) {
+    candidates.add(strippedCompact);
   }
 
   for (const alias of targetAliases) {
-    candidates.add(normalizeAnswer(alias));
+    addCandidate(alias);
   }
 
-  return candidates.has(normInput);
+  return candidates.has(normInput) || candidates.has(normInputCompact);
 }
 
 // ─── Decks & Global Tracked Mode Defaults ─────────────────────────────────────

@@ -15,6 +15,7 @@ import generatedNewQuizzes from './generatedNewQuizzes.json';
 import extraQuizzes from './extraQuizzes.json';
 import braMuniQuizzes from './braMuniQuizzes.json';
 import mexMuniQuizzes from './mexMuniQuizzes.json';
+import argLocalidadesQuizzes from './argLocalidadesQuizzes.json';
 import usPlatesQuiz from './usPlatesQuiz.json';
 import indiaDistrictsQuiz from './indiaDistrictsQuiz.json';
 
@@ -636,23 +637,6 @@ const NORTHERN_IRELAND_COUNTIES_QUIZ: QuizConfig = {
   tags: ['GBR', 'UK-NIR', '1st-level-divisions', 'northern-ireland'],
 };
 
-const ARGENTINA_LOCALIDADES_QUIZ: QuizConfig = {
-  id: 'arg-localidades-censales',
-  title: 'Argentina: Localidades Censales (4005)',
-  category: 'niche-subdivisions',
-  format: 'map-polygon',
-  countryOrRegion: 'Argentina',
-  geoJsonUrl: '/data/extra/arg-localidades.geojson',
-  voronoiGeoJsonUrl: '/data/extra/arg-localidades-voronoi.geojson',
-  backgroundGeoJsonUrl: '/data/adm1/arg.geojson',
-  isDiscontinuous: true,
-  nameProperty: 'name',
-  defaultCenter: [-38.4, -63.6],
-  defaultZoom: 4,
-  totalItems: 4005,
-  tags: ['ARG', 'localidades', 'discontinuous', 'voronoi', 'niche-subdivisions'],
-};
-
 const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];
 const braMuniStateQuizzes = braMuniAll.filter((q) => !q.isMegaQuiz);
 const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
@@ -660,6 +644,10 @@ const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
 const mexMuniAll = mexMuniQuizzes as unknown as QuizConfig[];
 const mexMuniStateQuizzes = mexMuniAll.filter((q) => !q.isMegaQuiz);
 const mexMuniMegaQuizzes = mexMuniAll.filter((q) => q.isMegaQuiz);
+
+const argLocAll = argLocalidadesQuizzes as unknown as QuizConfig[];
+const argLocProvQuizzes = argLocAll.filter((q) => !q.isMegaQuiz);
+const argLocMegaQuizzes = argLocAll.filter((q) => q.isMegaQuiz);
 
 const indiaDistrictsList = (
   Array.isArray(indiaDistrictsQuiz) ? indiaDistrictsQuiz : [indiaDistrictsQuiz]
@@ -669,7 +657,6 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
   PERIODIC_TABLE_QUIZ,
   NORTHERN_IRELAND_COUNTIES_QUIZ,
-  ARGENTINA_LOCALIDADES_QUIZ,
   ...(usPlatesQuiz as unknown as QuizConfig[]),
   ...(extraQuizzes as unknown as QuizConfig[]),
   ...indiaDistrictsList,
@@ -683,6 +670,7 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...(usaCountyQuizzes as unknown as QuizConfig[]),
   ...braMuniStateQuizzes,
   ...mexMuniStateQuizzes,
+  ...argLocProvQuizzes,
   ...(generatedNewQuizzes as unknown as QuizConfig[]),
 ];
 
@@ -769,7 +757,11 @@ function buildSubdivisionSlotsByCountry(allBase: QuizConfig[]): {
       q.tags.includes('area-codes') ||
       q.tags.includes('bra-municipalities') ||
       q.tags.includes('mex-municipalities') ||
-      q.tags.includes('localidades')
+      q.tags.includes('localidades') ||
+      q.tags.includes('arg-localidades') ||
+      q.tags.includes('ALA') ||
+      q.countryOrRegion.toLowerCase().includes('aland') ||
+      q.countryOrRegion.toLowerCase().includes('åland')
     ) {
       continue;
     }
@@ -1008,6 +1000,7 @@ export const MEGA_QUIZZES: QuizConfig[] = [
   buildUsaCountiesMegaQuiz(),
   ...braMuniMegaQuizzes,
   ...mexMuniMegaQuizzes,
+  ...argLocMegaQuizzes,
   buildSydneySuburbsMegaQuiz(),
 ];
 

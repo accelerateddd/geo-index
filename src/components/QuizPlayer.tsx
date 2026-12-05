@@ -627,6 +627,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const [geoJsonData, setGeoJsonData] = useState<GeoJSON.FeatureCollection | null>(null);
   const [voronoiGeoJsonData, setVoronoiGeoJsonData] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [smoothVoronoiGeoJsonData, setSmoothVoronoiGeoJsonData] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [lastClickedRegionName, setLastClickedRegionName] = useState<string | null>(null);
   const [flashMissingActive, setFlashMissingActive] = useState<boolean>(false);
   const flashMissingTimerRef = useRef<number | null>(null);
   const subdivisionsGeoJsonRef = useRef<L.GeoJSON | null>(null);
@@ -939,14 +941,68 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           }
 
           // Full Mega Quiz synthesis (uses module-level globalGeoJsonCache)
+          // Automatically detects & deduplicates overlapping regions across constituent slots (e.g. Crimea/Sevastopol shared by Russia & Ukraine)
           const combinedFeatures: GeoJSON.Feature[] = [];
           const metaMap: Record<string, MegaItemMeta> = {};
+          const acceptedSpatialIndex: Array<{
+            slotKey: string;
+            minLon: number;
+            maxLon: number;
+            minLat: number;
+            maxLat: number;
+            area: number;
+          }> = [];
+
+          const isSpatialDuplicateFromOtherSlot = (
+            slotKey: string,
+            feat: GeoJSON.Feature
+          ): boolean => {
+            const b = computeFeaturesBBox([feat]);
+            const area = Math.max(1e-8, (b.maxLon - b.minLon) * (b.maxLat - b.minLat));
+            for (const prev of acceptedSpatialIndex) {
+              if (prev.slotKey === slotKey) continue;
+              const ixMin = Math.max(b.minLon, prev.minLon);
+              const ixMax = Math.min(b.maxLon, prev.maxLon);
+              if (ixMax <= ixMin) continue;
+              const iyMin = Math.max(b.minLat, prev.minLat);
+              const iyMax = Math.min(b.maxLat, prev.maxLat);
+              if (iyMax <= iyMin) continue;
+              const interArea = (ixMax - ixMin) * (iyMax - iyMin);
+              const unionArea = area + prev.area - interArea;
+              const iou = unionArea > 0 ? interArea / unionArea : 0;
+              if (iou > 0.42) return true;
+            }
+            acceptedSpatialIndex.push({
+              slotKey,
+              minLon: b.minLon,
+              maxLon: b.maxLon,
+              minLat: b.minLat,
+              maxLat: b.maxLat,
+              area,
+            });
+            return false;
+          };
 
           const uniqueUrls = new Set<string>();
-          for (const slot of quiz.megaSynthesisSlots) {
-            const chosenQuizId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
-            const subQuiz = quizLookup.get(chosenQuizId);
-            if (subQuiz?.geoJsonUrl) uniqueUrls.add(subQuiz.geoJsonUrl);
+          const useVoronoiForMega =
+            Boolean(quiz.isDiscontinuous) &&
+            settings.discontinuousDisplayMode === 'voronoi';
+          const wantConformBorders = settings.voronoiConformBorders !== false;
+          const wantSmoothVoronoi = (settings.voronoiStyle || 'smooth') === 'smooth';
+
+          if (useVoronoiForMega && !wantConformBorders && quiz.voronoiGeoJsonUrl) {
+            uniqueUrls.add(quiz.voronoiGeoJsonUrl);
+          } else {
+            for (const slot of quiz.megaSynthesisSlots) {
+              const chosenQuizId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
+              const subQuiz = quizLookup.get(chosenQuizId);
+              const urlToUse = useVoronoiForMega
+                ? (wantSmoothVoronoi
+                    ? subQuiz?.smoothVoronoiGeoJsonUrl || subQuiz?.voronoiGeoJsonUrl
+                    : subQuiz?.voronoiGeoJsonUrl) || subQuiz?.geoJsonUrl
+                : subQuiz?.geoJsonUrl;
+              if (urlToUse) uniqueUrls.add(urlToUse);
+            }
           }
 
           const urlArray = Array.from(uniqueUrls);
@@ -956,43 +1012,80 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             await Promise.all(batch.map((url) => fetchGeoJsonCached(url)));
           }
 
-          for (const slot of quiz.megaSynthesisSlots) {
-            const chosenQuizId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
-            const subQuiz = quizLookup.get(chosenQuizId);
-            if (!subQuiz || !subQuiz.geoJsonUrl) continue;
-            const fc = globalGeoJsonCache.get(subQuiz.geoJsonUrl);
-            if (!fc) continue;
-
-            let subFeatures = fc.features;
-            if (subQuiz.filterProperty && subQuiz.filterValue) {
-              const prop = subQuiz.filterProperty;
-              const val = subQuiz.filterValue.trim().toLowerCase();
-              subFeatures = subFeatures.filter(
-                (f) => String(f.properties?.[prop] || '').trim().toLowerCase() === val
-              );
+          if (useVoronoiForMega && !wantConformBorders && quiz.voronoiGeoJsonUrl) {
+            const natFc = globalGeoJsonCache.get(quiz.voronoiGeoJsonUrl);
+            if (natFc) {
+              for (const f of natFc.features) {
+                const rawName = String(f.properties?.name || '').trim();
+                const prov = String(f.properties?.province || 'Argentina').trim();
+                if (!rawName) continue;
+                const compositeKey = `${prov}::${rawName}`;
+                metaMap[compositeKey] = {
+                  key: compositeKey,
+                  displayName: rawName,
+                  widerRegion: prov,
+                  slotKey: prov,
+                };
+                combinedFeatures.push({
+                  ...f,
+                  properties: {
+                    ...(f.properties || {}),
+                    name: compositeKey,
+                    displayName: rawName,
+                    widerRegion: prov,
+                    slotKey: prov,
+                  },
+                });
+              }
             }
+          } else {
+            for (const slot of quiz.megaSynthesisSlots) {
+              const chosenQuizId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
+              const subQuiz = quizLookup.get(chosenQuizId);
+              const urlToUse = useVoronoiForMega
+                ? (wantSmoothVoronoi
+                    ? subQuiz?.smoothVoronoiGeoJsonUrl || subQuiz?.voronoiGeoJsonUrl
+                    : subQuiz?.voronoiGeoJsonUrl) || subQuiz?.geoJsonUrl
+                : subQuiz?.geoJsonUrl;
+              if (!subQuiz || !urlToUse) continue;
+              const fc = globalGeoJsonCache.get(urlToUse);
+              if (!fc) continue;
 
-            const nameProp = subQuiz.nameProperty || 'name';
-            for (const f of subFeatures) {
-              const rawName = String(f.properties?.[nameProp] || '').trim();
-              if (!rawName) continue;
-              const compositeKey = `${slot.slotKey}::${rawName}`;
-              metaMap[compositeKey] = {
-                key: compositeKey,
-                displayName: rawName,
-                widerRegion: slot.slotLabel,
-                slotKey: slot.slotKey,
-              };
-              combinedFeatures.push({
-                ...f,
-                properties: {
-                  ...(f.properties || {}),
-                  name: compositeKey,
+              let subFeatures = fc.features;
+              if (subQuiz.filterProperty && subQuiz.filterValue) {
+                const prop = subQuiz.filterProperty;
+                const val = subQuiz.filterValue.trim().toLowerCase();
+                subFeatures = subFeatures.filter(
+                  (f) => String(f.properties?.[prop] || '').trim().toLowerCase() === val
+                );
+              }
+
+              const nameProp = subQuiz.nameProperty || 'name';
+              for (const f of subFeatures) {
+                const rawName = String(f.properties?.[nameProp] || '').trim();
+                if (!rawName) continue;
+                // Skip cross-slot spatial duplicates (e.g. Crimea/Sevastopol shared by Russia & Ukraine)
+                if (!quiz.isDiscontinuous && isSpatialDuplicateFromOtherSlot(slot.slotKey, f)) {
+                  continue;
+                }
+                const compositeKey = `${slot.slotKey}::${rawName}`;
+                metaMap[compositeKey] = {
+                  key: compositeKey,
                   displayName: rawName,
                   widerRegion: slot.slotLabel,
                   slotKey: slot.slotKey,
-                },
-              });
+                };
+                combinedFeatures.push({
+                  ...f,
+                  properties: {
+                    ...(f.properties || {}),
+                    name: compositeKey,
+                    displayName: rawName,
+                    widerRegion: slot.slotLabel,
+                    slotKey: slot.slotKey,
+                  },
+                });
+              }
             }
           }
 
@@ -1142,7 +1235,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [quiz.id, quiz.filterProperty, quiz.filterValue, practiceSubset, format, isMegaQuiz, slotOverrides]);
+  }, [
+    quiz.id,
+    quiz.filterProperty,
+    quiz.filterValue,
+    practiceSubset,
+    format,
+    isMegaQuiz,
+    slotOverrides,
+    quiz.isDiscontinuous ? settings.discontinuousDisplayMode : undefined,
+    quiz.isDiscontinuous ? settings.voronoiStyle : undefined,
+    quiz.isDiscontinuous ? settings.voronoiConformBorders : undefined,
+  ]);
 
   const maxAreaCodeDigits = useMemo<1 | 2 | 3 | undefined>(() => {
     if (quiz.maxDigitLevel) return quiz.maxDigitLevel;
@@ -1189,24 +1293,39 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
   }
 
-  // Lazy-load pre-generated Voronoi covering GeoJSON when selected on discontinuous quizzes (e.g. Argentine Localidades)
+  // Lazy-load pre-generated Voronoi covering GeoJSON (smooth or exact) when selected on non-mega discontinuous quizzes
   useEffect(() => {
     if (
-      !quiz.voronoiGeoJsonUrl ||
+      isMegaQuiz ||
       settings.discontinuousDisplayMode !== 'voronoi'
     ) {
       return;
     }
     let cancelled = false;
-    fetchGeoJsonCached(quiz.voronoiGeoJsonUrl).then((data) => {
-      if (!cancelled && data) {
-        setVoronoiGeoJsonData(data);
-      }
-    });
+    const wantSmooth = (settings.voronoiStyle || 'smooth') === 'smooth';
+    if (wantSmooth && quiz.smoothVoronoiGeoJsonUrl) {
+      fetchGeoJsonCached(quiz.smoothVoronoiGeoJsonUrl).then((data) => {
+        if (!cancelled && data) {
+          setSmoothVoronoiGeoJsonData(data);
+        }
+      });
+    } else if (quiz.voronoiGeoJsonUrl) {
+      fetchGeoJsonCached(quiz.voronoiGeoJsonUrl).then((data) => {
+        if (!cancelled && data) {
+          setVoronoiGeoJsonData(data);
+        }
+      });
+    }
     return () => {
       cancelled = true;
     };
-  }, [quiz.voronoiGeoJsonUrl, settings.discontinuousDisplayMode]);
+  }, [
+    isMegaQuiz,
+    quiz.voronoiGeoJsonUrl,
+    quiz.smoothVoronoiGeoJsonUrl,
+    settings.discontinuousDisplayMode,
+    settings.voronoiStyle,
+  ]);
 
   const duplicateMegaDisplayNames = useMemo(() => {
     const counts = new Map<string, number>();
@@ -1314,11 +1433,13 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const effectiveGeoJsonData = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (!geoJsonData) return null;
+    const wantSmoothVoronoi = (settings.voronoiStyle || 'smooth') === 'smooth';
     let baseFc =
+      !isMegaQuiz &&
       quiz.isDiscontinuous &&
-      settings.discontinuousDisplayMode === 'voronoi' &&
-      voronoiGeoJsonData
-        ? voronoiGeoJsonData
+      settings.discontinuousDisplayMode === 'voronoi'
+        ? (wantSmoothVoronoi ? smoothVoronoiGeoJsonData || voronoiGeoJsonData : voronoiGeoJsonData) ||
+          geoJsonData
         : geoJsonData;
     if (
       format === 'map-polygon' &&
@@ -1337,8 +1458,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }, [
     geoJsonData,
     voronoiGeoJsonData,
+    smoothVoronoiGeoJsonData,
+    isMegaQuiz,
     quiz.isDiscontinuous,
     settings.discontinuousDisplayMode,
+    settings.voronoiStyle,
     showHydroOverlay,
     localWaterLakes,
     isRiverOrLineQuiz,
@@ -1614,6 +1738,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     setLastWrongSubmission(null);
     setSpecialRevealState(null);
     setLearnFlashReveals({});
+    setLastClickedRegionName(null);
     setSessionSeed(Date.now());
     accumulatedElapsedRef.current = 0;
     startTimeRef.current = Date.now();
@@ -2425,6 +2550,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     const maxAttempts = settings.maxClickAttempts ?? 1; // 1 = default strict, 0 = infinite
 
     if (!isTargetDecoy && clickedName === currentTargetName) {
+      setLastClickedRegionName(currentTargetName);
       markCurrentAsCorrect();
     } else {
       const prevAttempts = regionStatuses[currentTargetName]?.attempts || 0;
@@ -2432,6 +2558,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       const isOutOfAttempts = maxAttempts > 0 && nextAttempts >= maxAttempts;
 
       if (isOutOfAttempts) {
+        setLastClickedRegionName(currentTargetName);
         const updatedStatuses: Record<string, RegionStatus> = {
           ...regionStatuses,
           [currentTargetName]: {
@@ -2777,8 +2904,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         settings.mapDisplayStyle !== 'unit-vectors' &&
         settings.mapDisplayStyle !== 'neighbor-deduction'));
 
-  const clickCompletedHighlight: 'none' | 'mistakes' | 'all' =
-    settings.clickCompletedHighlight || 'none';
+  const clickCompletedHighlight: 'last' | 'none' | 'mistakes' | 'all' =
+    settings.clickCompletedHighlight || 'last';
   const isDiscontinuousPointsMode = Boolean(
     quiz.isDiscontinuous && settings.discontinuousDisplayMode === 'points'
   );
@@ -2790,9 +2917,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   );
 
   // Topology key: ONLY changes when the underlying GeoJSON geometry or interactivity changes (avoids destroying & rebuilding 3,600+ polygons on every click/answer!)
-  const mapTopologyKey = `${quiz.id}-${quiz.filterValue || 'all'}-${effectiveGeoJsonData?.features.length ?? 0}-${settings.discontinuousDisplayMode || 'polygons'}-${Boolean(voronoiGeoJsonData)}-${activeDigitLevel ?? 'max'}-${JSON.stringify(slotOverrides)}-${Boolean(isDistancePinpointActive)}-${showHydroOverlay}`;
+  const mapTopologyKey = `${quiz.id}-${quiz.filterValue || 'all'}-${effectiveGeoJsonData?.features.length ?? 0}-${settings.discontinuousDisplayMode || 'polygons'}-${settings.voronoiStyle || 'smooth'}-${settings.voronoiConformBorders !== false}-${Boolean(voronoiGeoJsonData)}-${Boolean(smoothVoronoiGeoJsonData)}-${activeDigitLevel ?? 'max'}-${JSON.stringify(slotOverrides)}-${Boolean(isDistancePinpointActive)}-${showHydroOverlay}`;
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${clickCompletedHighlight}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${clickCompletedHighlight}-${lastClickedRegionName || 'none'}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   const subdivisionStyleFnRef = useRef<((feature?: GeoJSON.Feature) => L.PathOptions) | null>(null);
 
@@ -5067,6 +5194,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
                               {(
                                 [
+                                  { val: 'last', label: 'Last Clicked' },
                                   { val: 'none', label: 'None' },
                                   { val: 'mistakes', label: 'Mistakes Only' },
                                   { val: 'all', label: 'All Done' },
@@ -5142,7 +5270,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                 [
                                   { val: 'polygons', label: 'Polygons' },
                                   { val: 'points', label: 'Points' },
-                                  ...(quiz.voronoiGeoJsonUrl
+                                  ...(quiz.voronoiGeoJsonUrl || quiz.smoothVoronoiGeoJsonUrl || isMegaQuiz
                                     ? [{ val: 'voronoi' as const, label: 'Voronoi Covering' }]
                                     : []),
                                 ] as const
@@ -5167,6 +5295,74 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                               ))}
                             </div>
                           </div>
+
+                          {settings.discontinuousDisplayMode === 'voronoi' && (
+                            <>
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                                <span className="text-xs text-slate-300 font-bold">Covering Style</span>
+                                <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                  {(
+                                    [
+                                      { val: 'smooth', label: 'Clean Smooth' },
+                                      { val: 'exact', label: 'Exact Boundary' },
+                                    ] as const
+                                  ).map((opt) => (
+                                    <button
+                                      key={opt.val}
+                                      type="button"
+                                      onClick={() =>
+                                        setSettings((s) => ({
+                                          ...s,
+                                          voronoiStyle: opt.val,
+                                        }))
+                                      }
+                                      className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                        (settings.voronoiStyle || 'smooth') === opt.val
+                                          ? 'bg-emerald-600 text-white'
+                                          : 'text-slate-400 hover:text-white'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {isMegaQuiz && quiz.voronoiGeoJsonUrl && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                                  <span className="text-xs text-slate-300 font-bold">
+                                    Province Borders
+                                  </span>
+                                  <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                    {(
+                                      [
+                                        { val: true, label: 'Conform to Provinces' },
+                                        { val: false, label: 'Cross-Border' },
+                                      ] as const
+                                    ).map((opt) => (
+                                      <button
+                                        key={String(opt.val)}
+                                        type="button"
+                                        onClick={() =>
+                                          setSettings((s) => ({
+                                            ...s,
+                                            voronoiConformBorders: opt.val,
+                                          }))
+                                        }
+                                        className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                          (settings.voronoiConformBorders !== false) === opt.val
+                                            ? 'bg-indigo-600 text-white'
+                                            : 'text-slate-400 hover:text-white'
+                                        }`}
+                                      >
+                                        {opt.label}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </>
+                          )}
 
                           {settings.discontinuousDisplayMode === 'points' && (
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
@@ -6316,8 +6512,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     effectivePlayMode === 'click-named' &&
                     settings.mapDisplayStyle === 'minefield-no-outlines'
                   ) {
-                    const showCorrect = isFinished || clickCompletedHighlight === 'all';
-                    const showMissed = isFinished || clickCompletedHighlight !== 'none';
+                    const showCorrect =
+                      isFinished ||
+                      clickCompletedHighlight === 'all' ||
+                      (clickCompletedHighlight === 'last' &&
+                        regionName === lastClickedRegionName);
+                    const showMissed =
+                      isFinished ||
+                      clickCompletedHighlight === 'all' ||
+                      clickCompletedHighlight === 'mistakes' ||
+                      (clickCompletedHighlight === 'last' &&
+                        regionName === lastClickedRegionName);
                     if (status === 'correct' && showCorrect) {
                       return {
                         stroke: true,
@@ -6392,11 +6597,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   const showClickCorrect =
                     effectivePlayMode !== 'click-named' ||
                     isFinished ||
-                    clickCompletedHighlight === 'all';
+                    clickCompletedHighlight === 'all' ||
+                    (clickCompletedHighlight === 'last' &&
+                      regionName === lastClickedRegionName);
                   const showClickMissed =
                     effectivePlayMode !== 'click-named' ||
                     isFinished ||
-                    clickCompletedHighlight !== 'none';
+                    clickCompletedHighlight === 'all' ||
+                    clickCompletedHighlight === 'mistakes' ||
+                    (clickCompletedHighlight === 'last' &&
+                      regionName === lastClickedRegionName);
 
                   if (status === 'correct' && showClickCorrect) {
                     return {

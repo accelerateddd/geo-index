@@ -1,0 +1,5560 @@
+[
+  {
+    "id": "arg-loc-bue",
+    "title": "Argentina (Buenos Aires): Localidades (621)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-bue.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-bue-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-bue-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "25 de Mayo (Buenos Aires)": [
+        "25 de Mayo"
+      ],
+      "9 de Julio (Buenos Aires)": [
+        "9 de Julio"
+      ],
+      "Agustín Mosconi": [
+        "Agustin Mosconi"
+      ],
+      "Agustín Roca": [
+        "Agustin Roca"
+      ],
+      "Almirante Brown (Buenos Aires)": [
+        "Almirante Brown"
+      ],
+      "Álvarez de Toledo": [
+        "Alvarez de Toledo"
+      ],
+      "Álvarez Jonte": [
+        "Alvarez Jonte"
+      ],
+      "América": [
+        "America"
+      ],
+      "Arribeños": [
+        "Arribenos"
+      ],
+      "Ascensión": [
+        "Ascension"
+      ],
+      "Avellaneda (Buenos Aires)": [
+        "Avellaneda"
+      ],
+      "Azcuénaga": [
+        "Azcuenaga"
+      ],
+      "Bahía Blanca": [
+        "Bahia Blanca"
+      ],
+      "Bahía San Blas": [
+        "Bahia San Blas"
+      ],
+      "Balneario Cochicó": [
+        "Balneario Cochico"
+      ],
+      "Balneario Los Ángeles": [
+        "Balneario Los Angeles"
+      ],
+      "Banderaló": [
+        "Banderalo"
+      ],
+      "Barrio El Boquerón": [
+        "Barrio El Boqueron"
+      ],
+      "Barrio Santa Rosa (Buenos Aires)": [
+        "Barrio Santa Rosa"
+      ],
+      "Bartolomé Bavio": [
+        "Bartolome Bavio"
+      ],
+      "Benítez": [
+        "Benitez"
+      ],
+      "Benito Juárez": [
+        "Benito Juarez"
+      ],
+      "Bermúdez": [
+        "Bermudez"
+      ],
+      "Cacharí": [
+        "Cachari"
+      ],
+      "Calderón": [
+        "Calderon"
+      ],
+      "Cañada Seca": [
+        "Canada Seca"
+      ],
+      "Cañuelas": [
+        "Canuelas"
+      ],
+      "Capilla del Señor": [
+        "Capilla del Senor"
+      ],
+      "Capitán Castro": [
+        "Capitan Castro"
+      ],
+      "Capitán Sarmiento": [
+        "Capitan Sarmiento"
+      ],
+      "Carhué": [
+        "Carhue"
+      ],
+      "Carlos María Naón": [
+        "Carlos Maria Naon"
+      ],
+      "Cazón": [
+        "Cazon"
+      ],
+      "Chacras del Paraná": [
+        "Chacras del Parana"
+      ],
+      "Chapalcó": [
+        "Chapalco"
+      ],
+      "Chascomús": [
+        "Chascomus"
+      ],
+      "Chasicó": [
+        "Chasico"
+      ],
+      "Chivilcoy (Buenos Aires)": [
+        "Chivilcoy"
+      ],
+      "Claromecó": [
+        "Claromeco"
+      ],
+      "Club de Pesca Pigüé": [
+        "Club de Pesca Pigue"
+      ],
+      "Colón (Buenos Aires)": [
+        "Colon (Buenos Aires)",
+        "Colón",
+        "Colon"
+      ],
+      "Colonia San Martín": [
+        "Colonia San Martin"
+      ],
+      "Colonia San Miguel Arcángel": [
+        "Colonia San Miguel Arcangel"
+      ],
+      "Colonia Seré": [
+        "Colonia Sere"
+      ],
+      "Coronel Martínez de Hoz": [
+        "Coronel Martinez de Hoz"
+      ],
+      "Coronel Seguí": [
+        "Coronel Segui"
+      ],
+      "Coronel Suárez": [
+        "Coronel Suarez"
+      ],
+      "Country Club Los Médanos": [
+        "Country Club Los Medanos"
+      ],
+      "Cucullú": [
+        "Cucullu"
+      ],
+      "Curarú": [
+        "Curaru"
+      ],
+      "Delfín Huergo": [
+        "Delfin Huergo"
+      ],
+      "Divisadero (Buenos Aires)": [
+        "Divisadero"
+      ],
+      "El Chajá": [
+        "El Chaja"
+      ],
+      "El Paraíso": [
+        "El Paraiso"
+      ],
+      "Energía": [
+        "Energia"
+      ],
+      "Erézcano": [
+        "Erezcano"
+      ],
+      "Estación Arenales": [
+        "Estacion Arenales"
+      ],
+      "Esteban Agustín Gascón - Villa Margarita": [
+        "Esteban Agustin Gascon - Villa Margarita"
+      ],
+      "Esteban Echeverría": [
+        "Esteban Echeverria"
+      ],
+      "Felipe Solá": [
+        "Felipe Sola"
+      ],
+      "Ferré - La Trinidad": [
+        "Ferre - La Trinidad"
+      ],
+      "Florentino Ameghino (Buenos Aires)": [
+        "Florentino Ameghino"
+      ],
+      "Fortín Acha": [
+        "Fortin Acha"
+      ],
+      "Fortín Olavarría": [
+        "Fortin Olavarria"
+      ],
+      "Fortín Tiburcio": [
+        "Fortin Tiburcio"
+      ],
+      "Garré": [
+        "Garre"
+      ],
+      "Garré Norte": [
+        "Garre Norte"
+      ],
+      "General Alvear (Buenos Aires)": [
+        "General Alvear"
+      ],
+      "General Conesa (Buenos Aires)": [
+        "General Conesa"
+      ],
+      "General Pirán": [
+        "General Piran"
+      ],
+      "General Rodríguez": [
+        "General Rodriguez"
+      ],
+      "General San Martín (Buenos Aires)": [
+        "General San Martin (Buenos Aires)",
+        "General San Martín",
+        "General San Martin"
+      ],
+      "Girodías": [
+        "Girodias"
+      ],
+      "Gómez": [
+        "Gomez"
+      ],
+      "González Moreno": [
+        "Gonzalez Moreno"
+      ],
+      "Guaminí": [
+        "Guamini"
+      ],
+      "Günther": [
+        "Gunther"
+      ],
+      "Huanguelén": [
+        "Huanguelen"
+      ],
+      "Inés Indart": [
+        "Ines Indart"
+      ],
+      "Ituzaingó (Buenos Aires)": [
+        "Ituzaingo (Buenos Aires)",
+        "Ituzaingó",
+        "Ituzaingo"
+      ],
+      "José B. Casas": [
+        "Jose B. Casas"
+      ],
+      "José C. Paz": [
+        "Jose C. Paz"
+      ],
+      "José Juan Almeyra": [
+        "Jose Juan Almeyra"
+      ],
+      "Juan A. de la Peña": [
+        "Juan A. de la Pena"
+      ],
+      "Juan Bautista Alberdi (Buenos Aires)": [
+        "Juan Bautista Alberdi"
+      ],
+      "Juan Cousté": [
+        "Juan Couste"
+      ],
+      "Juan José Paso": [
+        "Juan Jose Paso"
+      ],
+      "Juan N. Fernández": [
+        "Juan N. Fernandez"
+      ],
+      "Junín (Buenos Aires)": [
+        "Junin (Buenos Aires)",
+        "Junín",
+        "Junin"
+      ],
+      "Kilómetro 314": [
+        "Kilometro 314"
+      ],
+      "La Armonía": [
+        "La Armonia"
+      ],
+      "La Niña": [
+        "La Nina"
+      ],
+      "La Sofía": [
+        "La Sofia"
+      ],
+      "Labardén": [
+        "Labarden"
+      ],
+      "Lanús": [
+        "Lanus"
+      ],
+      "Laprida (Buenos Aires)": [
+        "Laprida"
+      ],
+      "Las Flores (Buenos Aires)": [
+        "Las Flores"
+      ],
+      "Las Toscas (Buenos Aires)": [
+        "Las Toscas"
+      ],
+      "Leandro N. Alem (Buenos Aires)": [
+        "Leandro N. Alem"
+      ],
+      "Leubucó": [
+        "Leubuco"
+      ],
+      "Líbano": [
+        "Libano"
+      ],
+      "Lobería": [
+        "Loberia"
+      ],
+      "López (Buenos Aires)": [
+        "Lopez (Buenos Aires)",
+        "López",
+        "Lopez"
+      ],
+      "López Lecube": [
+        "Lopez Lecube"
+      ],
+      "Los Ángeles (Buenos Aires)": [
+        "Los Angeles (Buenos Aires)",
+        "Los Ángeles",
+        "Los Angeles"
+      ],
+      "Los Naranjos (Buenos Aires)": [
+        "Los Naranjos"
+      ],
+      "Los Toldos (Buenos Aires)": [
+        "Los Toldos"
+      ],
+      "Luján (Buenos Aires)": [
+        "Lujan (Buenos Aires)",
+        "Luján",
+        "Lujan"
+      ],
+      "Maipú (Buenos Aires)": [
+        "Maipu (Buenos Aires)",
+        "Maipú",
+        "Maipu"
+      ],
+      "Malvinas Argentinas (Buenos Aires)": [
+        "Malvinas Argentinas"
+      ],
+      "Mar del Tuyú - Mar de Ajó - San Bernardo": [
+        "Mar del Tuyu - Mar de Ajo - San Bernardo"
+      ],
+      "María Ignacia": [
+        "Maria Ignacia"
+      ],
+      "Mariano Benítez": [
+        "Mariano Benitez"
+      ],
+      "Martín Colman": [
+        "Martin Colman"
+      ],
+      "Martín García": [
+        "Martin Garcia"
+      ],
+      "Máximo Paz (Buenos Aires)": [
+        "Maximo Paz (Buenos Aires)",
+        "Máximo Paz",
+        "Maximo Paz"
+      ],
+      "Mechongué": [
+        "Mechongue"
+      ],
+      "Médanos (Buenos Aires)": [
+        "Medanos (Buenos Aires)",
+        "Médanos",
+        "Medanos"
+      ],
+      "Mercedes (Buenos Aires)": [
+        "Mercedes"
+      ],
+      "Miranda (Buenos Aires)": [
+        "Miranda"
+      ],
+      "Mones Cazón": [
+        "Mones Cazon"
+      ],
+      "Montecarlo (Buenos Aires)": [
+        "Montecarlo"
+      ],
+      "Moquehuá": [
+        "Moquehua"
+      ],
+      "Morón": [
+        "Moron"
+      ],
+      "Napaleofú": [
+        "Napaleofu"
+      ],
+      "Necochea ? Quequén": [
+        "Necochea ? Quequen"
+      ],
+      "Olavarría": [
+        "Olavarria"
+      ],
+      "Palemón Huergo": [
+        "Palemon Huergo"
+      ],
+      "Paraná de las Palmas": [
+        "Parana de las Palmas"
+      ],
+      "Pavón - Barrio El Remanso - Barrio Los Pinos": [
+        "Pavon - Barrio El Remanso - Barrio Los Pinos"
+      ],
+      "Pavón (Buenos Aires)": [
+        "Pavon (Buenos Aires)",
+        "Pavón",
+        "Pavon"
+      ],
+      "Pehuajó": [
+        "Pehuajo"
+      ],
+      "Pehuen Có": [
+        "Pehuen Co"
+      ],
+      "Pelicurá": [
+        "Pelicura"
+      ],
+      "Pérez Millán": [
+        "Perez Millan"
+      ],
+      "Piedritas (Buenos Aires)": [
+        "Piedritas"
+      ],
+      "Pigüé": [
+        "Pigue"
+      ],
+      "Pilar (Buenos Aires)": [
+        "Pilar"
+      ],
+      "Pinzón": [
+        "Pinzon"
+      ],
+      "Polvaredas (Buenos Aires)": [
+        "Polvaredas"
+      ],
+      "Presidente Perón": [
+        "Presidente Peron"
+      ],
+      "Pueblo Nuevo (Buenos Aires)": [
+        "Pueblo Nuevo"
+      ],
+      "Punta Médanos": [
+        "Punta Medanos"
+      ],
+      "Quenumá": [
+        "Quenuma"
+      ],
+      "Ramón Biaus": [
+        "Ramon Biaus"
+      ],
+      "Ramón Santamarina": [
+        "Ramon Santamarina"
+      ],
+      "Rawson (Buenos Aires)": [
+        "Rawson"
+      ],
+      "Río Tala": [
+        "Rio Tala"
+      ],
+      "Roque Pérez": [
+        "Roque Perez"
+      ],
+      "Saladillo (Buenos Aires)": [
+        "Saladillo"
+      ],
+      "Salliqueló": [
+        "Salliquelo"
+      ],
+      "Salvador María - Laguna de Lobos": [
+        "Salvador Maria - Laguna de Lobos"
+      ],
+      "San Agustín (Buenos Aires)": [
+        "San Agustin (Buenos Aires)",
+        "San Agustín",
+        "San Agustin"
+      ],
+      "San Andrés de Giles": [
+        "San Andres de Giles"
+      ],
+      "San Carlos de Bolívar": [
+        "San Carlos de Bolivar"
+      ],
+      "San Cayetano (Buenos Aires)": [
+        "San Cayetano"
+      ],
+      "San Clemente del Tuyú": [
+        "San Clemente del Tuyu"
+      ],
+      "San Fernando (Buenos Aires)": [
+        "San Fernando"
+      ],
+      "San Germán": [
+        "San German"
+      ],
+      "San Isidro (Buenos Aires)": [
+        "San Isidro"
+      ],
+      "San Miguel (Buenos Aires)": [
+        "San Miguel"
+      ],
+      "San Nicolás de los Arroyos": [
+        "San Nicolas de los Arroyos"
+      ],
+      "San Pedro (Buenos Aires)": [
+        "San Pedro"
+      ],
+      "San Román": [
+        "San Roman"
+      ],
+      "San Sebastián": [
+        "San Sebastian"
+      ],
+      "San Vicente (Buenos Aires)": [
+        "San Vicente"
+      ],
+      "Santa Lucía (Buenos Aires)": [
+        "Santa Lucia (Buenos Aires)",
+        "Santa Lucía",
+        "Santa Lucia"
+      ],
+      "Santa María (Buenos Aires)": [
+        "Santa Maria (Buenos Aires)",
+        "Santa María",
+        "Santa Maria"
+      ],
+      "Santo Domingo (Buenos Aires)": [
+        "Santo Domingo"
+      ],
+      "Santo Tomás (Buenos Aires)": [
+        "Santo Tomas (Buenos Aires)",
+        "Santo Tomás",
+        "Santo Tomas"
+      ],
+      "Sevigné": [
+        "Sevigne"
+      ],
+      "Sol de Mayo (Buenos Aires)": [
+        "Sol de Mayo"
+      ],
+      "Solís": [
+        "Solis"
+      ],
+      "Tamangueyú": [
+        "Tamangueyu"
+      ],
+      "Tapalqué": [
+        "Tapalque"
+      ],
+      "Tedín Uriburu": [
+        "Tedin Uriburu"
+      ],
+      "Torres (Exaltación de la Cruz, Buenos Aires)": [
+        "Torres (Exaltacion de la Cruz, Buenos Aires)"
+      ],
+      "Torres (Luján, Buenos Aires)": [
+        "Torres (Lujan, Buenos Aires)"
+      ],
+      "Trongé": [
+        "Tronge"
+      ],
+      "Valdés": [
+        "Valdes"
+      ],
+      "Vásquez": [
+        "Vasquez"
+      ],
+      "Verónica": [
+        "Veronica"
+      ],
+      "Vicente López": [
+        "Vicente Lopez"
+      ],
+      "Villa Alfredo Fortabat - Villa La Serranía": [
+        "Villa Alfredo Fortabat - Villa La Serrania"
+      ],
+      "Villa Lía": [
+        "Villa Lia"
+      ],
+      "Villa Lynch Pueyrredón": [
+        "Villa Lynch Pueyrredon"
+      ],
+      "Villa Manuel Pomar (Colón, Buenos Aires)": [
+        "Villa Manuel Pomar (Colon, Buenos Aires)"
+      ],
+      "Villa María (Buenos Aires)": [
+        "Villa Maria (Buenos Aires)",
+        "Villa María",
+        "Villa Maria"
+      ],
+      "Villa Robles (Buenos Aires)": [
+        "Villa Robles"
+      ],
+      "Villa Rodríguez": [
+        "Villa Rodriguez"
+      ],
+      "Villa San José (Buenos Aires)": [
+        "Villa San Jose (Buenos Aires)",
+        "Villa San José",
+        "Villa San Jose"
+      ],
+      "Villanueva - Río Salado": [
+        "Villanueva - Rio Salado"
+      ],
+      "Viña": [
+        "Vina"
+      ],
+      "Vivoratá": [
+        "Vivorata"
+      ],
+      "Zárate": [
+        "Zarate"
+      ],
+      "Zavalía (Buenos Aires)": [
+        "Zavalia (Buenos Aires)",
+        "Zavalía",
+        "Zavalia"
+      ],
+      "Zenón Videla Dorna": [
+        "Zenon Videla Dorna"
+      ]
+    },
+    "defaultCenter": [
+      -37.1508,
+      -60.0269
+    ],
+    "defaultZoom": 6,
+    "totalItems": 621,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-cat",
+    "title": "Argentina (Catamarca): Localidades (148)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-cat.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-cat-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-cat-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Alijilán": [
+        "Alijilan"
+      ],
+      "Andalgalá": [
+        "Andalgala"
+      ],
+      "Andalhualá": [
+        "Andalhuala"
+      ],
+      "Anillaco (Catamarca)": [
+        "Anillaco"
+      ],
+      "Bañado de Ovanta": [
+        "Banado de Ovanta"
+      ],
+      "Belén": [
+        "Belen"
+      ],
+      "Capayán": [
+        "Capayan"
+      ],
+      "Casa de Piedra (Catamarca)": [
+        "Casa de Piedra"
+      ],
+      "Chañar Punco": [
+        "Chanar Punco"
+      ],
+      "Choya (Catamarca)": [
+        "Choya"
+      ],
+      "Colpes (Pomán, Catamarca)": [
+        "Colpes (Poman, Catamarca)"
+      ],
+      "Concepción (Catamarca)": [
+        "Concepcion (Catamarca)",
+        "Concepción",
+        "Concepcion"
+      ],
+      "Cóndor Huasi": [
+        "Condor Huasi"
+      ],
+      "Copacabana (Catamarca)": [
+        "Copacabana"
+      ],
+      "El Alamito (Catamarca)": [
+        "El Alamito"
+      ],
+      "El Bañado (Capayán, Catamarca)": [
+        "El Banado (Capayan, Catamarca)"
+      ],
+      "El Bañado (La Paz, Catamarca)": [
+        "El Banado (La Paz, Catamarca)"
+      ],
+      "El Bolsón (Catamarca)": [
+        "El Bolson (Catamarca)",
+        "El Bolsón",
+        "El Bolson"
+      ],
+      "El Cajón (Catamarca)": [
+        "El Cajon (Catamarca)",
+        "El Cajón",
+        "El Cajon"
+      ],
+      "El Durazno (Catamarca)": [
+        "El Durazno"
+      ],
+      "El Peñón": [
+        "El Penon"
+      ],
+      "El Potrero (Catamarca)": [
+        "El Potrero"
+      ],
+      "El Puesto (Santa María, Catamarca)": [
+        "El Puesto (Santa Maria, Catamarca)"
+      ],
+      "El Rodeo (Catamarca)": [
+        "El Rodeo"
+      ],
+      "Esquiú": [
+        "Esquiu"
+      ],
+      "Farallón Negro": [
+        "Farallon Negro"
+      ],
+      "Fiambalá": [
+        "Fiambala"
+      ],
+      "Hualfín": [
+        "Hualfin"
+      ],
+      "Icaño (Catamarca)": [
+        "Icano (Catamarca)",
+        "Icaño",
+        "Icano"
+      ],
+      "Infanzón": [
+        "Infanzon"
+      ],
+      "La Candelaria (Catamarca)": [
+        "La Candelaria"
+      ],
+      "La Ciénaga": [
+        "La Cienaga"
+      ],
+      "La Higuera (Catamarca)": [
+        "La Higuera"
+      ],
+      "La Majada (Catamarca)": [
+        "La Majada"
+      ],
+      "La Merced (Catamarca)": [
+        "La Merced"
+      ],
+      "La Puerta (Catamarca)": [
+        "La Puerta"
+      ],
+      "La Puntilla (Catamarca)": [
+        "La Puntilla"
+      ],
+      "La Toma (Catamarca)": [
+        "La Toma"
+      ],
+      "La Viña (Catamarca)": [
+        "La Vina (Catamarca)",
+        "La Viña",
+        "La Vina"
+      ],
+      "Laguna Blanca (Catamarca)": [
+        "Laguna Blanca"
+      ],
+      "Las Cañas": [
+        "Las Canas"
+      ],
+      "Las Chacritas (Catamarca)": [
+        "Las Chacritas"
+      ],
+      "Las Juntas (Belén, Catamarca)": [
+        "Las Juntas (Belen, Catamarca)"
+      ],
+      "Las Lajas (Catamarca)": [
+        "Las Lajas"
+      ],
+      "Las Mojarras (Catamarca)": [
+        "Las Mojarras"
+      ],
+      "Las Palmas (Catamarca)": [
+        "Las Palmas"
+      ],
+      "Las Tunas (Catamarca)": [
+        "Las Tunas"
+      ],
+      "Lavalle (Catamarca)": [
+        "Lavalle"
+      ],
+      "Los Ángeles (Catamarca)": [
+        "Los Angeles (Catamarca)",
+        "Los Ángeles",
+        "Los Angeles"
+      ],
+      "Los Nacimientos (Belén, Catamarca)": [
+        "Los Nacimientos (Belen, Catamarca)"
+      ],
+      "Manantiales (Catamarca)": [
+        "Manantiales"
+      ],
+      "Miraflores (Catamarca)": [
+        "Miraflores"
+      ],
+      "Mutquín": [
+        "Mutquin"
+      ],
+      "Pomán": [
+        "Poman"
+      ],
+      "Puerta de San José": [
+        "Puerta de San Jose"
+      ],
+      "Quirós": [
+        "Quiros"
+      ],
+      "Recreo (Catamarca)": [
+        "Recreo"
+      ],
+      "Rincón (Catamarca)": [
+        "Rincon (Catamarca)",
+        "Rincón",
+        "Rincon"
+      ],
+      "San Antonio (Paclín, Catamarca)": [
+        "San Antonio (Paclin, Catamarca)"
+      ],
+      "San Fernando (Catamarca)": [
+        "San Fernando"
+      ],
+      "San Isidro (Catamarca)": [
+        "San Isidro"
+      ],
+      "San José (Fray Mamerto Esquiú, Catamarca)": [
+        "San Jose (Fray Mamerto Esquiu, Catamarca)"
+      ],
+      "San José (Santa María, Catamarca)": [
+        "San Jose (Santa Maria, Catamarca)"
+      ],
+      "San Martín (Catamarca)": [
+        "San Martin (Catamarca)",
+        "San Martín",
+        "San Martin"
+      ],
+      "San Miguel (Catamarca)": [
+        "San Miguel"
+      ],
+      "San Pablo (Catamarca)": [
+        "San Pablo"
+      ],
+      "San Pedro (Capayán, Catamarca)": [
+        "San Pedro (Capayan, Catamarca)"
+      ],
+      "Santa Cruz (Catamarca)": [
+        "Santa Cruz"
+      ],
+      "Santa María (Catamarca)": [
+        "Santa Maria (Catamarca)",
+        "Santa María",
+        "Santa Maria"
+      ],
+      "Saujil (Pomán, Catamarca)": [
+        "Saujil (Poman, Catamarca)"
+      ],
+      "Siján": [
+        "Sijan"
+      ],
+      "Tapso (Catamarca)": [
+        "Tapso"
+      ],
+      "Vilismán": [
+        "Vilisman"
+      ],
+      "Villa Concepción del Alto": [
+        "Villa Concepcion del Alto"
+      ],
+      "Yerba Buena (Catamarca)": [
+        "Yerba Buena"
+      ]
+    },
+    "defaultCenter": [
+      -27.6501,
+      -67.0083
+    ],
+    "defaultZoom": 7,
+    "totalItems": 148,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-cha",
+    "title": "Argentina (Chaco): Localidades (109)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-cha.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-cha-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-cha-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Capitán Solari": [
+        "Capitan Solari"
+      ],
+      "Colonia Benítez": [
+        "Colonia Benitez"
+      ],
+      "Colonia José Mármol": [
+        "Colonia Jose Marmol"
+      ],
+      "Comandancia Frías": [
+        "Comandancia Frias"
+      ],
+      "Concepción del Bermejo": [
+        "Concepcion del Bermejo"
+      ],
+      "El Espinillo (Chaco)": [
+        "El Espinillo"
+      ],
+      "El Naranjito (Chaco)": [
+        "El Naranjito"
+      ],
+      "El Sauzal (Chaco)": [
+        "El Sauzal"
+      ],
+      "Enrique Urién": [
+        "Enrique Urien"
+      ],
+      "Estación General Obligado": [
+        "Estacion General Obligado"
+      ],
+      "Fortín Belgrano": [
+        "Fortin Belgrano"
+      ],
+      "Fortín Las Chuñas": [
+        "Fortin Las Chunas"
+      ],
+      "Fortín Lavalle": [
+        "Fortin Lavalle"
+      ],
+      "General José de San Martín": [
+        "General Jose de San Martin"
+      ],
+      "Itín": [
+        "Itin"
+      ],
+      "Juan José Castelli": [
+        "Juan Jose Castelli"
+      ],
+      "Kilómetro 855": [
+        "Kilometro 855"
+      ],
+      "Kilómetro 884": [
+        "Kilometro 884"
+      ],
+      "La Curva (Chaco)": [
+        "La Curva"
+      ],
+      "Laguna Blanca (Chaco)": [
+        "Laguna Blanca"
+      ],
+      "Las Breñas": [
+        "Las Brenas"
+      ],
+      "Las Palmas (Chaco)": [
+        "Las Palmas"
+      ],
+      "Las Piedritas (Chaco)": [
+        "Las Piedritas"
+      ],
+      "Makallé": [
+        "Makalle"
+      ],
+      "Margarita Belén": [
+        "Margarita Belen"
+      ],
+      "Mesón de Fierro": [
+        "Meson de Fierro"
+      ],
+      "Miraflores (Chaco)": [
+        "Miraflores"
+      ],
+      "Napalpí": [
+        "Napalpi"
+      ],
+      "Pampa Almirón": [
+        "Pampa Almiron"
+      ],
+      "Presidencia Roque Sáenz Peña": [
+        "Presidencia Roque Saenz Pena"
+      ],
+      "Puerto Eva Perón": [
+        "Puerto Eva Peron"
+      ],
+      "Río Muerto (Chaco)": [
+        "Rio Muerto (Chaco)",
+        "Río Muerto",
+        "Rio Muerto"
+      ],
+      "Samuhú": [
+        "Samuhu"
+      ],
+      "San Bernardo (Chaco)": [
+        "San Bernardo"
+      ],
+      "Selvas del Río de Oro": [
+        "Selvas del Rio de Oro"
+      ],
+      "Tartagal (Chaco)": [
+        "Tartagal"
+      ],
+      "Villa Ángela": [
+        "Villa Angela"
+      ],
+      "Villa Río Bermejito": [
+        "Villa Rio Bermejito"
+      ]
+    },
+    "defaultCenter": [
+      -26.0617,
+      -60.8749
+    ],
+    "defaultZoom": 7,
+    "totalItems": 109,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-chu",
+    "title": "Argentina (Chubut): Localidades (77)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-chu.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-chu-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-chu-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Aldea Escolar (Los Rápidos)": [
+        "Aldea Escolar (Los Rapidos)"
+      ],
+      "Alto Río Senguer": [
+        "Alto Rio Senguer"
+      ],
+      "Bahía Bustamante": [
+        "Bahia Bustamante"
+      ],
+      "Carrenleufú": [
+        "Carrenleufu"
+      ],
+      "Cerro Cóndor": [
+        "Cerro Condor"
+      ],
+      "Colan Conhué": [
+        "Colan Conhue"
+      ],
+      "Doctor Atilio Oscar Viglione (Frontera de Río Pico)": [
+        "Doctor Atilio Oscar Viglione (Frontera de Rio Pico)"
+      ],
+      "Don Emilio (Chubut)": [
+        "Don Emilio"
+      ],
+      "El Maitén": [
+        "El Maiten"
+      ],
+      "Epuyén": [
+        "Epuyen"
+      ],
+      "José de San Martín": [
+        "Jose de San Martin"
+      ],
+      "Lago Epuyén": [
+        "Lago Epuyen"
+      ],
+      "Playa Unión": [
+        "Playa Union"
+      ],
+      "Puerto Pirámides": [
+        "Puerto Piramides"
+      ],
+      "Rawson (Chubut)": [
+        "Rawson"
+      ],
+      "Reserva Área Protegida El Doradillo": [
+        "Reserva Area Protegida El Doradillo"
+      ],
+      "Río Mayo": [
+        "Rio Mayo"
+      ],
+      "Río Pico": [
+        "Rio Pico"
+      ],
+      "Sarmiento (Chubut)": [
+        "Sarmiento"
+      ]
+    },
+    "defaultCenter": [
+      -43.9995,
+      -67.8639
+    ],
+    "defaultZoom": 6,
+    "totalItems": 77,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-cab",
+    "title": "Argentina (Ciudad Autónoma de Buenos Aires): Localidades (15)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-cab.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-cab-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-cab-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "defaultCenter": [
+      -34.6159,
+      -58.4333
+    ],
+    "defaultZoom": 11,
+    "totalItems": 15,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-cor",
+    "title": "Argentina (Córdoba): Localidades (534)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-cor.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-cor-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-cor-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Adelia María": [
+        "Adelia Maria"
+      ],
+      "Aldea Santa María (Córdoba)": [
+        "Aldea Santa Maria (Cordoba)",
+        "Aldea Santa María",
+        "Aldea Santa Maria"
+      ],
+      "Almafuerte (Córdoba)": [
+        "Almafuerte (Cordoba)",
+        "Almafuerte"
+      ],
+      "Altos de Chipión": [
+        "Altos de Chipion"
+      ],
+      "Ana Zumarán": [
+        "Ana Zumaran"
+      ],
+      "Arroyito (Córdoba)": [
+        "Arroyito (Cordoba)",
+        "Arroyito"
+      ],
+      "Arroyo Algodón": [
+        "Arroyo Algodon"
+      ],
+      "Atahona (Córdoba)": [
+        "Atahona (Cordoba)",
+        "Atahona"
+      ],
+      "Avellaneda (Córdoba)": [
+        "Avellaneda (Cordoba)",
+        "Avellaneda"
+      ],
+      "Bañado de Soto": [
+        "Banado de Soto"
+      ],
+      "Benjamín Gould": [
+        "Benjamin Gould"
+      ],
+      "Berrotarán": [
+        "Berrotaran"
+      ],
+      "Bialet Massé": [
+        "Bialet Masse"
+      ],
+      "Boca del Río": [
+        "Boca del Rio"
+      ],
+      "Calchín": [
+        "Calchin"
+      ],
+      "Calchín Oeste": [
+        "Calchin Oeste"
+      ],
+      "Cañada de Luque": [
+        "Canada de Luque"
+      ],
+      "Cañada de Machado": [
+        "Canada de Machado"
+      ],
+      "Cañada de Río Pinto": [
+        "Canada de Rio Pinto"
+      ],
+      "Cañada de Salas": [
+        "Canada de Salas"
+      ],
+      "Cañada del Sauce": [
+        "Canada del Sauce"
+      ],
+      "Capilla de Sitón": [
+        "Capilla de Siton"
+      ],
+      "Capitán General Bernardo O'Higgins": [
+        "Capitan General Bernardo O'Higgins"
+      ],
+      "Cerro Colorado (Córdoba)": [
+        "Cerro Colorado (Cordoba)",
+        "Cerro Colorado"
+      ],
+      "Cerro Negro (Córdoba)": [
+        "Cerro Negro (Cordoba)",
+        "Cerro Negro"
+      ],
+      "Chaján": [
+        "Chajan"
+      ],
+      "Chañar Viejo": [
+        "Chanar Viejo"
+      ],
+      "Chazón": [
+        "Chazon"
+      ],
+      "Chuña": [
+        "Chuna"
+      ],
+      "Chuña Huasi": [
+        "Chuna Huasi"
+      ],
+      "Churqui Cañada": [
+        "Churqui Canada"
+      ],
+      "Ciénaga de Allende": [
+        "Cienaga de Allende"
+      ],
+      "Ciénaga del Coro": [
+        "Cienaga del Coro"
+      ],
+      "Colonia San Bartolomé": [
+        "Colonia San Bartolome"
+      ],
+      "Colonia Santa María (Córdoba)": [
+        "Colonia Santa Maria (Cordoba)",
+        "Colonia Santa María",
+        "Colonia Santa Maria"
+      ],
+      "Colonia Vicente Agüero": [
+        "Colonia Vicente Aguero"
+      ],
+      "Copacabana (Córdoba)": [
+        "Copacabana (Cordoba)",
+        "Copacabana"
+      ],
+      "Córdoba": [
+        "Cordoba"
+      ],
+      "Coronel Moldes (Córdoba)": [
+        "Coronel Moldes (Cordoba)",
+        "Coronel Moldes"
+      ],
+      "Corralito (San Javier, Córdoba)": [
+        "Corralito (San Javier, Cordoba)"
+      ],
+      "Corralito (Tercero Arriba, Córdoba)": [
+        "Corralito (Tercero Arriba, Cordoba)"
+      ],
+      "Cosquín": [
+        "Cosquin"
+      ],
+      "Cruz de Caña": [
+        "Cruz de Cana"
+      ],
+      "Dalmacio Vélez": [
+        "Dalmacio Velez"
+      ],
+      "Deán Funes": [
+        "Dean Funes"
+      ],
+      "Despeñaderos": [
+        "Despenaderos"
+      ],
+      "El Arañado": [
+        "El Aranado"
+      ],
+      "El Bañado (Córdoba)": [
+        "El Banado (Cordoba)",
+        "El Bañado",
+        "El Banado"
+      ],
+      "El Corcovado - El Torreón": [
+        "El Corcovado - El Torreon"
+      ],
+      "El Crispín": [
+        "El Crispin"
+      ],
+      "El Durazno (Córdoba)": [
+        "El Durazno (Cordoba)",
+        "El Durazno"
+      ],
+      "El Fortín": [
+        "El Fortin"
+      ],
+      "El Manzano (Córdoba)": [
+        "El Manzano (Cordoba)",
+        "El Manzano"
+      ],
+      "El Rodeo (Córdoba)": [
+        "El Rodeo (Cordoba)",
+        "El Rodeo"
+      ],
+      "El Tío": [
+        "El Tio"
+      ],
+      "Embalse Ingeniero Reolín": [
+        "Embalse Ingeniero Reolin"
+      ],
+      "Esquina (Córdoba)": [
+        "Esquina (Cordoba)",
+        "Esquina"
+      ],
+      "Estación Lecueder": [
+        "Estacion Lecueder"
+      ],
+      "Estación Luxardo": [
+        "Estacion Luxardo"
+      ],
+      "Falda del Cañete": [
+        "Falda del Canete"
+      ],
+      "General Roca (Córdoba)": [
+        "General Roca (Cordoba)",
+        "General Roca"
+      ],
+      "Guatimozín": [
+        "Guatimozin"
+      ],
+      "Huinca Renancó": [
+        "Huinca Renanco"
+      ],
+      "Idiazábal": [
+        "Idiazabal"
+      ],
+      "Intiyaco (Córdoba)": [
+        "Intiyaco (Cordoba)",
+        "Intiyaco"
+      ],
+      "Ischilín": [
+        "Ischilin"
+      ],
+      "Italó": [
+        "Italo"
+      ],
+      "Jesús María": [
+        "Jesus Maria"
+      ],
+      "José de la Quintana": [
+        "Jose de la Quintana"
+      ],
+      "Kilómetro 658": [
+        "Kilometro 658"
+      ],
+      "Kilómetro 691": [
+        "Kilometro 691"
+      ],
+      "La Boca del Río": [
+        "La Boca del Rio"
+      ],
+      "La Calera (Córdoba)": [
+        "La Calera (Cordoba)",
+        "La Calera"
+      ],
+      "La Carolina El Potosí": [
+        "La Carolina El Potosi"
+      ],
+      "La Costa (Córdoba)": [
+        "La Costa (Cordoba)",
+        "La Costa"
+      ],
+      "La Cruz (Córdoba)": [
+        "La Cruz (Cordoba)",
+        "La Cruz"
+      ],
+      "La Curva (Córdoba)": [
+        "La Curva (Cordoba)",
+        "La Curva"
+      ],
+      "La Higuera (Córdoba)": [
+        "La Higuera (Cordoba)",
+        "La Higuera"
+      ],
+      "La Paz (Córdoba)": [
+        "La Paz (Cordoba)",
+        "La Paz"
+      ],
+      "La Población": [
+        "La Poblacion"
+      ],
+      "La Puerta (Colón, Córdoba)": [
+        "La Puerta (Colon, Cordoba)"
+      ],
+      "La Puerta (Río Primero, Córdoba)": [
+        "La Puerta (Rio Primero, Cordoba)"
+      ],
+      "La Rinconada (Córdoba)": [
+        "La Rinconada (Cordoba)",
+        "La Rinconada"
+      ],
+      "La Travesía": [
+        "La Travesia"
+      ],
+      "Las Cañadas": [
+        "Las Canadas"
+      ],
+      "Las Chacras (Córdoba)": [
+        "Las Chacras (Cordoba)",
+        "Las Chacras"
+      ],
+      "Las Mojarras (Córdoba)": [
+        "Las Mojarras (Cordoba)",
+        "Las Mojarras"
+      ],
+      "Las Palmas (Córdoba)": [
+        "Las Palmas (Cordoba)",
+        "Las Palmas"
+      ],
+      "Las Peñas": [
+        "Las Penas"
+      ],
+      "Las Peñas Sud": [
+        "Las Penas Sud"
+      ],
+      "Las Tapias (Córdoba)": [
+        "Las Tapias (Cordoba)",
+        "Las Tapias"
+      ],
+      "Las Vertientes (Punilla, Córdoba)": [
+        "Las Vertientes (Punilla, Cordoba)"
+      ],
+      "Las Vertientes (Río Cuarto, Córdoba)": [
+        "Las Vertientes (Rio Cuarto, Cordoba)"
+      ],
+      "Leguizamón": [
+        "Leguizamon"
+      ],
+      "Los Chañaritos (Cruz del Eje, Córdoba)": [
+        "Los Chanaritos (Cruz del Eje, Cordoba)"
+      ],
+      "Los Chañaritos (Río Segundo, Córdoba)": [
+        "Los Chanaritos (Rio Segundo, Cordoba)"
+      ],
+      "Los Cóndores": [
+        "Los Condores"
+      ],
+      "Los Molinos (Córdoba)": [
+        "Los Molinos (Cordoba)",
+        "Los Molinos"
+      ],
+      "Los Sauces (Córdoba)": [
+        "Los Sauces (Cordoba)",
+        "Los Sauces"
+      ],
+      "Malagueño": [
+        "Malagueno"
+      ],
+      "Mallín": [
+        "Mallin"
+      ],
+      "Malvinas Argentinas (Córdoba)": [
+        "Malvinas Argentinas (Cordoba)",
+        "Malvinas Argentinas"
+      ],
+      "Marcos Juárez": [
+        "Marcos Juarez"
+      ],
+      "Monte Leña": [
+        "Monte Lena"
+      ],
+      "Monte Maíz": [
+        "Monte Maiz"
+      ],
+      "Nicolás Bruzzone": [
+        "Nicolas Bruzzone"
+      ],
+      "Olivares de San Nicolás": [
+        "Olivares de San Nicolas"
+      ],
+      "Ordóñez": [
+        "Ordonez"
+      ],
+      "Parador de la Montaña": [
+        "Parador de la Montana"
+      ],
+      "Parque Norte - Guiñazú Norte": [
+        "Parque Norte - Guinazu Norte"
+      ],
+      "Paso del Durazno (Juárez Celman, Córdoba)": [
+        "Paso del Durazno (Juarez Celman, Cordoba)"
+      ],
+      "Paso del Durazno (Río Cuarto, Córdoba)": [
+        "Paso del Durazno (Rio Cuarto, Cordoba)"
+      ],
+      "Pilar (Córdoba)": [
+        "Pilar (Cordoba)",
+        "Pilar"
+      ],
+      "Pincén": [
+        "Pincen"
+      ],
+      "Piquillín": [
+        "Piquillin"
+      ],
+      "Porteña": [
+        "Portena"
+      ],
+      "Potrerillo (Córdoba)": [
+        "Potrerillo (Cordoba)",
+        "Potrerillo"
+      ],
+      "Punta del Agua (Córdoba)": [
+        "Punta del Agua (Cordoba)",
+        "Punta del Agua"
+      ],
+      "Rafael García": [
+        "Rafael Garcia"
+      ],
+      "Ramón J. Cárcano": [
+        "Ramon J. Carcano"
+      ],
+      "Reducción": [
+        "Reduccion"
+      ],
+      "Rincón (Córdoba)": [
+        "Rincon (Cordoba)",
+        "Rincón",
+        "Rincon"
+      ],
+      "Río Bamba": [
+        "Rio Bamba"
+      ],
+      "Río Ceballos": [
+        "Rio Ceballos"
+      ],
+      "Río Cuarto": [
+        "Rio Cuarto"
+      ],
+      "Río de los Sauces": [
+        "Rio de los Sauces"
+      ],
+      "Río Primero": [
+        "Rio Primero"
+      ],
+      "Río Segundo": [
+        "Rio Segundo"
+      ],
+      "Río Tercero": [
+        "Rio Tercero"
+      ],
+      "Saladillo (Córdoba)": [
+        "Saladillo (Cordoba)",
+        "Saladillo"
+      ],
+      "Saldán": [
+        "Saldan"
+      ],
+      "San Agustín (Córdoba)": [
+        "San Agustin (Cordoba)",
+        "San Agustín",
+        "San Agustin"
+      ],
+      "San Antonio de Litín": [
+        "San Antonio de Litin"
+      ],
+      "San Bartolomé": [
+        "San Bartolome"
+      ],
+      "San Francisco (Córdoba)": [
+        "San Francisco (Cordoba)",
+        "San Francisco"
+      ],
+      "San Francisco del Chañar": [
+        "San Francisco del Chanar"
+      ],
+      "San Gerónimo": [
+        "San Geronimo"
+      ],
+      "San Gerónimo Sur": [
+        "San Geronimo Sur"
+      ],
+      "San Ignacio (Loteo Vélez Crespo)": [
+        "San Ignacio (Loteo Velez Crespo)"
+      ],
+      "San Joaquín": [
+        "San Joaquin"
+      ],
+      "San José (Córdoba)": [
+        "San Jose (Cordoba)",
+        "San José",
+        "San Jose"
+      ],
+      "San José de la Dormida": [
+        "San Jose de la Dormida"
+      ],
+      "San José de las Salinas": [
+        "San Jose de las Salinas"
+      ],
+      "San Lorenzo (Córdoba)": [
+        "San Lorenzo (Cordoba)",
+        "San Lorenzo"
+      ],
+      "San Martín (Córdoba)": [
+        "San Martin (Cordoba)",
+        "San Martín",
+        "San Martin"
+      ],
+      "San Pedro (San Alberto, Córdoba)": [
+        "San Pedro (San Alberto, Cordoba)"
+      ],
+      "San Pedro (Santa María, Córdoba)": [
+        "San Pedro (Santa Maria, Cordoba)"
+      ],
+      "San Roque (Córdoba)": [
+        "San Roque (Cordoba)",
+        "San Roque"
+      ],
+      "San Vicente (Ischilín, Córdoba)": [
+        "San Vicente (Ischilin, Cordoba)"
+      ],
+      "San Vicente (San Alberto, Córdoba)": [
+        "San Vicente (San Alberto, Cordoba)"
+      ],
+      "San Vicente (Tulumba, Córdoba)": [
+        "San Vicente (Tulumba, Cordoba)"
+      ],
+      "Santa Ana (Córdoba)": [
+        "Santa Ana (Cordoba)",
+        "Santa Ana"
+      ],
+      "Santa Catalina (Río Cuarto, Córdoba)": [
+        "Santa Catalina (Rio Cuarto, Cordoba)"
+      ],
+      "Santa Catalina (Totoral, Córdoba)": [
+        "Santa Catalina (Totoral, Cordoba)"
+      ],
+      "Santa Elena (Córdoba)": [
+        "Santa Elena (Cordoba)",
+        "Santa Elena"
+      ],
+      "Santa Marí­a de Punilla": [
+        "Santa Mari­a de Punilla"
+      ],
+      "Sarmiento (Córdoba)": [
+        "Sarmiento (Cordoba)",
+        "Sarmiento"
+      ],
+      "Saturnino María Laspiur": [
+        "Saturnino Maria Laspiur"
+      ],
+      "Sebastián Elcano": [
+        "Sebastian Elcano"
+      ],
+      "Simbolar (Córdoba)": [
+        "Simbolar (Cordoba)",
+        "Simbolar"
+      ],
+      "Tala Cañada": [
+        "Tala Canada"
+      ],
+      "Tío Pujio": [
+        "Tio Pujio"
+      ],
+      "Tránsito": [
+        "Transito"
+      ],
+      "Valle Hermoso (Córdoba)": [
+        "Valle Hermoso (Cordoba)",
+        "Valle Hermoso"
+      ],
+      "Vicuña Mackenna": [
+        "Vicuna Mackenna"
+      ],
+      "Villa Ciudad de América": [
+        "Villa Ciudad de America"
+      ],
+      "Villa Concepción del Tío": [
+        "Villa Concepcion del Tio"
+      ],
+      "Villa Corazón de María": [
+        "Villa Corazon de Maria"
+      ],
+      "Villa de María": [
+        "Villa de Maria"
+      ],
+      "Villa de María Este": [
+        "Villa de Maria Este"
+      ],
+      "Villa del Rosario (Córdoba)": [
+        "Villa del Rosario (Cordoba)",
+        "Villa del Rosario"
+      ],
+      "Villa del Tránsito": [
+        "Villa del Transito"
+      ],
+      "Villa Elisa (Córdoba)": [
+        "Villa Elisa (Cordoba)",
+        "Villa Elisa"
+      ],
+      "Villa Fontana (Córdoba)": [
+        "Villa Fontana (Cordoba)",
+        "Villa Fontana"
+      ],
+      "Villa Gutiérrez": [
+        "Villa Gutierrez"
+      ],
+      "Villa La Ribera (Córdoba)": [
+        "Villa La Ribera (Cordoba)",
+        "Villa La Ribera"
+      ],
+      "Villa La Viña": [
+        "Villa La Vina"
+      ],
+      "Villa Los Llanos - Juárez Celman": [
+        "Villa Los Llanos - Juarez Celman"
+      ],
+      "Villa María (Córdoba)": [
+        "Villa Maria (Cordoba)",
+        "Villa María",
+        "Villa Maria"
+      ],
+      "Villa Nueva (Córdoba)": [
+        "Villa Nueva (Cordoba)",
+        "Villa Nueva"
+      ],
+      "Villa Parque Síquiman": [
+        "Villa Parque Siquiman"
+      ],
+      "Villa Río Icho Cruz": [
+        "Villa Rio Icho Cruz"
+      ],
+      "Villa San Isidro (Córdoba)": [
+        "Villa San Isidro (Cordoba)",
+        "Villa San Isidro"
+      ],
+      "Villa Santa Rosa (Córdoba)": [
+        "Villa Santa Rosa (Cordoba)",
+        "Villa Santa Rosa"
+      ],
+      "Villa Sarmiento (General Roca, Córdoba)": [
+        "Villa Sarmiento (General Roca, Cordoba)"
+      ],
+      "Villa Sarmiento (San Alberto, Córdoba)": [
+        "Villa Sarmiento (San Alberto, Cordoba)"
+      ]
+    },
+    "defaultCenter": [
+      -32.2132,
+      -63.7502
+    ],
+    "defaultZoom": 7,
+    "totalItems": 534,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-crr",
+    "title": "Argentina (Corrientes): Localidades (95)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-crr.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-crr-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-crr-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "9 de Julio (Corrientes)": [
+        "9 de Julio"
+      ],
+      "Alvear (Corrientes)": [
+        "Alvear"
+      ],
+      "Bahía Carayá": [
+        "Bahia Caraya"
+      ],
+      "Barrio Paraíso del Paso": [
+        "Barrio Paraiso del Paso"
+      ],
+      "Barrio Santa Lucía (Corrientes)": [
+        "Barrio Santa Lucia (Corrientes)",
+        "Barrio Santa Lucía",
+        "Barrio Santa Lucia"
+      ],
+      "Barrio Santa Rosa (Corrientes)": [
+        "Barrio Santa Rosa"
+      ],
+      "Bella Vista (Corrientes)": [
+        "Bella Vista"
+      ],
+      "Bonpland (Corrientes)": [
+        "Bonpland"
+      ],
+      "Cecilio Echavarría": [
+        "Cecilio Echavarria"
+      ],
+      "Chavarría": [
+        "Chavarria"
+      ],
+      "Concepción del Yaguareté Corá": [
+        "Concepcion del Yaguarete Cora"
+      ],
+      "Curuzú Cuatiá": [
+        "Curuzu Cuatia"
+      ],
+      "El Caimán": [
+        "El Caiman"
+      ],
+      "Esquina (Corrientes)": [
+        "Esquina"
+      ],
+      "Estación Libertad": [
+        "Estacion Libertad"
+      ],
+      "Estación Torrent": [
+        "Estacion Torrent"
+      ],
+      "Garaví": [
+        "Garavi"
+      ],
+      "Gobernador Ingeniero Valentín Virasoro": [
+        "Gobernador Ingeniero Valentin Virasoro"
+      ],
+      "Gobernador Martínez": [
+        "Gobernador Martinez"
+      ],
+      "Guaviraví": [
+        "Guaviravi"
+      ],
+      "Itá Ibaté": [
+        "Ita Ibate"
+      ],
+      "Itatí": [
+        "Itati"
+      ],
+      "Ituzaingó (Corrientes)": [
+        "Ituzaingo (Corrientes)",
+        "Ituzaingó",
+        "Ituzaingo"
+      ],
+      "La Cruz (Corrientes)": [
+        "La Cruz"
+      ],
+      "Lavalle (Corrientes)": [
+        "Lavalle"
+      ],
+      "Loreto (Corrientes)": [
+        "Loreto"
+      ],
+      "Mariano Indalecio Loza (Estación Justino Solari)": [
+        "Mariano Indalecio Loza (Estacion Justino Solari)"
+      ],
+      "Mburucuyá": [
+        "Mburucuya"
+      ],
+      "Mercedes (Corrientes)": [
+        "Mercedes"
+      ],
+      "Mocoretá": [
+        "Mocoreta"
+      ],
+      "Nuestra Señora del Rosario de Caá Catí": [
+        "Nuestra Senora del Rosario de Caa Cati"
+      ],
+      "Parada Acuña": [
+        "Parada Acuna"
+      ],
+      "Pedro Ramón Fernández (Estación Mantilla)": [
+        "Pedro Ramon Fernandez (Estacion Mantilla)"
+      ],
+      "Perugorría": [
+        "Perugorria"
+      ],
+      "Puerto San Gará": [
+        "Puerto San Gara"
+      ],
+      "Rincón Ombú Chico": [
+        "Rincon Ombu Chico"
+      ],
+      "San Antonio de Apipé Grande": [
+        "San Antonio de Apipe Grande"
+      ],
+      "San Antonio de Itatí": [
+        "San Antonio de Itati"
+      ],
+      "San Carlos (Corrientes)": [
+        "San Carlos"
+      ],
+      "San Cayetano (Corrientes)": [
+        "San Cayetano"
+      ],
+      "San Lorenzo (Corrientes)": [
+        "San Lorenzo"
+      ],
+      "San Miguel (Corrientes)": [
+        "San Miguel"
+      ],
+      "San Roque (Corrientes)": [
+        "San Roque"
+      ],
+      "Santa Ana de los Guácaras (Capital, Corrientes)": [
+        "Santa Ana de los Guacaras (Capital, Corrientes)"
+      ],
+      "Santa Ana de los Guácaras (San Cosme, Corrientes)": [
+        "Santa Ana de los Guacaras (San Cosme, Corrientes)"
+      ],
+      "Santa Lucía (Corrientes)": [
+        "Santa Lucia (Corrientes)",
+        "Santa Lucía",
+        "Santa Lucia"
+      ],
+      "Santa Rosa (Corrientes)": [
+        "Santa Rosa"
+      ],
+      "Santo Tomé (Corrientes)": [
+        "Santo Tome (Corrientes)",
+        "Santo Tomé",
+        "Santo Tome"
+      ],
+      "Tapebicuá": [
+        "Tapebicua"
+      ],
+      "Tatacuá": [
+        "Tatacua"
+      ],
+      "Villa Córdoba": [
+        "Villa Cordoba"
+      ],
+      "Yahapé": [
+        "Yahape"
+      ],
+      "Yapeyú": [
+        "Yapeyu"
+      ]
+    },
+    "defaultCenter": [
+      -29.0022,
+      -57.6479
+    ],
+    "defaultZoom": 8,
+    "totalItems": 95,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-ent",
+    "title": "Argentina (Entre Ríos): Localidades (211)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-ent.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-ent-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-ent-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "1° de Mayo (Entre Ríos)": [
+        "1° de Mayo (Entre Rios)",
+        "1° de Mayo"
+      ],
+      "Aldea Asunción": [
+        "Aldea Asuncion"
+      ],
+      "Aldea María Luisa": [
+        "Aldea Maria Luisa"
+      ],
+      "Aldea San Antonio (Gualeguaychú, Entre Ríos)": [
+        "Aldea San Antonio (Gualeguaychu, Entre Rios)"
+      ],
+      "Aldea San Antonio (Paraná, Entre Ríos)": [
+        "Aldea San Antonio (Parana, Entre Rios)"
+      ],
+      "Aldea San Juan (Gualeguaychú, Entre Ríos)": [
+        "Aldea San Juan (Gualeguaychu, Entre Rios)"
+      ],
+      "Aldea San Juan (Paraná, Entre Ríos)": [
+        "Aldea San Juan (Parana, Entre Rios)"
+      ],
+      "Aldea Santa María (Entre Ríos)": [
+        "Aldea Santa Maria (Entre Rios)",
+        "Aldea Santa María",
+        "Aldea Santa Maria"
+      ],
+      "Aldea Valle María": [
+        "Aldea Valle Maria"
+      ],
+      "Arroyo Barú": [
+        "Arroyo Baru"
+      ],
+      "Arroyo Clé": [
+        "Arroyo Cle"
+      ],
+      "Barrio Parque El Morajú": [
+        "Barrio Parque El Moraju"
+      ],
+      "Barrio San José": [
+        "Barrio San Jose"
+      ],
+      "Barrio Yuquerí Chico": [
+        "Barrio Yuqueri Chico"
+      ],
+      "Camino al Ñandubaysal": [
+        "Camino al Nandubaysal"
+      ],
+      "Chajarí": [
+        "Chajari"
+      ],
+      "Colón (Entre Ríos)": [
+        "Colon (Entre Rios)",
+        "Colón",
+        "Colon"
+      ],
+      "Colonia Ayuí": [
+        "Colonia Ayui"
+      ],
+      "Colonia Elía": [
+        "Colonia Elia"
+      ],
+      "Colonia Nueva (Entre Ríos)": [
+        "Colonia Nueva (Entre Rios)",
+        "Colonia Nueva"
+      ],
+      "Concepción del Uruguay": [
+        "Concepcion del Uruguay"
+      ],
+      "Don Cristóbal II": [
+        "Don Cristobal II"
+      ],
+      "El Cimarrón": [
+        "El Cimarron"
+      ],
+      "El Quebracho (Entre Ríos)": [
+        "El Quebracho (Entre Rios)",
+        "El Quebracho"
+      ],
+      "El Ramblón (Entre Ríos)": [
+        "El Ramblon (Entre Rios)",
+        "El Ramblón",
+        "El Ramblon"
+      ],
+      "Enrique Carbó": [
+        "Enrique Carbo"
+      ],
+      "Estación Camps": [
+        "Estacion Camps"
+      ],
+      "Estación Escriña": [
+        "Estacion Escrina"
+      ],
+      "Estación Lazo": [
+        "Estacion Lazo"
+      ],
+      "Estación Raíces": [
+        "Estacion Raices"
+      ],
+      "Estación Sosa": [
+        "Estacion Sosa"
+      ],
+      "Estación Yeruá": [
+        "Estacion Yerua"
+      ],
+      "Estación Yuquerí": [
+        "Estacion Yuqueri"
+      ],
+      "Estancia Grande (Entre Ríos)": [
+        "Estancia Grande (Entre Rios)",
+        "Estancia Grande"
+      ],
+      "Federación": [
+        "Federacion"
+      ],
+      "General Alvear (Entre Ríos)": [
+        "General Alvear (Entre Rios)",
+        "General Alvear"
+      ],
+      "General Ramírez": [
+        "General Ramirez"
+      ],
+      "General Roca (Entre Ríos)": [
+        "General Roca (Entre Rios)",
+        "General Roca"
+      ],
+      "Gobernador Echagüe": [
+        "Gobernador Echague"
+      ],
+      "Gualeguaychú": [
+        "Gualeguaychu"
+      ],
+      "Herrera (Entre Ríos)": [
+        "Herrera (Entre Rios)",
+        "Herrera"
+      ],
+      "La Criolla (Entre Ríos)": [
+        "La Criolla (Entre Rios)",
+        "La Criolla"
+      ],
+      "La Florida (Entre Ríos)": [
+        "La Florida (Entre Rios)",
+        "La Florida"
+      ],
+      "La Paz (Entre Ríos)": [
+        "La Paz (Entre Rios)",
+        "La Paz"
+      ],
+      "Las Cuevas (Entre Ríos)": [
+        "Las Cuevas (Entre Rios)",
+        "Las Cuevas"
+      ],
+      "Las Delicias (Entre Ríos)": [
+        "Las Delicias (Entre Rios)",
+        "Las Delicias"
+      ],
+      "Las Garzas (Entre Ríos)": [
+        "Las Garzas (Entre Rios)",
+        "Las Garzas"
+      ],
+      "Líbaros": [
+        "Libaros"
+      ],
+      "Los Charrúas": [
+        "Los Charruas"
+      ],
+      "Lucas González": [
+        "Lucas Gonzalez"
+      ],
+      "Maciá": [
+        "Macia"
+      ],
+      "María Grande": [
+        "Maria Grande"
+      ],
+      "Médanos (Entre Ríos)": [
+        "Medanos (Entre Rios)",
+        "Médanos",
+        "Medanos"
+      ],
+      "Nogoyá": [
+        "Nogoya"
+      ],
+      "Ñancay": [
+        "Nancay"
+      ],
+      "Ombú": [
+        "Ombu"
+      ],
+      "Paraná": [
+        "Parana"
+      ],
+      "Paso Telégrafo": [
+        "Paso Telegrafo"
+      ],
+      "Pedernal (Entre Ríos)": [
+        "Pedernal (Entre Rios)",
+        "Pedernal"
+      ],
+      "Picada Berón": [
+        "Picada Beron"
+      ],
+      "Puerto Yeruá": [
+        "Puerto Yerua"
+      ],
+      "Punta del Monte (Entre Ríos)": [
+        "Punta del Monte (Entre Rios)",
+        "Punta del Monte"
+      ],
+      "Rincón de Nogoyá": [
+        "Rincon de Nogoya"
+      ],
+      "Rincón de Nogoyá Sur": [
+        "Rincon de Nogoya Sur"
+      ],
+      "Rincón del Doll": [
+        "Rincon del Doll"
+      ],
+      "San José (Entre Ríos)": [
+        "San Jose (Entre Rios)",
+        "San José",
+        "San Jose"
+      ],
+      "San José de Feliciano": [
+        "San Jose de Feliciano"
+      ],
+      "San Justo (Entre Ríos)": [
+        "San Justo (Entre Rios)",
+        "San Justo"
+      ],
+      "San Pedro (Entre Ríos)": [
+        "San Pedro (Entre Rios)",
+        "San Pedro"
+      ],
+      "San Ramírez": [
+        "San Ramirez"
+      ],
+      "San Ramón (Entre Ríos)": [
+        "San Ramon (Entre Rios)",
+        "San Ramón",
+        "San Ramon"
+      ],
+      "San Víctor": [
+        "San Victor"
+      ],
+      "Santa Ana (Entre Ríos)": [
+        "Santa Ana (Entre Rios)",
+        "Santa Ana"
+      ],
+      "Santa Elena (Entre Ríos)": [
+        "Santa Elena (Entre Rios)",
+        "Santa Elena"
+      ],
+      "Santa María y Las Margaritas": [
+        "Santa Maria y Las Margaritas"
+      ],
+      "Seguí": [
+        "Segui"
+      ],
+      "Villa del Rosario (Entre Ríos)": [
+        "Villa del Rosario (Entre Rios)",
+        "Villa del Rosario"
+      ],
+      "Villa Domínguez": [
+        "Villa Dominguez"
+      ],
+      "Villa Elisa (Entre Ríos)": [
+        "Villa Elisa (Entre Rios)",
+        "Villa Elisa"
+      ],
+      "Villa Fontana (Entre Ríos)": [
+        "Villa Fontana (Entre Rios)",
+        "Villa Fontana"
+      ],
+      "Villa Libertador San Martín": [
+        "Villa Libertador San Martin"
+      ],
+      "Villa Sabá Z. Hernández": [
+        "Villa Saba Z. Hernandez"
+      ],
+      "Yacaré": [
+        "Yacare"
+      ]
+    },
+    "defaultCenter": [
+      -32.1002,
+      -59.2821
+    ],
+    "defaultZoom": 7,
+    "totalItems": 211,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-for",
+    "title": "Argentina (Formosa): Localidades (89)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-for.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-for-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-for-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Banco Payaguá": [
+        "Banco Payagua"
+      ],
+      "Bartolomé de las Casas": [
+        "Bartolome de las Casas"
+      ],
+      "Boca Riacho Pilagás": [
+        "Boca Riacho Pilagas"
+      ],
+      "Campo Grande (Formosa)": [
+        "Campo Grande"
+      ],
+      "Colonia Campo Villafañe": [
+        "Colonia Campo Villafane"
+      ],
+      "Colonia Javier Muñiz": [
+        "Colonia Javier Muniz"
+      ],
+      "Colonia Sarmiento (Formosa)": [
+        "Colonia Sarmiento"
+      ],
+      "Colonia Sudamérica": [
+        "Colonia Sudamerica"
+      ],
+      "Colonia Unión Escuela": [
+        "Colonia Union Escuela"
+      ],
+      "Comunidad Aborigen Bartolomé de las Casas": [
+        "Comunidad Aborigen Bartolome de las Casas"
+      ],
+      "El Colorado (Formosa)": [
+        "El Colorado"
+      ],
+      "El Espinillo (Formosa)": [
+        "El Espinillo"
+      ],
+      "El Quebracho (Formosa)": [
+        "El Quebracho"
+      ],
+      "El Quemado (Formosa)": [
+        "El Quemado"
+      ],
+      "Fortín Cabo 1º Lugones": [
+        "Fortin Cabo 1º Lugones"
+      ],
+      "Fortín Sargento 1° Leyes": [
+        "Fortin Sargento 1° Leyes"
+      ],
+      "Fortín Soledad": [
+        "Fortin Soledad"
+      ],
+      "Ingeniero Guillermo Nicasio Juárez": [
+        "Ingeniero Guillermo Nicasio Juarez"
+      ],
+      "Juan G. Bazán": [
+        "Juan G. Bazan"
+      ],
+      "La Libertad (Formosa)": [
+        "La Libertad"
+      ],
+      "La Rinconada (Formosa)": [
+        "La Rinconada"
+      ],
+      "Laguna Blanca (Formosa)": [
+        "Laguna Blanca"
+      ],
+      "Lamadrid (Formosa)": [
+        "Lamadrid"
+      ],
+      "Las Cañitas": [
+        "Las Canitas"
+      ],
+      "María Cristina": [
+        "Maria Cristina"
+      ],
+      "Misión Pozo Yacaré": [
+        "Mision Pozo Yacare"
+      ],
+      "Misión San Andrés": [
+        "Mision San Andres"
+      ],
+      "Misión Tacaaglé": [
+        "Mision Tacaagle"
+      ],
+      "Mojón de Fierro": [
+        "Mojon de Fierro"
+      ],
+      "Palma Sola (Formosa)": [
+        "Palma Sola"
+      ],
+      "Pirané": [
+        "Pirane"
+      ],
+      "Portón Negro": [
+        "Porton Negro"
+      ],
+      "Riacho He-Hé": [
+        "Riacho He-He"
+      ],
+      "Río Muerto (Formosa)": [
+        "Rio Muerto (Formosa)",
+        "Río Muerto",
+        "Rio Muerto"
+      ],
+      "San Martín Dos": [
+        "San Martin Dos"
+      ],
+      "San Martín I": [
+        "San Martin I"
+      ],
+      "Santa Isabel (Formosa)": [
+        "Santa Isabel"
+      ],
+      "Subteniente Perín": [
+        "Subteniente Perin"
+      ],
+      "Sumayén": [
+        "Sumayen"
+      ],
+      "Tatané": [
+        "Tatane"
+      ],
+      "Villa General Güemes": [
+        "Villa General Guemes"
+      ],
+      "Villa Kilómetro 213": [
+        "Villa Kilometro 213"
+      ]
+    },
+    "defaultCenter": [
+      -24.6791,
+      -59.9492
+    ],
+    "defaultZoom": 7,
+    "totalItems": 89,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-juj",
+    "title": "Argentina (Jujuy): Localidades (170)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-juj.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-juj-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-juj-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Abdón Castro Tolay": [
+        "Abdon Castro Tolay"
+      ],
+      "Bárcena": [
+        "Barcena"
+      ],
+      "Barrio Parque La Ciénaga": [
+        "Barrio Parque La Cienaga"
+      ],
+      "Caspalá": [
+        "Caspala"
+      ],
+      "Cerro Colorado (Jujuy)": [
+        "Cerro Colorado"
+      ],
+      "Chalicán": [
+        "Chalican"
+      ],
+      "Ciénega de Paicone": [
+        "Cienega de Paicone"
+      ],
+      "Colonia San José (Jujuy)": [
+        "Colonia San Jose (Jujuy)",
+        "Colonia San José",
+        "Colonia San Jose"
+      ],
+      "Don Emilio (Jujuy)": [
+        "Don Emilio"
+      ],
+      "El Carmen (Jujuy)": [
+        "El Carmen"
+      ],
+      "El Cóndor (Jujuy)": [
+        "El Condor (Jujuy)",
+        "El Cóndor",
+        "El Condor"
+      ],
+      "El Puesto (Jujuy)": [
+        "El Puesto"
+      ],
+      "El Quemado (Jujuy)": [
+        "El Quemado"
+      ],
+      "Hipólito Yrigoyen (Jujuy)": [
+        "Hipolito Yrigoyen (Jujuy)",
+        "Hipólito Yrigoyen",
+        "Hipolito Yrigoyen"
+      ],
+      "Huáncar": [
+        "Huancar"
+      ],
+      "La Ciénega": [
+        "La Cienega"
+      ],
+      "La Esperanza (Jujuy)": [
+        "La Esperanza"
+      ],
+      "La Ovejería": [
+        "La Ovejeria"
+      ],
+      "La Toma (Jujuy)": [
+        "La Toma"
+      ],
+      "Lagunillas de Farallón": [
+        "Lagunillas de Farallon"
+      ],
+      "León": [
+        "Leon"
+      ],
+      "Libertad (Jujuy)": [
+        "Libertad"
+      ],
+      "Libertador General San Martín": [
+        "Libertador General San Martin"
+      ],
+      "Loma Blanca (Jujuy)": [
+        "Loma Blanca"
+      ],
+      "Los Ávalos": [
+        "Los Avalos"
+      ],
+      "Los Paños": [
+        "Los Panos"
+      ],
+      "Maimará": [
+        "Maimara"
+      ],
+      "Maíz Negro": [
+        "Maiz Negro"
+      ],
+      "Manantiales (Jujuy)": [
+        "Manantiales"
+      ],
+      "Nuestra Señora del Rosario": [
+        "Nuestra Senora del Rosario"
+      ],
+      "Olacapato (Jujuy)": [
+        "Olacapato"
+      ],
+      "Palma Sola (Jujuy)": [
+        "Palma Sola"
+      ],
+      "Palpalá": [
+        "Palpala"
+      ],
+      "Piedritas (Jujuy)": [
+        "Piedritas"
+      ],
+      "Puente Lavayén": [
+        "Puente Lavayen"
+      ],
+      "Puesto del Marquéz": [
+        "Puesto del Marquez"
+      ],
+      "Quebraleña": [
+        "Quebralena"
+      ],
+      "Rosario de Río Grande": [
+        "Rosario de Rio Grande"
+      ],
+      "San Francisco (Jujuy)": [
+        "San Francisco"
+      ],
+      "San Isidro (Jujuy)": [
+        "San Isidro"
+      ],
+      "San Pedro (Jujuy)": [
+        "San Pedro"
+      ],
+      "Santa Ana (Jujuy)": [
+        "Santa Ana"
+      ],
+      "Santa Catalina (Jujuy)": [
+        "Santa Catalina"
+      ],
+      "Santo Domingo (Jujuy)": [
+        "Santo Domingo"
+      ],
+      "Timón Cruz": [
+        "Timon Cruz"
+      ],
+      "Tres Cruces (Jujuy)": [
+        "Tres Cruces"
+      ],
+      "Uquía": [
+        "Uquia"
+      ],
+      "Volcán": [
+        "Volcan"
+      ]
+    },
+    "defaultCenter": [
+      -23.2004,
+      -65.705
+    ],
+    "defaultZoom": 8,
+    "totalItems": 170,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-lap",
+    "title": "Argentina (La Pampa): Localidades (90)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-lap.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-lap-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-lap-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "25 de Mayo (La Pampa)": [
+        "25 de Mayo"
+      ],
+      "Algarrobo del Águila": [
+        "Algarrobo del Aguila"
+      ],
+      "Alpachiri (La Pampa)": [
+        "Alpachiri"
+      ],
+      "Anzoátegui": [
+        "Anzoategui"
+      ],
+      "Bernardo Larroudé": [
+        "Bernardo Larroude"
+      ],
+      "Caleufú": [
+        "Caleufu"
+      ],
+      "Casa de Piedra (La Pampa)": [
+        "Casa de Piedra"
+      ],
+      "Catriló": [
+        "Catrilo"
+      ],
+      "Colonia Barón": [
+        "Colonia Baron"
+      ],
+      "Colonia San José (La Pampa)": [
+        "Colonia San Jose (La Pampa)",
+        "Colonia San José",
+        "Colonia San Jose"
+      ],
+      "Colonia Santa María (La Pampa)": [
+        "Colonia Santa Maria (La Pampa)",
+        "Colonia Santa María",
+        "Colonia Santa Maria"
+      ],
+      "Damián Maisonave": [
+        "Damian Maisonave"
+      ],
+      "General San Martín (La Pampa)": [
+        "General San Martin (La Pampa)",
+        "General San Martín",
+        "General San Martin"
+      ],
+      "Guatraché": [
+        "Guatrache"
+      ],
+      "Jacinto Aráuz": [
+        "Jacinto Arauz"
+      ],
+      "Macachín": [
+        "Macachin"
+      ],
+      "Miguel Cané": [
+        "Miguel Cane"
+      ],
+      "Naicó": [
+        "Naico"
+      ],
+      "Perú": [
+        "Peru"
+      ],
+      "Puelén": [
+        "Puelen"
+      ],
+      "Quehué": [
+        "Quehue"
+      ],
+      "Quemú Quemú": [
+        "Quemu Quemu"
+      ],
+      "Quetrequén": [
+        "Quetrequen"
+      ],
+      "Realicó": [
+        "Realico"
+      ],
+      "Rolón": [
+        "Rolon"
+      ],
+      "Santa Isabel (La Pampa)": [
+        "Santa Isabel"
+      ],
+      "Santa Rosa (La Pampa)": [
+        "Santa Rosa"
+      ],
+      "Santa Teresa (La Pampa)": [
+        "Santa Teresa"
+      ],
+      "Telén": [
+        "Telen"
+      ],
+      "Tomás M. Anchorena": [
+        "Tomas M. Anchorena"
+      ],
+      "Unanué": [
+        "Unanue"
+      ],
+      "Vértiz": [
+        "Vertiz"
+      ]
+    },
+    "defaultCenter": [
+      -37.1632,
+      -65.8387
+    ],
+    "defaultZoom": 7,
+    "totalItems": 90,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-lar",
+    "title": "Argentina (La Rioja): Localidades (71)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-lar.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-lar-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-lar-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Aicuña": [
+        "Aicuna"
+      ],
+      "Amaná": [
+        "Amana"
+      ],
+      "Anillaco (La Rioja)": [
+        "Anillaco"
+      ],
+      "Anjullón": [
+        "Anjullon"
+      ],
+      "Bañado de los Pantanos": [
+        "Banado de los Pantanos"
+      ],
+      "Chañar": [
+        "Chanar"
+      ],
+      "Chañarmuyo": [
+        "Chanarmuyo"
+      ],
+      "Chilecito (La Rioja)": [
+        "Chilecito"
+      ],
+      "Colonia Anguinán": [
+        "Colonia Anguinan"
+      ],
+      "Estación Mazán": [
+        "Estacion Mazan"
+      ],
+      "Guanchín": [
+        "Guanchin"
+      ],
+      "Jagüé": [
+        "Jague"
+      ],
+      "Loma Blanca (La Rioja)": [
+        "Loma Blanca"
+      ],
+      "Los Molinos (La Rioja)": [
+        "Los Molinos"
+      ],
+      "Malanzán": [
+        "Malanzan"
+      ],
+      "Miranda (La Rioja)": [
+        "Miranda"
+      ],
+      "Nácate": [
+        "Nacate"
+      ],
+      "Patquía": [
+        "Patquia"
+      ],
+      "San Antonio (La Rioja)": [
+        "San Antonio"
+      ],
+      "San Nicolás": [
+        "San Nicolas"
+      ],
+      "San Pedro (La Rioja)": [
+        "San Pedro"
+      ],
+      "Santa Cruz (La Rioja)": [
+        "Santa Cruz"
+      ],
+      "Santo Domingo (La Rioja)": [
+        "Santo Domingo"
+      ],
+      "Sañogasta": [
+        "Sanogasta"
+      ],
+      "Villa Mazán": [
+        "Villa Mazan"
+      ],
+      "Villa San José de Vinchina": [
+        "Villa San Jose de Vinchina"
+      ],
+      "Villa Unión (La Rioja)": [
+        "Villa Union (La Rioja)",
+        "Villa Unión",
+        "Villa Union"
+      ]
+    },
+    "defaultCenter": [
+      -29.8348,
+      -67.528
+    ],
+    "defaultZoom": 7,
+    "totalItems": 71,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-mza",
+    "title": "Argentina (Mendoza): Localidades (182)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-mza.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-mza-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-mza-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "25 de Mayo (Mendoza)": [
+        "25 de Mayo"
+      ],
+      "Alto Verde (Mendoza)": [
+        "Alto Verde"
+      ],
+      "Barrancas (Mendoza)": [
+        "Barrancas"
+      ],
+      "Barrio Cooperativa Eléctrica": [
+        "Barrio Cooperativa Electrica"
+      ],
+      "Barrio Cooperativa Reducción": [
+        "Barrio Cooperativa Reduccion"
+      ],
+      "Barrio Jesús de Nazaret": [
+        "Barrio Jesus de Nazaret"
+      ],
+      "Barrio Jocolí II": [
+        "Barrio Jocoli II"
+      ],
+      "Barrio José Hernández": [
+        "Barrio Jose Hernandez"
+      ],
+      "Barrio La Estación": [
+        "Barrio La Estacion"
+      ],
+      "Barrio María Auxiliadora": [
+        "Barrio Maria Auxiliadora"
+      ],
+      "Barrio Nuestra Señora de Fátima": [
+        "Barrio Nuestra Senora de Fatima"
+      ],
+      "Barrio Santa María": [
+        "Barrio Santa Maria"
+      ],
+      "Barrio Santa Rita (Mendoza)": [
+        "Barrio Santa Rita"
+      ],
+      "Cacheuta (Luján de Cuyo, Mendoza)": [
+        "Cacheuta (Lujan de Cuyo, Mendoza)"
+      ],
+      "Capitán Montoya": [
+        "Capitan Montoya"
+      ],
+      "Chilecito (Mendoza)": [
+        "Chilecito"
+      ],
+      "Chivilcoy (Mendoza)": [
+        "Chivilcoy"
+      ],
+      "Cordón del Plata": [
+        "Cordon del Plata"
+      ],
+      "Desaguadero (Mendoza)": [
+        "Desaguadero"
+      ],
+      "El Manzano (Malargüe, Mendoza)": [
+        "El Manzano (Malargue, Mendoza)"
+      ],
+      "El Manzano (Tunuyán, Mendoza)": [
+        "El Manzano (Tunuyan, Mendoza)"
+      ],
+      "El Ramblón (San Martín, Mendoza)": [
+        "El Ramblon (San Martin, Mendoza)"
+      ],
+      "El Ramblón (Santa Rosa, Mendoza)": [
+        "El Ramblon (Santa Rosa, Mendoza)"
+      ],
+      "El Salto (Mendoza)": [
+        "El Salto"
+      ],
+      "El Tropezón": [
+        "El Tropezon"
+      ],
+      "Fray Luis Beltrán (Mendoza)": [
+        "Fray Luis Beltran (Mendoza)",
+        "Fray Luis Beltrán",
+        "Fray Luis Beltran"
+      ],
+      "General Alvear (Mendoza)": [
+        "General Alvear"
+      ],
+      "Guaymallén": [
+        "Guaymallen"
+      ],
+      "Ingeniero Gustavo André": [
+        "Ingeniero Gustavo Andre"
+      ],
+      "Jocolí (Las Heras, Mendoza)": [
+        "Jocoli (Las Heras, Mendoza)"
+      ],
+      "Jocolí (Lavalle, Mendoza)": [
+        "Jocoli (Lavalle, Mendoza)"
+      ],
+      "Jocolí Viejo": [
+        "Jocoli Viejo"
+      ],
+      "Junín (Mendoza)": [
+        "Junin (Mendoza)",
+        "Junín",
+        "Junin"
+      ],
+      "La Asunción": [
+        "La Asuncion"
+      ],
+      "La Esperanza (Mendoza)": [
+        "La Esperanza"
+      ],
+      "La Florida (Mendoza)": [
+        "La Florida"
+      ],
+      "La Libertad (Mendoza)": [
+        "La Libertad"
+      ],
+      "La Paz (Mendoza)": [
+        "La Paz"
+      ],
+      "Las Cuevas (Mendoza)": [
+        "Las Cuevas"
+      ],
+      "Las Heras (Mendoza)": [
+        "Las Heras"
+      ],
+      "Las Leñas": [
+        "Las Lenas"
+      ],
+      "Los Árboles": [
+        "Los Arboles"
+      ],
+      "Los Sauces (Mendoza)": [
+        "Los Sauces"
+      ],
+      "Luján de Cuyo": [
+        "Lujan de Cuyo"
+      ],
+      "Maipú (Mendoza)": [
+        "Maipu (Mendoza)",
+        "Maipú",
+        "Maipu"
+      ],
+      "Malargüe": [
+        "Malargue"
+      ],
+      "Medrano (Junín, Mendoza)": [
+        "Medrano (Junin, Mendoza)"
+      ],
+      "Monte Comán": [
+        "Monte Coman"
+      ],
+      "Mundo Nuevo (Junín, Mendoza)": [
+        "Mundo Nuevo (Junin, Mendoza)"
+      ],
+      "Polvaredas (Mendoza)": [
+        "Polvaredas"
+      ],
+      "Punta del Agua (Mendoza)": [
+        "Punta del Agua"
+      ],
+      "Rama Caída": [
+        "Rama Caida"
+      ],
+      "Reducción de Abajo": [
+        "Reduccion de Abajo"
+      ],
+      "Rivadavia (Mendoza)": [
+        "Rivadavia"
+      ],
+      "Rodríguez Peña": [
+        "Rodriguez Pena"
+      ],
+      "San Carlos (Mendoza)": [
+        "San Carlos"
+      ],
+      "San José (Mendoza)": [
+        "San Jose (Mendoza)",
+        "San José",
+        "San Jose"
+      ],
+      "San Martín (Mendoza)": [
+        "San Martin (Mendoza)",
+        "San Martín",
+        "San Martin"
+      ],
+      "San Roque (Mendoza)": [
+        "San Roque"
+      ],
+      "Santa María de Oro": [
+        "Santa Maria de Oro"
+      ],
+      "Santa Rosa (Mendoza)": [
+        "Santa Rosa"
+      ],
+      "Tres Esquinas (Mendoza)": [
+        "Tres Esquinas"
+      ],
+      "Tres Porteñas": [
+        "Tres Portenas"
+      ],
+      "Tunuyán": [
+        "Tunuyan"
+      ],
+      "Villa El Chacón": [
+        "Villa El Chacon"
+      ]
+    },
+    "defaultCenter": [
+      -34.7563,
+      -68.542
+    ],
+    "defaultZoom": 7,
+    "totalItems": 182,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-mis",
+    "title": "Argentina (Misiones): Localidades (183)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-mis.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-mis-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-mis-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "1° de Mayo (Misiones)": [
+        "1° de Mayo"
+      ],
+      "25 de Mayo (Misiones)": [
+        "25 de Mayo"
+      ],
+      "9 de Julio Kilómetro 20": [
+        "9 de Julio Kilometro 20"
+      ],
+      "9 de Julio Kilómetro 28": [
+        "9 de Julio Kilometro 28"
+      ],
+      "Aldea Perutí": [
+        "Aldea Peruti"
+      ],
+      "Almafuerte (Misiones)": [
+        "Almafuerte"
+      ],
+      "Apóstoles": [
+        "Apostoles"
+      ],
+      "Aristóbulo del Valle": [
+        "Aristobulo del Valle"
+      ],
+      "Barra Concepción": [
+        "Barra Concepcion"
+      ],
+      "Barrio El Francés": [
+        "Barrio El Frances"
+      ],
+      "Barrio Guatambú": [
+        "Barrio Guatambu"
+      ],
+      "Barrio Itá": [
+        "Barrio Ita"
+      ],
+      "Bernardo de Irigoyen (Misiones)": [
+        "Bernardo de Irigoyen"
+      ],
+      "Bonpland (Misiones)": [
+        "Bonpland"
+      ],
+      "Caá Yarí": [
+        "Caa Yari"
+      ],
+      "Campo Grande (Misiones)": [
+        "Campo Grande"
+      ],
+      "Campo Ramón": [
+        "Campo Ramon"
+      ],
+      "Candelaria (Misiones)": [
+        "Candelaria"
+      ],
+      "Capioví": [
+        "Capiovi"
+      ],
+      "Capioviciño": [
+        "Capiovicino"
+      ],
+      "Cerro Corá": [
+        "Cerro Cora"
+      ],
+      "Colonia Acaraguá": [
+        "Colonia Acaragua"
+      ],
+      "Colonia Julio U. Martín": [
+        "Colonia Julio U. Martin"
+      ],
+      "Concepción de la Sierra": [
+        "Concepcion de la Sierra"
+      ],
+      "El Alcázar": [
+        "El Alcazar"
+      ],
+      "El Salto (Misiones)": [
+        "El Salto"
+      ],
+      "Estación Apóstoles": [
+        "Estacion Apostoles"
+      ],
+      "Florentino Ameghino (Misiones)": [
+        "Florentino Ameghino"
+      ],
+      "Fracrán": [
+        "Fracran"
+      ],
+      "Garuhapé": [
+        "Garuhape"
+      ],
+      "Garupá": [
+        "Garupa"
+      ],
+      "General Alvear (Misiones)": [
+        "General Alvear"
+      ],
+      "Gobernador López": [
+        "Gobernador Lopez"
+      ],
+      "Guaraní": [
+        "Guarani"
+      ],
+      "Helvecia (Misiones)": [
+        "Helvecia"
+      ],
+      "Hipólito Yrigoyen (Misiones)": [
+        "Hipolito Yrigoyen (Misiones)",
+        "Hipólito Yrigoyen",
+        "Hipolito Yrigoyen"
+      ],
+      "Integración": [
+        "Integracion"
+      ],
+      "Itacaruaré": [
+        "Itacaruare"
+      ],
+      "Jardín América": [
+        "Jardin America"
+      ],
+      "Kilómetro 130": [
+        "Kilometro 130"
+      ],
+      "Kilómetro 17": [
+        "Kilometro 17"
+      ],
+      "Kilómetro 26": [
+        "Kilometro 26"
+      ],
+      "Kilómetro 74": [
+        "Kilometro 74"
+      ],
+      "Kilómetro 84": [
+        "Kilometro 84"
+      ],
+      "Leandro N. Alem (Misiones)": [
+        "Leandro N. Alem"
+      ],
+      "Loreto (Misiones)": [
+        "Loreto"
+      ],
+      "Los Teales (Libertador General San Martín, Misiones)": [
+        "Los Teales (Libertador General San Martin, Misiones)"
+      ],
+      "Margarita (Misiones)": [
+        "Margarita"
+      ],
+      "María Magdalena": [
+        "Maria Magdalena"
+      ],
+      "Mártires": [
+        "Martires"
+      ],
+      "Mbopicuá": [
+        "Mbopicua"
+      ],
+      "Mojón Grande": [
+        "Mojon Grande"
+      ],
+      "Montecarlo (Misiones)": [
+        "Montecarlo"
+      ],
+      "Oberá": [
+        "Obera"
+      ],
+      "Panambí": [
+        "Panambi"
+      ],
+      "Panambí Kilómetro 15": [
+        "Panambi Kilometro 15"
+      ],
+      "Panambí Kilómetro 8": [
+        "Panambi Kilometro 8"
+      ],
+      "Paraíso (Guaraní, Misiones)": [
+        "Paraiso (Guarani, Misiones)"
+      ],
+      "Paraíso (San Pedro, Misiones)": [
+        "Paraiso (San Pedro, Misiones)"
+      ],
+      "Paraje Aristóbulo Chico": [
+        "Paraje Aristobulo Chico"
+      ],
+      "Paraje Itá Chica": [
+        "Paraje Ita Chica"
+      ],
+      "Paraje Teyú Cuaré": [
+        "Paraje Teyu Cuare"
+      ],
+      "Piñalito Norte": [
+        "Pinalito Norte"
+      ],
+      "Piñalito Sur": [
+        "Pinalito Sur"
+      ],
+      "Piray Kilómetro 18": [
+        "Piray Kilometro 18"
+      ],
+      "Posadas (Expansión)": [
+        "Posadas (Expansion)"
+      ],
+      "Pueblo Nuevo (Misiones)": [
+        "Pueblo Nuevo"
+      ],
+      "Puerto Deseado (Misiones)": [
+        "Puerto Deseado"
+      ],
+      "Puerto Iguazú": [
+        "Puerto Iguazu"
+      ],
+      "Rincón de Azara": [
+        "Rincon de Azara"
+      ],
+      "San Antonio (Misiones)": [
+        "San Antonio"
+      ],
+      "San Cayetano (Misiones)": [
+        "San Cayetano"
+      ],
+      "San Francisco de Asís": [
+        "San Francisco de Asis"
+      ],
+      "San Javier (Misiones)": [
+        "San Javier"
+      ],
+      "San José (Misiones)": [
+        "San Jose (Misiones)",
+        "San José",
+        "San Jose"
+      ],
+      "San Martín (Misiones)": [
+        "San Martin (Misiones)",
+        "San Martín",
+        "San Martin"
+      ],
+      "San Miguel (Misiones)": [
+        "San Miguel"
+      ],
+      "San Pedro (Misiones)": [
+        "San Pedro"
+      ],
+      "San Vicente (Misiones)": [
+        "San Vicente"
+      ],
+      "Santa Ana (Misiones)": [
+        "Santa Ana"
+      ],
+      "Santa María (Misiones)": [
+        "Santa Maria (Misiones)",
+        "Santa María",
+        "Santa Maria"
+      ],
+      "Santo Pipó": [
+        "Santo Pipo"
+      ],
+      "Sargento Cabral (Misiones)": [
+        "Sargento Cabral"
+      ],
+      "Tarumá": [
+        "Taruma"
+      ],
+      "Valle Hermoso (Misiones)": [
+        "Valle Hermoso"
+      ]
+    },
+    "defaultCenter": [
+      -26.8211,
+      -54.8404
+    ],
+    "defaultZoom": 8,
+    "totalItems": 183,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-neq",
+    "title": "Argentina (Neuquén): Localidades (78)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-neq.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-neq-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-neq-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Aluminé": [
+        "Alumine"
+      ],
+      "Añelo": [
+        "Anelo"
+      ],
+      "Arroyito (Neuquén)": [
+        "Arroyito (Neuquen)",
+        "Arroyito"
+      ],
+      "Bahía Bonita": [
+        "Bahia Bonita"
+      ],
+      "Bahía de Playas": [
+        "Bahia de Playas"
+      ],
+      "Barrancas (Neuquén)": [
+        "Barrancas (Neuquen)",
+        "Barrancas"
+      ],
+      "Butalón Norte": [
+        "Butalon Norte"
+      ],
+      "Chocón Medio": [
+        "Chocon Medio"
+      ],
+      "El Alamito (Neuquén)": [
+        "El Alamito (Neuquen)",
+        "El Alamito"
+      ],
+      "El Huecú": [
+        "El Huecu"
+      ],
+      "El Sauce (Neuquén)": [
+        "El Sauce (Neuquen)",
+        "El Sauce"
+      ],
+      "Guañacos": [
+        "Guanacos"
+      ],
+      "Junín de los Andes": [
+        "Junin de los Andes"
+      ],
+      "La Península": [
+        "La Peninsula"
+      ],
+      "Las Lajas (Neuquén)": [
+        "Las Lajas (Neuquen)",
+        "Las Lajas"
+      ],
+      "Loncopué": [
+        "Loncopue"
+      ],
+      "Los Menucos (Neuquén)": [
+        "Los Menucos (Neuquen)",
+        "Los Menucos"
+      ],
+      "Neuquén": [
+        "Neuquen"
+      ],
+      "Picún Leufú": [
+        "Picun Leufu"
+      ],
+      "Piedra del Águila": [
+        "Piedra del Aguila"
+      ],
+      "Ramón M. Castro": [
+        "Ramon M. Castro"
+      ],
+      "Rincón de los Sauces": [
+        "Rincon de los Sauces"
+      ],
+      "San Martín de los Andes": [
+        "San Martin de los Andes"
+      ],
+      "San Patricio del Chañar": [
+        "San Patricio del Chanar"
+      ],
+      "Santo Tomás (Neuquén)": [
+        "Santo Tomas (Neuquen)",
+        "Santo Tomás",
+        "Santo Tomas"
+      ],
+      "Taquimilán": [
+        "Taquimilan"
+      ],
+      "Villa El Chocón": [
+        "Villa El Chocon"
+      ],
+      "Villa Tenis Club Neuquén": [
+        "Villa Tenis Club Neuquen"
+      ],
+      "Yacht Club Neuquén": [
+        "Yacht Club Neuquen"
+      ]
+    },
+    "defaultCenter": [
+      -38.6123,
+      -69.983
+    ],
+    "defaultZoom": 7,
+    "totalItems": 78,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-rng",
+    "title": "Argentina (Río Negro): Localidades (159)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-rng.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-rng-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-rng-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Aguada Guzmán": [
+        "Aguada Guzman"
+      ],
+      "Bahía Creek": [
+        "Bahia Creek"
+      ],
+      "Barrio El Petróleo": [
+        "Barrio El Petroleo"
+      ],
+      "Barrio Fátima": [
+        "Barrio Fatima"
+      ],
+      "Barrio La Costa (Cipolletti, Río Negro)": [
+        "Barrio La Costa (Cipolletti, Rio Negro)"
+      ],
+      "Barrio La Costa (Ingeniero Huergo, Río Negro)": [
+        "Barrio La Costa (Ingeniero Huergo, Rio Negro)"
+      ],
+      "Barrio María Elvira": [
+        "Barrio Maria Elvira"
+      ],
+      "Barrio Moño Azul": [
+        "Barrio Mono Azul"
+      ],
+      "Barrio Santa Lucía (Río Negro)": [
+        "Barrio Santa Lucia (Rio Negro)",
+        "Barrio Santa Lucía",
+        "Barrio Santa Lucia"
+      ],
+      "Barrio Santa Rita (Río Negro)": [
+        "Barrio Santa Rita (Rio Negro)",
+        "Barrio Santa Rita"
+      ],
+      "Barrio Unión (Avellaneda, Río Negro)": [
+        "Barrio Union (Avellaneda, Rio Negro)"
+      ],
+      "Barrio Unión (General Roca, Río Negro)": [
+        "Barrio Union (General Roca, Rio Negro)"
+      ],
+      "Cañadón Chileno": [
+        "Canadon Chileno"
+      ],
+      "Cerro Policía": [
+        "Cerro Policia"
+      ],
+      "Chelforó": [
+        "Chelforo"
+      ],
+      "Colán Conhué": [
+        "Colan Conhue"
+      ],
+      "Colonia Juliá y Echarren": [
+        "Colonia Julia y Echarren"
+      ],
+      "Comicó": [
+        "Comico"
+      ],
+      "Corralito (Río Negro)": [
+        "Corralito (Rio Negro)",
+        "Corralito"
+      ],
+      "El Bolsón (Río Negro)": [
+        "El Bolson (Rio Negro)",
+        "El Bolsón",
+        "El Bolson"
+      ],
+      "El Caín": [
+        "El Cain"
+      ],
+      "El Cóndor (Río Negro)": [
+        "El Condor (Rio Negro)",
+        "El Cóndor",
+        "El Condor"
+      ],
+      "El Empalme (Río Negro)": [
+        "El Empalme (Rio Negro)",
+        "El Empalme"
+      ],
+      "El Sótano": [
+        "El Sotano"
+      ],
+      "Estación Ñorquinco": [
+        "Estacion Norquinco"
+      ],
+      "General Conesa (Río Negro)": [
+        "General Conesa (Rio Negro)",
+        "General Conesa"
+      ],
+      "General Fernández Oro": [
+        "General Fernandez Oro"
+      ],
+      "General Roca (Río Negro)": [
+        "General Roca (Rio Negro)",
+        "General Roca"
+      ],
+      "La Lobería": [
+        "La Loberia"
+      ],
+      "Laguna Blanca (Río Negro)": [
+        "Laguna Blanca (Rio Negro)",
+        "Laguna Blanca"
+      ],
+      "Los Menucos (Río Negro)": [
+        "Los Menucos (Rio Negro)",
+        "Los Menucos"
+      ],
+      "Loteo Costa de Río": [
+        "Loteo Costa de Rio"
+      ],
+      "Luis Beltrán": [
+        "Luis Beltran"
+      ],
+      "Mainqué": [
+        "Mainque"
+      ],
+      "Mallín Ahogado": [
+        "Mallin Ahogado"
+      ],
+      "Martín Fierro": [
+        "Martin Fierro"
+      ],
+      "Mencué": [
+        "Mencue"
+      ],
+      "Ministro Ramos Mexía": [
+        "Ministro Ramos Mexia"
+      ],
+      "Ñirihuau": [
+        "Nirihuau"
+      ],
+      "Ñorquinco": [
+        "Norquinco"
+      ],
+      "Paraje Arroyón (Bajo San Cayetano)": [
+        "Paraje Arroyon (Bajo San Cayetano)"
+      ],
+      "Paso Córdova (El Cuy, Río Negro)": [
+        "Paso Cordova (El Cuy, Rio Negro)"
+      ],
+      "Paso Córdova (General Roca, Río Negro)": [
+        "Paso Cordova (General Roca, Rio Negro)"
+      ],
+      "Península Ruca Co": [
+        "Peninsula Ruca Co"
+      ],
+      "Rincón Treneta": [
+        "Rincon Treneta"
+      ],
+      "Río Chico (Río Negro)": [
+        "Rio Chico (Rio Negro)",
+        "Río Chico",
+        "Rio Chico"
+      ],
+      "Río Colorado (Río Negro)": [
+        "Rio Colorado (Rio Negro)",
+        "Río Colorado",
+        "Rio Colorado"
+      ],
+      "Río Villegas": [
+        "Rio Villegas"
+      ],
+      "Sierra Pailemán": [
+        "Sierra Paileman"
+      ],
+      "Villa Llanquín": [
+        "Villa Llanquin"
+      ],
+      "Villa Regina (Río Negro)": [
+        "Villa Regina (Rio Negro)",
+        "Villa Regina"
+      ],
+      "Villa San Isidro (Río Negro)": [
+        "Villa San Isidro (Rio Negro)",
+        "Villa San Isidro"
+      ],
+      "Yaminué": [
+        "Yaminue"
+      ]
+    },
+    "defaultCenter": [
+      -39.7839,
+      -67.3638
+    ],
+    "defaultZoom": 6,
+    "totalItems": 159,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-sal",
+    "title": "Argentina (Salta): Localidades (162)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-sal.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-sal-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-sal-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Alemanía": [
+        "Alemania"
+      ],
+      "Almirante Brown (Salta)": [
+        "Almirante Brown"
+      ],
+      "Animaná": [
+        "Animana"
+      ],
+      "Barrio Retoños de Colón": [
+        "Barrio Retonos de Colon"
+      ],
+      "Campo Durán": [
+        "Campo Duran"
+      ],
+      "Capitán Juan Pagé": [
+        "Capitan Juan Page"
+      ],
+      "Caraparí": [
+        "Carapari"
+      ],
+      "Cerro Negro (Salta)": [
+        "Cerro Negro"
+      ],
+      "Cobos (General Güemes, Salta)": [
+        "Cobos (General Guemes, Salta)"
+      ],
+      "Coronel Juan Solá": [
+        "Coronel Juan Sola"
+      ],
+      "Coronel Moldes (Salta)": [
+        "Coronel Moldes"
+      ],
+      "Cortaderas (Salta)": [
+        "Cortaderas"
+      ],
+      "El Carmen (Salta)": [
+        "El Carmen"
+      ],
+      "El Galpón": [
+        "El Galpon"
+      ],
+      "El Jardín": [
+        "El Jardin"
+      ],
+      "El Mollar (Salta)": [
+        "El Mollar"
+      ],
+      "El Naranjo (Salta)": [
+        "El Naranjo"
+      ],
+      "El Potrero (Salta)": [
+        "El Potrero"
+      ],
+      "El Préstamo": [
+        "El Prestamo"
+      ],
+      "El Pucará": [
+        "El Pucara"
+      ],
+      "El Sauce (Salta)": [
+        "El Sauce"
+      ],
+      "Embarcación": [
+        "Embarcacion"
+      ],
+      "General Ballivián": [
+        "General Ballivian"
+      ],
+      "General Güemes": [
+        "General Guemes"
+      ],
+      "Hipólito Yrigoyen (Salta)": [
+        "Hipolito Yrigoyen (Salta)",
+        "Hipólito Yrigoyen",
+        "Hipolito Yrigoyen"
+      ],
+      "Isla de Cañas": [
+        "Isla de Canas"
+      ],
+      "Joaquín V. González": [
+        "Joaquin V. Gonzalez"
+      ],
+      "La Candelaria (Salta)": [
+        "La Candelaria"
+      ],
+      "La Merced del Encón": [
+        "La Merced del Encon"
+      ],
+      "La Puerta (Salta)": [
+        "La Puerta"
+      ],
+      "La Unión": [
+        "La Union"
+      ],
+      "La Viña (Salta)": [
+        "La Vina (Salta)",
+        "La Viña",
+        "La Vina"
+      ],
+      "Las Palmas (Salta)": [
+        "Las Palmas"
+      ],
+      "Los Baños": [
+        "Los Banos"
+      ],
+      "Los Naranjos (Salta)": [
+        "Los Naranjos"
+      ],
+      "Los Toldos (Salta)": [
+        "Los Toldos"
+      ],
+      "Misión Chaqueña": [
+        "Mision Chaquena"
+      ],
+      "Misión Kilómetro 6": [
+        "Mision Kilometro 6"
+      ],
+      "Misión La Paz": [
+        "Mision La Paz"
+      ],
+      "Nuestra Señora de Talavera": [
+        "Nuestra Senora de Talavera"
+      ],
+      "Olacapato (Salta)": [
+        "Olacapato"
+      ],
+      "Pacará (Salta)": [
+        "Pacara (Salta)",
+        "Pacará",
+        "Pacara"
+      ],
+      "Río Blanquito": [
+        "Rio Blanquito"
+      ],
+      "Rí­o del Valle": [
+        "Ri­o del Valle"
+      ],
+      "Rí­o Piedras": [
+        "Ri­o Piedras"
+      ],
+      "Rivadavia (Salta)": [
+        "Rivadavia"
+      ],
+      "Saladillo (Salta)": [
+        "Saladillo"
+      ],
+      "San Agustín (Salta)": [
+        "San Agustin (Salta)",
+        "San Agustín",
+        "San Agustin"
+      ],
+      "San Carlos (Salta)": [
+        "San Carlos"
+      ],
+      "San Isidro (Salta)": [
+        "San Isidro"
+      ],
+      "San José de Escalchi": [
+        "San Jose de Escalchi"
+      ],
+      "San José de los Cerrillos": [
+        "San Jose de los Cerrillos"
+      ],
+      "San José de Metán": [
+        "San Jose de Metan"
+      ],
+      "San José de Orquera": [
+        "San Jose de Orquera"
+      ],
+      "San Ramón de la Nueva Orán": [
+        "San Ramon de la Nueva Oran"
+      ],
+      "Santa María (Salta)": [
+        "Santa Maria (Salta)",
+        "Santa María",
+        "Santa Maria"
+      ],
+      "Santa María de Yariguarenda": [
+        "Santa Maria de Yariguarenda"
+      ],
+      "Santa Rosa (Salta)": [
+        "Santa Rosa"
+      ],
+      "Seclantás": [
+        "Seclantas"
+      ],
+      "Tartagal (Salta)": [
+        "Tartagal"
+      ],
+      "Terrazas del Río": [
+        "Terrazas del Rio"
+      ],
+      "Tolombón": [
+        "Tolombon"
+      ],
+      "Villa Sarmiento (Salta)": [
+        "Villa Sarmiento"
+      ]
+    },
+    "defaultCenter": [
+      -24.1909,
+      -65.4565
+    ],
+    "defaultZoom": 7,
+    "totalItems": 162,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-sjn",
+    "title": "Argentina (San Juan): Localidades (88)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-sjn.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-sjn-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-sjn-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "9 de Julio (San Juan)": [
+        "9 de Julio"
+      ],
+      "Cañada Honda": [
+        "Canada Honda"
+      ],
+      "Carpintería (San Juan)": [
+        "Carpinteria (San Juan)",
+        "Carpintería",
+        "Carpinteria"
+      ],
+      "Colonia Sarmiento (San Juan)": [
+        "Colonia Sarmiento"
+      ],
+      "Divisadero (San Juan)": [
+        "Divisadero"
+      ],
+      "El Encón": [
+        "El Encon"
+      ],
+      "El Médano": [
+        "El Medano"
+      ],
+      "El Rincón (Albardón, San Juan)": [
+        "El Rincon (Albardon, San Juan)"
+      ],
+      "El Rincón (Caucete, San Juan)": [
+        "El Rincon (Caucete, San Juan)"
+      ],
+      "Entre Ríos": [
+        "Entre Rios"
+      ],
+      "La Puntilla (San Juan)": [
+        "La Puntilla"
+      ],
+      "Las Chacritas (San Juan)": [
+        "Las Chacritas"
+      ],
+      "Las Flores (San Juan)": [
+        "Las Flores"
+      ],
+      "Las Lagunas (San Juan)": [
+        "Las Lagunas"
+      ],
+      "Las Talas - Los Médanos": [
+        "Las Talas - Los Medanos"
+      ],
+      "Las Tapias (San Juan)": [
+        "Las Tapias"
+      ],
+      "Pedernal (San Juan)": [
+        "Pedernal"
+      ],
+      "Punta del Médano": [
+        "Punta del Medano"
+      ],
+      "Punta del Monte (San Juan)": [
+        "Punta del Monte"
+      ],
+      "Rawson (San Juan)": [
+        "Rawson"
+      ],
+      "Rivadavia (San Juan)": [
+        "Rivadavia"
+      ],
+      "San Isidro (Jáchal, San Juan)": [
+        "San Isidro (Jachal, San Juan)"
+      ],
+      "San Isidro (San Martín, San Juan)": [
+        "San Isidro (San Martin, San Juan)"
+      ],
+      "San José de Jáchal": [
+        "San Jose de Jachal"
+      ],
+      "Santa Lucía (San Juan)": [
+        "Santa Lucia (San Juan)",
+        "Santa Lucía",
+        "Santa Lucia"
+      ],
+      "Tamberías (Calingasta, San Juan)": [
+        "Tamberias (Calingasta, San Juan)"
+      ],
+      "Tamberías (Jáchal, San Juan)": [
+        "Tamberias (Jachal, San Juan)"
+      ],
+      "Tres Esquinas (San Juan)": [
+        "Tres Esquinas"
+      ],
+      "Tupelí": [
+        "Tupeli"
+      ],
+      "Villa Bolaños": [
+        "Villa Bolanos"
+      ],
+      "Villa General San Martín - Campo Afuera": [
+        "Villa General San Martin - Campo Afuera"
+      ],
+      "Villa Ibáñez": [
+        "Villa Ibanez"
+      ],
+      "Villa Mercedes (San Juan)": [
+        "Villa Mercedes"
+      ],
+      "Villa San Agustín": [
+        "Villa San Agustin"
+      ],
+      "Villa San Martín (San Juan)": [
+        "Villa San Martin (San Juan)",
+        "Villa San Martín",
+        "Villa San Martin"
+      ],
+      "Villa Santa Rosa (San Juan)": [
+        "Villa Santa Rosa"
+      ]
+    },
+    "defaultCenter": [
+      -30.3688,
+      -68.6609
+    ],
+    "defaultZoom": 7,
+    "totalItems": 88,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-sls",
+    "title": "Argentina (San Luis): Localidades (94)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-sls.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-sls-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-sls-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Balde (San Luis)": [
+        "Balde"
+      ],
+      "Candelaria (San Luis)": [
+        "Candelaria"
+      ],
+      "Carpintería (San Luis)": [
+        "Carpinteria (San Luis)",
+        "Carpintería",
+        "Carpinteria"
+      ],
+      "Concarán": [
+        "Concaran"
+      ],
+      "Cortaderas (San Luis)": [
+        "Cortaderas"
+      ],
+      "Desaguadero (San Luis)": [
+        "Desaguadero"
+      ],
+      "El Volcán": [
+        "El Volcan"
+      ],
+      "Estancia Grande (San Luis)": [
+        "Estancia Grande"
+      ],
+      "Fortín El Patria": [
+        "Fortin El Patria"
+      ],
+      "La Calera (San Luis)": [
+        "La Calera"
+      ],
+      "La Florida (San Luis)": [
+        "La Florida"
+      ],
+      "La Majada (San Luis)": [
+        "La Majada"
+      ],
+      "La Toma (San Luis)": [
+        "La Toma"
+      ],
+      "Las Chacras (San Luis)": [
+        "Las Chacras"
+      ],
+      "Las Lagunas (San Luis)": [
+        "Las Lagunas"
+      ],
+      "Leandro N. Alem (San Luis)": [
+        "Leandro N. Alem"
+      ],
+      "Los Molles (Junín, San Luis)": [
+        "Los Molles (Junin, San Luis)"
+      ],
+      "Luján (San Luis)": [
+        "Lujan (San Luis)",
+        "Luján",
+        "Lujan"
+      ],
+      "Martín de Loyola": [
+        "Martin de Loyola"
+      ],
+      "Nación Ranquel": [
+        "Nacion Ranquel"
+      ],
+      "Nahuel Mapá": [
+        "Nahuel Mapa"
+      ],
+      "Nogolí": [
+        "Nogoli"
+      ],
+      "Potrerillo (San Luis)": [
+        "Potrerillo"
+      ],
+      "Río Juan Gómez": [
+        "Rio Juan Gomez"
+      ],
+      "Saladillo (San Luis)": [
+        "Saladillo"
+      ],
+      "San Jerónimo": [
+        "San Jeronimo"
+      ],
+      "San José del Morro": [
+        "San Jose del Morro"
+      ],
+      "San Martín (San Luis)": [
+        "San Martin (San Luis)",
+        "San Martín",
+        "San Martin"
+      ],
+      "San Pablo (San Luis)": [
+        "San Pablo"
+      ],
+      "Unión": [
+        "Union"
+      ],
+      "Villa Mercedes (San Luis)": [
+        "Villa Mercedes"
+      ]
+    },
+    "defaultCenter": [
+      -33.9241,
+      -66.135
+    ],
+    "defaultZoom": 7,
+    "totalItems": 94,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-scr",
+    "title": "Argentina (Santa Cruz): Localidades (28)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-scr.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-scr-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-scr-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Cañadón Seco": [
+        "Canadon Seco"
+      ],
+      "El Chaltén": [
+        "El Chalten"
+      ],
+      "Esperanza (Santa Cruz)": [
+        "Esperanza"
+      ],
+      "Las Heras (Santa Cruz)": [
+        "Las Heras"
+      ],
+      "Nuestra Señora de los Dolores de Koluel Kaike": [
+        "Nuestra Senora de los Dolores de Koluel Kaike"
+      ],
+      "Puerto Deseado (Santa Cruz)": [
+        "Puerto Deseado"
+      ],
+      "Puerto San Julián": [
+        "Puerto San Julian"
+      ],
+      "Río Gallegos": [
+        "Rio Gallegos"
+      ],
+      "Río Turbio": [
+        "Rio Turbio"
+      ]
+    },
+    "defaultCenter": [
+      -49.1951,
+      -69.6428
+    ],
+    "defaultZoom": 7,
+    "totalItems": 28,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-sfe",
+    "title": "Argentina (Santa Fe): Localidades (411)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-sfe.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-sfe-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-sfe-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Aarón Castellanos": [
+        "Aaron Castellanos"
+      ],
+      "Aguará Grande": [
+        "Aguara Grande"
+      ],
+      "Álvarez": [
+        "Alvarez"
+      ],
+      "Alvear (Santa Fe)": [
+        "Alvear"
+      ],
+      "Amenábar": [
+        "Amenabar"
+      ],
+      "Ángel Gallardo": [
+        "Angel Gallardo"
+      ],
+      "Angélica": [
+        "Angelica"
+      ],
+      "Avellaneda (Santa Fe)": [
+        "Avellaneda"
+      ],
+      "Barrancas (Santa Fe)": [
+        "Barrancas"
+      ],
+      "Barrio El Pacaá - Barrio Comipini": [
+        "Barrio El Pacaa - Barrio Comipini"
+      ],
+      "Berabevú": [
+        "Berabevu"
+      ],
+      "Bernardo de Irigoyen (Santa Fe)": [
+        "Bernardo de Irigoyen"
+      ],
+      "Cacique Ariacaiquín": [
+        "Cacique Ariacaiquin"
+      ],
+      "Calchaquí": [
+        "Calchaqui"
+      ],
+      "Cañada de Gómez": [
+        "Canada de Gomez"
+      ],
+      "Cañada del Ucle": [
+        "Canada del Ucle"
+      ],
+      "Cañada Ombú": [
+        "Canada Ombu"
+      ],
+      "Cañada Rica": [
+        "Canada Rica"
+      ],
+      "Cañada Rosquín": [
+        "Canada Rosquin"
+      ],
+      "Capitán Bermúdez": [
+        "Capitan Bermudez"
+      ],
+      "Carcarañá": [
+        "Carcarana"
+      ],
+      "Cayastá": [
+        "Cayasta"
+      ],
+      "Chañar Ladeado": [
+        "Chanar Ladeado"
+      ],
+      "Colonia Durán": [
+        "Colonia Duran"
+      ],
+      "Colonia Mascías": [
+        "Colonia Mascias"
+      ],
+      "Colonia Médici": [
+        "Colonia Medici"
+      ],
+      "Colonia Nueva (Santa Fe)": [
+        "Colonia Nueva"
+      ],
+      "Colonia San Joaquín": [
+        "Colonia San Joaquin"
+      ],
+      "Colonia San José (Las Colonias, Santa Fe)": [
+        "Colonia San Jose (Las Colonias, Santa Fe)"
+      ],
+      "Colonia San José (San Javier, Santa Fe)": [
+        "Colonia San Jose (San Javier, Santa Fe)"
+      ],
+      "Coronel Domínguez": [
+        "Coronel Dominguez"
+      ],
+      "Cululú": [
+        "Cululu"
+      ],
+      "Desvío Arijón": [
+        "Desvio Arijon"
+      ],
+      "Díaz": [
+        "Diaz"
+      ],
+      "El Rabón": [
+        "El Rabon"
+      ],
+      "El Trébol": [
+        "El Trebol"
+      ],
+      "Empalme Villa Constitución": [
+        "Empalme Villa Constitucion"
+      ],
+      "Esperanza (Santa Fe)": [
+        "Esperanza"
+      ],
+      "Estación Clucellas": [
+        "Estacion Clucellas"
+      ],
+      "Estación Kilómetro 403": [
+        "Estacion Kilometro 403"
+      ],
+      "Estación Kilómetro 501": [
+        "Estacion Kilometro 501"
+      ],
+      "Estación Saguier": [
+        "Estacion Saguier"
+      ],
+      "Fortín Charrúa": [
+        "Fortin Charrua"
+      ],
+      "Fortín Olmos": [
+        "Fortin Olmos"
+      ],
+      "Fray Luis Beltrán (Santa Fe)": [
+        "Fray Luis Beltran (Santa Fe)",
+        "Fray Luis Beltrán",
+        "Fray Luis Beltran"
+      ],
+      "Gálvez": [
+        "Galvez"
+      ],
+      "Gödeken": [
+        "Godeken"
+      ],
+      "Gregoria Pérez de Denis": [
+        "Gregoria Perez de Denis"
+      ],
+      "Helvecia (Santa Fe)": [
+        "Helvecia"
+      ],
+      "Hipatía": [
+        "Hipatia"
+      ],
+      "Intiyaco (Santa Fe)": [
+        "Intiyaco"
+      ],
+      "Jacinto L. Aráuz": [
+        "Jacinto L. Arauz"
+      ],
+      "Kilómetro 101": [
+        "Kilometro 101"
+      ],
+      "Kilómetro 115": [
+        "Kilometro 115"
+      ],
+      "Kilómetro 12": [
+        "Kilometro 12"
+      ],
+      "Kilómetro 302": [
+        "Kilometro 302"
+      ],
+      "La Criolla (Santa Fe)": [
+        "La Criolla"
+      ],
+      "La Penca y Caraguatá": [
+        "La Penca y Caraguata"
+      ],
+      "Larguía": [
+        "Larguia"
+      ],
+      "Las Garzas (Santa Fe)": [
+        "Las Garzas"
+      ],
+      "Las Palmas (Santa Fe)": [
+        "Las Palmas"
+      ],
+      "Las Toscas (Santa Fe)": [
+        "Las Toscas"
+      ],
+      "Las Tunas (Santa Fe)": [
+        "Las Tunas"
+      ],
+      "Llambí Campbell": [
+        "Llambi Campbell"
+      ],
+      "Logroño": [
+        "Logrono"
+      ],
+      "López (Santa Fe)": [
+        "Lopez (Santa Fe)",
+        "López",
+        "Lopez"
+      ],
+      "Los Molinos (Santa Fe)": [
+        "Los Molinos"
+      ],
+      "Los Nogales (Santa Fe)": [
+        "Los Nogales"
+      ],
+      "Los Tábanos": [
+        "Los Tabanos"
+      ],
+      "Lucio V. López": [
+        "Lucio V. Lopez"
+      ],
+      "Margarita (Santa Fe)": [
+        "Margarita"
+      ],
+      "María Juana": [
+        "Maria Juana"
+      ],
+      "María Luisa": [
+        "Maria Luisa"
+      ],
+      "María Susana": [
+        "Maria Susana"
+      ],
+      "María Teresa": [
+        "Maria Teresa"
+      ],
+      "Máximo Paz (Santa Fe)": [
+        "Maximo Paz (Santa Fe)",
+        "Máximo Paz",
+        "Maximo Paz"
+      ],
+      "Melincué": [
+        "Melincue"
+      ],
+      "Moisés Ville": [
+        "Moises Ville"
+      ],
+      "Naré": [
+        "Nare"
+      ],
+      "Ñanducita": [
+        "Nanducita"
+      ],
+      "Pavón (Santa Fe)": [
+        "Pavon (Santa Fe)",
+        "Pavón",
+        "Pavon"
+      ],
+      "Pavón Arriba": [
+        "Pavon Arriba"
+      ],
+      "Pedro Gómez Cello": [
+        "Pedro Gomez Cello"
+      ],
+      "Pérez": [
+        "Perez"
+      ],
+      "Pilar (Santa Fe)": [
+        "Pilar"
+      ],
+      "Piñero": [
+        "Pinero"
+      ],
+      "Pueblo Muñoz": [
+        "Pueblo Munoz"
+      ],
+      "Pueblo Santa Lucía": [
+        "Pueblo Santa Lucia"
+      ],
+      "Puerto Aragón": [
+        "Puerto Aragon"
+      ],
+      "Puerto General San Martín": [
+        "Puerto General San Martin"
+      ],
+      "Ramayón": [
+        "Ramayon"
+      ],
+      "Recreo (Santa Fe)": [
+        "Recreo"
+      ],
+      "Rincón Potrero": [
+        "Rincon Potrero"
+      ],
+      "Roldán": [
+        "Roldan"
+      ],
+      "San Agustín (Santa Fe)": [
+        "San Agustin (Santa Fe)",
+        "San Agustín",
+        "San Agustin"
+      ],
+      "San Antonio (Santa Fe)": [
+        "San Antonio"
+      ],
+      "San Cristóbal": [
+        "San Cristobal"
+      ],
+      "San Fabián": [
+        "San Fabian"
+      ],
+      "San Javier (Santa Fe)": [
+        "San Javier"
+      ],
+      "San Jerónimo del Sauce": [
+        "San Jeronimo del Sauce"
+      ],
+      "San Jerónimo Norte": [
+        "San Jeronimo Norte"
+      ],
+      "San Jerónimo Sud": [
+        "San Jeronimo Sud"
+      ],
+      "San José de la Esquina": [
+        "San Jose de la Esquina"
+      ],
+      "San José del Rincón": [
+        "San Jose del Rincon"
+      ],
+      "San Justo (Santa Fe)": [
+        "San Justo"
+      ],
+      "San Lorenzo (Santa Fe)": [
+        "San Lorenzo"
+      ],
+      "San Martín de las Escobas": [
+        "San Martin de las Escobas"
+      ],
+      "San Martín Norte": [
+        "San Martin Norte"
+      ],
+      "San Vicente (Santa Fe)": [
+        "San Vicente"
+      ],
+      "Santa Isabel (Santa Fe)": [
+        "Santa Isabel"
+      ],
+      "Santa Teresa (Santa Fe)": [
+        "Santa Teresa"
+      ],
+      "Santo Domingo (Santa Fe)": [
+        "Santo Domingo"
+      ],
+      "Santo Tomé (Santa Fe)": [
+        "Santo Tome (Santa Fe)",
+        "Santo Tomé",
+        "Santo Tome"
+      ],
+      "Sargento Cabral (Santa Fe)": [
+        "Sargento Cabral"
+      ],
+      "Sarmiento (Santa Fe)": [
+        "Sarmiento"
+      ],
+      "Tartagal (Santa Fe)": [
+        "Tartagal"
+      ],
+      "Timbúes": [
+        "Timbues"
+      ],
+      "Vicente A. Echeverría": [
+        "Vicente A. Echeverria"
+      ],
+      "Villa Cañás": [
+        "Villa Canas"
+      ],
+      "Villa Constitución": [
+        "Villa Constitucion"
+      ],
+      "Villa Eloísa": [
+        "Villa Eloisa"
+      ],
+      "Villa Gobernador Gálvez": [
+        "Villa Gobernador Galvez"
+      ],
+      "Villa La Ribera (Santa Fe)": [
+        "Villa La Ribera"
+      ],
+      "Villa San José (Santa Fe)": [
+        "Villa San Jose (Santa Fe)",
+        "Villa San José",
+        "Villa San Jose"
+      ],
+      "Zenón Pereyra": [
+        "Zenon Pereyra"
+      ]
+    },
+    "defaultCenter": [
+      -31.1907,
+      -60.8593
+    ],
+    "defaultZoom": 7,
+    "totalItems": 411,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-sgo",
+    "title": "Argentina (Santiago del Estero): Localidades (204)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-sgo.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-sgo-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-sgo-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Ahí Veremos": [
+        "Ahi Veremos"
+      ],
+      "Amamá": [
+        "Amama"
+      ],
+      "Ancaján": [
+        "Ancajan"
+      ],
+      "Antajé": [
+        "Antaje"
+      ],
+      "Añatuya": [
+        "Anatuya"
+      ],
+      "Árraga": [
+        "Arraga"
+      ],
+      "Averías": [
+        "Averias"
+      ],
+      "Bajo Grande (Santiago del Estero)": [
+        "Bajo Grande"
+      ],
+      "Balde (Santiago del Estero)": [
+        "Balde"
+      ],
+      "Beltrán": [
+        "Beltran"
+      ],
+      "Cañada de la Costa": [
+        "Canada de la Costa"
+      ],
+      "Cañada Escobar": [
+        "Canada Escobar"
+      ],
+      "Cardón Esquina": [
+        "Cardon Esquina"
+      ],
+      "Choya (Santiago del Estero)": [
+        "Choya"
+      ],
+      "Doña Luisa": [
+        "Dona Luisa"
+      ],
+      "El Caburé": [
+        "El Cabure"
+      ],
+      "El Charco (Jiménez, Santiago del Estero)": [
+        "El Charco (Jimenez, Santiago del Estero)"
+      ],
+      "El Charco (Río Hondo, Santiago del Estero)": [
+        "El Charco (Rio Hondo, Santiago del Estero)"
+      ],
+      "El Colorado (Santiago del Estero)": [
+        "El Colorado"
+      ],
+      "El Deán": [
+        "El Dean"
+      ],
+      "El Mojón (Capital, Santiago del Estero)": [
+        "El Mojon (Capital, Santiago del Estero)"
+      ],
+      "El Mojón (Pellegrini, Santiago del Estero)": [
+        "El Mojon (Pellegrini, Santiago del Estero)"
+      ],
+      "El Quemado (Santiago del Estero)": [
+        "El Quemado"
+      ],
+      "El Rincón (Santiago del Estero)": [
+        "El Rincon (Santiago del Estero)",
+        "El Rincón",
+        "El Rincon"
+      ],
+      "El Rodeo (Santiago del Estero)": [
+        "El Rodeo"
+      ],
+      "El Sauzal (Santiago del Estero)": [
+        "El Sauzal"
+      ],
+      "El Zanjón": [
+        "El Zanjon"
+      ],
+      "Estación Atamisqui": [
+        "Estacion Atamisqui"
+      ],
+      "Estación La Punta": [
+        "Estacion La Punta"
+      ],
+      "Estación Robles": [
+        "Estacion Robles"
+      ],
+      "Estación Taboada": [
+        "Estacion Taboada"
+      ],
+      "Fernández": [
+        "Fernandez"
+      ],
+      "Fortín Inca": [
+        "Fortin Inca"
+      ],
+      "Frí­as": [
+        "Fri­as"
+      ],
+      "Gramilla (Jiménez, Santiago del Estero)": [
+        "Gramilla (Jimenez, Santiago del Estero)"
+      ],
+      "Gramilla (Río Hondo, Santiago del Estero)": [
+        "Gramilla (Rio Hondo, Santiago del Estero)"
+      ],
+      "Hernán Mejía Miraval": [
+        "Hernan Mejia Miraval"
+      ],
+      "Herrera (Santiago del Estero)": [
+        "Herrera"
+      ],
+      "Icaño (Santiago del Estero)": [
+        "Icano (Santiago del Estero)",
+        "Icaño",
+        "Icano"
+      ],
+      "La Cañada (Santiago del Estero)": [
+        "La Canada (Santiago del Estero)",
+        "La Cañada",
+        "La Canada"
+      ],
+      "Laprida (Santiago del Estero)": [
+        "Laprida"
+      ],
+      "Las Delicias (Santiago del Estero)": [
+        "Las Delicias"
+      ],
+      "Lavalle (Santiago del Estero)": [
+        "Lavalle"
+      ],
+      "Libertad (Santiago del Estero)": [
+        "Libertad"
+      ],
+      "Los Gómez (Santiago del Estero)": [
+        "Los Gomez (Santiago del Estero)",
+        "Los Gómez",
+        "Los Gomez"
+      ],
+      "Los Juríes": [
+        "Los Juries"
+      ],
+      "Los Núñez": [
+        "Los Nunez"
+      ],
+      "Los Pereyra (Santiago del Estero)": [
+        "Los Pereyra"
+      ],
+      "Malbrán": [
+        "Malbran"
+      ],
+      "Medellín": [
+        "Medellin"
+      ],
+      "Pérez de Zurita": [
+        "Perez de Zurita"
+      ],
+      "Quimilí": [
+        "Quimili"
+      ],
+      "Ramírez de Velazco": [
+        "Ramirez de Velazco"
+      ],
+      "San Félix": [
+        "San Felix"
+      ],
+      "San José del Boquerón": [
+        "San Jose del Boqueron"
+      ],
+      "San Pablo (Santiago del Estero)": [
+        "San Pablo"
+      ],
+      "San Pedro (Guasayán, Santiago del Estero)": [
+        "San Pedro (Guasayan, Santiago del Estero)"
+      ],
+      "San Pedro (Jiménez, Santiago del Estero)": [
+        "San Pedro (Jimenez, Santiago del Estero)"
+      ],
+      "San Ramón - La Dársena": [
+        "San Ramon - La Darsena"
+      ],
+      "Santa María (Santiago del Estero)": [
+        "Santa Maria (Santiago del Estero)",
+        "Santa María",
+        "Santa Maria"
+      ],
+      "Santo Domingo (Santiago del Estero)": [
+        "Santo Domingo"
+      ],
+      "Simbolar (Santiago del Estero)": [
+        "Simbolar"
+      ],
+      "Sol de Mayo (Santiago del Estero)": [
+        "Sol de Mayo"
+      ],
+      "Tacañitas": [
+        "Tacanitas"
+      ],
+      "Tapso (Santiago del Estero)": [
+        "Tapso"
+      ],
+      "Termas de Río Hondo": [
+        "Termas de Rio Hondo"
+      ],
+      "Tomás Young": [
+        "Tomas Young"
+      ],
+      "Tres Cruces (Santiago del Estero)": [
+        "Tres Cruces"
+      ],
+      "Urutaú": [
+        "Urutau"
+      ],
+      "Vaca Huañuna": [
+        "Vaca Huanuna"
+      ],
+      "Villa Guasayán": [
+        "Villa Guasayan"
+      ],
+      "Villa Jiménez": [
+        "Villa Jimenez"
+      ],
+      "Villa Mailín": [
+        "Villa Mailin"
+      ],
+      "Villa Matará": [
+        "Villa Matara"
+      ],
+      "Villa Nueva (Santiago del Estero)": [
+        "Villa Nueva"
+      ],
+      "Villa Río Hondo": [
+        "Villa Rio Hondo"
+      ],
+      "Villa Robles (Santiago del Estero)": [
+        "Villa Robles"
+      ],
+      "Villa San Martín (Santiago del Estero)": [
+        "Villa San Martin (Santiago del Estero)",
+        "Villa San Martín",
+        "Villa San Martin"
+      ],
+      "Villa Silípica": [
+        "Villa Silipica"
+      ],
+      "Villa Turística del Embalse": [
+        "Villa Turistica del Embalse"
+      ],
+      "Villa Unión (Santiago del Estero)": [
+        "Villa Union (Santiago del Estero)",
+        "Villa Unión",
+        "Villa Union"
+      ],
+      "Vinará": [
+        "Vinara"
+      ],
+      "Yuchán": [
+        "Yuchan"
+      ]
+    },
+    "defaultCenter": [
+      -27.8682,
+      -63.445
+    ],
+    "defaultZoom": 7,
+    "totalItems": 204,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-tdf",
+    "title": "Argentina (Tierra del Fuego): Localidades (6)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-tdf.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-tdf-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-tdf-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Río Grande": [
+        "Rio Grande"
+      ]
+    },
+    "defaultCenter": [
+      -53.8458,
+      -66.2331
+    ],
+    "defaultZoom": 7,
+    "totalItems": 6,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "arg-loc-tuc",
+    "title": "Argentina (Tucumán): Localidades (180)",
+    "category": "niche-subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "geoJsonUrl": "/data/arg-localidades/arg-tuc.geojson",
+    "voronoiGeoJsonUrl": "/data/arg-localidades/arg-tuc-voronoi.geojson",
+    "smoothVoronoiGeoJsonUrl": "/data/arg-localidades/arg-tuc-smooth.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "isDiscontinuous": true,
+    "nameProperty": "name",
+    "aliases": {
+      "Alpachiri (Tucumán)": [
+        "Alpachiri (Tucuman)",
+        "Alpachiri"
+      ],
+      "Alto Verde (Tucumán)": [
+        "Alto Verde (Tucuman)",
+        "Alto Verde"
+      ],
+      "Atahona (Tucumán)": [
+        "Atahona (Tucuman)",
+        "Atahona"
+      ],
+      "Bajo Grande (Tucumán)": [
+        "Bajo Grande (Tucuman)",
+        "Bajo Grande"
+      ],
+      "Banda del Río Salí": [
+        "Banda del Rio Sali"
+      ],
+      "Barrio San Martín": [
+        "Barrio San Martin"
+      ],
+      "Barrio Santa Rita (Tucumán)": [
+        "Barrio Santa Rita (Tucuman)",
+        "Barrio Santa Rita"
+      ],
+      "Bella Vista (Tucumán)": [
+        "Bella Vista (Tucuman)",
+        "Bella Vista"
+      ],
+      "Benjamín Paz": [
+        "Benjamin Paz"
+      ],
+      "Boca del Tigre (Burruyacú, Tucumán)": [
+        "Boca del Tigre (Burruyacu, Tucuman)"
+      ],
+      "Boca del Tigre (Cruz Alta, Tucumán)": [
+        "Boca del Tigre (Cruz Alta, Tucuman)"
+      ],
+      "Capitán Cáceres": [
+        "Capitan Caceres"
+      ],
+      "Concepción (Tucumán)": [
+        "Concepcion (Tucuman)",
+        "Concepción",
+        "Concepcion"
+      ],
+      "Cruce Río Colorado": [
+        "Cruce Rio Colorado"
+      ],
+      "Delfín Gallo": [
+        "Delfin Gallo"
+      ],
+      "Domingo Millán": [
+        "Domingo Millan"
+      ],
+      "El Cajón (Tucumán)": [
+        "El Cajon (Tucuman)",
+        "El Cajón",
+        "El Cajon"
+      ],
+      "El Chañar": [
+        "El Chanar"
+      ],
+      "El Empalme (Tucumán)": [
+        "El Empalme (Tucuman)",
+        "El Empalme"
+      ],
+      "El Mollar (Tucumán)": [
+        "El Mollar (Tucuman)",
+        "El Mollar"
+      ],
+      "El Naranjito (Tucumán)": [
+        "El Naranjito (Tucuman)",
+        "El Naranjito"
+      ],
+      "El Naranjo (Tucumán)": [
+        "El Naranjo (Tucuman)",
+        "El Naranjo"
+      ],
+      "El Rodeo (Burruyacú, Tucumán)": [
+        "El Rodeo (Burruyacu, Tucuman)"
+      ],
+      "El Rodeo (Tafí del Valle, Tucumán)": [
+        "El Rodeo (Tafi del Valle, Tucuman)"
+      ],
+      "El Siambón": [
+        "El Siambon"
+      ],
+      "El Timbó": [
+        "El Timbo"
+      ],
+      "Esquina (Tucumán)": [
+        "Esquina (Tucuman)",
+        "Esquina"
+      ],
+      "Estación Aráoz": [
+        "Estacion Araoz"
+      ],
+      "Famaillá": [
+        "Famailla"
+      ],
+      "Juan Bautista Alberdi (Tucumán)": [
+        "Juan Bautista Alberdi (Tucuman)",
+        "Juan Bautista Alberdi"
+      ],
+      "La Cañada (Burruyacú, Tucumán)": [
+        "La Canada (Burruyacu, Tucuman)"
+      ],
+      "La Cañada (Graneros, Tucumán)": [
+        "La Canada (Graneros, Tucuman)"
+      ],
+      "La Costa (Tucumán)": [
+        "La Costa (Tucuman)",
+        "La Costa"
+      ],
+      "La Cruz (Tucumán)": [
+        "La Cruz (Tucuman)",
+        "La Cruz"
+      ],
+      "La Esperanza (Tucumán)": [
+        "La Esperanza (Tucuman)",
+        "La Esperanza"
+      ],
+      "La Florida (Tucumán)": [
+        "La Florida (Tucuman)",
+        "La Florida"
+      ],
+      "La Reducción": [
+        "La Reduccion"
+      ],
+      "Lamadrid (Tucumán)": [
+        "Lamadrid (Tucuman)",
+        "Lamadrid"
+      ],
+      "Las Piedritas (Tucumán)": [
+        "Las Piedritas (Tucuman)",
+        "Las Piedritas"
+      ],
+      "Los Gómez (Tucumán)": [
+        "Los Gomez (Tucuman)",
+        "Los Gómez",
+        "Los Gomez"
+      ],
+      "Los Nogales (Tucumán)": [
+        "Los Nogales (Tucuman)",
+        "Los Nogales"
+      ],
+      "Los Pereyra (Tucumán)": [
+        "Los Pereyra (Tucuman)",
+        "Los Pereyra"
+      ],
+      "Manuel García Fernández": [
+        "Manuel Garcia Fernandez"
+      ],
+      "Pacará (Tucumán)": [
+        "Pacara (Tucuman)",
+        "Pacará",
+        "Pacara"
+      ],
+      "Río Chico (Tucumán)": [
+        "Rio Chico (Tucuman)",
+        "Río Chico",
+        "Rio Chico"
+      ],
+      "Río Colorado (Tucumán)": [
+        "Rio Colorado (Tucuman)",
+        "Río Colorado",
+        "Rio Colorado"
+      ],
+      "Río Nío": [
+        "Rio Nio"
+      ],
+      "Río Seco": [
+        "Rio Seco"
+      ],
+      "San Andrés": [
+        "San Andres"
+      ],
+      "San Javier (Tucumán)": [
+        "San Javier (Tucuman)",
+        "San Javier"
+      ],
+      "San José de Buena Vista": [
+        "San Jose de Buena Vista"
+      ],
+      "San José de la Cocha": [
+        "San Jose de la Cocha"
+      ],
+      "San Miguel de Tucumán": [
+        "San Miguel de Tucuman"
+      ],
+      "San Pablo (Tucumán)": [
+        "San Pablo (Tucuman)",
+        "San Pablo"
+      ],
+      "San Pedro Mártir": [
+        "San Pedro Martir"
+      ],
+      "San Ramón (Tucumán)": [
+        "San Ramon (Tucuman)",
+        "San Ramón",
+        "San Ramon"
+      ],
+      "Santa Ana (Tucumán)": [
+        "Santa Ana (Tucuman)",
+        "Santa Ana"
+      ],
+      "Santa Cruz (Tucumán)": [
+        "Santa Cruz (Tucuman)",
+        "Santa Cruz"
+      ],
+      "Santa Lucía (Tucumán)": [
+        "Santa Lucia (Tucuman)",
+        "Santa Lucía",
+        "Santa Lucia"
+      ],
+      "Tafí del Valle": [
+        "Tafi del Valle"
+      ],
+      "Tafí Viejo": [
+        "Tafi Viejo"
+      ],
+      "Timbó Nuevo": [
+        "Timbo Nuevo"
+      ],
+      "Timbó Viejo": [
+        "Timbo Viejo"
+      ],
+      "Villa Benjamín Aráoz": [
+        "Villa Benjamin Araoz"
+      ],
+      "Villa Burruyacú": [
+        "Villa Burruyacu"
+      ],
+      "Villa Nougués": [
+        "Villa Nougues"
+      ],
+      "Villa Regina (Tucumán)": [
+        "Villa Regina (Tucuman)",
+        "Villa Regina"
+      ],
+      "Yánima": [
+        "Yanima"
+      ],
+      "Yerba Buena (Lules, Tucumán)": [
+        "Yerba Buena (Lules, Tucuman)"
+      ],
+      "Yerba Buena (Yerba Buena, Tucumán)": [
+        "Yerba Buena (Yerba Buena, Tucuman)"
+      ],
+      "Zavalía (Tucumán)": [
+        "Zavalia (Tucuman)",
+        "Zavalía",
+        "Zavalia"
+      ]
+    },
+    "defaultCenter": [
+      -27.0645,
+      -65.3387
+    ],
+    "defaultZoom": 8,
+    "totalItems": 180,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous"
+    ]
+  },
+  {
+    "id": "mega-arg-localidades",
+    "title": "Argentina Localidades Censales (All Provinces) (4005)",
+    "category": "mega",
+    "format": "map-polygon",
+    "countryOrRegion": "Argentina",
+    "isMegaQuiz": true,
+    "isDiscontinuous": true,
+    "voronoiGeoJsonUrl": "/data/extra/arg-localidades-voronoi.geojson",
+    "backgroundGeoJsonUrl": "/data/adm1/arg.geojson",
+    "iconFlagUrl": "/data/flags/world/ar.svg",
+    "defaultCenter": [
+      -38.4161,
+      -63.6167
+    ],
+    "defaultZoom": 4,
+    "totalItems": 4005,
+    "tags": [
+      "ARG",
+      "arg-localidades",
+      "discontinuous",
+      "mega-quiz"
+    ],
+    "constituentQuizIds": [
+      "arg-loc-bue",
+      "arg-loc-cat",
+      "arg-loc-cha",
+      "arg-loc-chu",
+      "arg-loc-cab",
+      "arg-loc-cor",
+      "arg-loc-crr",
+      "arg-loc-ent",
+      "arg-loc-for",
+      "arg-loc-juj",
+      "arg-loc-lap",
+      "arg-loc-lar",
+      "arg-loc-mza",
+      "arg-loc-mis",
+      "arg-loc-neq",
+      "arg-loc-rng",
+      "arg-loc-sal",
+      "arg-loc-sjn",
+      "arg-loc-sls",
+      "arg-loc-scr",
+      "arg-loc-sfe",
+      "arg-loc-sgo",
+      "arg-loc-tdf",
+      "arg-loc-tuc"
+    ],
+    "megaSynthesisSlots": [
+      {
+        "slotKey": "Buenos Aires",
+        "slotLabel": "Buenos Aires",
+        "defaultQuizId": "arg-loc-bue",
+        "candidateQuizIds": [
+          "arg-loc-bue"
+        ]
+      },
+      {
+        "slotKey": "Catamarca",
+        "slotLabel": "Catamarca",
+        "defaultQuizId": "arg-loc-cat",
+        "candidateQuizIds": [
+          "arg-loc-cat"
+        ]
+      },
+      {
+        "slotKey": "Chaco",
+        "slotLabel": "Chaco",
+        "defaultQuizId": "arg-loc-cha",
+        "candidateQuizIds": [
+          "arg-loc-cha"
+        ]
+      },
+      {
+        "slotKey": "Chubut",
+        "slotLabel": "Chubut",
+        "defaultQuizId": "arg-loc-chu",
+        "candidateQuizIds": [
+          "arg-loc-chu"
+        ]
+      },
+      {
+        "slotKey": "Ciudad Autónoma de Buenos Aires",
+        "slotLabel": "Ciudad Autónoma de Buenos Aires",
+        "defaultQuizId": "arg-loc-cab",
+        "candidateQuizIds": [
+          "arg-loc-cab"
+        ]
+      },
+      {
+        "slotKey": "Córdoba",
+        "slotLabel": "Córdoba",
+        "defaultQuizId": "arg-loc-cor",
+        "candidateQuizIds": [
+          "arg-loc-cor"
+        ]
+      },
+      {
+        "slotKey": "Corrientes",
+        "slotLabel": "Corrientes",
+        "defaultQuizId": "arg-loc-crr",
+        "candidateQuizIds": [
+          "arg-loc-crr"
+        ]
+      },
+      {
+        "slotKey": "Entre Ríos",
+        "slotLabel": "Entre Ríos",
+        "defaultQuizId": "arg-loc-ent",
+        "candidateQuizIds": [
+          "arg-loc-ent"
+        ]
+      },
+      {
+        "slotKey": "Formosa",
+        "slotLabel": "Formosa",
+        "defaultQuizId": "arg-loc-for",
+        "candidateQuizIds": [
+          "arg-loc-for"
+        ]
+      },
+      {
+        "slotKey": "Jujuy",
+        "slotLabel": "Jujuy",
+        "defaultQuizId": "arg-loc-juj",
+        "candidateQuizIds": [
+          "arg-loc-juj"
+        ]
+      },
+      {
+        "slotKey": "La Pampa",
+        "slotLabel": "La Pampa",
+        "defaultQuizId": "arg-loc-lap",
+        "candidateQuizIds": [
+          "arg-loc-lap"
+        ]
+      },
+      {
+        "slotKey": "La Rioja",
+        "slotLabel": "La Rioja",
+        "defaultQuizId": "arg-loc-lar",
+        "candidateQuizIds": [
+          "arg-loc-lar"
+        ]
+      },
+      {
+        "slotKey": "Mendoza",
+        "slotLabel": "Mendoza",
+        "defaultQuizId": "arg-loc-mza",
+        "candidateQuizIds": [
+          "arg-loc-mza"
+        ]
+      },
+      {
+        "slotKey": "Misiones",
+        "slotLabel": "Misiones",
+        "defaultQuizId": "arg-loc-mis",
+        "candidateQuizIds": [
+          "arg-loc-mis"
+        ]
+      },
+      {
+        "slotKey": "Neuquén",
+        "slotLabel": "Neuquén",
+        "defaultQuizId": "arg-loc-neq",
+        "candidateQuizIds": [
+          "arg-loc-neq"
+        ]
+      },
+      {
+        "slotKey": "Río Negro",
+        "slotLabel": "Río Negro",
+        "defaultQuizId": "arg-loc-rng",
+        "candidateQuizIds": [
+          "arg-loc-rng"
+        ]
+      },
+      {
+        "slotKey": "Salta",
+        "slotLabel": "Salta",
+        "defaultQuizId": "arg-loc-sal",
+        "candidateQuizIds": [
+          "arg-loc-sal"
+        ]
+      },
+      {
+        "slotKey": "San Juan",
+        "slotLabel": "San Juan",
+        "defaultQuizId": "arg-loc-sjn",
+        "candidateQuizIds": [
+          "arg-loc-sjn"
+        ]
+      },
+      {
+        "slotKey": "San Luis",
+        "slotLabel": "San Luis",
+        "defaultQuizId": "arg-loc-sls",
+        "candidateQuizIds": [
+          "arg-loc-sls"
+        ]
+      },
+      {
+        "slotKey": "Santa Cruz",
+        "slotLabel": "Santa Cruz",
+        "defaultQuizId": "arg-loc-scr",
+        "candidateQuizIds": [
+          "arg-loc-scr"
+        ]
+      },
+      {
+        "slotKey": "Santa Fe",
+        "slotLabel": "Santa Fe",
+        "defaultQuizId": "arg-loc-sfe",
+        "candidateQuizIds": [
+          "arg-loc-sfe"
+        ]
+      },
+      {
+        "slotKey": "Santiago del Estero",
+        "slotLabel": "Santiago del Estero",
+        "defaultQuizId": "arg-loc-sgo",
+        "candidateQuizIds": [
+          "arg-loc-sgo"
+        ]
+      },
+      {
+        "slotKey": "Tierra del Fuego",
+        "slotLabel": "Tierra del Fuego",
+        "defaultQuizId": "arg-loc-tdf",
+        "candidateQuizIds": [
+          "arg-loc-tdf"
+        ]
+      },
+      {
+        "slotKey": "Tucumán",
+        "slotLabel": "Tucumán",
+        "defaultQuizId": "arg-loc-tuc",
+        "candidateQuizIds": [
+          "arg-loc-tuc"
+        ]
+      }
+    ]
+  }
+]

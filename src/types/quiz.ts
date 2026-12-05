@@ -103,8 +103,8 @@ export interface QuizPlaySettings {
   maxClickAttempts?: number;
   /** Optional decoy ratio for Click mode (0 = off, 0.15 = 15%, 0.30 = 30%) */
   clickDecoyRatio?: number;
-  /** Which completed regions remain highlighted in Click mode: 'none' (default), 'mistakes', or 'all' */
-  clickCompletedHighlight?: 'none' | 'mistakes' | 'all';
+  /** Which completed regions remain highlighted in Click mode: 'last' (default), 'none', 'mistakes', or 'all' */
+  clickCompletedHighlight?: 'last' | 'none' | 'mistakes' | 'all';
   /** Auto-reset zoom back out after each click in Google Map Pinpoint mode */
   pinpointResetZoom?: boolean;
   /** Use Google Map Pinpoint distance-based scoring for No-Outlines Minefield */
@@ -113,6 +113,10 @@ export interface QuizPlaySettings {
   discontinuousDisplayMode?: 'polygons' | 'points' | 'voronoi';
   /** When discontinuousDisplayMode === 'points', scale dot radius by population or polygon area */
   discontinuousScaleBySize?: boolean;
+  /** When discontinuousDisplayMode === 'voronoi': 'smooth' (clean Lloyd-relaxed centroid covering, default) | 'exact' (boundary-distance Voronoi) */
+  voronoiStyle?: 'smooth' | 'exact';
+  /** When discontinuousDisplayMode === 'voronoi' on Mega Quiz: true = conform strictly to province borders (default), false = unconstrained cross-border Voronoi */
+  voronoiConformBorders?: boolean;
   // Special Top-N Cities Relative Position Quiz settings:
   specialCitiesCount?: number; // N largest cities to plot (3 to 12)
   showCapitalStar?: boolean; // Show star for capital city
@@ -201,6 +205,8 @@ export interface QuizConfig {
   geoJsonUrl?: string;
   /** Optional pre-generated Voronoi covering GeoJSON for discontinuous region quizzes */
   voronoiGeoJsonUrl?: string;
+  /** Optional pre-generated clean smooth (Lloyd-relaxed centroid) Voronoi covering GeoJSON */
+  smoothVoronoiGeoJsonUrl?: string;
   /** Marks a polygon dataset as discontinuous (enables Polygons / Points / Voronoi Covering display options) */
   isDiscontinuous?: boolean;
   /** Optional background boundary GeoJSON for point/city or river quizzes */
