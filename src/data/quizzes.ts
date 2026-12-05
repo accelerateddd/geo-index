@@ -636,6 +636,23 @@ const NORTHERN_IRELAND_COUNTIES_QUIZ: QuizConfig = {
   tags: ['GBR', 'UK-NIR', '1st-level-divisions', 'northern-ireland'],
 };
 
+const ARGENTINA_LOCALIDADES_QUIZ: QuizConfig = {
+  id: 'arg-localidades-censales',
+  title: 'Argentina: Localidades Censales (4005)',
+  category: 'niche-subdivisions',
+  format: 'map-polygon',
+  countryOrRegion: 'Argentina',
+  geoJsonUrl: '/data/extra/arg-localidades.geojson',
+  voronoiGeoJsonUrl: '/data/extra/arg-localidades-voronoi.geojson',
+  backgroundGeoJsonUrl: '/data/adm1/arg.geojson',
+  isDiscontinuous: true,
+  nameProperty: 'name',
+  defaultCenter: [-38.4, -63.6],
+  defaultZoom: 4,
+  totalItems: 4005,
+  tags: ['ARG', 'localidades', 'discontinuous', 'voronoi', 'niche-subdivisions'],
+};
+
 const braMuniAll = braMuniQuizzes as unknown as QuizConfig[];
 const braMuniStateQuizzes = braMuniAll.filter((q) => !q.isMegaQuiz);
 const braMuniMegaQuizzes = braMuniAll.filter((q) => q.isMegaQuiz);
@@ -652,6 +669,7 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
   PERIODIC_TABLE_QUIZ,
   NORTHERN_IRELAND_COUNTIES_QUIZ,
+  ARGENTINA_LOCALIDADES_QUIZ,
   ...(usPlatesQuiz as unknown as QuizConfig[]),
   ...(extraQuizzes as unknown as QuizConfig[]),
   ...indiaDistrictsList,
@@ -750,7 +768,8 @@ function buildSubdivisionSlotsByCountry(allBase: QuizConfig[]): {
       q.tags.includes('sydney-suburbs') ||
       q.tags.includes('area-codes') ||
       q.tags.includes('bra-municipalities') ||
-      q.tags.includes('mex-municipalities')
+      q.tags.includes('mex-municipalities') ||
+      q.tags.includes('localidades')
     ) {
       continue;
     }

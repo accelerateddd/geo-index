@@ -1540,5 +1540,268 @@
       "1st-level-flags",
       "flags"
     ]
+  },
+  {
+    "id": "can-province-flags",
+    "title": "Canada: Province & Territory Flags (13)",
+    "category": "flags",
+    "format": "flag",
+    "countryOrRegion": "Canada",
+    "flagItems": [
+      {
+        "name": "Alberta",
+        "imageUrl": "/data/flags/can/ab.svg",
+        "code": "AB",
+        "subtext": "Province",
+        "aliases": [
+          "AB"
+        ]
+      },
+      {
+        "name": "British Columbia",
+        "imageUrl": "/data/flags/can/bc.svg",
+        "code": "BC",
+        "subtext": "Province",
+        "aliases": [
+          "BC"
+        ]
+      },
+      {
+        "name": "Manitoba",
+        "imageUrl": "/data/flags/can/mb.svg",
+        "code": "MB",
+        "subtext": "Province",
+        "aliases": [
+          "MB"
+        ]
+      },
+      {
+        "name": "New Brunswick",
+        "imageUrl": "/data/flags/can/nb.svg",
+        "code": "NB",
+        "subtext": "Province",
+        "aliases": [
+          "NB"
+        ]
+      },
+      {
+        "name": "Newfoundland and Labrador",
+        "imageUrl": "/data/flags/can/nl.svg",
+        "code": "NL",
+        "subtext": "Province",
+        "aliases": [
+          "NL",
+          "Newfoundland"
+        ]
+      },
+      {
+        "name": "Nova Scotia",
+        "imageUrl": "/data/flags/can/ns.svg",
+        "code": "NS",
+        "subtext": "Province",
+        "aliases": [
+          "NS"
+        ]
+      },
+      {
+        "name": "Ontario",
+        "imageUrl": "/data/flags/can/on.svg",
+        "code": "ON",
+        "subtext": "Province",
+        "aliases": [
+          "ON"
+        ]
+      },
+      {
+        "name": "Prince Edward Island",
+        "imageUrl": "/data/flags/can/pe.svg",
+        "code": "PE",
+        "subtext": "Province",
+        "aliases": [
+          "PE",
+          "PEI"
+        ]
+      },
+      {
+        "name": "Quebec",
+        "imageUrl": "/data/flags/can/qc.svg",
+        "code": "QC",
+        "subtext": "Province",
+        "aliases": [
+          "QC",
+          "Québec"
+        ]
+      },
+      {
+        "name": "Saskatchewan",
+        "imageUrl": "/data/flags/can/sk.svg",
+        "code": "SK",
+        "subtext": "Province",
+        "aliases": [
+          "SK"
+        ]
+      },
+      {
+        "name": "Northwest Territories",
+        "imageUrl": "/data/flags/can/nt.svg",
+        "code": "NT",
+        "subtext": "Territory",
+        "aliases": [
+          "NT",
+          "NWT"
+        ]
+      },
+      {
+        "name": "Nunavut",
+        "imageUrl": "/data/flags/can/nu.svg",
+        "code": "NU",
+        "subtext": "Territory",
+        "aliases": [
+          "NU"
+        ]
+      },
+      {
+        "name": "Yukon",
+        "imageUrl": "/data/flags/can/yt.svg",
+        "code": "YT",
+        "subtext": "Territory",
+        "aliases": [
+          "YT",
+          "Yukon Territory"
+        ]
+      }
+    ],
+    "totalItems": 13,
+    "tags": [
+      "CAN",
+      "1st-level-flags",
+      "flags"
+    ]
+  },
+  {
+    "id": "mys-state-flags",
+    "title": "Malaysia: State & Federal Territory Flags (16)",
+    "category": "flags",
+    "format": "flag",
+    "countryOrRegion": "Malaysia",
+    "flagItems": [
+      {
+        "name": "Johor",
+        "imageUrl": "/data/flags/mys/jhr.svg",
+        "code": "JHR",
+        "subtext": "State",
+        "aliases": [
+          "Johore"
+        ]
+      },
+      {
+        "name": "Kedah",
+        "imageUrl": "/data/flags/mys/kdh.svg",
+        "code": "KDH",
+        "subtext": "State"
+      },
+      {
+        "name": "Kelantan",
+        "imageUrl": "/data/flags/mys/ktn.svg",
+        "code": "KTN",
+        "subtext": "State"
+      },
+      {
+        "name": "Malacca",
+        "imageUrl": "/data/flags/mys/mlk.svg",
+        "code": "MLK",
+        "subtext": "State",
+        "aliases": [
+          "Melaka"
+        ]
+      },
+      {
+        "name": "Negeri Sembilan",
+        "imageUrl": "/data/flags/mys/nsn.svg",
+        "code": "NSN",
+        "subtext": "State"
+      },
+      {
+        "name": "Pahang",
+        "imageUrl": "/data/flags/mys/phg.svg",
+        "code": "PHG",
+        "subtext": "State"
+      },
+      {
+        "name": "Penang",
+        "imageUrl": "/data/flags/mys/png.svg",
+        "code": "PNG",
+        "subtext": "State",
+        "aliases": [
+          "Pulau Pinang"
+        ]
+      },
+      {
+        "name": "Perak",
+        "imageUrl": "/data/flags/mys/prk.svg",
+        "code": "PRK",
+        "subtext": "State"
+      },
+      {
+        "name": "Perlis",
+        "imageUrl": "/data/flags/mys/pls.svg",
+        "code": "PLS",
+        "subtext": "State"
+      },
+      {
+        "name": "Sabah",
+        "imageUrl": "/data/flags/mys/sbh.svg",
+        "code": "SBH",
+        "subtext": "State"
+      },
+      {
+        "name": "Sarawak",
+        "imageUrl": "/data/flags/mys/swk.svg",
+        "code": "SWK",
+        "subtext": "State"
+      },
+      {
+        "name": "Selangor",
+        "imageUrl": "/data/flags/mys/sgr.svg",
+        "code": "SGR",
+        "subtext": "State"
+      },
+      {
+        "name": "Terengganu",
+        "imageUrl": "/data/flags/mys/trg.svg",
+        "code": "TRG",
+        "subtext": "State",
+        "aliases": [
+          "Trengganu"
+        ]
+      },
+      {
+        "name": "Kuala Lumpur",
+        "imageUrl": "/data/flags/mys/kul.svg",
+        "code": "KUL",
+        "subtext": "Federal Territory",
+        "aliases": [
+          "KL"
+        ]
+      },
+      {
+        "name": "Labuan",
+        "imageUrl": "/data/flags/mys/lbn.svg",
+        "code": "LBN",
+        "subtext": "Federal Territory"
+      },
+      {
+        "name": "Putrajaya",
+        "imageUrl": "/data/flags/mys/pjy.svg",
+        "code": "PJY",
+        "subtext": "Federal Territory"
+      }
+    ],
+    "totalItems": 16,
+    "tags": [
+      "MYS",
+      "1st-level-flags",
+      "flags"
+    ]
   }
 ]

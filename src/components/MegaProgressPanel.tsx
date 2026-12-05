@@ -145,6 +145,56 @@ export const MegaProgressPanel: React.FC<MegaProgressPanelProps> = ({
       };
     };
 
+    // Iterative Douglas-Peucker in projected screen-pixel space: preserves every sharp corner (e.g. rectangular US states & Canadian provinces) while removing collinear river clutter
+    const simplifyPixelRing = (pts: Array<[number, number]>, eps: number): Array<[number, number]> => {
+      if (pts.length <= 4) return pts;
+      const n = pts.length;
+      const keep = new Uint8Array(n);
+      keep[0] = 1;
+      keep[n - 1] = 1;
+      const stack: Array<[number, number]> = [[0, n - 1]];
+      const epsSq = eps * eps;
+      while (stack.length > 0) {
+        const [a, b] = stack.pop()!;
+        if (b <= a + 1) continue;
+        const ax = pts[a][0];
+        const ay = pts[a][1];
+        const bx = pts[b][0];
+        const by = pts[b][1];
+        const dx = bx - ax;
+        const dy = by - ay;
+        const lenSq = dx * dx + dy * dy;
+        let maxDistSq = -1;
+        let maxIdx = -1;
+        for (let i = a + 1; i < b; i++) {
+          const px = pts[i][0];
+          const py = pts[i][1];
+          let distSq: number;
+          if (lenSq < 1e-9) {
+            distSq = (px - ax) * (px - ax) + (py - ay) * (py - ay);
+          } else {
+            const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+            const cx = ax + t * dx;
+            const cy = ay + t * dy;
+            distSq = (px - cx) * (px - cx) + (py - cy) * (py - cy);
+          }
+          if (distSq > maxDistSq) {
+            maxDistSq = distSq;
+            maxIdx = i;
+          }
+        }
+        if (maxDistSq > epsSq && maxIdx !== -1) {
+          keep[maxIdx] = 1;
+          stack.push([a, maxIdx], [maxIdx, b]);
+        }
+      }
+      const out: Array<[number, number]> = [];
+      for (let i = 0; i < n; i++) {
+        if (keep[i]) out.push(pts[i]);
+      }
+      return out.length >= 3 ? out : pts;
+    };
+
     const buildFeaturePath = (
       f: GeoJSON.Feature,
       toXY: (lon: number, lat: number) => [number, number]
@@ -153,11 +203,15 @@ export const MegaProgressPanel: React.FC<MegaProgressPanelProps> = ({
       if (!g) return '';
       const buildRing = (ring: number[][]): string => {
         if (!ring || ring.length < 3) return '';
-        const step = ring.length > 80 ? Math.ceil(ring.length / 40) : 1;
+        const projected: Array<[number, number]> = [];
+        for (let i = 0; i < ring.length; i++) {
+          projected.push(toXY(ring[i][0], ring[i][1]));
+        }
+        const simplified = projected.length > 24 ? simplifyPixelRing(projected, 0.7) : projected;
         const pts: string[] = [];
-        for (let i = 0; i < ring.length; i += step) {
-          const [x, y] = toXY(ring[i][0], ring[i][1]);
-          pts.push(`${pts.length === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
+        for (let i = 0; i < simplified.length; i++) {
+          const [x, y] = simplified[i];
+          pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
         }
         pts.push('Z');
         return pts.join('');

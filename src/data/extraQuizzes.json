@@ -560,5 +560,350 @@
       "1st-level-divisions",
       "england"
     ]
+  },
+  {
+    "id": "xkx-districts",
+    "title": "Kosovo: Districts (7)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Kosovo",
+    "geoJsonUrl": "/data/extra/xkx-districts.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Pristina": [
+        "Prishtina",
+        "Prishtinë",
+        "Priština",
+        "District of Pristina",
+        "District of Prishtina"
+      ],
+      "Mitrovica": [
+        "Mitrovicë",
+        "Kosovska Mitrovica",
+        "District of Mitrovica"
+      ],
+      "Peja": [
+        "Pejë",
+        "Peć",
+        "Pec",
+        "District of Peja"
+      ],
+      "Prizren": [
+        "District of Prizren"
+      ],
+      "Ferizaj": [
+        "Uroševac",
+        "Urosevac",
+        "District of Ferizaj"
+      ],
+      "Gjilan": [
+        "Gnjilane",
+        "District of Gjilan"
+      ],
+      "Gjakova": [
+        "Gjakovë",
+        "Đakovica",
+        "Djakovica",
+        "District of Gjakova"
+      ]
+    },
+    "defaultCenter": [
+      42.6,
+      20.9
+    ],
+    "defaultZoom": 8,
+    "totalItems": 7,
+    "tags": [
+      "XKX",
+      "1st-level-divisions",
+      "districts"
+    ]
+  },
+  {
+    "id": "lva-municipalities",
+    "title": "Latvia: Municipalities & State Cities (43)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Latvia",
+    "geoJsonUrl": "/data/extra/lva-municipalities.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Alūksne Municipality": [
+        "Aluksne Municipality",
+        "Alūksne",
+        "Aluksne",
+        "Alūksnes novads",
+        "Aluksnes novads"
+      ],
+      "Līvāni Municipality": [
+        "Livani Municipality",
+        "Līvāni",
+        "Livani",
+        "Līvānu novads",
+        "Livanu novads"
+      ],
+      "Gulbene Municipality": [
+        "Gulbene",
+        "Gulbenes novads"
+      ],
+      "Ventspils Municipality": [
+        "Ventspils novads"
+      ],
+      "Valka Municipality": [
+        "Valka",
+        "Valkas novads"
+      ],
+      "Salaspils Municipality": [
+        "Salaspils",
+        "Salaspils novads"
+      ],
+      "Jelgava": [
+        "Jelgavas",
+        "Jelgava City"
+      ],
+      "Rēzekne": [
+        "Rezekne",
+        "Rēzeknes",
+        "Rezekne City"
+      ],
+      "Jūrmala": [
+        "Jurmala",
+        "Jūrmalas"
+      ],
+      "Ventspils": [
+        "Ventspils City"
+      ],
+      "Riga": [
+        "Rīga",
+        "Riga City"
+      ],
+      "Liepāja": [
+        "Liepaja",
+        "Liepājas"
+      ],
+      "South Kurzeme Municipality": [
+        "South Kurzeme",
+        "Dienvidkurzeme",
+        "Dienvidkurzemes novads"
+      ],
+      "Kuldīga Municipality": [
+        "Kuldiga Municipality",
+        "Kuldīga",
+        "Kuldiga",
+        "Kuldīgas novads",
+        "Kuldigas novads"
+      ],
+      "Saldus Municipality": [
+        "Saldus",
+        "Saldus novads"
+      ],
+      "Talsi Municipality": [
+        "Talsi",
+        "Talsu novads"
+      ],
+      "Tukums Municipality": [
+        "Tukums",
+        "Tukuma novads"
+      ],
+      "Dobele Municipality": [
+        "Dobele",
+        "Dobeles novads"
+      ],
+      "Jelgava Municipality": [
+        "Jelgavas novads"
+      ],
+      "Mārupe Municipality": [
+        "Marupe Municipality",
+        "Mārupe",
+        "Marupe",
+        "Mārupes novads",
+        "Marupes novads"
+      ],
+      "Bauska Municipality": [
+        "Bauska",
+        "Bauskas novads"
+      ],
+      "Ogre Municipality": [
+        "Ogre",
+        "Ogres novads"
+      ],
+      "Aizkraukle Municipality": [
+        "Aizkraukle",
+        "Aizkraukles novads"
+      ],
+      "Jēkabpils Municipality": [
+        "Jekabpils Municipality",
+        "Jēkabpils",
+        "Jekabpils",
+        "Jēkabpils novads",
+        "Jekabpils novads"
+      ],
+      "Ludza Municipality": [
+        "Ludza",
+        "Ludzas novads"
+      ],
+      "Rēzekne Municipality": [
+        "Rezekne Municipality",
+        "Rēzeknes novads",
+        "Rezeknes novads"
+      ],
+      "Balvi Municipality": [
+        "Balvi",
+        "Balvu novads"
+      ],
+      "Madona Municipality": [
+        "Madona",
+        "Madonas novads"
+      ],
+      "Smiltene Municipality": [
+        "Smiltene",
+        "Smiltenes novads"
+      ],
+      "Cēsis Municipality": [
+        "Cesis Municipality",
+        "Cēsis",
+        "Cesis",
+        "Cēsu novads",
+        "Cesu novads"
+      ],
+      "Valmiera Municipality": [
+        "Valmiera",
+        "Valmieras novads"
+      ],
+      "Ādaži Municipality": [
+        "Adazi Municipality",
+        "Ādaži",
+        "Adazi",
+        "Ādažu novads",
+        "Adazu novads"
+      ],
+      "Ropaži Municipality": [
+        "Ropazi Municipality",
+        "Ropaži",
+        "Ropazi",
+        "Ropažu novads",
+        "Ropazu novads"
+      ],
+      "Sigulda Municipality": [
+        "Sigulda",
+        "Siguldas novads"
+      ],
+      "Preiļi Municipality": [
+        "Preili Municipality",
+        "Preiļi",
+        "Preili",
+        "Preiļu novads",
+        "Preilu novads"
+      ],
+      "Krāslava Municipality": [
+        "Kraslava Municipality",
+        "Krāslava",
+        "Kraslava",
+        "Krāslavas novads",
+        "Kraslavas novads"
+      ],
+      "Daugavpils": [
+        "Daugavpils City"
+      ],
+      "Ķekava Municipality": [
+        "Kekava Municipality",
+        "Ķekava",
+        "Kekava",
+        "Ķekavas novads",
+        "Kekavas novads"
+      ],
+      "Olaine Municipality": [
+        "Olaine",
+        "Olaines novads"
+      ],
+      "Saulkrasti Municipality": [
+        "Saulkrasti",
+        "Saulkrastu novads"
+      ],
+      "Limbaži Municipality": [
+        "Limbazi Municipality",
+        "Limbaži",
+        "Limbazi",
+        "Limbažu novads",
+        "Limbazu novads"
+      ],
+      "Augšdaugava Municipality": [
+        "Augsdaugava Municipality",
+        "Augšdaugava",
+        "Augsdaugava",
+        "Augšdaugavas novads",
+        "Augsdaugavas novads"
+      ],
+      "Varakļāni Municipality": [
+        "Varaklani Municipality",
+        "Varakļāni",
+        "Varaklani",
+        "Varakļānu novads",
+        "Varaklanu novads"
+      ]
+    },
+    "defaultCenter": [
+      56.88,
+      24.6
+    ],
+    "defaultZoom": 7,
+    "totalItems": 43,
+    "tags": [
+      "LVA",
+      "1st-level-divisions",
+      "municipalities"
+    ]
+  },
+  {
+    "id": "mlt-regions",
+    "title": "Malta: Regions (6)",
+    "category": "subdivisions",
+    "format": "map-polygon",
+    "countryOrRegion": "Malta",
+    "geoJsonUrl": "/data/extra/mlt-regions.geojson",
+    "nameProperty": "name",
+    "aliases": {
+      "Gozo": [
+        "Gozo Region",
+        "Reġjun Għawdex",
+        "Regjun Ghawdex"
+      ],
+      "Northern": [
+        "Northern Region",
+        "Reġjun Tramuntana",
+        "Regjun Tramuntana"
+      ],
+      "Western": [
+        "Western Region",
+        "Reġjun Punent",
+        "Regjun Punent"
+      ],
+      "Eastern": [
+        "Eastern Region",
+        "Reġjun Lvant",
+        "Regjun Lvant"
+      ],
+      "Port": [
+        "Port Region",
+        "Reġjun Port",
+        "Regjun Port"
+      ],
+      "Southern": [
+        "Southern Region",
+        "Reġjun Nofsinhar",
+        "Regjun Nofsinhar"
+      ]
+    },
+    "defaultCenter": [
+      35.93,
+      14.38
+    ],
+    "defaultZoom": 10,
+    "totalItems": 6,
+    "tags": [
+      "MLT",
+      "1st-level-divisions",
+      "regions"
+    ]
   }
 ]

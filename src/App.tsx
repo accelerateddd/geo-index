@@ -135,7 +135,16 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<QuizCategory | 'all'>('all');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [verifiedFilter, setVerifiedFilter] = useState<'all' | 'verified' | 'unverified'>('all');
+  const [deckFilter, setDeckFilter] = useState<'all' | 'in-decks' | 'not-in-decks'>('all');
   const [indexSearch, setIndexSearch] = useState('');
+
+  const allDeckQuizIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of decks) {
+      for (const id of d.quizIds) set.add(id);
+    }
+    return set;
+  }, [decks]);
 
   const verifiedIds = globalConfig.verifiedQuizIds;
 
@@ -382,6 +391,8 @@ export function App() {
       if (selectedTag && !quiz.tags.includes(selectedTag)) return false;
       if (verifiedFilter === 'verified' && !quiz.verified) return false;
       if (verifiedFilter === 'unverified' && quiz.verified) return false;
+      if (deckFilter === 'in-decks' && !allDeckQuizIds.has(quiz.id)) return false;
+      if (deckFilter === 'not-in-decks' && allDeckQuizIds.has(quiz.id)) return false;
       if (q) {
         const matchesTitle = quiz.title.toLowerCase().includes(q);
         const matchesCountry = quiz.countryOrRegion.toLowerCase().includes(q);
@@ -390,7 +401,7 @@ export function App() {
       }
       return true;
     });
-  }, [allQuizzes, selectedCategory, selectedTag, verifiedFilter, indexSearch]);
+  }, [allQuizzes, selectedCategory, selectedTag, verifiedFilter, deckFilter, allDeckQuizIds, indexSearch]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-950 text-slate-100 font-mono">
@@ -810,6 +821,33 @@ export function App() {
                         }`}
                       >
                         {vf.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* In Decks / Not in Decks Filter */}
+                  <div className="inline-flex rounded bg-slate-950 p-0.5 border border-slate-800 text-[11px] shrink-0">
+                    {(
+                      [
+                        { id: 'all', label: 'All Decks' },
+                        { id: 'in-decks', label: 'In Decks' },
+                        { id: 'not-in-decks', label: 'Not in Decks' },
+                      ] as const
+                    ).map((df) => (
+                      <button
+                        key={df.id}
+                        onClick={() => setDeckFilter(df.id)}
+                        className={`px-2 py-1 rounded font-bold transition cursor-pointer ${
+                          deckFilter === df.id
+                            ? df.id === 'in-decks'
+                              ? 'bg-indigo-600 text-white'
+                              : df.id === 'not-in-decks'
+                              ? 'bg-slate-700 text-white'
+                              : 'bg-slate-800 text-white'
+                            : 'text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        {df.label}
                       </button>
                     ))}
                   </div>

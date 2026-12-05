@@ -37,6 +37,79 @@ export interface AutoMetadataSummary {
   carColors: string[];
 }
 
+const TEXT_MONTH_PATTERNS: Array<{ month: number; regex: RegExp }> = [
+  { month: 1, regex: /\b(jan|january)\b/i },
+  { month: 2, regex: /\b(feb|february)\b/i },
+  { month: 3, regex: /\b(mar|march)\b/i },
+  { month: 4, regex: /\b(apr|april)\b/i },
+  { month: 5, regex: /\bmay\b/i },
+  { month: 6, regex: /\b(jun|june)\b/i },
+  { month: 7, regex: /\b(jul|july)\b/i },
+  { month: 8, regex: /\b(aug|august)\b/i },
+  { month: 9, regex: /\b(sep|sept|september)\b/i },
+  { month: 10, regex: /\b(oct|october)\b/i },
+  { month: 11, regex: /\b(nov|november)\b/i },
+  { month: 12, regex: /\b(dec|december)\b/i },
+];
+
+export interface ParsedTextCoverageMeta {
+  cameraGens: CameraGeneration[];
+  years: number[];
+  months: number[];
+}
+
+/**
+ * Extracts camera generation, year, and month clues from free-form label/note text
+ * (e.g. "Gen 3", "Ari", "Trekker", "2023-07", "Jul 2022") so manually logged notes
+ * without fetched Street View metadata still filter cleanly.
+ */
+export function parseCoverageMetaFromText(
+  text?: string
+): ParsedTextCoverageMeta {
+  if (!text || !text.trim()) {
+    return { cameraGens: [], years: [], months: [] };
+  }
+  const cameraGens = new Set<CameraGeneration>();
+  const years = new Set<number>();
+  const months = new Set<number>();
+
+  if (/\bgen\s*1\b/i.test(text)) cameraGens.add('Gen 1');
+  if (/\bgen\s*2\b/i.test(text)) cameraGens.add('Gen 2');
+  if (/\bgen\s*3\b/i.test(text)) cameraGens.add('Gen 3');
+  if (/\bgen\s*4\b/i.test(text)) cameraGens.add('Gen 4');
+  if (/\b(ari|trekker|unofficial|shitcam|smallcam)\b/i.test(text)) {
+    cameraGens.add('Ari/Trekker');
+  }
+
+  // Match YYYY-MM or YYYY/MM
+  const ymMatches = text.matchAll(/\b(20\d{2})[-/](0?[1-9]|1[0-2])\b/g);
+  for (const m of ymMatches) {
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    if (y >= 2007 && y <= 2035) years.add(y);
+    if (mo >= 1 && mo <= 12) months.add(mo);
+  }
+
+  // Match standalone 4-digit years (2007..2035)
+  const yMatches = text.matchAll(/\b(200[7-9]|20[1-2]\d|203[0-5])\b/g);
+  for (const m of yMatches) {
+    years.add(Number(m[1]));
+  }
+
+  // Match month names
+  for (const entry of TEXT_MONTH_PATTERNS) {
+    if (entry.regex.test(text)) {
+      months.add(entry.month);
+    }
+  }
+
+  return {
+    cameraGens: Array.from(cameraGens),
+    years: Array.from(years),
+    months: Array.from(months),
+  };
+}
+
 export function collectAvailableAutoMetadata(
   annotations: CoverageAnnotation[]
 ): AutoMetadataSummary {
@@ -71,6 +144,13 @@ export function collectAvailableAutoMetadata(
     if (ann.countryCode) countries.add(ann.countryCode);
     if (ann.regionName) regions.add(ann.regionName);
     if (ann.autoCarColor) carColors.add(ann.autoCarColor);
+
+    const parsedText = parseCoverageMetaFromText(
+      `${ann.label || ''} ${ann.notes || ''}`
+    );
+    for (const y of parsedText.years) years.add(y);
+    for (const mo of parsedText.months) months.add(mo);
+    for (const g of parsedText.cameraGens) cameraGens.add(g);
 
     for (const span of ann.autoMetaSpans || []) {
       if (span.year !== undefined) years.add(span.year);
@@ -509,6 +589,12 @@ export interface StructuredAutoMetaFilters {
   month: string;
   season: string;
   cameraGen: string;
+  /** Native multi-select year filter (empty = All) */
+  years?: number[];
+  /** Native multi-select month filter 1..12 (empty = All) */
+  months?: number[];
+  /** Native multi-select camera generation filter (empty = All) */
+  cameraGens?: CameraGeneration[];
   country: string;
   region: string;
   sideLineTagId: string;
@@ -536,31 +622,72 @@ export function doesSpanMatchAutoMetaFilters(
     }
   }
 
-  if (filters.year !== 'all') {
-    const targetYear = Number(filters.year);
+  // Lazy-parse text clues only when needed for Gen/Month/Year filtering
+  let cachedTextMeta: ParsedTextCoverageMeta | null = null;
+  const getTextMeta = () => {
+    if (!cachedTextMeta) {
+      cachedTextMeta = parseCoverageMetaFromText(
+        `${ann.label || ''} ${ann.notes || ''}`
+      );
+    }
+    return cachedTextMeta;
+  };
+
+  // Resolve active year filter list (multi-select array takes priority over legacy single string)
+  const activeYears: number[] =
+    filters.years && filters.years.length > 0
+      ? filters.years
+      : filters.year !== 'all'
+      ? [Number(filters.year)]
+      : [];
+
+  if (activeYears.length > 0) {
+    const itemYears = new Set<number>();
     if (span) {
-      if (
-        span.year !== targetYear &&
-        !span.historicalYears?.includes(targetYear)
-      ) {
-        return false;
+      if (span.year !== undefined) itemYears.add(span.year);
+      if (span.captureDate) {
+        const y = Number(span.captureDate.split('-')[0]);
+        if (Number.isFinite(y)) itemYears.add(y);
       }
-    } else if (
-      ann.year !== targetYear &&
-      !ann.captureDate?.startsWith(`${targetYear}-`)
-    ) {
+      for (const hy of span.historicalYears || []) itemYears.add(hy);
+    } else {
+      if (ann.year !== undefined) itemYears.add(ann.year);
+      if (ann.captureDate) {
+        const y = Number(ann.captureDate.split('-')[0]);
+        if (Number.isFinite(y)) itemYears.add(y);
+      }
+      for (const y of getTextMeta().years) itemYears.add(y);
+    }
+    if (!activeYears.some((targetY) => itemYears.has(targetY))) {
       return false;
     }
   }
 
-  if (filters.month !== 'all') {
-    const targetMonth = Number(filters.month);
+  // Resolve active month filter list (multi-select array takes priority over legacy single string)
+  const activeMonths: number[] =
+    filters.months && filters.months.length > 0
+      ? filters.months
+      : filters.month !== 'all'
+      ? [Number(filters.month)]
+      : [];
+
+  if (activeMonths.length > 0) {
+    const itemMonths = new Set<number>();
     if (span) {
-      if (span.month !== targetMonth) return false;
-    } else if (
-      ann.month !== targetMonth &&
-      !ann.captureDate?.endsWith(`-${String(targetMonth).padStart(2, '0')}`)
-    ) {
+      if (span.month !== undefined) itemMonths.add(span.month);
+      if (span.captureDate) {
+        const m = Number(span.captureDate.split('-')[1]);
+        if (Number.isFinite(m)) itemMonths.add(m);
+      }
+    } else {
+      if (ann.month !== undefined) itemMonths.add(ann.month);
+      if (ann.captureDate) {
+        const m = Number(ann.captureDate.split('-')[1]);
+        if (Number.isFinite(m)) itemMonths.add(m);
+      }
+      for (const mo of getTextMeta().months) itemMonths.add(mo);
+    }
+    if (!activeMonths.some((targetM) => itemMonths.has(targetM))) {
       return false;
     }
   }
@@ -570,9 +697,27 @@ export function doesSpanMatchAutoMetaFilters(
     if (effSeason !== filters.season) return false;
   }
 
-  if (filters.cameraGen !== 'all') {
-    const gen = span?.cameraGen || ann.cameraGen;
-    if (gen !== filters.cameraGen) return false;
+  // Resolve active camera generation filter list (multi-select array takes priority over legacy single string)
+  const activeCameraGens: CameraGeneration[] =
+    filters.cameraGens && filters.cameraGens.length > 0
+      ? filters.cameraGens
+      : filters.cameraGen !== 'all'
+      ? [filters.cameraGen as CameraGeneration]
+      : [];
+
+  if (activeCameraGens.length > 0) {
+    const itemGens = new Set<CameraGeneration>();
+    if (span?.cameraGen && span.cameraGen !== 'Unknown') {
+      itemGens.add(span.cameraGen);
+    } else if (!span) {
+      if (ann.cameraGen && ann.cameraGen !== 'Unknown') {
+        itemGens.add(ann.cameraGen);
+      }
+      for (const g of getTextMeta().cameraGens) itemGens.add(g);
+    }
+    if (!activeCameraGens.some((targetG) => itemGens.has(targetG))) {
+      return false;
+    }
   }
 
   if (filters.country !== 'all') {

@@ -1098,12 +1098,6 @@
       "Chukha": [
         "Chhukha"
       ],
-      "Geylegphug": [
-        "Gaylegphug",
-        "Sarbhang",
-        "Gelephu",
-        "Sarpang"
-      ],
       "Zhemgang": [
         "Shemgang"
       ],
@@ -1149,6 +1143,12 @@
       "Pemagatshel": [
         "Pemagatsel",
         "Pema Gatshel"
+      ],
+      "Sarpang": [
+        "Geylegphug",
+        "Gaylegphug",
+        "Sarbhang",
+        "Gelephu"
       ]
     },
     "defaultCenter": [
@@ -1576,7 +1576,16 @@
     "tags": [
       "KHM",
       "1st-level-divisions"
-    ]
+    ],
+    "aliases": {
+      "Ratanakiri": [
+        "Ratanakiri Province",
+        "Ratanak Kiri"
+      ],
+      "Banteay Meanchey": [
+        "Bantey Meanchey"
+      ]
+    }
   },
   {
     "id": "cmr-adm1",
@@ -4519,7 +4528,7 @@
   },
   {
     "id": "irq-adm1",
-    "title": "Iraq: Provinces (18)",
+    "title": "Iraq: Governorates (19)",
     "category": "subdivisions",
     "countryOrRegion": "Iraq",
     "geoJsonUrl": "/data/adm1/irq.geojson",
@@ -4598,6 +4607,11 @@
       "Karbala": [
         "Karbala'",
         "Kerbela"
+      ],
+      "Halabja": [
+        "Halabcha",
+        "Helebce",
+        "Halabja Governorate"
       ]
     },
     "defaultCenter": [
@@ -4605,7 +4619,7 @@
       43.6669
     ],
     "defaultZoom": 6,
-    "totalItems": 18,
+    "totalItems": 19,
     "tags": [
       "IRQ",
       "1st-level-divisions"
@@ -5883,7 +5897,7 @@
   },
   {
     "id": "lao-adm1",
-    "title": "Laos: Provinces (17)",
+    "title": "Laos: Provinces (18)",
     "category": "subdivisions",
     "countryOrRegion": "Laos",
     "geoJsonUrl": "/data/adm1/lao.geojson",
@@ -5940,7 +5954,8 @@
       "Vientiane Prefecture": [
         "Vientiane [prefecture]",
         "Vientiane",
-        "Kamphaeng Nakhon Viang Chan"
+        "Kamphaeng Nakhon Viang Chan",
+        "Vientiane Capital"
       ],
       "Vientiane": [
         "Viangchan"
@@ -5984,6 +5999,11 @@
         "Atpu",
         "Attopeu",
         "Muang Mai"
+      ],
+      "Xaisomboun": [
+        "Xaysomboun",
+        "Saysomboun",
+        "Saisomboun"
       ]
     },
     "defaultCenter": [
@@ -5991,7 +6011,7 @@
       103.8808
     ],
     "defaultZoom": 6,
-    "totalItems": 17,
+    "totalItems": 18,
     "tags": [
       "LAO",
       "1st-level-divisions"
@@ -7533,7 +7553,39 @@
     "tags": [
       "NPL",
       "1st-level-divisions"
-    ]
+    ],
+    "aliases": {
+      "Koshi": [
+        "Province 1",
+        "Koshi Province"
+      ],
+      "Madhesh": [
+        "Province 2",
+        "Madhesh Province"
+      ],
+      "Bagmati": [
+        "Bagmati Province",
+        "Province 3"
+      ],
+      "Gandaki": [
+        "Gandaki Province",
+        "Province 4"
+      ],
+      "Lumbini": [
+        "Lumbini Province",
+        "Province 5"
+      ],
+      "Karnali": [
+        "Karnali Province",
+        "Province 6"
+      ],
+      "Sudurpashchim": [
+        "Sudurpaschim",
+        "Sudurpashchim Province",
+        "Sudurpaschim Province",
+        "Province 7"
+      ]
+    }
   },
   {
     "id": "nld-adm1",
@@ -8547,9 +8599,9 @@
   },
   {
     "id": "srb-adm1",
-    "title": "Republic of Serbia: Districts (25)",
+    "title": "Serbia: Districts (25)",
     "category": "subdivisions",
-    "countryOrRegion": "Republic of Serbia",
+    "countryOrRegion": "Serbia",
     "geoJsonUrl": "/data/adm1/srb.geojson",
     "nameProperty": "name",
     "aliases": {
@@ -9263,9 +9315,9 @@
   },
   {
     "id": "sds-adm1",
-    "title": "S. Sudan: States (10)",
+    "title": "South Sudan: States (10)",
     "category": "subdivisions",
-    "countryOrRegion": "S. Sudan",
+    "countryOrRegion": "South Sudan",
     "geoJsonUrl": "/data/adm1/sds.geojson",
     "nameProperty": "name",
     "aliases": {
@@ -11455,9 +11507,9 @@
   },
   {
     "id": "tza-adm1",
-    "title": "United Republic of Tanzania: Regions (30)",
+    "title": "Tanzania: Regions (30)",
     "category": "subdivisions",
-    "countryOrRegion": "United Republic of Tanzania",
+    "countryOrRegion": "Tanzania",
     "geoJsonUrl": "/data/adm1/tza.geojson",
     "nameProperty": "name",
     "aliases": {

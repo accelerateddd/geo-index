@@ -103,10 +103,16 @@ export interface QuizPlaySettings {
   maxClickAttempts?: number;
   /** Optional decoy ratio for Click mode (0 = off, 0.15 = 15%, 0.30 = 30%) */
   clickDecoyRatio?: number;
+  /** Which completed regions remain highlighted in Click mode: 'none' (default), 'mistakes', or 'all' */
+  clickCompletedHighlight?: 'none' | 'mistakes' | 'all';
   /** Auto-reset zoom back out after each click in Google Map Pinpoint mode */
   pinpointResetZoom?: boolean;
   /** Use Google Map Pinpoint distance-based scoring for No-Outlines Minefield */
   minefieldDistanceScoring?: boolean;
+  /** For discontinuous polygon datasets (e.g. Argentine Localidades Censales): 'polygons' | 'points' | 'voronoi' */
+  discontinuousDisplayMode?: 'polygons' | 'points' | 'voronoi';
+  /** When discontinuousDisplayMode === 'points', scale dot radius by population or polygon area */
+  discontinuousScaleBySize?: boolean;
   // Special Top-N Cities Relative Position Quiz settings:
   specialCitiesCount?: number; // N largest cities to plot (3 to 12)
   showCapitalStar?: boolean; // Show star for capital city
@@ -193,6 +199,10 @@ export interface QuizConfig {
   countryOrRegion: string;
   /** Path to GeoJSON in public/data or inline custom GeoJSON stored in IndexedDB/localStorage */
   geoJsonUrl?: string;
+  /** Optional pre-generated Voronoi covering GeoJSON for discontinuous region quizzes */
+  voronoiGeoJsonUrl?: string;
+  /** Marks a polygon dataset as discontinuous (enables Polygons / Points / Voronoi Covering display options) */
+  isDiscontinuous?: boolean;
   /** Optional background boundary GeoJSON for point/city or river quizzes */
   backgroundGeoJsonUrl?: string;
   /** Optional URL for special quiz datasets */

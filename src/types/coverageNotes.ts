@@ -26,7 +26,13 @@ export type CardinalDirectionFilter =
 
 export type CoverageSeason = 'Summer' | 'Autumn' | 'Winter' | 'Spring';
 
-export type CameraGeneration = 'Gen 1' | 'Gen 2' | 'Gen 3' | 'Gen 4' | 'Unknown';
+export type CameraGeneration =
+  | 'Gen 1'
+  | 'Gen 2'
+  | 'Gen 3'
+  | 'Gen 4'
+  | 'Ari/Trekker'
+  | 'Unknown';
 
 export interface CoverageTagNode {
   id: string;

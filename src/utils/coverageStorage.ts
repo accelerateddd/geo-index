@@ -307,12 +307,23 @@ export function computeHemisphereSeason(
 }
 
 /**
- * Infers Google Street View camera generation from full equirectangular dimensions [height, width] and capture year.
+ * Infers Google Street View camera generation from full equirectangular dimensions [height, width],
+ * capture year, and source/copyright metadata (including Ari/Trekker imagery).
  */
 export function inferCameraGeneration(
   worldSize: [number, number] | undefined,
-  year: number | undefined
+  year: number | undefined,
+  options?: { isOfficialSource?: boolean; rpcCopyright?: string }
 ): CameraGeneration {
+  if (options?.isOfficialSource === false) {
+    return 'Ari/Trekker';
+  }
+  if (
+    options?.rpcCopyright &&
+    !options.rpcCopyright.toLowerCase().includes('google')
+  ) {
+    return 'Ari/Trekker';
+  }
   if (!worldSize) return 'Unknown';
   const [h, w] = worldSize;
   if (w <= 3584 || h <= 1792) return 'Gen 1';
@@ -321,6 +332,7 @@ export function inferCameraGeneration(
     if (year !== undefined && year <= 2010) return 'Gen 2';
     return 'Gen 3';
   }
+  if (w > 0 && h > 0) return 'Ari/Trekker';
   return 'Unknown';
 }
 
@@ -415,27 +427,52 @@ export function toggleTagWithAutoAncestors(
   return { selectedIds: finalSelected, autoSelectedIds: finalAuto };
 }
 
+export interface StreetViewFetchOptions {
+  /**
+   * When true, progressively expands search radius: 50m -> 250m -> 1000m -> 5000m,
+   * trying OUTDOOR first at each radius and falling back to DEFAULT / nearest pano
+   * if OUTDOOR fails (essential for islands with offset SV tiles or trekker/ari lines).
+   */
+  progressiveFallback?: boolean;
+  /**
+   * When true, if strict OUTDOOR official search fails at a radius, falls back to
+   * DEFAULT source (nearest available panorama) at that radius.
+   */
+  allowDefaultSourceFallback?: boolean;
+}
+
 /**
  * Queries Google's internal Street View SingleImageSearch RPC endpoint
- * to find the nearest official Google Street View panorama (strictly official launch imagery)
- * and extracts capture year, month, season, camera generation, country, region, road name,
- * elevation, car heading, and historical coverage years.
+ * to find the nearest Street View panorama and extracts capture year, month, season,
+ * camera generation, country, region, road name, elevation, car heading, and historical years.
+ * Supports progressive radius fallback (50m -> 250m -> 1000m -> 5000m) and OUTDOOR -> DEFAULT
+ * source fallback so clicks on small islands with offset blue lines reliably snap to coverage.
  */
 export async function fetchOfficialStreetViewAtLatLng(
   lat: number,
   lng: number,
   radiusMeters: number = 250,
-  skipClosestRefinement: boolean = false
+  skipClosestRefinement: boolean = false,
+  options?: StreetViewFetchOptions
 ): Promise<OfficialStreetViewMetadata | null> {
   const url =
     'https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/SingleImageSearch';
 
-  const runSearchAtRadius = async (r: number) => {
-    // Pass official source filter [[[2, true, 2]]] in slot [2][10] so user photospheres are ignored
+  const runSearchAtRadius = async (
+    r: number,
+    sourceMode: 'outdoor' | 'default'
+  ) => {
+    // 'outdoor' passes official outdoor filter [[[2, true, 2]]] in slot [2][10];
+    // 'default' omits the strict source filter so nearest / trekker / island panos are returned.
+    const requestContext =
+      sourceMode === 'outdoor'
+        ? [null, ['en', 'US'], null, null, null, null, null, null, [1], null, [[[2, true, 2]]]]
+        : [null, ['en', 'US'], null, null, null, null, null, null, [1]];
+
     const body = JSON.stringify([
       ['apiv3'],
       [[null, null, lat, lng], r],
-      [null, ['en', 'US'], null, null, null, null, null, null, [1], null, [[[2, true, 2]]]],
+      requestContext,
       [[1, 2, 3, 4, 5, 6, 8]],
     ]);
     const res = await fetch(url, {
@@ -451,26 +488,59 @@ export async function fetchOfficialStreetViewAtLatLng(
       return null;
     }
     const meta = data[1];
-    if (meta?.[2]?.[0] !== 2 || !meta?.[1]?.[1]) {
+    if (!meta?.[1]?.[1]) {
+      return null;
+    }
+    if (sourceMode === 'outdoor' && meta?.[2]?.[0] !== 2) {
       return null;
     }
     return data;
   };
 
   try {
-    // Query with a tight radius first (30m) so clicking an intersection doesn't jump 50m down a road segment
-    let data =
-      radiusMeters > 35 && !skipClosestRefinement
-        ? await runSearchAtRadius(30)
-        : null;
-    if (!data) {
-      data = await runSearchAtRadius(radiusMeters);
+    let data: unknown[] | null = null;
+    const allowDefault = options?.allowDefaultSourceFallback ?? false;
+
+    if (options?.progressiveFallback) {
+      const radii = [50, 250, 1000, 5000];
+      if (radiusMeters > 5000) {
+        radii.push(radiusMeters);
+      }
+      for (const r of radii) {
+        data = await runSearchAtRadius(r, 'outdoor');
+        if (data) break;
+        if (allowDefault) {
+          data = await runSearchAtRadius(r, 'default');
+          if (data) break;
+        }
+      }
+    } else {
+      // Query with a tight radius first (30m) so clicking an intersection doesn't jump 50m down a road segment
+      data =
+        radiusMeters > 35 && !skipClosestRefinement
+          ? await runSearchAtRadius(30, 'outdoor')
+          : null;
+      if (!data) {
+        data = await runSearchAtRadius(radiusMeters, 'outdoor');
+      }
+      if (!data && allowDefault) {
+        data = await runSearchAtRadius(radiusMeters, 'default');
+      }
+      if (!data && allowDefault && radiusMeters < 1000) {
+        data = await runSearchAtRadius(1000, 'outdoor');
+        if (!data) {
+          data = await runSearchAtRadius(1000, 'default');
+        }
+      }
     }
+
     if (!data) return null;
 
-    const meta = data[1];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const meta = data[1] as any;
     const panoId: string | undefined = meta?.[1]?.[1];
     if (!panoId) return null;
+    const isOfficialSource = meta?.[2]?.[0] === 2;
 
     const rawDims = meta?.[2]?.[2];
     const worldSize: [number, number] | undefined =
@@ -540,7 +610,10 @@ export async function fetchOfficialStreetViewAtLatLng(
       season = computeHemisphereSeason(month, foundLat);
     }
 
-    const cameraGen = inferCameraGeneration(worldSize, year);
+    const cameraGen = inferCameraGeneration(worldSize, year, {
+      isOfficialSource,
+      rpcCopyright,
+    });
 
     // Extract historical coverage years from meta[5][0][8]
     const rawHist = meta?.[5]?.[0]?.[8];
@@ -609,7 +682,8 @@ export async function fetchOfficialStreetViewAtLatLng(
           closestTarget.lat,
           closestTarget.lng,
           12,
-          true
+          true,
+          { allowDefaultSourceFallback: !isOfficialSource }
         );
         if (refined) return refined;
       }
@@ -794,7 +868,9 @@ export async function snapPathToOfficialCoveredRoad(
 
   const svResults = await Promise.all(
     sampled.map(([lat, lng]) =>
-      fetchOfficialStreetViewAtLatLng(lat, lng, snapRadiusMeters)
+      fetchOfficialStreetViewAtLatLng(lat, lng, snapRadiusMeters, false, {
+        allowDefaultSourceFallback: true,
+      })
     )
   );
 
@@ -878,7 +954,16 @@ export async function fetchSingleClickRoadSection(
     90,
     Math.min(600, Math.round(140 * Math.pow(1.4, Math.max(0, 13 - zoom))))
   );
-  const sv = await fetchOfficialStreetViewAtLatLng(lat, lng, clickRadiusMeters);
+  const sv = await fetchOfficialStreetViewAtLatLng(
+    lat,
+    lng,
+    clickRadiusMeters,
+    false,
+    {
+      progressiveFallback: true,
+      allowDefaultSourceFallback: true,
+    }
+  );
   if (!sv) {
     return null;
   }

@@ -187,6 +187,27 @@ const SMALL_TARGET_DOT_ICON = L.divIcon({
   iconAnchor: [7.5, 7.5],
 });
 
+const FLASH_SMALL_DOT_ICON = L.divIcon({
+  className: '',
+  html: '<div style="width:12px;height:12px;border-radius:9999px;background:#f59e0b;border:2px solid #ffffff;box-shadow:0 0 6px rgba(245,158,11,0.9);pointer-events:none;"></div>',
+  iconSize: [12, 12],
+  iconAnchor: [6, 6],
+});
+
+const FLASH_ANCHOR_ICON = L.divIcon({
+  className: '',
+  html: '<div style="width:2px;height:2px;opacity:0;pointer-events:none;"></div>',
+  iconSize: [2, 2],
+  iconAnchor: [1, 1],
+});
+
+const MISSING_EXCLAMATION_ICON = L.divIcon({
+  className: '',
+  html: '<div style="width:18px;height:18px;border-radius:9999px;background:#f43f5e;border:2px solid #ffffff;color:#ffffff;font-weight:900;font-size:12px;line-height:14px;text-align:center;box-shadow:0 0 10px rgba(244,63,94,0.95);pointer-events:none;">!</div>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+});
+
 const LEARN_CLUSTER_PALETTE = [
   '#3b82f6', // Vivid Blue
   '#f59e0b', // Vivid Amber/Gold
@@ -605,6 +626,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }, [quiz.id, globalMegaDefaultOverrides]);
 
   const [geoJsonData, setGeoJsonData] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [voronoiGeoJsonData, setVoronoiGeoJsonData] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [flashMissingActive, setFlashMissingActive] = useState<boolean>(false);
+  const flashMissingTimerRef = useRef<number | null>(null);
+  const subdivisionsGeoJsonRef = useRef<L.GeoJSON | null>(null);
   const [backgroundGeoJson, setBackgroundGeoJson] = useState<GeoJSON.FeatureCollection | null>(
     null
   );
@@ -1164,6 +1189,49 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
   }
 
+  // Lazy-load pre-generated Voronoi covering GeoJSON when selected on discontinuous quizzes (e.g. Argentine Localidades)
+  useEffect(() => {
+    if (
+      !quiz.voronoiGeoJsonUrl ||
+      settings.discontinuousDisplayMode !== 'voronoi'
+    ) {
+      return;
+    }
+    let cancelled = false;
+    fetchGeoJsonCached(quiz.voronoiGeoJsonUrl).then((data) => {
+      if (!cancelled && data) {
+        setVoronoiGeoJsonData(data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [quiz.voronoiGeoJsonUrl, settings.discontinuousDisplayMode]);
+
+  const duplicateMegaDisplayNames = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const meta of Object.values(megaItemMetaMap)) {
+      const norm = meta.displayName.trim().toLowerCase();
+      counts.set(norm, (counts.get(norm) || 0) + 1);
+    }
+    const dups = new Set<string>();
+    for (const [k, v] of counts.entries()) {
+      if (v > 1) dups.add(k);
+    }
+    return dups;
+  }, [megaItemMetaMap]);
+
+  function triggerFlashMissing() {
+    if (flashMissingTimerRef.current !== null) {
+      window.clearTimeout(flashMissingTimerRef.current);
+    }
+    setFlashMissingActive(true);
+    flashMissingTimerRef.current = window.setTimeout(() => {
+      setFlashMissingActive(false);
+      flashMissingTimerRef.current = null;
+    }, 2600);
+  }
+
   function formatDisplayItemName(itemKey: string): string {
     if (itemKey.startsWith('__DECOY__:')) {
       return itemKey.slice('__DECOY__:'.length);
@@ -1172,7 +1240,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       ? itemKey
       : (() => {
           const meta = megaItemMetaMap[itemKey];
-          return meta ? `${meta.displayName} (${meta.widerRegion})` : itemKey;
+          if (!meta) return itemKey;
+          const isDup = duplicateMegaDisplayNames.has(meta.displayName.trim().toLowerCase());
+          return isDup ? `${meta.displayName} (${meta.widerRegion})` : meta.displayName;
         })();
     const scriptMode: NativeScriptDisplayMode = settings.nativeScriptMode || 'off';
     if (scriptMode === 'off') return baseLabel;
@@ -1244,7 +1314,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const effectiveGeoJsonData = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (!geoJsonData) return null;
-    let baseFc = geoJsonData;
+    let baseFc =
+      quiz.isDiscontinuous &&
+      settings.discontinuousDisplayMode === 'voronoi' &&
+      voronoiGeoJsonData
+        ? voronoiGeoJsonData
+        : geoJsonData;
     if (
       format === 'map-polygon' &&
       maxAreaCodeDigits &&
@@ -1259,7 +1334,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     if (baseFc.features.length > 1200) return baseFc;
     const lakesWithIslandHoles = punchIslandHolesInLakes(localWaterLakes, baseFc);
     return clipSubdivisionsAgainstLakes(baseFc, lakesWithIslandHoles);
-  }, [geoJsonData, showHydroOverlay, localWaterLakes, isRiverOrLineQuiz, format, maxAreaCodeDigits, activeDigitLevel]);
+  }, [
+    geoJsonData,
+    voronoiGeoJsonData,
+    quiz.isDiscontinuous,
+    settings.discontinuousDisplayMode,
+    showHydroOverlay,
+    localWaterLakes,
+    isRiverOrLineQuiz,
+    format,
+    maxAreaCodeDigits,
+    activeDigitLevel,
+  ]);
 
   // Exact sub-quiz outlines (State division lines from backgroundGeoJson when available, or dissolved broader region borders)
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
@@ -2691,7 +2777,39 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         settings.mapDisplayStyle !== 'unit-vectors' &&
         settings.mapDisplayStyle !== 'neighbor-deduction'));
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+  const clickCompletedHighlight: 'none' | 'mistakes' | 'all' =
+    settings.clickCompletedHighlight || 'none';
+  const isDiscontinuousPointsMode = Boolean(
+    quiz.isDiscontinuous && settings.discontinuousDisplayMode === 'points'
+  );
+  const useCanvasRenderer =
+    isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120;
+  const mapRenderer = useMemo(
+    () => (useCanvasRenderer ? L.canvas({ padding: 0.5 }) : L.svg({ padding: 0.5 })),
+    [useCanvasRenderer]
+  );
+
+  // Topology key: ONLY changes when the underlying GeoJSON geometry or interactivity changes (avoids destroying & rebuilding 3,600+ polygons on every click/answer!)
+  const mapTopologyKey = `${quiz.id}-${quiz.filterValue || 'all'}-${effectiveGeoJsonData?.features.length ?? 0}-${settings.discontinuousDisplayMode || 'polygons'}-${Boolean(voronoiGeoJsonData)}-${activeDigitLevel ?? 'max'}-${JSON.stringify(slotOverrides)}-${Boolean(isDistancePinpointActive)}-${showHydroOverlay}`;
+
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${clickCompletedHighlight}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+
+  const subdivisionStyleFnRef = useRef<((feature?: GeoJSON.Feature) => L.PathOptions) | null>(null);
+
+  // Fast in-place style refresh on the mounted GeoJSON layer (instant canvas repaint without remounting)
+  useEffect(() => {
+    const layer = subdivisionsGeoJsonRef.current;
+    if (!layer || !subdivisionStyleFnRef.current) return;
+    layer.setStyle((feature) =>
+      subdivisionStyleFnRef.current ? subdivisionStyleFnRef.current(feature) : {}
+    );
+  }, [
+    mapLayerSyncKey,
+    learnFlashReveals,
+    lastPinpointResult,
+    isFinished,
+    isDiscontinuousPointsMode,
+  ]);
 
   return (
     <div className="flex flex-col min-h-[calc(100dvh-56px)] sm:h-[calc(100dvh-56px)] bg-slate-950 text-slate-100 sm:overflow-hidden font-mono">
@@ -2999,6 +3117,24 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   </span>
                 </button>
               )}
+
+              {effectivePlayMode === 'list-all' &&
+                hasStarted &&
+                !isFinished &&
+                format === 'map-polygon' && (
+                  <button
+                    onClick={triggerFlashMissing}
+                    title="Flash '!' markers over all missing items on the map"
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                      flashMissingActive
+                        ? 'bg-rose-500/25 border-rose-400 text-rose-200 font-bold'
+                        : 'bg-slate-800/80 border-slate-700 text-rose-300 hover:bg-rose-500/15 hover:border-rose-500/40'
+                    }`}
+                  >
+                    <span className="font-black text-xs leading-none">!</span>
+                    <span className="hidden md:inline">Flash Missing</span>
+                  </button>
+                )}
 
               <button
                 onClick={() => setFitTrigger((t) => t + 1)}
@@ -4924,6 +5060,39 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             />
                           </div>
 
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                            <span className="text-xs text-slate-300 font-bold">
+                              Completed Highlight
+                            </span>
+                            <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                              {(
+                                [
+                                  { val: 'none', label: 'None' },
+                                  { val: 'mistakes', label: 'Mistakes Only' },
+                                  { val: 'all', label: 'All Done' },
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      clickCompletedHighlight: opt.val,
+                                    }))
+                                  }
+                                  className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                                    clickCompletedHighlight === opt.val
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
                           {settings.mapDisplayStyle === 'minefield-no-outlines' && (
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
                               <span className="text-xs text-slate-300 font-bold">
@@ -4947,6 +5116,79 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                     }
                                     className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
                                       Boolean(settings.minefieldDistanceScoring) === opt.val
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* 3A-Discontinuous: Discontinuous Region Display Mode (e.g. Argentine Localidades Censales) */}
+                      {quiz.isDiscontinuous && (
+                        <div className="bg-slate-950 border border-indigo-500/30 rounded-lg p-3.5 space-y-2.5">
+                          <div className="text-[11px] text-indigo-300 font-bold">
+                            DISCONTINUOUS REGION DISPLAY
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-slate-300 font-bold">Geometry Mode</span>
+                            <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                              {(
+                                [
+                                  { val: 'polygons', label: 'Polygons' },
+                                  { val: 'points', label: 'Points' },
+                                  ...(quiz.voronoiGeoJsonUrl
+                                    ? [{ val: 'voronoi' as const, label: 'Voronoi Covering' }]
+                                    : []),
+                                ] as const
+                              ).map((opt) => (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      discontinuousDisplayMode: opt.val,
+                                    }))
+                                  }
+                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                    (settings.discontinuousDisplayMode || 'polygons') === opt.val
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {settings.discontinuousDisplayMode === 'points' && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                              <span className="text-xs text-slate-300 font-bold">Point Size</span>
+                              <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                {(
+                                  [
+                                    { val: false, label: 'Uniform' },
+                                    { val: true, label: 'Scaled by Size' },
+                                  ] as const
+                                ).map((opt) => (
+                                  <button
+                                    key={String(opt.val)}
+                                    type="button"
+                                    onClick={() =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        discontinuousScaleBySize: opt.val,
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                      Boolean(settings.discontinuousScaleBySize) === opt.val
                                         ? 'bg-emerald-600 text-white'
                                         : 'text-slate-400 hover:text-white'
                                     }`}
@@ -5700,23 +5942,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         {/* 4. INTERACTIVE MAP VIEW */}
         {showInteractiveMap && (
           <MapContainer
-            key={`map-container-${quiz.id}-${isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120}`}
+            key={`map-container-${quiz.id}-${useCanvasRenderer}`}
             center={quiz.defaultCenter || [20, 0]}
             zoom={quiz.defaultZoom || 4}
             minZoom={1}
             zoomSnap={isDistancePinpointActive ? 0.1 : 0.25}
             zoomDelta={0.5}
             wheelPxPerZoomLevel={isDistancePinpointActive ? 75 : 85}
-            wheelDebounceTime={20}
+            wheelDebounceTime={30}
             className="w-full h-full z-0"
             zoomControl={true}
             attributionControl={false}
-            preferCanvas={isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120}
-            renderer={
-              isMegaQuiz || (geoJsonData?.features.length ?? 0) > 120
-                ? L.canvas({ padding: 2.0 })
-                : L.svg({ padding: 2.0 })
-            }
+            preferCanvas={useCanvasRenderer}
+            renderer={mapRenderer}
           >
             <MapBoundsController
               geoJsonData={effectiveGeoJsonData}
@@ -5818,8 +6056,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               </CircleMarker>
             )}
 
-            {/* Background Country/Continent Border for River Quizzes, Centroid-Dot, Single-Outline-In-Country, Minefield Click Mode, and Borderless Reveal List Mode */}
+            {/* Background Country/Continent Border for River Quizzes, Centroid-Dot, Discontinuous Polygons/Points, Single-Outline-In-Country, Minefield Click Mode, and Borderless Reveal List Mode */}
             {(isRiverOrLineQuiz ||
+              quiz.isDiscontinuous ||
               settings.mapDisplayStyle === 'centroid-dot' ||
               isSingleOutlineInCountry ||
               (effectivePlayMode === 'click-named' &&
@@ -5829,7 +6068,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 (settings.listAllShowOuterBorder ?? true))) &&
               (countryOutlineGeoJson || worldCountries) && (
                 <GeoJSON
-                  key={`outer-border-${mapLayerSyncKey}`}
+                  key={`outer-border-${mapTopologyKey}-${quizBaseTileLayer}`}
                   data={(countryOutlineGeoJson || worldCountries)!}
                   interactive={false}
                   style={() => ({
@@ -5844,7 +6083,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             {/* Base Water Body Layer (Strictly filtered to intersect quiz polygons) */}
             {showHydroOverlay && localWaterLakes && (
               <GeoJSON
-                key={`hydro-lakes-${mapLayerSyncKey}`}
+                key={`hydro-lakes-${mapTopologyKey}-${quizBaseTileLayer}`}
                 data={localWaterLakes}
                 interactive={false}
                 style={() => ({
@@ -5857,18 +6096,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               />
             )}
 
-            {effectiveGeoJsonData && (
-              <GeoJSON
-                key={`subdivisions-${mapLayerSyncKey}-${lastPinpointResult?.targetName || 'none'}`}
-                data={effectiveGeoJsonData}
-                interactive={!isDistancePinpointActive}
-                style={(feature) => {
+            {effectiveGeoJsonData && !isDiscontinuousPointsMode && (() => {
+              const computeSubdivisionStyle = (feature?: GeoJSON.Feature): L.PathOptions => {
                   const hasBaseTiles = quizBaseTileLayer !== 'none';
                   if (isDistancePinpointActive) {
                     const rn = feature ? getFeatureName(feature) : '';
                     const isJustRevealed = lastPinpointResult?.targetName === rn;
                     if (isJustRevealed) {
                       return {
+                        stroke: true,
+                        fill: true,
                         fillColor:
                           lastPinpointResult!.score >= 60 ? '#22c55e' : '#f59e0b',
                         fillOpacity: 0.35,
@@ -5878,6 +6115,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       };
                     }
                     return {
+                      stroke: false,
+                      fill: false,
                       fillOpacity: 0,
                       opacity: 0,
                       weight: 0,
@@ -6072,21 +6311,27 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     };
                   }
 
-                  // Minefield Click Mode
+                  // Minefield Click Mode (strictly stroke: false on pending polygons so ZERO faint outlines leak on Canvas/Mega maps!)
                   if (
                     effectivePlayMode === 'click-named' &&
                     settings.mapDisplayStyle === 'minefield-no-outlines'
                   ) {
-                    if (status === 'correct') {
+                    const showCorrect = isFinished || clickCompletedHighlight === 'all';
+                    const showMissed = isFinished || clickCompletedHighlight !== 'none';
+                    if (status === 'correct' && showCorrect) {
                       return {
+                        stroke: true,
+                        fill: true,
                         fillColor: '#10b981',
                         fillOpacity: hasBaseTiles ? 0.42 : 0.55,
                         color: '#059669',
                         weight: 1.1,
                       };
                     }
-                    if (status === 'missed') {
+                    if (status === 'missed' && showMissed) {
                       return {
+                        stroke: true,
+                        fill: true,
                         fillColor: '#f43f5e',
                         fillOpacity: hasBaseTiles ? 0.48 : 0.6,
                         color: '#fda4af',
@@ -6094,11 +6339,13 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       };
                     }
                     return {
+                      stroke: false,
+                      fill: true,
                       fillColor: '#1e293b',
-                      fillOpacity: countryOutlineGeoJson ? 0.01 : hasBaseTiles ? 0.18 : 0.55,
-                      color: '#1e293b',
-                      weight: countryOutlineGeoJson ? 0 : 0.8,
-                      opacity: countryOutlineGeoJson ? 0 : 1,
+                      fillOpacity: 0.001,
+                      color: 'transparent',
+                      weight: 0,
+                      opacity: 0,
                     };
                   }
 
@@ -6142,8 +6389,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     };
                   }
 
-                  if (status === 'correct') {
+                  const showClickCorrect =
+                    effectivePlayMode !== 'click-named' ||
+                    isFinished ||
+                    clickCompletedHighlight === 'all';
+                  const showClickMissed =
+                    effectivePlayMode !== 'click-named' ||
+                    isFinished ||
+                    clickCompletedHighlight !== 'none';
+
+                  if (status === 'correct' && showClickCorrect) {
                     return {
+                      stroke: true,
+                      fill: true,
                       fillColor: '#10b981',
                       fillOpacity: hasBaseTiles ? 0.44 : 0.55,
                       color: '#059669',
@@ -6151,8 +6409,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     };
                   }
 
-                  if (status === 'missed') {
+                  if (status === 'missed' && showClickMissed) {
                     return {
+                      stroke: true,
+                      fill: true,
                       fillColor: '#f43f5e',
                       fillOpacity: hasBaseTiles ? 0.48 : 0.6,
                       color: '#fda4af',
@@ -6206,57 +6466,57 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   }
 
                   return {
+                    stroke: true,
+                    fill: true,
                     fillColor: hasBaseTiles ? '#0f172a' : '#1e293b',
                     fillOpacity: hasBaseTiles ? 0.22 : 0.86,
                     color: hasBaseTiles ? '#38bdf8' : '#475569',
                     weight: isMegaQuiz ? 0.6 : hasBaseTiles ? 1.35 : 1,
                   };
-                }}
-                onEachFeature={(feature, layer) => {
-                  if (format !== 'map-polygon') return;
-                  const regionName = getFeatureName(feature);
-                  const status = regionStatuses[regionName]?.state;
+              };
+              const wrappedStyle = (feature?: GeoJSON.Feature): L.PolylineOptions => ({
+                smoothFactor: useCanvasRenderer ? 1.8 : 1.0,
+                ...computeSubdivisionStyle(feature),
+              });
+              subdivisionStyleFnRef.current = wrappedStyle;
+              return (
+                <GeoJSON
+                  ref={subdivisionsGeoJsonRef}
+                  key={`subdivisions-${mapTopologyKey}`}
+                  data={effectiveGeoJsonData}
+                  interactive={!isDistancePinpointActive}
+                  style={wrappedStyle}
+                  onEachFeature={(feature, layer) => {
+                    if (format !== 'map-polygon') return;
+                    const regionName = getFeatureName(feature);
 
-                  if (
-                    ((settings.mapDisplayStyle === 'all-outlines' &&
-                      !isSingleOutlineInCountry) ||
-                      settings.mapDisplayStyle === 'minefield-no-outlines' ||
-                      effectivePlayMode === 'list-all') &&
-                    (status === 'correct' || status === 'missed' || isFinished)
-                  ) {
-                    layer.bindTooltip(formatDisplayItemName(regionName), {
-                      sticky: true,
-                      direction: 'top',
-                      className: 'region-tooltip',
+                    layer.on({
+                      mouseover: () => {
+                        const map = (layer as any)._map as L.Map | undefined;
+                        if (map) {
+                          map.eachLayer((l: any) => {
+                            if (
+                              l !== layer &&
+                              typeof l.closeTooltip === 'function' &&
+                              !l.getTooltip?.()?.options?.permanent
+                            ) {
+                              l.closeTooltip();
+                            }
+                          });
+                        }
+                      },
+                      mouseout: () => {
+                        layer.closeTooltip();
+                      },
+                      click: () => {
+                        layer.closeTooltip();
+                        clickHandlerRef.current(regionName);
+                      },
                     });
-                  }
-
-                  layer.on({
-                    mouseover: () => {
-                      const map = (layer as any)._map as L.Map | undefined;
-                      if (map) {
-                        map.eachLayer((l: any) => {
-                          if (
-                            l !== layer &&
-                            typeof l.closeTooltip === 'function' &&
-                            !l.getTooltip?.()?.options?.permanent
-                          ) {
-                            l.closeTooltip();
-                          }
-                        });
-                      }
-                    },
-                    mouseout: () => {
-                      layer.closeTooltip();
-                    },
-                    click: () => {
-                      layer.closeTooltip();
-                      clickHandlerRef.current(regionName);
-                    },
-                  });
-                }}
-              />
-            )}
+                  }}
+                />
+              );
+            })()}
 
             {/* Exact Sub-Quiz Outlines (States in US Counties / Area Codes, Countries in World Subdivisions, LGAs in Sydney Suburbs, Regions) */}
             {Boolean(settings.showBroaderRegionBorders) &&
@@ -6265,7 +6525,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               settings.mapDisplayStyle !== 'centroid-dot' &&
               !isSingleOutlineInCountry && (
                 <GeoJSON
-                  key={`broader-region-borders-${mapLayerSyncKey}-${Boolean(
+                  key={`broader-region-borders-${mapTopologyKey}-${quizBaseTileLayer}-${Boolean(
                     settings.showBroaderRegionBorders
                   )}`}
                   data={subQuizOutlinesGeoJson}
@@ -6280,7 +6540,57 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 />
               )}
 
-            {/* Learn Mode Flash-Check Popups on Map */}
+            {/* Discontinuous Region Points Mode (e.g. Argentine Localidades Censales as uniform or size-scaled dots) */}
+            {isDiscontinuousPointsMode &&
+              effectiveGeoJsonData &&
+              Object.entries(subdivisionCentroids)
+                .filter(([name]) => regionStatuses[name] !== undefined)
+                .map(([name, latLng]) => {
+                  const status = regionStatuses[name]?.state;
+                  const isTarget =
+                    effectivePlayMode === 'type-highlighted' && name === currentTargetName;
+                  const showCorrect =
+                    effectivePlayMode !== 'click-named' ||
+                    isFinished ||
+                    clickCompletedHighlight === 'all';
+                  const showMissed =
+                    effectivePlayMode !== 'click-named' ||
+                    isFinished ||
+                    clickCompletedHighlight !== 'none';
+                  const feat = featuresByName[name]?.[0];
+                  const pop = Number(feat?.properties?.population || 0);
+                  const areaKm2 = Number(feat?.properties?.areaKm2 || 0);
+                  let radius = isTarget ? 7.5 : 4.2;
+                  if (settings.discontinuousScaleBySize) {
+                    const metric = pop > 0 ? Math.sqrt(pop) / 45 : Math.sqrt(Math.max(0.2, areaKm2)) * 1.4;
+                    radius = Math.max(3, Math.min(18, metric + (isTarget ? 2.5 : 0)));
+                  }
+                  const fillColor = isTarget
+                    ? '#facc15'
+                    : status === 'correct' && showCorrect
+                    ? '#10b981'
+                    : status === 'missed' && showMissed
+                    ? '#f43f5e'
+                    : '#38bdf8';
+                  return (
+                    <CircleMarker
+                      key={`disc-pt-${name}`}
+                      center={latLng}
+                      radius={radius}
+                      pathOptions={{
+                        fillColor,
+                        fillOpacity: isTarget ? 0.95 : 0.8,
+                        color: isTarget ? '#ffffff' : '#0f172a',
+                        weight: isTarget ? 2 : 1,
+                      }}
+                      eventHandlers={{
+                        click: () => clickHandlerRef.current(name),
+                      }}
+                    />
+                  );
+                })}
+
+            {/* Learn Mode & Tap-to-Reveal Flash-Check Popups on Map (DOM Marker so tooltips ALWAYS render cleanly on Canvas & Mega maps!) */}
             {Object.keys(learnFlashReveals).map((flashedName) => {
               const center = subdivisionCentroids[flashedName];
               if (!center) return null;
@@ -6292,26 +6602,38 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 Math.pow(2, mapZoom);
               const showSmallDot = format === 'map-polygon' && screenSpanPx < 11;
               return (
-                <CircleMarker
+                <Marker
                   key={`flash-${flashedName}`}
-                  center={center}
-                  pane="markerPane"
+                  position={center}
+                  icon={showSmallDot ? FLASH_SMALL_DOT_ICON : FLASH_ANCHOR_ICON}
                   interactive={false}
-                  radius={showSmallDot ? 6 : 1}
-                  pathOptions={{
-                    fillColor: '#f59e0b',
-                    fillOpacity: showSmallDot ? 1 : 0,
-                    color: '#ffffff',
-                    opacity: showSmallDot ? 1 : 0,
-                    weight: showSmallDot ? 2 : 0,
-                  }}
                 >
                   <Tooltip permanent direction="top" className="region-tooltip font-bold">
                     {formatDisplayItemName(flashedName)}
                   </Tooltip>
-                </CircleMarker>
+                </Marker>
               );
             })}
+
+            {/* List Mode "Flash Missing !" Markers */}
+            {flashMissingActive &&
+              effectivePlayMode === 'list-all' &&
+              !isFinished &&
+              format === 'map-polygon' &&
+              Object.entries(regionStatuses)
+                .filter(([, st]) => st.state === 'pending')
+                .map(([missingName]) => {
+                  const center = subdivisionCentroids[missingName];
+                  if (!center) return null;
+                  return (
+                    <Marker
+                      key={`missing-excl-${missingName}`}
+                      position={center}
+                      icon={MISSING_EXCLAMATION_ICON}
+                      interactive={false}
+                    />
+                  );
+                })}
 
             {/* Zoom-Adaptive Indicator Dot for Small Current Target in Type Mode (Only shown when region is smaller on screen than the dot itself, < 11px) */}
             {format === 'map-polygon' &&

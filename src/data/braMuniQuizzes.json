@@ -1815,7 +1815,9 @@
         "Goncalves Dias"
       ],
       "Governador Edison Lobão": [
-        "Governador Edison Lobao"
+        "Governador Edison Lobao",
+        "Ribeirãozinho do Maranhão",
+        "Ribeiraozinho do Maranhao"
       ],
       "Governador Eugênio Barros": [
         "Governador Eugenio Barros"
@@ -2234,7 +2236,9 @@
         "Santo Antonio do Leste"
       ],
       "Santo Antônio do Leverger": [
-        "Santo Antonio do Leverger"
+        "Santo Antonio do Leverger",
+        "Santo Antônio de Leverger",
+        "Santo Antonio de Leverger"
       ],
       "São Félix do Araguaia": [
         "Sao Felix do Araguaia"
@@ -2401,7 +2405,7 @@
   },
   {
     "id": "bra-munis-mg",
-    "title": "Brazil (Minas Gerais): Municipalities (852)",
+    "title": "Brazil (Minas Gerais): Municipalities (853)",
     "category": "niche-subdivisions",
     "format": "map-polygon",
     "countryOrRegion": "Brazil",
@@ -2487,7 +2491,9 @@
         "Barao de Cocais"
       ],
       "Barão de Monte Alto": [
-        "Barao de Monte Alto"
+        "Barao de Monte Alto",
+        "Barão do Monte Alto",
+        "Barao do Monte Alto"
       ],
       "Bertópolis": [
         "Bertopolis"
@@ -3437,7 +3443,7 @@
       -45.4515
     ],
     "defaultZoom": 6,
-    "totalItems": 852,
+    "totalItems": 853,
     "tags": [
       "BRA",
       "BR-MG",
@@ -5360,7 +5366,9 @@
     "nameProperty": "name",
     "aliases": {
       "Açu": [
-        "Acu"
+        "Acu",
+        "Assú",
+        "Assu"
       ],
       "Água Nova": [
         "Agua Nova"
@@ -5369,7 +5377,8 @@
         "Antonio Martins"
       ],
       "Arês": [
-        "Ares"
+        "Ares",
+        "Arez"
       ],
       "Baía Formosa": [
         "Baia Formosa"
@@ -6248,7 +6257,9 @@
         "Sao Joao da Baliza"
       ],
       "São Luiz": [
-        "Sao Luiz"
+        "Sao Luiz",
+        "São Luiz do Anauá",
+        "Sao Luiz do Anaua"
       ],
       "Uiramutã": [
         "Uiramuta"
@@ -7548,6 +7559,9 @@
       ],
       "Umbaúba": [
         "Umbauba"
+      ],
+      "Gracho Cardoso": [
+        "Graccho Cardoso"
       ]
     },
     "defaultCenter": [
@@ -7777,7 +7791,7 @@
   },
   {
     "id": "mega-bra-municipalities",
-    "title": "Brazil Municipalities (All States) (5569)",
+    "title": "Brazil Municipalities (All States) (5570)",
     "category": "mega",
     "format": "map-polygon",
     "countryOrRegion": "Brazil",
@@ -7787,7 +7801,7 @@
       -51.9253
     ],
     "defaultZoom": 4,
-    "totalItems": 5569,
+    "totalItems": 5570,
     "tags": [
       "BRA",
       "mega-quiz",

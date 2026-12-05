@@ -46,6 +46,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  CameraGeneration,
   CardinalDirectionFilter,
   CoverageAnnotation,
   CoverageNotebook,
@@ -61,6 +62,7 @@ import type {
   SideLineTagDefinition,
 } from '../types/coverageNotes';
 import {
+  computeHemisphereSeason,
   exportNotebookJson,
   fetchOfficialStreetViewAtLatLng,
   fetchSingleClickRoadSection,
@@ -144,6 +146,19 @@ const MONTH_LABELS = [
   'Nov',
   'Dec',
 ];
+
+const CAMERA_GEN_OPTIONS: CameraGeneration[] = [
+  'Gen 1',
+  'Gen 2',
+  'Gen 3',
+  'Gen 4',
+  'Ari/Trekker',
+];
+
+const STANDARD_SV_YEARS = Array.from(
+  { length: Math.max(2026, new Date().getFullYear()) - 2007 + 1 },
+  (_, idx) => Math.max(2026, new Date().getFullYear()) - idx
+);
 
 const MapInteractionController: React.FC<{
   activeTool: CoverageToolId;
@@ -669,11 +684,13 @@ export const CoverageNotesTab: React.FC = () => {
     'AND' | 'OR'
   >('AND');
 
-  // Auto-Metadata & Side-Line Cardinal Filters
-  const [filterYear, setFilterYear] = useState<string>('all');
-  const [filterMonth, setFilterMonth] = useState<string>('all');
+  // Native Multi-Select Gen / Month / Year + Auto-Metadata & Side-Line Cardinal Filters
+  const [filterYears, setFilterYears] = useState<number[]>([]);
+  const [filterMonths, setFilterMonths] = useState<number[]>([]);
+  const [filterCameraGens, setFilterCameraGens] = useState<CameraGeneration[]>(
+    []
+  );
   const [filterSeason, setFilterSeason] = useState<string>('all');
-  const [filterCameraGen, setFilterCameraGen] = useState<string>('all');
   const [filterCountry, setFilterCountry] = useState<string>('all');
   const [filterRegion, setFilterRegion] = useState<string>('all');
   const [filterCarColor, setFilterCarColor] = useState<string>('all');
@@ -683,6 +700,34 @@ export const CoverageNotesTab: React.FC = () => {
     useState<string>('all');
   const [cardinalDirectionFilter, setCardinalDirectionFilter] =
     useState<CardinalDirectionFilter>('all');
+
+  const toggleFilterCameraGen = useCallback((gen: CameraGeneration) => {
+    setFilterCameraGens((prev) =>
+      prev.includes(gen) ? prev.filter((g) => g !== gen) : [...prev, gen]
+    );
+  }, []);
+
+  const toggleFilterMonth = useCallback((monthNum: number) => {
+    setFilterMonths((prev) =>
+      prev.includes(monthNum)
+        ? prev.filter((m) => m !== monthNum)
+        : [...prev, monthNum].sort((a, b) => a - b)
+    );
+  }, []);
+
+  const toggleFilterYear = useCallback((yearNum: number) => {
+    setFilterYears((prev) =>
+      prev.includes(yearNum)
+        ? prev.filter((y) => y !== yearNum)
+        : [...prev, yearNum].sort((a, b) => a - b)
+    );
+  }, []);
+
+  const clearGenMonthYearFilters = useCallback(() => {
+    setFilterCameraGens([]);
+    setFilterMonths([]);
+    setFilterYears([]);
+  }, []);
 
   // Tag Creation Inputs (Road Tag Tree)
   const [newTagName, setNewTagName] = useState<string>('');
@@ -985,6 +1030,9 @@ export const CoverageNotesTab: React.FC = () => {
       viewHeadingDeg: svViewHeading,
       viewPitchDeg: svViewPitch,
       captureDate: svMeta.captureDate,
+      year: svMeta.year,
+      month: svMeta.month,
+      season: svMeta.season,
       cameraGen: svMeta.cameraGen,
       countryCode: svMeta.countryCode,
       regionName: svMeta.regionName,
@@ -1015,15 +1063,15 @@ export const CoverageNotesTab: React.FC = () => {
       setSidebarSize('wide');
     }
 
-    let found = await fetchOfficialStreetViewAtLatLng(lat, lng, 350);
-    if (!found) {
-      found = await fetchOfficialStreetViewAtLatLng(lat, lng, 1800);
-    }
+    const found = await fetchOfficialStreetViewAtLatLng(lat, lng, 5000, false, {
+      progressiveFallback: true,
+      allowDefaultSourceFallback: true,
+    });
 
     setSvLoading(false);
     if (!found) {
       setSvStatusMessage(
-        'No official Google Street View coverage found near this point.'
+        'No Street View coverage found within 5km of this point.'
       );
       setSvMeta(null);
       return;
@@ -1100,6 +1148,9 @@ export const CoverageNotesTab: React.FC = () => {
       panoId: primary.panoId,
       carHeadingDeg: primary.carHeadingDeg,
       captureDate: primary.captureDate,
+      year: primary.year,
+      month: primary.month,
+      season: primary.season,
       cameraGen: primary.cameraGen,
       countryCode: primary.countryCode,
       regionName: primary.regionName,
@@ -1372,6 +1423,9 @@ export const CoverageNotesTab: React.FC = () => {
           panoId: primary.panoId,
           carHeadingDeg: primary.carHeadingDeg,
           captureDate: primary.captureDate,
+          year: primary.year,
+          month: primary.month,
+          season: primary.season,
           cameraGen: primary.cameraGen,
           countryCode: primary.countryCode,
           regionName: primary.regionName,
@@ -1416,10 +1470,20 @@ export const CoverageNotesTab: React.FC = () => {
     }
 
     if (activeTool === 'pin') {
-      setSnapStatusMsg('Checking nearby official Street View metadata for Pin...');
-      const sv = await fetchOfficialStreetViewAtLatLng(lat, lng, 120);
+      setSnapStatusMsg('Checking nearby Street View metadata for Pin...');
+      const sv = await fetchOfficialStreetViewAtLatLng(lat, lng, 5000, false, {
+        progressiveFallback: true,
+        allowDefaultSourceFallback: true,
+      });
       setSnapStatusMsg(null);
-      const pinPos: [number, number] = sv ? [sv.lat, sv.lng] : [lat, lng];
+      const distMeters = sv
+        ? Math.hypot(
+            (sv.lat - lat) * 111320,
+            (sv.lng - lng) * 111320 * Math.max(0.2, Math.cos((lat * Math.PI) / 180))
+          )
+        : Infinity;
+      const pinPos: [number, number] =
+        sv && distMeters <= 600 ? [sv.lat, sv.lng] : [lat, lng];
       const newPin: CoverageAnnotation = {
         id: `pin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         notebookId: activeNotebookId,
@@ -1566,10 +1630,13 @@ export const CoverageNotesTab: React.FC = () => {
 
   const structuredAutoFilters: StructuredAutoMetaFilters = useMemo(
     () => ({
-      year: filterYear,
-      month: filterMonth,
+      year: filterYears.length === 1 ? String(filterYears[0]) : 'all',
+      month: filterMonths.length === 1 ? String(filterMonths[0]) : 'all',
       season: filterSeason,
-      cameraGen: filterCameraGen,
+      cameraGen: filterCameraGens.length === 1 ? filterCameraGens[0] : 'all',
+      years: filterYears,
+      months: filterMonths,
+      cameraGens: filterCameraGens,
       country: filterCountry,
       region: filterRegion,
       carColor: filterCarColor,
@@ -1578,10 +1645,10 @@ export const CoverageNotesTab: React.FC = () => {
       cardinalDirection: cardinalDirectionFilter,
     }),
     [
-      filterYear,
-      filterMonth,
+      filterYears,
+      filterMonths,
       filterSeason,
-      filterCameraGen,
+      filterCameraGens,
       filterCountry,
       filterRegion,
       filterCarColor,
@@ -1591,14 +1658,17 @@ export const CoverageNotesTab: React.FC = () => {
     ]
   );
 
+  const hasGenMonthYearFilter =
+    filterYears.length > 0 ||
+    filterMonths.length > 0 ||
+    filterCameraGens.length > 0;
+
   const hasAnyActiveFilter =
     booleanQuery.trim().length > 0 ||
     explicitFilterTagIds.length > 0 ||
     explicitFilterPoiTagIds.length > 0 ||
-    filterYear !== 'all' ||
-    filterMonth !== 'all' ||
+    hasGenMonthYearFilter ||
     filterSeason !== 'all' ||
-    filterCameraGen !== 'all' ||
     filterCountry !== 'all' ||
     filterRegion !== 'all' ||
     filterCarColor !== 'all' ||
@@ -1621,10 +1691,10 @@ export const CoverageNotesTab: React.FC = () => {
         : null;
 
     const hasSpanLevelAutoFilter =
-      filterYear !== 'all' ||
-      filterMonth !== 'all' ||
+      filterYears.length > 0 ||
+      filterMonths.length > 0 ||
       filterSeason !== 'all' ||
-      filterCameraGen !== 'all' ||
+      filterCameraGens.length > 0 ||
       filterCountry !== 'all' ||
       filterRegion !== 'all' ||
       filterCarColor !== 'all' ||
@@ -1880,10 +1950,10 @@ export const CoverageNotesTab: React.FC = () => {
     poiTags,
     sideLineTagById,
     mapZoom,
-    filterYear,
-    filterMonth,
+    filterYears,
+    filterMonths,
     filterSeason,
-    filterCameraGen,
+    filterCameraGens,
     filterCountry,
     filterRegion,
     filterCarColor,
@@ -3344,6 +3414,161 @@ export const CoverageNotesTab: React.FC = () => {
         </div>
       </div>
 
+      {/* Third Row: Native Gen / Month / Year Coverage Filter Bar */}
+      <div className="border-b border-slate-800 bg-slate-950/90 px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] z-20">
+        {/* Camera Generation Multi-Select Toggle Pills */}
+        <div className="flex items-center gap-1 flex-wrap">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mr-0.5">
+            Gen:
+          </span>
+          <button
+            type="button"
+            onClick={() => setFilterCameraGens([])}
+            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+              filterCameraGens.length === 0
+                ? 'bg-indigo-600 border-indigo-400 text-white'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            All
+          </button>
+          {CAMERA_GEN_OPTIONS.map((gen) => {
+            const active = filterCameraGens.includes(gen);
+            return (
+              <button
+                key={gen}
+                type="button"
+                onClick={() => toggleFilterCameraGen(gen)}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+                  active
+                    ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm'
+                    : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+                }`}
+              >
+                {gen}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Month Multi-Select Toggle Pills */}
+        <div className="flex items-center gap-0.5 flex-wrap">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mr-1">
+            Month:
+          </span>
+          <button
+            type="button"
+            onClick={() => setFilterMonths([])}
+            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+              filterMonths.length === 0
+                ? 'bg-emerald-600 border-emerald-400 text-white'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            All
+          </button>
+          {MONTH_LABELS.map((mName, idx) => {
+            const monthNum = idx + 1;
+            const active = filterMonths.includes(monthNum);
+            return (
+              <button
+                key={mName}
+                type="button"
+                onClick={() => toggleFilterMonth(monthNum)}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+                  active
+                    ? 'bg-emerald-600 border-emerald-400 text-white shadow-sm'
+                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                }`}
+              >
+                {mName}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Year Multi-Select Pills + Quick Year Picker */}
+        <div className="flex items-center gap-1 flex-wrap">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+            Year:
+          </span>
+          <button
+            type="button"
+            onClick={() => setFilterYears([])}
+            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+              filterYears.length === 0
+                ? 'bg-sky-600 border-sky-400 text-white'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            All
+          </button>
+          {Array.from(new Set([...availableAutoMeta.years, ...filterYears]))
+            .sort((a, b) => a - b)
+            .map((yr) => {
+              const active = filterYears.includes(yr);
+              return (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => toggleFilterYear(yr)}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+                    active
+                      ? 'bg-sky-600 border-sky-400 text-white shadow-sm'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700'
+                  }`}
+                >
+                  {yr}
+                </button>
+              );
+            })}
+          <select
+            value=""
+            onChange={(e) => {
+              const yr = Number(e.target.value);
+              if (Number.isFinite(yr) && yr > 0) {
+                toggleFilterYear(yr);
+              }
+            }}
+            title="Toggle any capture year"
+            className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300 outline-none cursor-pointer"
+          >
+            <option value="">+ Year...</option>
+            {STANDARD_SV_YEARS.map((yr) => (
+              <option key={yr} value={yr}>
+                {filterYears.includes(yr) ? `✓ ${yr}` : yr}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Active Match Counter + Clear + Raster Tile Notice */}
+        <div className="flex items-center gap-2 ml-auto flex-wrap">
+          <span className="text-[10px] text-slate-400 font-semibold">
+            Showing{' '}
+            <span className="text-white font-bold">
+              {filteredRenderItems.length}
+            </span>
+            /{annotations.length} lines &amp; notes
+          </span>
+          {hasGenMonthYearFilter && (
+            <button
+              type="button"
+              onClick={clearGenMonthYearFilters}
+              className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-[10px] font-bold cursor-pointer"
+            >
+              Clear Gen/Date
+            </button>
+          )}
+        </div>
+
+        {hasGenMonthYearFilter && showOfficialCoverage && (
+          <div className="w-full text-[10px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded px-2 py-1">
+            Note: Google&apos;s raster SV blue-line tiles do not carry per-tile date/gen metadata; all vector/SVG coverage lines and logged coverage notes are strictly filtered by Gen + Month + Year.
+          </div>
+        )}
+      </div>
+
       {/* Main Split Workspace */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 relative overflow-hidden">
         {/* Left / Main Map Canvas */}
@@ -4035,10 +4260,10 @@ export const CoverageNotesTab: React.FC = () => {
                     setAutoSelectedFilterTagIds([]);
                     setSelectedFilterPoiTagIds([]);
                     setAutoSelectedFilterPoiTagIds([]);
-                    setFilterYear('all');
-                    setFilterMonth('all');
+                    setFilterYears([]);
+                    setFilterMonths([]);
                     setFilterSeason('all');
-                    setFilterCameraGen('all');
+                    setFilterCameraGens([]);
                     setFilterCountry('all');
                     setFilterRegion('all');
                     setFilterCarColor('all');
@@ -4121,43 +4346,142 @@ export const CoverageNotesTab: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
+                  <div className="space-y-2 text-[11px]">
+                    {/* Multi-select Camera Gen Pills */}
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-0.5">
-                        Capture Year
-                      </label>
-                      <select
-                        value={filterYear}
-                        onChange={(e) => setFilterYear(e.target.value)}
-                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white"
-                      >
-                        <option value="all">All Years</option>
-                        {availableAutoMeta.years.map((y) => (
-                          <option key={y} value={String(y)}>
-                            {y}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[10px] text-slate-400">
+                          Camera Generation (Multi-select)
+                        </label>
+                        {filterCameraGens.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setFilterCameraGens([])}
+                            className="text-[10px] text-indigo-400 hover:underline cursor-pointer"
+                          >
+                            All
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {CAMERA_GEN_OPTIONS.map((g) => {
+                          const active = filterCameraGens.includes(g);
+                          return (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() => toggleFilterCameraGen(g)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                active
+                                  ? 'bg-indigo-600 border-indigo-400 text-white'
+                                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                              }`}
+                            >
+                              {g}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
+                    {/* Multi-select Month Pills */}
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-0.5">
-                        Month
-                      </label>
-                      <select
-                        value={filterMonth}
-                        onChange={(e) => setFilterMonth(e.target.value)}
-                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white"
-                      >
-                        <option value="all">All Months</option>
-                        {MONTH_LABELS.map((mName, idx) => (
-                          <option key={mName} value={String(idx + 1)}>
-                            {idx + 1} - {mName}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[10px] text-slate-400">
+                          Month (Multi-select)
+                        </label>
+                        {filterMonths.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setFilterMonths([])}
+                            className="text-[10px] text-emerald-400 hover:underline cursor-pointer"
+                          >
+                            All
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-6 gap-1">
+                        {MONTH_LABELS.map((mName, idx) => {
+                          const monthNum = idx + 1;
+                          const active = filterMonths.includes(monthNum);
+                          return (
+                            <button
+                              key={mName}
+                              type="button"
+                              onClick={() => toggleFilterMonth(monthNum)}
+                              className={`py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                active
+                                  ? 'bg-emerald-600 border-emerald-400 text-white'
+                                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                              }`}
+                            >
+                              {mName}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
+                    {/* Multi-select Year Pills + Picker */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[10px] text-slate-400">
+                          Capture Year (Multi-select)
+                        </label>
+                        {filterYears.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setFilterYears([])}
+                            className="text-[10px] text-sky-400 hover:underline cursor-pointer"
+                          >
+                            All
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {Array.from(
+                          new Set([...availableAutoMeta.years, ...filterYears])
+                        )
+                          .sort((a, b) => a - b)
+                          .map((y) => {
+                            const active = filterYears.includes(y);
+                            return (
+                              <button
+                                key={y}
+                                type="button"
+                                onClick={() => toggleFilterYear(y)}
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                  active
+                                    ? 'bg-sky-600 border-sky-400 text-white'
+                                    : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                                }`}
+                              >
+                                {y}
+                              </button>
+                            );
+                          })}
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            const yr = Number(e.target.value);
+                            if (Number.isFinite(yr) && yr > 0) {
+                              toggleFilterYear(yr);
+                            }
+                          }}
+                          className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-white text-[10px] cursor-pointer"
+                        >
+                          <option value="">+ Add Year</option>
+                          {STANDARD_SV_YEARS.map((y) => (
+                            <option key={y} value={y}>
+                              {filterYears.includes(y) ? `✓ ${y}` : y}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] pt-1">
                     <div>
                       <label className="block text-[10px] text-slate-400 mb-0.5">
                         Season
@@ -4172,26 +4496,6 @@ export const CoverageNotesTab: React.FC = () => {
                           (s) => (
                             <option key={s} value={s}>
                               {s}
-                            </option>
-                          )
-                        )}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] text-slate-400 mb-0.5">
-                        Camera Gen
-                      </label>
-                      <select
-                        value={filterCameraGen}
-                        onChange={(e) => setFilterCameraGen(e.target.value)}
-                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white"
-                      >
-                        <option value="all">All Generations</option>
-                        {(['Gen 1', 'Gen 2', 'Gen 3', 'Gen 4'] as const).map(
-                          (g) => (
-                            <option key={g} value={g}>
-                              {g}
                             </option>
                           )
                         )}
@@ -4589,6 +4893,86 @@ export const CoverageNotesTab: React.FC = () => {
                     </div>
                   </div>
                 </div>
+
+                {/* 7. Filtered Coverage Notes & Vector Lines List */}
+                <div className="border-t border-slate-800 pt-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-300">
+                      MATCHING COVERAGE NOTES &amp; LINES ({filteredRenderItems.length}/{annotations.length})
+                    </span>
+                  </div>
+                  {filteredRenderItems.length === 0 ? (
+                    <div className="text-[11px] text-slate-500 bg-slate-950 p-2 rounded border border-slate-800">
+                      No coverage notes or vector lines match the active filters.
+                    </div>
+                  ) : (
+                    <div className="bg-slate-950 p-1.5 rounded border border-slate-800 max-h-44 overflow-y-auto space-y-1">
+                      {filteredRenderItems.map(({ ann }) => {
+                        const targetCoord =
+                          ann.position ||
+                          (ann.points && ann.points[Math.floor(ann.points.length / 2)]);
+                        const displayMonth =
+                          ann.month !== undefined && ann.month >= 1 && ann.month <= 12
+                            ? MONTH_LABELS[ann.month - 1]
+                            : undefined;
+                        const displayDate =
+                          ann.captureDate ||
+                          (displayMonth && ann.year
+                            ? `${displayMonth} ${ann.year}`
+                            : ann.year
+                            ? String(ann.year)
+                            : undefined);
+                        return (
+                          <button
+                            key={ann.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedAnnotationId(ann.id);
+                              setSelectedAnnotationIds([ann.id]);
+                              if (targetCoord) {
+                                setFlyTarget({
+                                  center: targetCoord,
+                                  zoom: Math.max(mapZoom, 12),
+                                  seq: Date.now(),
+                                });
+                              }
+                            }}
+                            className={`w-full text-left px-2 py-1 rounded border text-[10px] flex items-center justify-between gap-2 cursor-pointer transition ${
+                              selectedAnnotationId === ann.id
+                                ? 'bg-indigo-600/25 border-indigo-400 text-white'
+                                : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0"
+                                style={{ backgroundColor: ann.color || '#38bdf8' }}
+                              />
+                              <span className="truncate font-semibold">
+                                {ann.label ||
+                                  ann.notes?.slice(0, 32) ||
+                                  ann.roadName ||
+                                  ann.type.replace('-', ' ')}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {ann.cameraGen && ann.cameraGen !== 'Unknown' && (
+                                <span className="px-1 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-bold">
+                                  {ann.cameraGen}
+                                </span>
+                              )}
+                              {displayDate && (
+                                <span className="px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold">
+                                  {displayDate}
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -4984,6 +5368,108 @@ export const CoverageNotesTab: React.FC = () => {
                     placeholder="Road notes, observations, seasonal clues, poles, landscape..."
                     className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-white outline-none focus:border-indigo-500 resize-y text-xs leading-relaxed"
                   />
+
+                  {/* Coverage Gen / Month / Year Metadata Editor */}
+                  <div className="grid grid-cols-3 gap-1.5 pt-1 text-[10px]">
+                    <div>
+                      <label className="block text-slate-400 mb-0.5">
+                        Camera Gen
+                      </label>
+                      <select
+                        value={selectedAnnotation.cameraGen || 'Unknown'}
+                        onChange={(e) =>
+                          updateSelectedAnnotation({
+                            cameraGen: e.target.value as CameraGeneration,
+                          })
+                        }
+                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white outline-none"
+                      >
+                        <option value="Unknown">Unknown</option>
+                        {CAMERA_GEN_OPTIONS.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 mb-0.5">
+                        Month
+                      </label>
+                      <select
+                        value={selectedAnnotation.month ?? ''}
+                        onChange={(e) => {
+                          const nextMonth = e.target.value
+                            ? Number(e.target.value)
+                            : undefined;
+                          const effYear =
+                            selectedAnnotation.year ??
+                            (selectedAnnotation.captureDate
+                              ? Number(selectedAnnotation.captureDate.split('-')[0])
+                              : undefined);
+                          const refLat =
+                            selectedAnnotation.position?.[0] ??
+                            selectedAnnotation.points?.[0]?.[0] ??
+                            0;
+                          updateSelectedAnnotation({
+                            month: nextMonth,
+                            captureDate:
+                              effYear && nextMonth
+                                ? `${effYear}-${String(nextMonth).padStart(2, '0')}`
+                                : effYear
+                                ? String(effYear)
+                                : undefined,
+                            season: nextMonth
+                              ? computeHemisphereSeason(nextMonth, refLat)
+                              : undefined,
+                          });
+                        }}
+                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white outline-none"
+                      >
+                        <option value="">—</option>
+                        {MONTH_LABELS.map((mName, idx) => (
+                          <option key={mName} value={idx + 1}>
+                            {idx + 1} - {mName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 mb-0.5">
+                        Year
+                      </label>
+                      <select
+                        value={selectedAnnotation.year ?? ''}
+                        onChange={(e) => {
+                          const nextYear = e.target.value
+                            ? Number(e.target.value)
+                            : undefined;
+                          const effMonth =
+                            selectedAnnotation.month ??
+                            (selectedAnnotation.captureDate
+                              ? Number(selectedAnnotation.captureDate.split('-')[1])
+                              : undefined);
+                          updateSelectedAnnotation({
+                            year: nextYear,
+                            captureDate:
+                              nextYear && effMonth && Number.isFinite(effMonth)
+                                ? `${nextYear}-${String(effMonth).padStart(2, '0')}`
+                                : nextYear
+                                ? String(nextYear)
+                                : undefined,
+                          });
+                        }}
+                        className="w-full px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-white outline-none"
+                      >
+                        <option value="">—</option>
+                        {STANDARD_SV_YEARS.map((y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                 </div>
 
                 {/* 2. Expandable Tagging, Direction, Side Lines & Details Drawer */}
