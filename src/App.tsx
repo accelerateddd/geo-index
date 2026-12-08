@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Brain,
+  CloudDownload,
   Compass,
   Globe,
   KeyRound,
@@ -13,6 +14,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Unlock,
+  WifiOff,
 } from 'lucide-react';
 import { BUILT_IN_QUIZZES } from './data/quizzes';
 import type {
@@ -52,6 +54,8 @@ import { getQuizFlagIconUrl } from './utils/flagIcons';
 import { QuizPlayer } from './components/QuizPlayer';
 import { DecksTab } from './components/DecksTab';
 import { AddToDeckButton } from './components/AddToDeckButton';
+import { OfflineModal } from './components/OfflineModal';
+import { getOfflineStorageSummary } from './utils/offlineCache';
 import { PeriodicTableQuizPlayer } from './components/PeriodicTableQuizPlayer';
 import { ScriptQuizPlayer } from './components/ScriptQuizPlayer';
 import { LanguageIdQuizPlayer } from './components/LanguageIdQuizPlayer';
@@ -108,6 +112,23 @@ export function App() {
   );
   const [isOwnerMode, setIsOwnerMode] = useState<boolean>(() => loadOwnerUnlocked());
   const [showOwnerModal, setShowOwnerModal] = useState<boolean>(false);
+  const [showOfflineModal, setShowOfflineModal] = useState<boolean>(false);
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [offlineFilesCount, setOfflineFilesCount] = useState<number>(0);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    getOfflineStorageSummary().then((s) => setOfflineFilesCount(s.dataFilesCount));
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
   const [ownerPasswordInput, setOwnerPasswordInput] = useState<string>('');
   const [ownerPasswordError, setOwnerPasswordError] = useState<string | null>(null);
   const [customPasswordInput, setCustomPasswordInput] = useState<string>('');
@@ -492,6 +513,25 @@ export function App() {
           </button>
 
           <button
+            onClick={() => setShowOfflineModal(true)}
+            title="Download quizzes (US Counties, Decks) for Airplane Mode / Offline play"
+            className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer shrink-0 ${
+              !isOnline
+                ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                : offlineFilesCount > 0
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+            }`}
+          >
+            {!isOnline ? (
+              <WifiOff className="w-3.5 h-3.5" />
+            ) : (
+              <CloudDownload className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden sm:inline">{!isOnline ? 'OFFLINE' : 'OFFLINE'}</span>
+          </button>
+
+          <button
             onClick={() => {
               setPendingCoverageUnlock(false);
               setOwnerPasswordError(null);
@@ -515,6 +555,19 @@ export function App() {
           </button>
         </nav>
       </header>
+
+      {/* Offline Packs Modal (Airplane Mode / Travel Support) */}
+      {showOfflineModal && (
+        <OfflineModal
+          allQuizzes={allQuizzes}
+          decks={decks}
+          isOnline={isOnline}
+          onClose={() => setShowOfflineModal(false)}
+          onStatusChange={() => {
+            getOfflineStorageSummary().then((s) => setOfflineFilesCount(s.dataFilesCount));
+          }}
+        />
+      )}
 
       {/* Owner Password Lock & Global Sync Modal */}
       {showOwnerModal && (
