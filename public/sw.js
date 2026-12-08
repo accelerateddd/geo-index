@@ -31,10 +31,23 @@ self.addEventListener('fetch', (event) => {
   // Only intercept same-origin requests; pass Google tiles / GitHub API straight through
   if (url.origin !== self.location.origin) return;
 
-  // 1. Navigation requests (HTML): Network-first with instant cached index.html fallback for Airplane Mode
+  // 1. Navigation requests (HTML): Network-first with 3s timeout & instant cached index.html fallback for Airplane Mode / flaky Wi-Fi
   if (req.mode === 'navigate') {
-    event.respondWith(
+    const fetchWithTimeout = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout')), 3000);
       fetch(req)
+        .then((res) => {
+          clearTimeout(timer);
+          resolve(res);
+        })
+        .catch((err) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+    });
+
+    event.respondWith(
+      fetchWithTimeout
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

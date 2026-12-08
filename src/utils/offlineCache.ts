@@ -180,6 +180,11 @@ export async function cacheUrlsWithProgress(
     return { cached: 0, failed: urls.length, total: urls.length };
   }
 
+  // Request persistent storage so the OS won't evict cached maps/decks over a 10-day trip
+  if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
   // Ensure the app shell is also cached so launching in Airplane Mode works
   await cacheAppShellAssets();
 
