@@ -8,6 +8,8 @@ export interface ScriptCharItem {
   accepted: string[];
   /** Group for Learn Mode & Character Drill filtering */
   group: 'lookalike' | 'vowel' | 'consonant' | 'regional' | 'digraph';
+  /** Optional fine-grained sub-group label (e.g. 'High Class', 'Middle Class', 'Low Class', 'Short Vowel', 'Long Vowel', 'Digit') */
+  subGroup?: string;
   /** Concise 1-line phonetic note or GeoGuessr tip */
   tip: string;
 }
@@ -450,46 +452,88 @@ function generateGreekPseudoWord(syllableCount?: number): ScriptWordItem {
 /* -------------------------------------------------------------------------- */
 
 const THAI_CHARS: ScriptCharItem[] = [
-  // Core Consonants
-  { id: 'th-ko', glyph: 'ก', roman: 'k', accepted: ['k', 'g', 'ko'], group: 'consonant', tip: 'Ko kai (chicken) — the only common Thai consonant with NO loop!' },
-  { id: 'th-kho1', glyph: 'ข', roman: 'kh', accepted: ['kh', 'k', 'kho'], group: 'consonant', tip: 'Kho khai (egg) — aspirated K with inward top loop.' },
-  { id: 'th-kho2', glyph: 'ค', roman: 'kh', accepted: ['kh', 'k', 'kho'], group: 'consonant', tip: 'Kho khwai (buffalo) — aspirated K, loop on left.' },
-  { id: 'th-ngo', glyph: 'ง', roman: 'ng', accepted: ['ng', 'ngo'], group: 'consonant', tip: 'Ngo ngu (snake) — NG as in sing (also used initially!).' },
-  { id: 'th-cho1', glyph: 'จ', roman: 'ch', accepted: ['ch', 'j', 'cho'], group: 'consonant', tip: 'Cho chan (plate) — unaspirated CH/J.' },
-  { id: 'th-cho2', glyph: 'ช', roman: 'ch', accepted: ['ch', 'cho'], group: 'consonant', tip: 'Cho chang (elephant) — aspirated CH, looks like ข with a tail.' },
-  { id: 'th-so1', glyph: 'ซ', roman: 's', accepted: ['s', 'so'], group: 'consonant', tip: 'So so (chain) — S sound, jagged top like a chain.' },
-  { id: 'th-do', glyph: 'ด', roman: 'd', accepted: ['d', 'do'], group: 'consonant', tip: 'Do dek (child) — D sound, loop faces inward.' },
-  { id: 'th-to', glyph: 'ต', roman: 't', accepted: ['t', 'to'], group: 'consonant', tip: 'To tao (turtle) — like ด with a notched turtle-shell top.' },
-  { id: 'th-tho', glyph: 'ท', roman: 'th', accepted: ['th', 't', 'tho'], group: 'consonant', tip: 'Tho thahan (soldier) — aspirated T (as in Thailand).' },
-  { id: 'th-no', glyph: 'น', roman: 'n', accepted: ['n', 'no'], group: 'consonant', tip: 'No nu (mouse) — N sound, loop at bottom-right.' },
-  { id: 'th-bo', glyph: 'บ', roman: 'b', accepted: ['b', 'bo'], group: 'consonant', tip: 'Bo baimai (leaf) — boxy U-shape, sounds like B.' },
-  { id: 'th-po', glyph: 'ป', roman: 'p', accepted: ['p', 'po'], group: 'consonant', tip: 'Po pla (fish) — like บ with a tall right tail; unaspirated P.' },
-  { id: 'th-pho1', glyph: 'ผ', roman: 'ph', accepted: ['ph', 'p', 'pho'], group: 'consonant', tip: 'Pho phueng (bee) — aspirated P, inward loop.' },
-  { id: 'th-fo1', glyph: 'ฝ', roman: 'f', accepted: ['f', 'fo'], group: 'consonant', tip: 'Fo fa (lid) — like ผ with a tall right tail; F sound.' },
-  { id: 'th-pho2', glyph: 'พ', roman: 'ph', accepted: ['ph', 'p', 'pho'], group: 'consonant', tip: 'Pho phan (tray) — W-shape with outward loop; aspirated P.' },
-  { id: 'th-fo2', glyph: 'ฟ', roman: 'f', accepted: ['f', 'fo'], group: 'consonant', tip: 'Fo fan (teeth) — like พ with a tall right tail; F sound.' },
-  { id: 'th-mo', glyph: 'ม', roman: 'm', accepted: ['m', 'mo'], group: 'consonant', tip: 'Mo ma (horse) — M sound, loop at bottom-left.' },
-  { id: 'th-yo', glyph: 'ย', roman: 'y', accepted: ['y', 'yo'], group: 'consonant', tip: 'Yo yak (giant) — Y sound, notched left side.' },
-  { id: 'th-ro', glyph: 'ร', roman: 'r', accepted: ['r', 'ro'], group: 'consonant', tip: 'Ro ruea (boat) — curved S-like shape; R sound.' },
-  { id: 'th-lo', glyph: 'ล', roman: 'l', accepted: ['l', 'lo'], group: 'consonant', tip: 'Lo ling (monkey) — L sound.' },
-  { id: 'th-wo', glyph: 'ว', roman: 'w', accepted: ['w', 'v', 'wo'], group: 'consonant', tip: 'Wo waen (ring) — C-curve with bottom loop; W sound.' },
-  { id: 'th-so2', glyph: 'ส', roman: 's', accepted: ['s', 'so'], group: 'consonant', tip: 'So suea (tiger) — like ล with a whisker on top-right; S sound.' },
-  { id: 'th-ho', glyph: 'ห', roman: 'h', accepted: ['h', 'ho'], group: 'consonant', tip: 'Ho hip (chest) — H sound (also acts as silent tone-raiser).' },
-  { id: 'th-o', glyph: 'อ', roman: 'o', accepted: ['o', 'a'], group: 'consonant', tip: 'O ang (basin) — silent vowel carrier / long O vowel.' },
+  // All 44 Thai Consonants (in traditional alphabetical order, tagged by tone class)
+  { id: 'th-ko', glyph: 'ก', roman: 'k', accepted: ['k', 'g', 'ko', 'k/k'], group: 'consonant', subGroup: 'Middle Class', tip: 'Ko kai (chicken) — Initial: k / Final: k. Only common consonant with NO loop!' },
+  { id: 'th-kho-khai', glyph: 'ข', roman: 'kh', accepted: ['kh', 'k', 'kho', 'kh/k'], group: 'consonant', subGroup: 'High Class', tip: 'Kho khai (egg) — Initial: kh / Final: k. Aspirated K with inward top loop.' },
+  { id: 'th-kho-khuat', glyph: 'ฃ', roman: 'kh', accepted: ['kh', 'k', 'kho', 'kh/k'], group: 'consonant', subGroup: 'High Class', tip: 'Kho khuat (bottle) — Initial: kh / Final: k. Obsolete notched variant of ข.' },
+  { id: 'th-kho-khwai', glyph: 'ค', roman: 'kh', accepted: ['kh', 'k', 'kho', 'kh/k'], group: 'consonant', subGroup: 'Low Class', tip: 'Kho khwai (buffalo) — Initial: kh / Final: k. Outward loop on the left.' },
+  { id: 'th-kho-khon', glyph: 'ฅ', roman: 'kh', accepted: ['kh', 'k', 'kho', 'kh/k'], group: 'consonant', subGroup: 'Low Class', tip: 'Kho khon (person) — Initial: kh / Final: k. Obsolete notched variant of ค.' },
+  { id: 'th-kho-rakhang', glyph: 'ฆ', roman: 'kh', accepted: ['kh', 'k', 'kho', 'kh/k'], group: 'consonant', subGroup: 'Low Class', tip: 'Kho rakhang (bell) — Initial: kh / Final: k. Notched top with bottom-left loop.' },
+  { id: 'th-ngo', glyph: 'ง', roman: 'ng', accepted: ['ng', 'ngo', 'ng/ng'], group: 'consonant', subGroup: 'Low Class', tip: 'Ngo ngu (snake) — Initial: ng / Final: ng. Nasal NG (also used word-initially!).' },
+  { id: 'th-cho-chan', glyph: 'จ', roman: 'ch', accepted: ['ch', 'j', 'cho', 'ch/t', 'j/t'], group: 'consonant', subGroup: 'Middle Class', tip: 'Cho chan (plate) — Initial: ch (unaspirated j) / Final: t.' },
+  { id: 'th-cho-ching', glyph: 'ฉ', roman: 'ch', accepted: ['ch', 'cho'], group: 'consonant', subGroup: 'High Class', tip: 'Cho ching (cymbals) — Initial: ch / Final: none. Aspirated CH with inner loop.' },
+  { id: 'th-cho-chang', glyph: 'ช', roman: 'ch', accepted: ['ch', 'cho', 'ch/t'], group: 'consonant', subGroup: 'Low Class', tip: 'Cho chang (elephant) — Initial: ch / Final: t. Looks like ข with a right tail.' },
+  { id: 'th-so-so', glyph: 'ซ', roman: 's', accepted: ['s', 'so', 's/t'], group: 'consonant', subGroup: 'Low Class', tip: 'So so (chain) — Initial: s / Final: t. Like ช with a notched/jagged top.' },
+  { id: 'th-cho-choe', glyph: 'ฌ', roman: 'ch', accepted: ['ch', 'cho'], group: 'consonant', subGroup: 'Low Class', tip: 'Cho choe (tree) — Initial: ch / Final: none. Rare ornate letter with double curves.' },
+  { id: 'th-yo-ying', glyph: 'ญ', roman: 'y', accepted: ['y', 'yo', 'y/n'], group: 'consonant', subGroup: 'Low Class', tip: 'Yo ying (woman) — Initial: y / Final: n. Wide body with small loop underneath.' },
+  { id: 'th-do-chada', glyph: 'ฎ', roman: 'd', accepted: ['d', 'do', 'd/t'], group: 'consonant', subGroup: 'Middle Class', tip: 'Do chada (headdress) — Initial: d / Final: t. Single-curled descender below.' },
+  { id: 'th-to-patak', glyph: 'ฏ', roman: 't', accepted: ['t', 'to', 'dt', 't/t'], group: 'consonant', subGroup: 'Middle Class', tip: 'To patak (goad) — Initial: t / Final: t. Like ฎ but with a double-zig descender.' },
+  { id: 'th-tho-than', glyph: 'ฐ', roman: 'th', accepted: ['th', 't', 'tho', 'th/t'], group: 'consonant', subGroup: 'High Class', tip: 'Tho than (pedestal) — Initial: th / Final: t. Detached pedestal base underneath.' },
+  { id: 'th-tho-montho', glyph: 'ฑ', roman: 'th', accepted: ['th', 't', 'd', 'tho', 'th/t'], group: 'consonant', subGroup: 'Low Class', tip: 'Tho montho (dancer) — Initial: th (or d) / Final: t. Like ท with a notched top.' },
+  { id: 'th-tho-phuthao', glyph: 'ฒ', roman: 'th', accepted: ['th', 't', 'tho', 'th/t'], group: 'consonant', subGroup: 'Low Class', tip: 'Tho phuthao (elder) — Initial: th / Final: t. Wide ornate form combining ต + ม.' },
+  { id: 'th-no-nen', glyph: 'ณ', roman: 'n', accepted: ['n', 'no', 'n/n'], group: 'consonant', subGroup: 'Low Class', tip: 'No nen (novice monk) — Initial: n / Final: n. Wide body like ญ without under-loop.' },
+  { id: 'th-do-dek', glyph: 'ด', roman: 'd', accepted: ['d', 'do', 'd/t'], group: 'consonant', subGroup: 'Middle Class', tip: 'Do dek (child) — Initial: d / Final: t. Smooth top arch, loop faces inward.' },
+  { id: 'th-to-tao', glyph: 'ต', roman: 't', accepted: ['t', 'to', 'dt', 't/t'], group: 'consonant', subGroup: 'Middle Class', tip: 'To tao (turtle) — Initial: t / Final: t. Like ด with a notched turtle-shell top.' },
+  { id: 'th-tho-thung', glyph: 'ถ', roman: 'th', accepted: ['th', 't', 'tho', 'th/t'], group: 'consonant', subGroup: 'High Class', tip: 'Tho thung (sack) — Initial: th / Final: t. Like ก with an inward bottom-left loop.' },
+  { id: 'th-tho-thahan', glyph: 'ท', roman: 'th', accepted: ['th', 't', 'tho', 'th/t'], group: 'consonant', subGroup: 'Low Class', tip: 'Tho thahan (soldier) — Initial: th / Final: t. Aspirated T (as in Thailand).' },
+  { id: 'th-tho-thong', glyph: 'ธ', roman: 'th', accepted: ['th', 't', 'tho', 'th/t'], group: 'consonant', subGroup: 'Low Class', tip: 'Tho thong (flag) — Initial: th / Final: t. Loopless flag shape.' },
+  { id: 'th-no-nu', glyph: 'น', roman: 'n', accepted: ['n', 'no', 'n/n'], group: 'consonant', subGroup: 'Low Class', tip: 'No nu (mouse) — Initial: n / Final: n. Loop at bottom-right.' },
+  { id: 'th-bo', glyph: 'บ', roman: 'b', accepted: ['b', 'bo', 'b/p'], group: 'consonant', subGroup: 'Middle Class', tip: 'Bo baimai (leaf) — Initial: b / Final: p. Boxy U-shape with top-left loop.' },
+  { id: 'th-po', glyph: 'ป', roman: 'p', accepted: ['p', 'po', 'bp', 'p/p'], group: 'consonant', subGroup: 'Middle Class', tip: 'Po pla (fish) — Initial: p / Final: p. Like บ with a tall right tail.' },
+  { id: 'th-pho-phueng', glyph: 'ผ', roman: 'ph', accepted: ['ph', 'p', 'pho'], group: 'consonant', subGroup: 'High Class', tip: 'Pho phueng (bee) — Initial: ph / Final: none. W-shape with inward loop.' },
+  { id: 'th-fo-fa', glyph: 'ฝ', roman: 'f', accepted: ['f', 'fo'], group: 'consonant', subGroup: 'High Class', tip: 'Fo fa (lid) — Initial: f / Final: none. Like ผ with a tall right tail.' },
+  { id: 'th-pho-phan', glyph: 'พ', roman: 'ph', accepted: ['ph', 'p', 'pho', 'ph/p'], group: 'consonant', subGroup: 'Low Class', tip: 'Pho phan (tray) — Initial: ph / Final: p. W-shape with outward loop.' },
+  { id: 'th-fo-fan', glyph: 'ฟ', roman: 'f', accepted: ['f', 'fo', 'f/p'], group: 'consonant', subGroup: 'Low Class', tip: 'Fo fan (teeth) — Initial: f / Final: p. Like พ with a tall right tail.' },
+  { id: 'th-pho-samphao', glyph: 'ภ', roman: 'ph', accepted: ['ph', 'p', 'pho', 'ph/p'], group: 'consonant', subGroup: 'Low Class', tip: 'Pho samphao (sailboat) — Initial: ph / Final: p. Like ถ with outward bottom-left loop.' },
+  { id: 'th-mo', glyph: 'ม', roman: 'm', accepted: ['m', 'mo', 'm/m'], group: 'consonant', subGroup: 'Low Class', tip: 'Mo ma (horse) — Initial: m / Final: m. Loop at bottom-left.' },
+  { id: 'th-yo-yak', glyph: 'ย', roman: 'y', accepted: ['y', 'yo', 'y/y'], group: 'consonant', subGroup: 'Low Class', tip: 'Yo yak (giant) — Initial: y / Final: y. Boxy shape with notched left side.' },
+  { id: 'th-ro', glyph: 'ร', roman: 'r', accepted: ['r', 'ro', 'r/n'], group: 'consonant', subGroup: 'Low Class', tip: 'Ro ruea (boat) — Initial: r / Final: n. Curved S-like shape.' },
+  { id: 'th-lo-ling', glyph: 'ล', roman: 'l', accepted: ['l', 'lo', 'l/n'], group: 'consonant', subGroup: 'Low Class', tip: 'Lo ling (monkey) — Initial: l / Final: n. Smooth arch with inward bottom loop.' },
+  { id: 'th-wo', glyph: 'ว', roman: 'w', accepted: ['w', 'v', 'wo', 'w/w'], group: 'consonant', subGroup: 'Low Class', tip: 'Wo waen (ring) — Initial: w / Final: w. C-curve with bottom loop.' },
+  { id: 'th-so-sala', glyph: 'ศ', roman: 's', accepted: ['s', 'so', 's/t'], group: 'consonant', subGroup: 'High Class', tip: 'So sala (pavilion) — Initial: s / Final: t. Like ค with a top-right whisker.' },
+  { id: 'th-so-ruesi', glyph: 'ษ', roman: 's', accepted: ['s', 'so', 's/t'], group: 'consonant', subGroup: 'High Class', tip: 'So ruesi (hermit) — Initial: s / Final: t. Like บ with a small inner loop on right.' },
+  { id: 'th-so-suea', glyph: 'ส', roman: 's', accepted: ['s', 'so', 's/t'], group: 'consonant', subGroup: 'High Class', tip: 'So suea (tiger) — Initial: s / Final: t. Like ล with a top-right whisker.' },
+  { id: 'th-ho-hip', glyph: 'ห', roman: 'h', accepted: ['h', 'ho'], group: 'consonant', subGroup: 'High Class', tip: 'Ho hip (chest) — Initial: h / Final: none. Also acts as silent tone-raiser.' },
+  { id: 'th-lo-chula', glyph: 'ฬ', roman: 'l', accepted: ['l', 'lo', 'l/n'], group: 'consonant', subGroup: 'Low Class', tip: 'Lo chula (kite) — Initial: l / Final: n. Like พ with a curled kite-tail on top.' },
+  { id: 'th-o', glyph: 'อ', roman: 'o', accepted: ['o', 'a', 'silent'], group: 'consonant', subGroup: 'Middle Class', tip: 'O ang (basin) — Initial: silent vowel carrier / Final: none (also long O vowel).' },
+  { id: 'th-ho-nokhuk', glyph: 'ฮ', roman: 'h', accepted: ['h', 'ho'], group: 'consonant', subGroup: 'Low Class', tip: 'Ho nokhuk (owl) — Initial: h / Final: none. Like อ with a curled owl-ear on top.' },
 
-  // Essential Vowel Marks (including leading vowels!)
-  { id: 'th-v-aa', glyph: '–า', roman: 'aa', accepted: ['aa', 'a'], group: 'vowel', tip: 'Trailing vowel: long A (written AFTER the consonant).' },
-  { id: 'th-v-i', glyph: '–ิ', roman: 'i', accepted: ['i'], group: 'vowel', tip: 'Above vowel: short I (written ABOVE the consonant).' },
-  { id: 'th-v-ii', glyph: '–ี', roman: 'ii', accepted: ['ii', 'i', 'ee'], group: 'vowel', tip: 'Above vowel: long EE (has a vertical tick on top).' },
-  { id: 'th-v-u', glyph: '–ุ', roman: 'u', accepted: ['u'], group: 'vowel', tip: 'Below vowel: short U (written BELOW the consonant).' },
-  { id: 'th-v-uu', glyph: '–ู', roman: 'uu', accepted: ['uu', 'u', 'oo'], group: 'vowel', tip: 'Below vowel: long OO (written BELOW the consonant).' },
-  { id: 'th-v-e', glyph: 'เ–', roman: 'e', accepted: ['e', 'ee', 'ay'], group: 'vowel', tip: 'LEADING vowel written BEFORE the consonant, pronounced AFTER it (long E).' },
-  { id: 'th-v-ae', glyph: 'แ–', roman: 'ae', accepted: ['ae', 'e'], group: 'vowel', tip: 'LEADING vowel (double เ) written BEFORE the consonant; sounds like A in cat.' },
-  { id: 'th-v-o', glyph: 'โ–', roman: 'o', accepted: ['o', 'oo'], group: 'vowel', tip: 'LEADING tall curved vowel written BEFORE the consonant; long O.' },
-  { id: 'th-v-ai1', glyph: 'ไ–', roman: 'ai', accepted: ['ai', 'ay', 'i'], group: 'vowel', tip: 'LEADING vowel (mai malai) written BEFORE the consonant; sounds like AI/eye.' },
-  { id: 'th-v-ai2', glyph: 'ใ–', roman: 'ai', accepted: ['ai', 'ay', 'i'], group: 'vowel', tip: 'LEADING curled vowel (mai muan) written BEFORE the consonant; sounds like AI.' },
-  { id: 'th-v-a', glyph: '–ั', roman: 'a', accepted: ['a'], group: 'vowel', tip: 'Mai han-akat: short A above consonant in closed syllables.' },
-  { id: 'th-v-am', glyph: '–ำ', roman: 'am', accepted: ['am'], group: 'vowel', tip: 'Sara am (circle + า): sounds like AM (e.g. น้ำ = nam).' },
+  // Thai Vowels (Short, Long, Complex & Finals — thai-alphabet.com standard)
+  { id: 'th-v-a-short', glyph: '–ะ', roman: 'a', accepted: ['a'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara a: short A written AFTER the consonant (open syllable).' },
+  { id: 'th-v-aa', glyph: '–า', roman: 'aa', accepted: ['aa', 'a'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara aa: long A written AFTER the consonant.' },
+  { id: 'th-v-a-closed', glyph: '–ั', roman: 'a', accepted: ['a'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Mai han-akat: short A written ABOVE the consonant in closed syllables.' },
+  { id: 'th-v-i', glyph: '–ิ', roman: 'i', accepted: ['i'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara i: short I written ABOVE the consonant.' },
+  { id: 'th-v-ii', glyph: '–ี', roman: 'ii', accepted: ['ii', 'i', 'ee'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara ii: long EE written ABOVE the consonant (has a vertical tick).' },
+  { id: 'th-v-ue', glyph: '–ึ', roman: 'ue', accepted: ['ue', 'u', 'eu'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara ue: short unrounded U written ABOVE the consonant (tiny circle on right).' },
+  { id: 'th-v-uee', glyph: '–ือ', roman: 'uee', accepted: ['uee', 'ue', 'uu', 'eu'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara uee: long unrounded U (two vertical ticks above + อ).' },
+  { id: 'th-v-u', glyph: '–ุ', roman: 'u', accepted: ['u'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara u: short U written BELOW the consonant.' },
+  { id: 'th-v-uu', glyph: '–ู', roman: 'uu', accepted: ['uu', 'u', 'oo'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara uu: long OO written BELOW the consonant.' },
+  { id: 'th-v-e-short', glyph: 'เ–ะ', roman: 'e', accepted: ['e', 'eh'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara e: short E wrapping the consonant (leading เ + trailing ะ).' },
+  { id: 'th-v-ee', glyph: 'เ–', roman: 'ee', accepted: ['ee', 'e', 'ay'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara ee: LEADING vowel written BEFORE the consonant, pronounced AFTER it.' },
+  { id: 'th-v-ae-short', glyph: 'แ–ะ', roman: 'ae', accepted: ['ae', 'e'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara ae: short AE (as in cat) wrapping the consonant.' },
+  { id: 'th-v-aee', glyph: 'แ–', roman: 'aee', accepted: ['aee', 'ae', 'e'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara aee: LEADING double-เ written BEFORE the consonant; long AE.' },
+  { id: 'th-v-o-short', glyph: 'โ–ะ', roman: 'o', accepted: ['o'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara o: short O wrapping the consonant (leading โ + trailing ะ).' },
+  { id: 'th-v-oo', glyph: 'โ–', roman: 'oo', accepted: ['oo', 'o'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara oo: LEADING tall curved vowel written BEFORE the consonant; long O.' },
+  { id: 'th-v-aw', glyph: 'เ–าะ', roman: 'aw', accepted: ['aw', 'o', 'or'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara aw: short AW (as in caught) wrapping the consonant.' },
+  { id: 'th-v-aww', glyph: '–อ', roman: 'aww', accepted: ['aww', 'aw', 'o', 'or', 'oo'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara aww: long AW/OR using อ after the consonant.' },
+  { id: 'th-v-oe', glyph: 'เ–อะ', roman: 'oe', accepted: ['oe', 'er', 'uh'], group: 'vowel', subGroup: 'Short Vowel', tip: 'Sara oe: short central OE/UH vowel wrapping the consonant.' },
+  { id: 'th-v-oee', glyph: 'เ–อ', roman: 'oee', accepted: ['oee', 'oe', 'er', 'uh'], group: 'vowel', subGroup: 'Long Vowel', tip: 'Sara oee: long central OE/ER vowel wrapping the consonant.' },
+  { id: 'th-v-am', glyph: '–ำ', roman: 'am', accepted: ['am'], group: 'vowel', subGroup: 'Final / Special', tip: 'Sara am (circle + า): sounds like AM (e.g. น้ำ = nam, water).' },
+  { id: 'th-v-ai1', glyph: 'ไ–', roman: 'ai', accepted: ['ai', 'ay', 'i'], group: 'vowel', subGroup: 'Final / Special', tip: 'Sara ai (mai malai): LEADING vowel written BEFORE consonant; sounds like AI/eye.' },
+  { id: 'th-v-ai2', glyph: 'ใ–', roman: 'ai', accepted: ['ai', 'ay', 'i'], group: 'vowel', subGroup: 'Final / Special', tip: 'Sara ai (mai muan): LEADING curled vowel used in 20 common words; sounds like AI.' },
+  { id: 'th-v-ao', glyph: 'เ–า', roman: 'ao', accepted: ['ao', 'au', 'ow'], group: 'vowel', subGroup: 'Complex Vowel', tip: 'Sara ao: wrapping diphthong (leading เ + trailing า); sounds like OW in cow.' },
+
+  // Thai Digits (๐–๙)
+  { id: 'th-d-0', glyph: '๐', roman: '0', accepted: ['0', 'zero', 'sun'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 0 (sun) — oval loop, seen on official signs & highway markers.' },
+  { id: 'th-d-1', glyph: '๑', roman: '1', accepted: ['1', 'one', 'nueng'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 1 (nueng) — tight spiral curl.' },
+  { id: 'th-d-2', glyph: '๒', roman: '2', accepted: ['2', 'two', 'song'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 2 (song) — like ช with a curled tail.' },
+  { id: 'th-d-3', glyph: '๓', roman: '3', accepted: ['3', 'three', 'sam'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 3 (sam) — twin arches like an M.' },
+  { id: 'th-d-4', glyph: '๔', roman: '4', accepted: ['4', 'four', 'si'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 4 (si) — looped curve rising up-right.' },
+  { id: 'th-d-5', glyph: '๕', roman: '5', accepted: ['5', 'five', 'ha'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 5 (ha) — like ๔ with a small top loop (๕๕๕ = hahaha!).' },
+  { id: 'th-d-6', glyph: '๖', roman: '6', accepted: ['6', 'six', 'hok'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 6 (hok) — slanted loop sweeping up-left.' },
+  { id: 'th-d-7', glyph: '๗', roman: '7', accepted: ['7', 'seven', 'chet'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 7 (chet) — twin arches with a rising right tail.' },
+  { id: 'th-d-8', glyph: '๘', roman: '8', accepted: ['8', 'eight', 'paet'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 8 (paet) — wavy sideways S with a rising tail.' },
+  { id: 'th-d-9', glyph: '๙', roman: '9', accepted: ['9', 'nine', 'kao'], group: 'regional', subGroup: 'Digit', tip: 'Thai digit 9 (kao) — peaked wave with a tall right tail.' },
 ];
 
 const THAI_REAL_WORDS: ScriptWordItem[] = [
@@ -1167,6 +1211,167 @@ function generateSinhalaPseudoWord(syllableCount?: number): ScriptWordItem {
 }
 
 /* -------------------------------------------------------------------------- */
+/* 8. GEORGIAN (Mkhedruli)                                                    */
+/* -------------------------------------------------------------------------- */
+
+const GEORGIAN_CHARS: ScriptCharItem[] = [
+  // Lookalike pairs (frequent learner confusions in Georgian Mkhedruli)
+  { id: 'geo-v', glyph: 'ვ', roman: 'v', accepted: ['v'], group: 'lookalike', subGroup: 'Lookalike Pair (ვ / კ)', tip: 'Vini: sounds like V. Taller stem than კ, with an open right hook.' },
+  { id: 'geo-k', glyph: 'კ', roman: 'k', accepted: ['k', "k'"], group: 'lookalike', subGroup: 'Lookalike Pair (ვ / კ)', tip: 'Kani: sharp ejective K. Easy to confuse with ვ — notice the closed lower loop.' },
+  { id: 'geo-m', glyph: 'მ', roman: 'm', accepted: ['m'], group: 'lookalike', subGroup: 'Lookalike Pair (მ / შ)', tip: 'Mani: sounds like M. Single rising arch with a loop on the left (compare with შ).' },
+  { id: 'geo-sh', glyph: 'შ', roman: 'sh', accepted: ['sh', 's'], group: 'lookalike', subGroup: 'Lookalike Pair (მ / შ)', tip: 'Shini: sounds like SH in shop. Like მ but with an extra bump/double curve on top.' },
+  { id: 'geo-ts-ej', glyph: 'წ', roman: 'ts', accepted: ['ts', "ts'", 'c', 'tz'], group: 'lookalike', subGroup: 'Lookalike Pair (წ / ჭ)', tip: 'Tsili: sharp ejective TS. Round belly on top-right (compare with ჭ).' },
+  { id: 'geo-ch-ej', glyph: 'ჭ', roman: 'ch', accepted: ['ch', "ch'", 'c'], group: 'lookalike', subGroup: 'Lookalike Pair (წ / ჭ)', tip: 'Chari: sharp ejective CH. Taller and narrower than წ with a small upper hook.' },
+  { id: 'geo-dz', glyph: 'ძ', roman: 'dz', accepted: ['dz', 'z'], group: 'lookalike', subGroup: 'Lookalike Pair (ძ / ხ)', tip: 'Dzili: sounds like DZ in adze. Curves up-right then drops (compare with ხ).' },
+  { id: 'geo-kh', glyph: 'ხ', roman: 'kh', accepted: ['kh', 'h', 'x'], group: 'lookalike', subGroup: 'Lookalike Pair (ძ / ხ)', tip: 'Khani: raspy KH (like ch in loch). Open C-hook on top-left (compare with ძ).' },
+
+  // Vowels (5 pure vowels — Georgian is completely phonetic!)
+  { id: 'geo-a', glyph: 'ა', roman: 'a', accepted: ['a'], group: 'vowel', subGroup: 'Vowel', tip: 'Ani: pure A as in father. Open arch curling down-left.' },
+  { id: 'geo-e', glyph: 'ე', roman: 'e', accepted: ['e'], group: 'vowel', subGroup: 'Vowel', tip: 'Eni: pure E as in met. Looks like a backwards 3 with a bottom tail.' },
+  { id: 'geo-i', glyph: 'ი', roman: 'i', accepted: ['i', 'ee'], group: 'vowel', subGroup: 'Vowel', tip: 'Ini: pure I/EE as in meet. Simple curved U/n-like scoop.' },
+  { id: 'geo-o', glyph: 'ო', roman: 'o', accepted: ['o'], group: 'vowel', subGroup: 'Vowel', tip: 'Oni: pure O as in more. Looks like an arched M.' },
+  { id: 'geo-u', glyph: 'უ', roman: 'u', accepted: ['u', 'oo'], group: 'vowel', subGroup: 'Vowel', tip: 'Uni: pure OO as in moon. Tall right stem with a bottom loop.' },
+
+  // Consonants (20 remaining letters)
+  { id: 'geo-b', glyph: 'ბ', roman: 'b', accepted: ['b'], group: 'consonant', subGroup: 'Consonant', tip: 'Bani: sounds like B. Tall stem descending into a round belly.' },
+  { id: 'geo-g', glyph: 'გ', roman: 'g', accepted: ['g'], group: 'consonant', subGroup: 'Consonant', tip: 'Gani: hard G as in go. Small top hook over a wide lower loop.' },
+  { id: 'geo-d', glyph: 'დ', roman: 'd', accepted: ['d'], group: 'consonant', subGroup: 'Consonant', tip: 'Doni: sounds like D. S-like curve resting on a round base.' },
+  { id: 'geo-z', glyph: 'ზ', roman: 'z', accepted: ['z'], group: 'consonant', subGroup: 'Consonant', tip: 'Zeni: sounds like Z. Looks like a curved 8 or looped hook.' },
+  { id: 'geo-t-asp', glyph: 'თ', roman: 't', accepted: ['t', 'th'], group: 'consonant', subGroup: 'Consonant', tip: 'Tani: aspirated T (with a puff of air). Wide heart/pretzel-like loop.' },
+  { id: 'geo-l', glyph: 'ლ', roman: 'l', accepted: ['l'], group: 'consonant', subGroup: 'Consonant', tip: 'Lasi: sounds like L. Three little scallops on top of a right stem.' },
+  { id: 'geo-n', glyph: 'ნ', roman: 'n', accepted: ['n'], group: 'consonant', subGroup: 'Consonant', tip: 'Nari: sounds like N. Very common! Curved hook dropping left.' },
+  { id: 'geo-p-ej', glyph: 'პ', roman: 'p', accepted: ['p', "p'"], group: 'consonant', subGroup: 'Consonant', tip: 'Pari: sharp ejective P (no puff of air). Curly 3-shape on top.' },
+  { id: 'geo-zh', glyph: 'ჟ', roman: 'zh', accepted: ['zh', 'j'], group: 'consonant', subGroup: 'Consonant', tip: 'Zhani: sounds like S in measure. Tall stem with a lower curl.' },
+  { id: 'geo-r', glyph: 'რ', roman: 'r', accepted: ['r'], group: 'consonant', subGroup: 'Consonant', tip: 'Rae: rolled R. Simple rounded arch like a lowercase h.' },
+  { id: 'geo-s', glyph: 'ს', roman: 's', accepted: ['s'], group: 'consonant', subGroup: 'Consonant', tip: 'Sani: sounds like S. Tall curved stem like a backwards C with a foot.' },
+  { id: 'geo-t-ej', glyph: 'ტ', roman: 't', accepted: ['t', "t'"], group: 'consonant', subGroup: 'Consonant', tip: 'Tari: sharp ejective T. Twin loops hanging under a crossbar.' },
+  { id: 'geo-p-asp', glyph: 'ფ', roman: 'p', accepted: ['p', 'ph', 'f'], group: 'consonant', subGroup: 'Consonant', tip: 'Pari: aspirated P (often used for F in loanwords). Looks like a looped 3.' },
+  { id: 'geo-k-asp', glyph: 'ქ', roman: 'k', accepted: ['k', 'kh'], group: 'consonant', subGroup: 'Consonant', tip: 'Kani: aspirated K. Tall vertical stroke with a curved bottom.' },
+  { id: 'geo-gh', glyph: 'ღ', roman: 'gh', accepted: ['gh', 'g'], group: 'consonant', subGroup: 'Consonant', tip: 'Ghani: voiced throat GH (like French R). Wavy double-hump.' },
+  { id: 'geo-q', glyph: 'ყ', roman: 'q', accepted: ['q', "q'", 'k'], group: 'consonant', subGroup: 'Consonant', tip: 'Qari: deep uvular ejective Q. Looks like a stylized Y with a curled tail.' },
+  { id: 'geo-ch-asp', glyph: 'ჩ', roman: 'ch', accepted: ['ch', 'c'], group: 'consonant', subGroup: 'Consonant', tip: 'Chini: aspirated CH (as in church). Tall stem curving into an open hook.' },
+  { id: 'geo-ts-asp', glyph: 'ც', roman: 'ts', accepted: ['ts', 'c', 'tz'], group: 'consonant', subGroup: 'Consonant', tip: 'Tsani: aspirated TS (as in cats). Simple C-loop with a small inward tail.' },
+  { id: 'geo-j', glyph: 'ჯ', roman: 'j', accepted: ['j', 'dzh'], group: 'consonant', subGroup: 'Consonant', tip: 'Jani: sounds like J in jam. Crossed X-like base with a curved top.' },
+  { id: 'geo-h', glyph: 'ჰ', roman: 'h', accepted: ['h'], group: 'consonant', subGroup: 'Consonant', tip: 'Hae: sounds like H in house. Rare letter with a tall loop and bottom tail.' },
+];
+
+const GEORGIAN_REAL_WORDS: ScriptWordItem[] = [
+  { script: 'გზა', roman: 'gza', accepted: ['gza'], gloss: 'road' },
+  { script: 'ბაზარი', roman: 'bazari', accepted: ['bazari'], gloss: 'market / bazaar' },
+  { script: 'სკოლა', roman: 'skola', accepted: ['skola'], gloss: 'school' },
+  { script: 'სადგური', roman: 'sadguri', accepted: ['sadguri'], gloss: 'station' },
+  { script: 'ხიდი', roman: 'khidi', accepted: ['khidi', 'hidi', 'xidi'], gloss: 'bridge' },
+  { script: 'მდინარე', roman: 'mdinare', accepted: ['mdinare'], gloss: 'river' },
+  { script: 'მთა', roman: 'mta', accepted: ['mta', 'mtha'], gloss: 'mountain' },
+  { script: 'ტყე', roman: 'tqe', accepted: ['tqe', 'tke', 'tye'], gloss: 'forest' },
+  { script: 'ქუჩა', roman: 'kucha', accepted: ['kucha', 'khucha', 'kuca'], gloss: 'street' },
+  { script: 'მოედანი', roman: 'moedani', accepted: ['moedani'], gloss: 'square / plaza' },
+  { script: 'სახლი', roman: 'sakhli', accepted: ['sakhli', 'sahli', 'saxli'], gloss: 'house' },
+  { script: 'ქალაქი', roman: 'kalaki', accepted: ['kalaki', 'khalakhi', 'kalakhi'], gloss: 'city / town' },
+  { script: 'სოფელი', roman: 'sopeli', accepted: ['sopeli', 'sofeli', 'sopheli'], gloss: 'village' },
+  { script: 'მაღაზია', roman: 'maghazia', accepted: ['maghazia', 'magazia'], gloss: 'shop / store' },
+  { script: 'წყალი', roman: 'tsqali', accepted: ['tsqali', 'tskali', 'cqali', 'ckali'], gloss: 'water' },
+  { script: 'პური', roman: 'puri', accepted: ['puri'], gloss: 'bread' },
+  { script: 'ღვინო', roman: 'ghvino', accepted: ['ghvino', 'gvino'], gloss: 'wine' },
+  { script: 'ყავა', roman: 'qava', accepted: ['qava', 'kava'], gloss: 'coffee' },
+  { script: 'ჩაი', roman: 'chai', accepted: ['chai', 'cai'], gloss: 'tea' },
+  { script: 'ხე', roman: 'khe', accepted: ['khe', 'he', 'xe'], gloss: 'tree' },
+  { script: 'ყვავილი', roman: 'qvavili', accepted: ['qvavili', 'kvavili'], gloss: 'flower' },
+  { script: 'ჩრდილოეთი', roman: 'chrdiloeti', accepted: ['chrdiloeti', 'chrdiloethi', 'crdiloeti'], gloss: 'north' },
+  { script: 'სამხრეთი', roman: 'samkhreti', accepted: ['samkhreti', 'samhreti', 'samxreti', 'samkhrethi'], gloss: 'south' },
+  { script: 'აღმოსავლეთი', roman: 'aghmosavleti', accepted: ['aghmosavleti', 'agmosavleti', 'aghmosavlethi'], gloss: 'east' },
+  { script: 'დასავლეთი', roman: 'dasavleti', accepted: ['dasavleti', 'dasavlethi'], gloss: 'west' },
+  { script: 'ახალი', roman: 'akhali', accepted: ['akhali', 'ahali', 'axali'], gloss: 'new' },
+  { script: 'ძველი', roman: 'dzveli', accepted: ['dzveli', 'zveli'], gloss: 'old' },
+  { script: 'დიდი', roman: 'didi', accepted: ['didi'], gloss: 'big' },
+  { script: 'პატარა', roman: 'patara', accepted: ['patara'], gloss: 'small' },
+  { script: 'წითელი', roman: 'tsiteli', accepted: ['tsiteli', 'tsitheli', 'citeli'], gloss: 'red' },
+  { script: 'მწვანე', roman: 'mtsvane', accepted: ['mtsvane', 'mcvane'], gloss: 'green' },
+  { script: 'თეთრი', roman: 'tetri', accepted: ['tetri', 'thetri'], gloss: 'white' },
+  { script: 'შავი', roman: 'shavi', accepted: ['shavi', 'savi'], gloss: 'black' },
+  { script: 'კარგი', roman: 'kargi', accepted: ['kargi'], gloss: 'good' },
+  { script: 'სწრაფი', roman: 'stsrapi', accepted: ['stsrapi', 'stsrafi', 'stsraphi', 'scrapi', 'scrafi'], gloss: 'fast' },
+  { script: 'აფთიაქი', roman: 'aptiaki', accepted: ['aptiaki', 'aftiaki', 'apthiakhi', 'afthiaki'], gloss: 'pharmacy' },
+  { script: 'ბანკი', roman: 'banki', accepted: ['banki'], gloss: 'bank' },
+  { script: 'ზღვა', roman: 'zghva', accepted: ['zghva', 'zgva'], gloss: 'sea' },
+];
+
+const GEO_CONSONANTS: readonly PhonemeUnit[] = [
+  { glyph: 'ბ', variants: ['b'] },
+  { glyph: 'გ', variants: ['g'] },
+  { glyph: 'დ', variants: ['d'] },
+  { glyph: 'ვ', variants: ['v'] },
+  { glyph: 'ზ', variants: ['z'] },
+  { glyph: 'თ', variants: ['t', 'th'] },
+  { glyph: 'კ', variants: ['k'] },
+  { glyph: 'ლ', variants: ['l'] },
+  { glyph: 'მ', variants: ['m'] },
+  { glyph: 'ნ', variants: ['n'] },
+  { glyph: 'პ', variants: ['p'] },
+  { glyph: 'ჟ', variants: ['zh', 'j'] },
+  { glyph: 'რ', variants: ['r'] },
+  { glyph: 'ს', variants: ['s'] },
+  { glyph: 'ტ', variants: ['t'] },
+  { glyph: 'ფ', variants: ['p', 'ph', 'f'] },
+  { glyph: 'ქ', variants: ['k', 'kh'] },
+  { glyph: 'ღ', variants: ['gh', 'g'] },
+  { glyph: 'ყ', variants: ['q', 'k'] },
+  { glyph: 'შ', variants: ['sh', 's'] },
+  { glyph: 'ჩ', variants: ['ch', 'c'] },
+  { glyph: 'ც', variants: ['ts', 'c'] },
+  { glyph: 'ძ', variants: ['dz', 'z'] },
+  { glyph: 'წ', variants: ['ts', 'c'] },
+  { glyph: 'ჭ', variants: ['ch', 'c'] },
+  { glyph: 'ხ', variants: ['kh', 'h', 'x'] },
+  { glyph: 'ჯ', variants: ['j', 'dzh'] },
+  { glyph: 'ჰ', variants: ['h'] },
+];
+
+const GEO_VOWELS: readonly PhonemeUnit[] = [
+  { glyph: 'ა', variants: ['a'] },
+  { glyph: 'ე', variants: ['e'] },
+  { glyph: 'ი', variants: ['i'] },
+  { glyph: 'ო', variants: ['o'] },
+  { glyph: 'უ', variants: ['u'] },
+];
+
+const GEO_CODAS: readonly PhonemeUnit[] = [
+  { glyph: 'ნ', variants: ['n'] },
+  { glyph: 'რ', variants: ['r'] },
+  { glyph: 'ს', variants: ['s'] },
+  { glyph: 'ლ', variants: ['l'] },
+  { glyph: 'მ', variants: ['m'] },
+  { glyph: 'დ', variants: ['d'] },
+  { glyph: 'თ', variants: ['t', 'th'] },
+];
+
+function generateGeorgianPseudoWord(syllableCount?: number): ScriptWordItem {
+  const count = resolveSyllableCount(syllableCount, 2, 4);
+  let script = '';
+  const variantParts: (readonly string[])[] = [];
+  let prevC = '';
+
+  for (let i = 0; i < count; i++) {
+    let c = pickRandom(GEO_CONSONANTS);
+    if (c.glyph === prevC) c = pickRandom(GEO_CONSONANTS);
+    prevC = c.glyph;
+
+    const v = pickRandom(GEO_VOWELS);
+    script += c.glyph + v.glyph;
+    variantParts.push(c.variants, v.variants);
+
+    if (i === count - 1 && Math.random() < 0.35) {
+      const coda = pickRandom(GEO_CODAS);
+      script += coda.glyph;
+      variantParts.push(coda.variants);
+    }
+  }
+
+  const accepted = combineVariants(variantParts);
+  return { script, roman: accepted[0], accepted };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Exported Registry                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -1195,11 +1400,11 @@ export const SCRIPT_DATASETS: Record<string, ScriptDataset> = {
   },
   thai: {
     id: 'thai',
-    title: 'Thai Script: Consonants, Vowels & Syllables',
+    title: 'Thai Script: All 44 Consonants, Vowels & Digits',
     shortName: 'Thai',
     scriptFamily: 'Abugida (Southeast Asian)',
     description:
-      'Build fluency with core Thai consonants and vowel signs — including leading vowels (เ แ โ ไ ใ) written before the consonant.',
+      'Master all 44 Thai consonants (High, Middle & Low tone classes with initial/final sounds), all short/long/complex vowels (including leading เ แ โ ไ ใ), and Thai digits ๐–๙.',
     chars: THAI_CHARS,
     realWords: THAI_REAL_WORDS,
     generatePseudoWord: generateThaiPseudoWord,
@@ -1247,5 +1452,16 @@ export const SCRIPT_DATASETS: Record<string, ScriptDataset> = {
     chars: SINHALA_CHARS,
     realWords: SINHALA_REAL_WORDS,
     generatePseudoWord: generateSinhalaPseudoWord,
+  },
+  georgian: {
+    id: 'georgian',
+    title: 'Georgian Mkhedruli Script',
+    shortName: 'Georgian',
+    scriptFamily: 'Alphabetic (Kartvelian / Caucasus)',
+    description:
+      'Learn all 33 unicameral Georgian Mkhedruli letters, key lookalike pairs (ვ/კ, მ/შ, წ/ჭ, ძ/ხ), and everyday Georgian street-sign vocabulary.',
+    chars: GEORGIAN_CHARS,
+    realWords: GEORGIAN_REAL_WORDS,
+    generatePseudoWord: generateGeorgianPseudoWord,
   },
 };

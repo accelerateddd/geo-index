@@ -21,7 +21,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Search,
   ShieldAlert,
   ShieldCheck,
   Shuffle,
@@ -97,7 +96,24 @@ import {
   savePhoneticNumberConfig,
   type PhoneticNumberConfig,
 } from '../utils/phoneticNumbers';
+import { PhoneticPracticeModal } from './PhoneticPracticeModal';
 import { SpecialCitiesCanvas } from './SpecialCitiesCanvas';
+
+const NATIVE_SCRIPT_RANDOM_FONTS: Array<{ name: string; family: string; italic?: boolean }> = [
+  { name: 'Clean Sans', family: 'ui-sans-serif, system-ui, sans-serif' },
+  { name: 'Oswald', family: '"Oswald", "Kanit", "Noto Sans Georgian", sans-serif' },
+  { name: 'Rubik', family: '"Rubik", "Prompt", "Noto Sans Georgian", sans-serif' },
+  { name: 'Merriweather', family: '"Merriweather", "Noto Serif Thai", "Noto Serif Georgian", serif' },
+  { name: 'Merriweather Italic', family: '"Merriweather", "Noto Serif Thai", "Noto Serif Georgian", serif', italic: true },
+  { name: 'Playfair', family: '"Playfair Display", "Noto Serif Thai", "Noto Serif Georgian", serif' },
+  { name: 'Sarabun', family: '"Sarabun", "Cormorant Garamond", serif' },
+  { name: 'Handwritten', family: '"Caveat", "Itim", cursive' },
+];
+
+function generateRandomPreviewNumbers(): [string, string, string] {
+  const gen = () => String(Math.floor(100 + Math.random() * 900));
+  return [gen(), gen(), gen()];
+}
 import { MegaProgressPanel } from './MegaProgressPanel';
 
 interface QuizPlayerProps {
@@ -284,6 +300,7 @@ function MapBoundsController({
   autoCameraMode,
   fitTrigger,
   onZoomChange,
+  onViewportChange,
 }: {
   geoJsonData: GeoJSON.FeatureCollection | null;
   cityPoints?: Array<{ lat: number; lng: number }>;
@@ -292,6 +309,10 @@ function MapBoundsController({
   autoCameraMode: 'off' | 'center' | 'zoom';
   fitTrigger: number;
   onZoomChange?: (z: number) => void;
+  onViewportChange?: (
+    bounds: { south: number; north: number; west: number; east: number },
+    zoom: number
+  ) => void;
 }) {
   const map = useMap();
   const [viewportTick, setViewportTick] = useState(0);
@@ -314,13 +335,30 @@ function MapBoundsController({
   }, []);
 
   useEffect(() => {
-    const reportZoom = () => onZoomChange?.(map.getZoom());
-    reportZoom();
-    map.on('zoomend', reportZoom);
-    return () => {
-      map.off('zoomend', reportZoom);
+    const reportViewport = () => {
+      const z = map.getZoom();
+      onZoomChange?.(z);
+      const b = map.getBounds();
+      if (b.isValid()) {
+        onViewportChange?.(
+          {
+            south: b.getSouth(),
+            north: b.getNorth(),
+            west: b.getWest(),
+            east: b.getEast(),
+          },
+          z
+        );
+      }
     };
-  }, [map, onZoomChange]);
+    reportViewport();
+    map.on('zoomend', reportViewport);
+    map.on('moveend', reportViewport);
+    return () => {
+      map.off('zoomend', reportViewport);
+      map.off('moveend', reportViewport);
+    };
+  }, [map, onZoomChange, onViewportChange]);
 
   useEffect(() => {
     try {
@@ -661,6 +699,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     loadPhoneticNumberConfig()
   );
   const [showPhoneticEditor, setShowPhoneticEditor] = useState<boolean>(false);
+  const [showPhoneticPractice, setShowPhoneticPractice] = useState<boolean>(false);
+  const [phoneticPreviewNums, setPhoneticPreviewNums] = useState<[string, string, string]>(() =>
+    generateRandomPreviewNumbers()
+  );
+  const [seatBoundariesGeoJson, setSeatBoundariesGeoJson] =
+    useState<GeoJSON.FeatureCollection | null>(null);
+  const [mapViewportBounds, setMapViewportBounds] = useState<{
+    south: number;
+    north: number;
+    west: number;
+    east: number;
+  } | null>(null);
+  const [isSelectingLearnRegions, setIsSelectingLearnRegions] = useState<boolean>(false);
   const [lastSkipTypedTarget, setLastSkipTypedTarget] = useState<string | null>(null);
   const [worldCountries, setWorldCountries] = useState<GeoJSON.FeatureCollection | null>(
     cachedWorldCountries
@@ -693,8 +744,6 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   const [learnSubPracticeMode, setLearnSubPracticeMode] = useState<
     'flash' | 'type-highlighted' | 'click-named' | 'list-all'
   >('flash');
-  const [showLearnClusterDropdown, setShowLearnClusterDropdown] = useState<boolean>(false);
-  const [learnClusterSearch, setLearnClusterSearch] = useState<string>('');
   const [quizBaseTileLayer, setQuizBaseTileLayer] = useState<'none' | 'roadmap' | 'hybrid'>(
     initialSettingsOverride?.mapDisplayStyle === 'gmaps-pinpoint' ? 'roadmap' : 'none'
   );
@@ -1414,12 +1463,76 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }, 2600);
   }
 
+  // Lazy-load County Seat municipal boundaries when quiz provides seatBoundariesGeoJsonUrl (or Mega Quiz slots do)
+  useEffect(() => {
+    let cancelled = false;
+    async function loadSeats() {
+      if (quiz.seatBoundariesGeoJsonUrl) {
+        const fc = await fetchGeoJsonCached(quiz.seatBoundariesGeoJsonUrl);
+        if (!cancelled) setSeatBoundariesGeoJson(fc);
+        return;
+      }
+      if (isMegaQuiz && quiz.megaSynthesisSlots && quiz.megaSynthesisSlots.length > 0) {
+        const quizLookup = new Map<string, QuizConfig>();
+        for (const q of allQuizzes) quizLookup.set(q.id, q);
+        const urls = new Set<string>();
+        for (const slot of quiz.megaSynthesisSlots) {
+          const chosenId = slotOverrides[slot.slotKey] || slot.defaultQuizId;
+          const sub = quizLookup.get(chosenId);
+          if (sub?.seatBoundariesGeoJsonUrl) urls.add(sub.seatBoundariesGeoJsonUrl);
+        }
+        if (urls.size === 0) {
+          if (!cancelled) setSeatBoundariesGeoJson(null);
+          return;
+        }
+        const fcs = await Promise.all(Array.from(urls).map((u) => fetchGeoJsonCached(u)));
+        const feats: GeoJSON.Feature[] = [];
+        for (const fc of fcs) {
+          if (fc?.features) feats.push(...fc.features);
+        }
+        if (!cancelled) {
+          setSeatBoundariesGeoJson(
+            feats.length > 0 ? { type: 'FeatureCollection', features: feats } : null
+          );
+        }
+        return;
+      }
+      if (!cancelled) setSeatBoundariesGeoJson(null);
+    }
+    loadSeats();
+    return () => {
+      cancelled = true;
+    };
+  }, [quiz.id, quiz.seatBoundariesGeoJsonUrl, isMegaQuiz, quiz.megaSynthesisSlots, allQuizzes, slotOverrides]);
+
+  function getParentRegionForItem(itemKey: string): string | null {
+    if (!settings.includeParentRegion || isMegaQuiz) return null;
+    const feats = featuresByName[itemKey];
+    const p = feats?.[0]?.properties || {};
+    const regionHint =
+      p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || undefined;
+    if (!regionHint) return null;
+    const clean = String(regionHint).trim();
+    if (!clean || clean.toLowerCase() === itemKey.trim().toLowerCase()) return null;
+    return clean;
+  }
+
+  function getTypedTargetName(itemKey: string): string {
+    const base = isMegaQuiz
+      ? megaItemMetaMap[itemKey]?.displayName || itemKey
+      : itemKey;
+    const parent = getParentRegionForItem(itemKey);
+    if (!parent) return base;
+    if (base.toLowerCase().endsWith(`, ${parent.toLowerCase()}`)) return base;
+    return `${base}, ${parent}`;
+  }
+
   function formatDisplayItemName(itemKey: string): string {
     if (itemKey.startsWith('__DECOY__:')) {
       return applyPhoneticNumberMapping(itemKey.slice('__DECOY__:'.length), phoneticConfig);
     }
     const rawBaseLabel = !isMegaQuiz
-      ? itemKey
+      ? getTypedTargetName(itemKey)
       : (() => {
           const meta = megaItemMetaMap[itemKey];
           if (!meta) return itemKey;
@@ -1550,25 +1663,33 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       : null;
   }, [roadOverlayLevel, isArgentinaQuiz, argRoads, worldRoads, effectiveGeoJsonData]);
 
-  // Compute cleanly spaced Google-Maps-style route shield markers along visible major roads
+  // Compute viewport-aware, cleanly spaced Google-Maps-style route shield markers along visible major roads
   const roadShieldMarkers = useMemo<
     Array<{ id: string; lat: number; lng: number; ref: string; shield: 'white' | 'green' | 'blue'; lvl: number }>
   >(() => {
     if (roadOverlayLevel === 0 || !localMajorRoads) return [];
-    const minSpacingDeg = Math.max(0.08, 18 / Math.pow(2, mapZoom));
+    // Approximate ~115px screen spacing at the current Leaflet zoom level
+    const minSpacingDeg = Math.max(0.035, 28 / Math.pow(2, mapZoom));
     const placed: Array<{ id: string; lat: number; lng: number; ref: string; shield: 'white' | 'green' | 'blue'; lvl: number }> = [];
     const perRoutePlaced = new Map<string, Array<[number, number]>>();
+    const vb = mapViewportBounds;
+    const padLat = vb ? (vb.north - vb.south) * 0.08 : 0;
+    const padLng = vb ? (vb.east - vb.west) * 0.08 : 0;
 
     // Prioritize L1 white shields before L2 green shields
     const sorted = [...localMajorRoads.features].sort(
       (a, b) => Number(a.properties?.lvl ?? 3) - Number(b.properties?.lvl ?? 3)
     );
 
+    // At very low zoom (< 5.2), suppress green L2 shields unless user is specifically on L2+ and zoomed in
+    const allowL2Shields = mapZoom >= 5.2 || roadOverlayLevel === 2;
+
     for (let fi = 0; fi < sorted.length; fi++) {
       const f = sorted[fi];
       const ref = String(f.properties?.ref || '').trim();
-      if (!ref || ref.length > 8) continue;
+      if (!ref || ref.length > 9) continue;
       const lvl = Number(f.properties?.lvl ?? 2);
+      if (lvl >= 2 && !allowL2Shields) continue;
       const rawShield = String(f.properties?.shield || (lvl === 1 ? 'white' : 'green'));
       const shield: 'white' | 'green' | 'blue' =
         rawShield === 'green' ? 'green' : rawShield === 'blue' ? 'blue' : 'white';
@@ -1581,18 +1702,34 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           ? g.coordinates
           : [];
 
-      for (const line of lines) {
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
         if (line.length < 2) continue;
-        // Sample midpoint (and quartiles for very long highways)
-        const sampleIndices =
-          line.length > 20
-            ? [Math.floor(line.length * 0.3), Math.floor(line.length * 0.7)]
-            : [Math.floor(line.length * 0.5)];
 
-        for (const sIdx of sampleIndices) {
-          const pt = line[sIdx];
+        // Collect points along this line that fall inside the current viewport (or all if viewport not yet reported)
+        const visiblePts: Array<[number, number]> = [];
+        for (let pi = 0; pi < line.length; pi++) {
+          const pt = line[pi];
           if (!pt || pt.length < 2) continue;
           const [lng, lat] = pt;
+          if (
+            !vb ||
+            (lat >= vb.south - padLat &&
+              lat <= vb.north + padLat &&
+              lng >= vb.west - padLng &&
+              lng <= vb.east + padLng)
+          ) {
+            visiblePts.push([lat, lng]);
+          }
+        }
+        if (visiblePts.length === 0) continue;
+
+        // Sample evenly along the visible portion of the highway
+        const sampleCount = Math.min(4, Math.max(1, Math.ceil(visiblePts.length / 18)));
+        for (let si = 0; si < sampleCount; si++) {
+          const idx = Math.floor(((si + 0.5) / sampleCount) * visiblePts.length);
+          const [lat, lng] = visiblePts[Math.min(visiblePts.length - 1, idx)];
+
           // Ensure shields don't crowd each other on screen
           let tooClose = false;
           for (const existing of placed) {
@@ -1602,27 +1739,31 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             }
           }
           if (tooClose) continue;
-          // Also avoid repeating the exact same route shield too close together
+          // Avoid repeating the exact same route shield too close together
           const sameRoutePts = perRoutePlaced.get(`${lvl}-${ref}`) || [];
-          if (sameRoutePts.some(([pLat, pLng]) => Math.hypot(pLat - lat, pLng - lng) < minSpacingDeg * 2.4)) {
+          if (
+            sameRoutePts.some(
+              ([pLat, pLng]) => Math.hypot(pLat - lat, pLng - lng) < minSpacingDeg * 2.2
+            )
+          ) {
             continue;
           }
           sameRoutePts.push([lat, lng]);
           perRoutePlaced.set(`${lvl}-${ref}`, sameRoutePts);
           placed.push({
-            id: `shield-${fi}-${sIdx}-${ref}`,
+            id: `shield-${fi}-${li}-${si}-${ref}`,
             lat,
             lng,
             ref,
             shield,
             lvl,
           });
-          if (placed.length >= 160) return placed;
+          if (placed.length >= 140) return placed;
         }
       }
     }
     return placed;
-  }, [roadOverlayLevel, localMajorRoads, mapZoom]);
+  }, [roadOverlayLevel, localMajorRoads, mapZoom, mapViewportBounds]);
 
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (backgroundGeoJson && countryOutlineGeoJson && countryOutlineGeoJson.features.length > 1) {
@@ -1739,8 +1880,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     return {
       label: maxAreaCodeDigits ? `States / Regions (${clusters.length})` : `Natural Regions (${clusters.length})`,
       clusters,
+      groupByItem: naturalGroupByItem,
     };
   }, [subdivisionCentroids, featuresByName, code1PartitionInfo, code2PartitionInfo, maxAreaCodeDigits]);
+
+  const featureBBoxesByName = useMemo(() => {
+    const boxes: Record<string, ReturnType<typeof computeFeaturesBBox>> = {};
+    for (const [name, feats] of Object.entries(featuresByName)) {
+      boxes[name] = computeFeaturesBBox(feats);
+    }
+    return boxes;
+  }, [featuresByName]);
 
   // Regional Groups for Learn Mode
   const learnClusterCount = settings.learnClusterCount || 1;
@@ -1791,15 +1941,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     subdivisionCentroids,
     isFlagQuiz,
     quiz.flagItems,
+    featureBBoxesByName,
+    featuresByName,
   ]);
-
-  const featureBBoxesByName = useMemo(() => {
-    const boxes: Record<string, ReturnType<typeof computeFeaturesBBox>> = {};
-    for (const [name, feats] of Object.entries(featuresByName)) {
-      boxes[name] = computeFeaturesBBox(feats);
-    }
-    return boxes;
-  }, [featuresByName]);
 
   // Strict graph coloring for Learn Mode partitions so no two adjacent regions share the same or similar colors
   const learnClusterColors = useMemo(() => {
@@ -2275,7 +2419,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       }
 
       const matchedPending = queue.find((itemName) =>
-        isAnswerMatch(val, itemName, effectiveAliases)
+        isAnswerMatch(val, getTypedTargetName(itemName), effectiveAliases)
       );
       if (matchedPending) {
         recordListAllCorrectMatch(matchedPending);
@@ -2285,9 +2429,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     if (!currentTargetName || isSpecialCitiesQuiz) return;
 
-    const targetDisplayName = isMegaQuiz
-      ? megaItemMetaMap[currentTargetName]?.displayName || currentTargetName
-      : currentTargetName;
+    const targetDisplayName = getTypedTargetName(currentTargetName);
 
     if (
       settings.typingMatchMode === 'instant-match' &&
@@ -2352,7 +2494,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         }
       } else {
         const matchedPending = queue.find((itemName) =>
-          isAnswerMatch(trimmed, itemName, effectiveAliases)
+          isAnswerMatch(trimmed, getTypedTargetName(itemName), effectiveAliases)
         );
         if (matchedPending) {
           recordListAllCorrectMatch(matchedPending);
@@ -2362,9 +2504,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
       const matchedAlreadyAnswered = Object.keys(regionStatuses).find((itemName) => {
         if (regionStatuses[itemName].state !== 'correct') return false;
-        const disp = isMegaQuiz
-          ? megaItemMetaMap[itemName]?.displayName || itemName
-          : itemName;
+        const disp = getTypedTargetName(itemName);
         return isAnswerMatch(trimmed, disp, effectiveAliases);
       });
       if (matchedAlreadyAnswered) {
@@ -2431,16 +2571,14 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       return;
     }
 
-    const targetDisplayName = isMegaQuiz
-      ? megaItemMetaMap[currentTargetName]?.displayName || currentTargetName
-      : currentTargetName;
+    const targetDisplayName = getTypedTargetName(currentTargetName);
 
     const isMatch =
       settings.mapDisplayStyle === 'neighbor-deduction' &&
       currentNeighborPrompt &&
       currentNeighborPrompt.validAnswers.length > 0
         ? currentNeighborPrompt.validAnswers.some((cand) =>
-            isAnswerMatch(trimmed, cand, effectiveAliases)
+            isAnswerMatch(trimmed, getTypedTargetName(cand), effectiveAliases)
           )
         : isAnswerMatch(trimmed, targetDisplayName, effectiveAliases);
 
@@ -2687,6 +2825,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   function handleTargetClickSelection(clickedName: string) {
     if (!hasStarted || isPaused) return;
+
+    // Learn Mode: Click-on-Map Region Selection toggle takes priority
+    if (settings.mode === 'learn' && isSelectingLearnRegions && learnClusters.length > 1) {
+      const cIdx = itemToLearnClusterIndex.get(clickedName);
+      if (cIdx !== undefined) {
+        toggleLearnCluster(cIdx);
+      }
+      return;
+    }
 
     // Learn Mode (Flash-Check on click)
     if (effectivePlayMode === 'learn') {
@@ -3381,31 +3528,54 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               )}
 
               {hasNativeScripts && (
-                <button
-                  onClick={() =>
-                    setSettings((s) => {
-                      const cur = s.nativeScriptMode || 'off';
-                      const next: NativeScriptDisplayMode =
-                        cur === 'off' ? 'native-only' : cur === 'native-only' ? 'both' : 'off';
-                      return { ...s, nativeScriptMode: next };
-                    })
-                  }
-                  title="Cycle Native Script display: English Only → Native Script Only → Both"
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
-                    (settings.nativeScriptMode || 'off') !== 'off'
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold'
-                      : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">
-                    {settings.nativeScriptMode === 'native-only'
-                      ? 'Script: Native'
-                      : settings.nativeScriptMode === 'both'
-                      ? 'Script: Both'
-                      : 'Script: EN'}
-                  </span>
-                </button>
+                <>
+                  <button
+                    onClick={() =>
+                      setSettings((s) => {
+                        const cur = s.nativeScriptMode || 'off';
+                        const next: NativeScriptDisplayMode =
+                          cur === 'off' ? 'native-only' : cur === 'native-only' ? 'both' : 'off';
+                        return { ...s, nativeScriptMode: next };
+                      })
+                    }
+                    title="Cycle Native Script display: English Only → Native Script Only → Both"
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                      (settings.nativeScriptMode || 'off') !== 'off'
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold'
+                        : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">
+                      {settings.nativeScriptMode === 'native-only'
+                        ? 'Script: Native'
+                        : settings.nativeScriptMode === 'both'
+                        ? 'Script: Both'
+                        : 'Script: EN'}
+                    </span>
+                  </button>
+                  {(settings.nativeScriptMode || 'off') !== 'off' && (
+                    <button
+                      onClick={() =>
+                        setSettings((s) => ({
+                          ...s,
+                          randomNativeFont: !s.randomNativeFont,
+                        }))
+                      }
+                      title="Randomize font family on each native script prompt"
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs border transition cursor-pointer ${
+                        settings.randomNativeFont
+                          ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold'
+                          : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Shuffle className="w-3 h-3" />
+                      <span className="hidden md:inline">
+                        {settings.randomNativeFont ? 'Fonts: Rnd' : 'Fonts'}
+                      </span>
+                    </button>
+                  )}
+                </>
               )}
 
               {!isRiverOrLineQuiz && (
@@ -3551,7 +3721,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       | 'code1'
                       | 'code2';
                     setLearnPartitionMethod(nextMethod);
-                    setLearnClusterSearch('');
+                    setIsSelectingLearnRegions(false);
                     applyLearnClusterSelection([], learnSubPracticeMode);
                   }}
                   className="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-emerald-300 font-bold focus:outline-none focus:border-emerald-500"
@@ -3621,157 +3791,56 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
           {learnClusters.length > 1 && (
             <div className="max-w-5xl mx-auto w-full flex flex-wrap items-center gap-1.5 pb-0.5 relative">
-              {learnClusters.length > 6 ? (
+              {!isFlagQuiz ? (
                 <>
-                  {/* Searchable Multi-Select Dropdown for Large Partition Sets */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setShowLearnClusterDropdown((v) => !v)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-950 hover:bg-slate-900 border border-indigo-500/50 text-[11px] font-bold text-indigo-200 cursor-pointer"
-                    >
-                      <Search className="w-3 h-3 text-indigo-400" />
-                      <span>
-                        {activeLearnClusterIndices.length === 0
-                          ? `Select Regions (All ${learnClusters.length} Active)`
-                          : `${activeLearnClusterIndices.length} of ${learnClusters.length} Regions Selected`}
-                      </span>
-                      {showLearnClusterDropdown ? (
-                        <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
-                      ) : (
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                      )}
-                    </button>
-
-                    {showLearnClusterDropdown && (
-                      <div className="absolute left-0 top-full mt-1 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 z-[1200] space-y-2">
-                        <div className="flex items-center gap-1.5">
-                          <div className="relative flex-1">
-                            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="text"
-                              value={learnClusterSearch}
-                              onChange={(e) => setLearnClusterSearch(e.target.value)}
-                              placeholder="Search region, state, or prefix..."
-                              className="w-full bg-slate-950 border border-slate-800 rounded pl-7 pr-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500"
-                              autoFocus
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              toggleLearnCluster(null);
-                            }}
-                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer shrink-0"
-                            title="Reset to All Regions"
-                          >
-                            All
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setShowLearnClusterDropdown(false)}
-                            className="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-[10px] font-bold text-white cursor-pointer shrink-0"
-                          >
-                            Done
-                          </button>
-                        </div>
-
-                        <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
-                          {learnClusters
-                            .map((c, idx) => ({ c, idx }))
-                            .filter(({ c, idx }) => {
-                              if (!learnClusterSearch.trim()) return true;
-                              const q = learnClusterSearch.trim().toLowerCase();
-                              return (
-                                c.label.toLowerCase().includes(q) ||
-                                `#${idx + 1}`.includes(q) ||
-                                c.itemKeys.some((ik) => ik.toLowerCase().includes(q))
-                              );
-                            })
-                            .map(({ c, idx }) => {
-                              const isSelected = activeLearnClusterIndices.includes(idx);
-                              const swatchColor =
-                                learnClusterColors[idx] ||
-                                LEARN_CLUSTER_PALETTE[idx % LEARN_CLUSTER_PALETTE.length];
-                              return (
-                                <button
-                                  key={c.clusterIndex}
-                                  type="button"
-                                  onClick={() => toggleLearnCluster(idx)}
-                                  className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded text-left text-[11px] font-bold border transition cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                                      : 'bg-slate-950/90 border-slate-800 text-slate-300 hover:bg-slate-800'
-                                  }`}
-                                >
-                                  <span className="flex items-center gap-2 truncate">
-                                    <span
-                                      className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/40"
-                                      style={{ backgroundColor: swatchColor }}
-                                    />
-                                    <span className="truncate">
-                                      #{idx + 1}: {c.label}
-                                    </span>
-                                  </span>
-                                  <span
-                                    className={`px-1.5 py-0.2 rounded text-[10px] shrink-0 ${
-                                      isSelected
-                                        ? 'bg-amber-400 text-slate-950 font-extrabold'
-                                        : 'bg-slate-800 text-slate-400'
-                                    }`}
-                                  >
-                                    {isSelected ? 'SELECTED' : 'Select'}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
+                  {/* Click-on-Map Region Selection Toggle */}
                   <button
                     type="button"
-                    onClick={() => toggleLearnCluster(null)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
-                      activeLearnClusterIndices.length === 0
-                        ? 'bg-indigo-600 border-indigo-400 text-white'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                    onClick={() => setIsSelectingLearnRegions((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold border transition cursor-pointer ${
+                      isSelectingLearnRegions
+                        ? 'bg-amber-500 border-amber-300 text-slate-950 shadow'
+                        : 'bg-slate-950 hover:bg-slate-900 border-indigo-500/50 text-indigo-200'
                     }`}
                   >
-                    All ({Object.keys(subdivisionCentroids).length || totalCount})
+                    <Focus className="w-3.5 h-3.5" />
+                    <span>
+                      {isSelectingLearnRegions
+                        ? 'Done Selecting (Click Map)'
+                        : 'Select Regions'}
+                    </span>
                   </button>
 
-                  {/* Show active selected region chips for quick 1-click removal */}
-                  {activeLearnClusterIndices.map((idx) => {
-                    const c = learnClusters[idx];
-                    if (!c) return null;
-                    const swatchColor =
-                      learnClusterColors[idx] ||
-                      LEARN_CLUSTER_PALETTE[idx % LEARN_CLUSTER_PALETTE.length];
-                    return (
-                      <button
-                        key={c.clusterIndex}
-                        type="button"
-                        onClick={() => toggleLearnCluster(idx)}
-                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/25 border border-amber-400 text-amber-200 cursor-pointer"
-                        title="Click to remove from selection"
-                      >
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: swatchColor }}
-                        />
-                        <span>
-                          #{idx + 1}: {c.label} ×
-                        </span>
-                      </button>
-                    );
-                  })}
+                  <span className="text-[11px] text-slate-400">
+                    {activeLearnClusterIndices.length === 0
+                      ? `All ${learnClusters.length} regions active`
+                      : `${activeLearnClusterIndices.length} of ${learnClusters.length} selected`}
+                  </span>
+
+                  {activeLearnClusterIndices.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleLearnCluster(null);
+                        setIsSelectingLearnRegions(false);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      All Regions
+                    </button>
+                  )}
+
+                  {isSelectingLearnRegions && (
+                    <span className="text-[11px] text-amber-300 font-bold">
+                      Click any region on the map to add or remove it
+                    </span>
+                  )}
                 </>
               ) : (
                 <>
                   <span className="text-[10px] text-slate-500 shrink-0">
-                    Regions ({learnClusters.length}, click to toggle):
+                    Groups ({learnClusters.length}):
                   </span>
                   <button
                     type="button"
@@ -3782,31 +3851,22 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                     }`}
                   >
-                    All ({Object.keys(subdivisionCentroids).length || totalCount})
+                    All ({totalCount})
                   </button>
                   {learnClusters.map((c, idx) => {
                     const isSelected = activeLearnClusterIndices.includes(idx);
-                    const swatchColor =
-                      learnClusterColors[idx] ||
-                      LEARN_CLUSTER_PALETTE[idx % LEARN_CLUSTER_PALETTE.length];
                     return (
                       <button
                         key={c.clusterIndex}
                         type="button"
                         onClick={() => toggleLearnCluster(idx)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold border shrink-0 cursor-pointer ${
                           isSelected
                             ? 'bg-amber-500/25 border-amber-400 text-amber-200'
                             : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                         }`}
                       >
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: swatchColor }}
-                        />
-                        <span>
-                          #{idx + 1}: {c.label}
-                        </span>
+                        {c.label}
                       </button>
                     );
                   })}
@@ -4148,9 +4208,33 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               <div className="w-full flex items-center justify-between gap-3 bg-slate-950 border border-indigo-500/40 rounded-lg px-3.5 py-1.5">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-400">TARGET:</span>
-                  <span className="text-sm sm:text-base font-bold text-amber-300">
-                    {currentTargetName ? formatDisplayItemName(currentTargetName) : ''}
-                  </span>
+                  {(() => {
+                    const useRndFont =
+                      Boolean(settings.randomNativeFont) &&
+                      (settings.nativeScriptMode || 'off') !== 'off' &&
+                      currentTargetName;
+                    const pickedFont = useRndFont
+                      ? NATIVE_SCRIPT_RANDOM_FONTS[
+                          Math.abs((currentIndex + 1) * 2654435761 + sessionSeed) %
+                            NATIVE_SCRIPT_RANDOM_FONTS.length
+                        ]
+                      : null;
+                    return (
+                      <span
+                        style={
+                          pickedFont
+                            ? {
+                                fontFamily: pickedFont.family,
+                                fontStyle: pickedFont.italic ? 'italic' : 'normal',
+                              }
+                            : undefined
+                        }
+                        className="text-sm sm:text-base font-bold text-amber-300"
+                      >
+                        {currentTargetName ? formatDisplayItemName(currentTargetName) : ''}
+                      </span>
+                    );
+                  })()}
                   <span className="text-xs text-slate-500">(rem: {queue.length})</span>
                   {settings.mapDisplayStyle === 'minefield-no-outlines' && (
                     <span className="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-[10px] text-rose-300 font-bold">
@@ -5659,6 +5743,43 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         </div>
                       )}
 
+                      {/* Optional Include Parent / Higher Division Option (when natural regions exist) */}
+                      {naturalPartitionInfo && !isMegaQuiz && (
+                        <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-slate-300 font-bold">
+                            Include Parent Region (Name, Region)
+                          </span>
+                          <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSettings((s) => ({ ...s, includeParentRegion: false }))
+                              }
+                              className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                !settings.includeParentRegion
+                                  ? 'bg-indigo-600 text-white'
+                                  : 'text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              Off
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSettings((s) => ({ ...s, includeParentRegion: true }))
+                              }
+                              className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                settings.includeParentRegion
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              On
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Global Number → Phonetic Word Converter (for Area Codes & any numeric items) */}
                       <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -5699,27 +5820,43 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         {phoneticConfig.mode !== 'off' && (
                           <div className="space-y-2 pt-2 border-t border-slate-800 text-[11px]">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-slate-400">
-                              <span>
-                                Preview:{' '}
-                                <strong className="text-emerald-300">
-                                  314 → {applyPhoneticNumberMapping('314', phoneticConfig)}
-                                </strong>
-                                ,{' '}
-                                <strong className="text-emerald-300">
-                                  304 → {applyPhoneticNumberMapping('304', phoneticConfig)}
-                                </strong>
-                                ,{' '}
-                                <strong className="text-emerald-300">
-                                  766 → {applyPhoneticNumberMapping('766', phoneticConfig)}
-                                </strong>
+                              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                                <span>Preview:</span>
+                                {phoneticPreviewNums.map((num, idx) => (
+                                  <React.Fragment key={`${num}-${idx}`}>
+                                    <strong className="text-emerald-300">
+                                      {num} → {applyPhoneticNumberMapping(num, phoneticConfig)}
+                                    </strong>
+                                    {idx < 2 && <span>,</span>}
+                                  </React.Fragment>
+                                ))}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPhoneticPreviewNums(generateRandomPreviewNumbers())
+                                  }
+                                  className="p-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                                  title="Randomize preview numbers"
+                                >
+                                  <Shuffle className="w-3 h-3" />
+                                </button>
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => setShowPhoneticEditor((v) => !v)}
-                                className="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-300 font-bold cursor-pointer"
-                              >
-                                {showPhoneticEditor ? 'Hide Mapping' : 'Customize 0–9'}
-                              </button>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setShowPhoneticPractice(true)}
+                                  className="px-2 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-bold cursor-pointer"
+                                >
+                                  Practice
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setShowPhoneticEditor((v) => !v)}
+                                  className="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-300 font-bold cursor-pointer"
+                                >
+                                  {showPhoneticEditor ? 'Hide Mapping' : 'Customize 0–9'}
+                                </button>
+                              </div>
                             </div>
 
                             {showPhoneticEditor && (
@@ -6554,6 +6691,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
               autoCameraMode={effectivePlayMode === 'type-highlighted' ? autoCameraMode : 'off'}
               fitTrigger={fitTrigger}
               onZoomChange={setMapZoom}
+              onViewportChange={(bounds) => setMapViewportBounds(bounds)}
             />
 
             <PinpointMapClickListener
@@ -7024,14 +7162,14 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     };
                   }
 
-                  // Darken/dim items excluded from session (e.g. non-missed regions when Drilling Missed in List All mode, or unselected regions in Learn Mode)
-                  if (isExcludedFromSession || (settings.mode === 'learn' && !inSelectedBunch)) {
+                  // Slightly dim unselected regions in Learn Mode (never darken non-missed regions when Drilling Missed!)
+                  if (settings.mode === 'learn' && !inSelectedBunch) {
                     return {
-                      fillColor: '#070b14',
-                      fillOpacity: hasBaseTiles ? 0.2 : 0.35,
-                      color: '#1e293b',
-                      weight: 0.5,
-                      opacity: 0.65,
+                      fillColor: hasBaseTiles ? '#0f172a' : '#151e30',
+                      fillOpacity: hasBaseTiles ? 0.14 : 0.62,
+                      color: '#334155',
+                      weight: 0.8,
+                      opacity: 0.8,
                     };
                   }
 
@@ -7121,6 +7259,25 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 />
               );
             })()}
+
+            {/* County Seat Municipal Boundaries Overlay (for USA County + County Seat quizzes) */}
+            {seatBoundariesGeoJson &&
+              settings.mapDisplayStyle !== 'centroid-dot' &&
+              settings.mapDisplayStyle !== 'minefield-no-outlines' &&
+              !isSingleOutlineInCountry && (
+                <GeoJSON
+                  key={`seat-boundaries-${quiz.id}-${mapTopologyKey}`}
+                  data={seatBoundariesGeoJson}
+                  interactive={false}
+                  style={() => ({
+                    fillColor: '#38bdf8',
+                    fillOpacity: 0.22,
+                    color: '#7dd3fc',
+                    weight: 1.1,
+                    opacity: 0.85,
+                  })}
+                />
+              )}
 
             {/* Exact Sub-Quiz Outlines (States in US Counties / Area Codes, Countries in World Subdivisions, LGAs in Sydney Suburbs, Regions) */}
             {Boolean(settings.showBroaderRegionBorders) &&
@@ -7651,6 +7808,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           </div>
         )}
       </div>
+      {showPhoneticPractice && (
+        <PhoneticPracticeModal
+          config={phoneticConfig}
+          onClose={() => setShowPhoneticPractice(false)}
+        />
+      )}
     </div>
   );
 };

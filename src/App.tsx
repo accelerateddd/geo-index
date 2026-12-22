@@ -58,6 +58,7 @@ import { getOfflineStorageSummary } from './utils/offlineCache';
 import { PeriodicTableQuizPlayer } from './components/PeriodicTableQuizPlayer';
 import { ScriptQuizPlayer } from './components/ScriptQuizPlayer';
 import { LanguageIdQuizPlayer } from './components/LanguageIdQuizPlayer';
+import { SpanishRoadPrefixesPlayer } from './components/SpanishRoadPrefixesPlayer';
 import { IndexMapView } from './components/IndexMapView';
 import { CoverageNotesTab } from './components/CoverageNotesTab';
 
@@ -82,6 +83,7 @@ const UNIFIED_SUBFILTERS: Partial<
   adm2: [
     { id: 'all', label: 'All' },
     { id: 'usa-counties', label: 'US Counties' },
+    { id: 'usa-county-seats', label: 'US Counties & Seats' },
     { id: 'bra-municipalities', label: 'Brazil Munis' },
     { id: 'mex-municipalities', label: 'Mexico Munis' },
     { id: 'arg-localidades', label: 'Argentina Localidades' },
@@ -464,6 +466,7 @@ export function App() {
           if (selectedSubFilter === 'other-adm2') {
             if (
               quiz.tags.includes('usa-counties') ||
+              quiz.tags.includes('usa-county-seats') ||
               quiz.tags.includes('bra-municipalities') ||
               quiz.tags.includes('mex-municipalities') ||
               quiz.tags.includes('arg-localidades') ||
@@ -810,6 +813,13 @@ export function App() {
             />
           ) : activeQuizSession.quiz.format === 'language-id' ? (
             <LanguageIdQuizPlayer
+              key={activeQuizSession.quiz.id}
+              quiz={activeQuizSession.quiz}
+              onCompleteAttempt={handleQuizComplete}
+              onExit={() => setActiveQuizSession(null)}
+            />
+          ) : activeQuizSession.quiz.format === 'spanish-road-prefixes' ? (
+            <SpanishRoadPrefixesPlayer
               key={activeQuizSession.quiz.id}
               quiz={activeQuizSession.quiz}
               onCompleteAttempt={handleQuizComplete}

@@ -130,6 +130,10 @@ export interface QuizPlaySettings {
   showDisjointHalos?: boolean;
   /** Native script / local spelling display mode across Click & Type quizzes */
   nativeScriptMode?: NativeScriptDisplayMode;
+  /** Cycle through diverse font styles when Native Script mode is enabled in Click quizzes */
+  randomNativeFont?: boolean;
+  /** Include parent/higher-level division in item names when natural partitions exist (e.g. "Kota Pekanbaru, Riau") */
+  includeParentRegion?: boolean;
   /** Selected digit prefix level for Area Code quizzes (1 = 1st digit e.g. 9s, 2 = 2 digits, 3 = 3 digits) */
   areaCodeDigitLevel?: 1 | 2 | 3;
 }
@@ -141,7 +145,8 @@ export type QuizFormat =
   | 'special-country-cities'
   | 'periodic-table'
   | 'script-reading'
-  | 'language-id';
+  | 'language-id'
+  | 'spanish-road-prefixes';
 
 export interface CityPointItem {
   name: string;
@@ -213,6 +218,8 @@ export interface QuizConfig {
   isDiscontinuous?: boolean;
   /** Optional background boundary GeoJSON for point/city or river quizzes */
   backgroundGeoJsonUrl?: string;
+  /** Optional municipal/city boundary GeoJSON for county seats (rendered inside county polygons) */
+  seatBoundariesGeoJsonUrl?: string;
   /** Optional URL for special quiz datasets */
   specialDataUrl?: string;
   /** Key into SCRIPT_DATASETS when format === 'script-reading' */

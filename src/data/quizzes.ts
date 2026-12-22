@@ -9,6 +9,7 @@ import subdivisionFlagQuizzes from './subdivisionFlagQuizzes.json';
 import worldCapitalsQuiz from './worldCapitalsQuiz.json';
 import riverQuizzes from './riverQuizzes.json';
 import usaCountyQuizzes from './usaCountyQuizzes.json';
+import usaCountySeatQuizzes from './usaCountySeatQuizzes.json';
 import ausLgaQuizzes from './ausLgaQuizzes.json';
 import sydneySuburbQuizzes from './sydneySuburbQuizzes.json';
 import generatedNewQuizzes from './generatedNewQuizzes.json';
@@ -725,6 +726,26 @@ const SCRIPT_AND_LANGUAGE_QUIZZES: QuizConfig[] = [
     totalItems: 34,
     tags: ['scripts', 'sinhala', 'indic', 'transliteration', 'special'],
   },
+  {
+    id: 'script-georgian',
+    title: 'Script Reading: Georgian (Mkhedruli)',
+    category: 'special',
+    format: 'script-reading',
+    countryOrRegion: 'Georgia',
+    scriptDatasetId: 'georgian',
+    totalItems: 33,
+    tags: ['scripts', 'georgian', 'transliteration', 'special'],
+  },
+  {
+    id: 'es-road-prefixes',
+    title: 'Spain: Province Road Prefixes (50)',
+    category: 'special',
+    format: 'spanish-road-prefixes',
+    countryOrRegion: 'Spain',
+    geoJsonUrl: '/data/adm1/esp.geojson',
+    totalItems: 50,
+    tags: ['ESP', 'EUROPE', 'road-prefixes', 'special'],
+  },
   // Same-Script Language Disambiguation (Official Street View Coverage Only, Infinite Non-Repeating Sentences)
   {
     id: 'lang-id-cyrillic-sv',
@@ -778,6 +799,10 @@ const SCRIPT_AND_LANGUAGE_QUIZZES: QuizConfig[] = [
   },
 ];
 
+const usaCountySeatAll = usaCountySeatQuizzes as unknown as QuizConfig[];
+const usaCountySeatStateQuizzes = usaCountySeatAll.filter((q) => !q.isMegaQuiz);
+const usaCountySeatMegaQuizzes = usaCountySeatAll.filter((q) => q.isMegaQuiz);
+
 const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
   ...SCRIPT_AND_LANGUAGE_QUIZZES,
@@ -794,6 +819,7 @@ const BASE_QUIZZES: QuizConfig[] = [
   ...(ausLgaQuizzes as unknown as QuizConfig[]),
   ...(sydneySuburbQuizzes as unknown as QuizConfig[]),
   ...(usaCountyQuizzes as unknown as QuizConfig[]),
+  ...usaCountySeatStateQuizzes,
   ...braMuniStateQuizzes,
   ...mexMuniStateQuizzes,
   ...argLocProvQuizzes,
@@ -1154,6 +1180,7 @@ export const MEGA_QUIZZES: QuizConfig[] = [
   ...buildContinentSubdivisionsMegaQuizzes(BASE_QUIZZES),
   buildBritishIslesSubdivisionsMegaQuiz(BASE_QUIZZES),
   buildUsaCountiesMegaQuiz(),
+  ...usaCountySeatMegaQuizzes,
   ...braMuniMegaQuizzes,
   ...mexMuniMegaQuizzes,
   ...argLocMegaQuizzes,

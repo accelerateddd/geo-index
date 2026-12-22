@@ -31,6 +31,43 @@ interface ScriptQuizPlayerProps {
 type ScriptMode = 'learn' | 'char-drill' | 'word-translit';
 type WordSourceMode = 'pseudo' | 'real' | 'mix';
 type CharGroupFilter = 'all' | 'lookalike' | 'vowel' | 'consonant' | 'regional' | 'digraph';
+type PromptSizeMode = 'normal' | 'large' | 'xl';
+
+const SCRIPT_FONT_POOLS: Record<string, Array<{ name: string; family: string; italic?: boolean }>> = {
+  thai: [
+    { name: 'Sarabun (Looped)', family: '"Sarabun", sans-serif' },
+    { name: 'Prompt (Loopless Modern)', family: '"Prompt", sans-serif' },
+    { name: 'Kanit (Bold Sign)', family: '"Kanit", sans-serif' },
+    { name: 'Noto Serif Thai', family: '"Noto Serif Thai", serif' },
+    { name: 'Itim (Handwritten)', family: '"Itim", cursive' },
+  ],
+  georgian: [
+    { name: 'Noto Sans Georgian', family: '"Noto Sans Georgian", sans-serif' },
+    { name: 'Noto Serif Georgian', family: '"Noto Serif Georgian", serif' },
+    { name: 'System Sans', family: 'ui-sans-serif, system-ui, sans-serif' },
+    { name: 'System Serif', family: 'Georgia, "Times New Roman", serif' },
+  ],
+  default: [
+    { name: 'Clean Sans', family: 'ui-sans-serif, system-ui, sans-serif' },
+    { name: 'Oswald (Road Sign)', family: '"Oswald", sans-serif' },
+    { name: 'Rubik (Rounded)', family: '"Rubik", sans-serif' },
+    { name: 'Merriweather (Serif)', family: '"Merriweather", serif' },
+    { name: 'Merriweather Italic', family: '"Merriweather", serif', italic: true },
+    { name: 'Playfair Display', family: '"Playfair Display", serif' },
+    { name: 'Playfair Italic', family: '"Playfair Display", serif', italic: true },
+    { name: 'Cormorant Garamond', family: '"Cormorant Garamond", serif' },
+    { name: 'Caveat (Handwritten)', family: '"Caveat", cursive' },
+  ],
+};
+
+function pickRandomFontForScript(
+  scriptId: string,
+  seed: number
+): { name: string; family: string; italic?: boolean } {
+  const pool = SCRIPT_FONT_POOLS[scriptId] || SCRIPT_FONT_POOLS.default;
+  const idx = Math.abs(seed * 2654435761) % pool.length;
+  return pool[idx];
+}
 
 const GROUP_LABELS: Record<CharGroupFilter, string> = {
   all: 'All Characters',
@@ -63,12 +100,15 @@ export const ScriptQuizPlayer: React.FC<ScriptQuizPlayerProps> = ({
 }) => {
   const dataset = SCRIPT_DATASETS[quiz.scriptDatasetId || 'cyrillic'] || SCRIPT_DATASETS.cyrillic;
 
-  const [mode, setMode] = useState<ScriptMode>('word-translit');
+  const [mode, setMode] = useState<ScriptMode>('char-drill');
   const [charGroupFilter, setCharGroupFilter] = useState<CharGroupFilter>('all');
   const [wordSource, setWordSource] = useState<WordSourceMode>('pseudo');
   const [syllableSetting, setSyllableSetting] = useState<'mix' | 2 | 3 | 4>('mix');
   const [roundLength, setRoundLength] = useState<number>(20); // 0 = endless
   const [signStyle, setSignStyle] = useState<boolean>(false);
+  const [promptSize, setPromptSize] = useState<PromptSizeMode>('large');
+  const [randomFontMode, setRandomFontMode] = useState<boolean>(false);
+  const [fontCycleSeed, setFontCycleSeed] = useState<number>(() => Math.floor(Math.random() * 1000));
 
   const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [isFinished, setIsFinished] = useState<boolean>(false);
@@ -189,6 +229,7 @@ export const ScriptQuizPlayer: React.FC<ScriptQuizPlayerProps> = ({
     setWrongCount(0);
     setMissedItems([]);
     setFeedback(null);
+    setFontCycleSeed((s) => s + 1);
 
     if (nextMode === 'char-drill') {
       const pool =
@@ -555,7 +596,7 @@ export const ScriptQuizPlayer: React.FC<ScriptQuizPlayerProps> = ({
             </div>
 
             {mode === 'char-drill' && (
-              <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-2.5">
+              <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-3">
                 <div className="text-[11px] text-slate-400 font-bold">CHARACTER GROUP</div>
                 <div className="flex flex-wrap gap-1.5">
                   {availableGroups.map((g) => (
@@ -575,6 +616,59 @@ export const ScriptQuizPlayer: React.FC<ScriptQuizPlayerProps> = ({
                 </div>
               </div>
             )}
+
+            {/* Shared Display Options: Prompt Size & Random Font Cycler */}
+            <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-slate-300 font-bold">Prompt Size</span>
+                <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                  {(
+                    [
+                      { id: 'normal', label: 'Normal' },
+                      { id: 'large', label: 'Large' },
+                      { id: 'xl', label: 'XL' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPromptSize(opt.id)}
+                      className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                        promptSize === opt.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                <span className="text-xs text-slate-300 font-bold">Font Mode</span>
+                <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setRandomFontMode(false)}
+                    className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                      !randomFontMode ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Standard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRandomFontMode(true)}
+                    className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                      randomFontMode ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Random Fonts
+                  </button>
+                </div>
+              </div>
+            </div>
 
             {mode === 'word-translit' && (
               <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-3">
@@ -727,11 +821,18 @@ export const ScriptQuizPlayer: React.FC<ScriptQuizPlayerProps> = ({
                       <span className="text-2xl sm:text-3xl font-sans font-bold text-white leading-none">
                         {ch.glyph}
                       </span>
-                      {ch.group === 'lookalike' && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
-                          TRAP
-                        </span>
-                      )}
+                      <div className="flex flex-col items-end gap-0.5">
+                        {ch.group === 'lookalike' && (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
+                            TRAP
+                          </span>
+                        )}
+                        {ch.subGroup && (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">
+                            {ch.subGroup}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {showSound ? (
                       <div className="mt-2 space-y-0.5">
@@ -797,33 +898,111 @@ export const ScriptQuizPlayer: React.FC<ScriptQuizPlayerProps> = ({
             )}
 
             {/* Prompt Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 sm:p-10 flex flex-col items-center justify-center shadow-2xl gap-4">
-              <div className="text-[11px] text-slate-500 uppercase tracking-wider">
-                {mode === 'char-drill'
-                  ? `Character ${currentIdx + 1} / ${charQueue.length}`
-                  : roundLength === 0
-                  ? `Word #${currentIdx + 1} (Endless)`
-                  : `Word ${currentIdx + 1} / ${wordQueue.length}`}
-              </div>
+            {(() => {
+              const activeFont = randomFontMode
+                ? pickRandomFontForScript(
+                    quiz.scriptDatasetId || 'default',
+                    fontCycleSeed + currentIdx * 31
+                  )
+                : null;
+              const charSizeClass =
+                promptSize === 'xl'
+                  ? 'text-8xl sm:text-9xl'
+                  : promptSize === 'large'
+                  ? 'text-7xl sm:text-8xl'
+                  : 'text-5xl sm:text-6xl';
+              const wordSizeClass =
+                promptSize === 'xl'
+                  ? 'text-6xl sm:text-7xl'
+                  : promptSize === 'large'
+                  ? 'text-5xl sm:text-6xl'
+                  : 'text-4xl sm:text-5xl';
+              return (
+                <div
+                  className={`bg-slate-900 border border-slate-800 rounded-2xl flex flex-col items-center justify-center shadow-2xl gap-4 ${
+                    promptSize === 'xl'
+                      ? 'p-10 sm:p-14 min-h-[240px]'
+                      : promptSize === 'large'
+                      ? 'p-8 sm:p-12 min-h-[200px]'
+                      : 'p-6 sm:p-8'
+                  }`}
+                >
+                  <div className="w-full flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span className="uppercase tracking-wider">
+                      {mode === 'char-drill'
+                        ? `Character ${currentIdx + 1} / ${charQueue.length}`
+                        : roundLength === 0
+                        ? `Word #${currentIdx + 1} (Endless)`
+                        : `Word ${currentIdx + 1} / ${wordQueue.length}`}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {activeFont && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px]">
+                          {activeFont.name}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPromptSize((s) =>
+                            s === 'normal' ? 'large' : s === 'large' ? 'xl' : 'normal'
+                          )
+                        }
+                        className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold cursor-pointer"
+                        title="Cycle prompt size"
+                      >
+                        Size: {promptSize.toUpperCase()}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRandomFontMode((v) => !v)}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                          randomFontMode
+                            ? 'bg-emerald-600/25 border border-emerald-400/50 text-emerald-200'
+                            : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                        }`}
+                        title="Toggle random font cycling"
+                      >
+                        {randomFontMode ? 'Fonts: Random' : 'Fonts: Std'}
+                      </button>
+                    </div>
+                  </div>
 
-              <div
-                className={`font-sans font-bold tracking-wide text-center select-none ${
-                  signStyle && mode === 'word-translit'
-                    ? 'px-8 py-4 rounded-xl bg-blue-800 border-4 border-white text-white shadow-xl text-4xl sm:text-5xl'
-                    : mode === 'char-drill'
-                    ? 'text-6xl sm:text-7xl text-white'
-                    : 'text-4xl sm:text-6xl text-white'
-                }`}
-              >
-                {mode === 'char-drill' ? currentChar?.glyph : currentWord?.script}
-              </div>
+                  <div
+                    style={
+                      activeFont
+                        ? {
+                            fontFamily: activeFont.family,
+                            fontStyle: activeFont.italic ? 'italic' : 'normal',
+                          }
+                        : undefined
+                    }
+                    className={`font-sans font-bold tracking-wide text-center select-none leading-tight ${
+                      signStyle && mode === 'word-translit'
+                        ? `px-8 py-4 rounded-xl bg-blue-800 border-4 border-white text-white shadow-xl ${wordSizeClass}`
+                        : mode === 'char-drill'
+                        ? `${charSizeClass} text-white`
+                        : `${wordSizeClass} text-white`
+                    }`}
+                  >
+                    {mode === 'char-drill' ? currentChar?.glyph : currentWord?.script}
+                  </div>
 
-              {mode === 'char-drill' && currentChar?.group === 'lookalike' && (
-                <span className="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold">
-                  FALSE FRIEND / LOOKALIKE
-                </span>
-              )}
-            </div>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    {mode === 'char-drill' && currentChar?.group === 'lookalike' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold">
+                        LOOKALIKE
+                      </span>
+                    )}
+                    {mode === 'char-drill' && currentChar?.subGroup && (
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-bold">
+                        {currentChar.subGroup}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Typing Bar */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
