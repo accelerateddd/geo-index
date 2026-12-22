@@ -638,7 +638,8 @@ export function partitionByNaturalGroup(
 export function partitionIntoRegionalClusters(
   itemKeys: string[],
   centroids: Record<string, [number, number]>,
-  numClusters: number
+  numClusters: number,
+  adjacencyMap?: Record<string, string[]>
 ): RegionalCluster[] {
   const validKeys = itemKeys.filter((k) => centroids[k] !== undefined);
   const n = validKeys.length;
@@ -784,6 +785,87 @@ export function partitionIntoRegionalClusters(
     }
   }
 
+  // Connected-Component Contiguity Repair Pass (prevents non-contiguous partitions like WA LGAs N=8)
+  if (adjacencyMap) {
+    const keyToIdx = new Map<string, number>();
+    for (let i = 0; i < n; i++) keyToIdx.set(pts[i].key, i);
+
+    for (let repairPass = 0; repairPass < 8; repairPass++) {
+      let movedAny = false;
+      const clusterCounts = new Array<number>(k).fill(0);
+      for (let i = 0; i < n; i++) clusterCounts[assignments[i]]++;
+
+      for (let cIdx = 0; cIdx < k; cIdx++) {
+        const members: number[] = [];
+        for (let i = 0; i < n; i++) {
+          if (assignments[i] === cIdx) members.push(i);
+        }
+        if (members.length <= 1) continue;
+        const memberSet = new Set(members);
+        const visited = new Set<number>();
+        const components: number[][] = [];
+
+        for (const start of members) {
+          if (visited.has(start)) continue;
+          const comp: number[] = [];
+          const q: number[] = [start];
+          visited.add(start);
+          while (q.length > 0) {
+            const cur = q.shift()!;
+            comp.push(cur);
+            const nbrs = adjacencyMap[pts[cur].key] || [];
+            for (const nk of nbrs) {
+              const ni = keyToIdx.get(nk);
+              if (ni !== undefined && memberSet.has(ni) && !visited.has(ni)) {
+                visited.add(ni);
+                q.push(ni);
+              }
+            }
+          }
+          components.push(comp);
+        }
+
+        if (components.length <= 1) continue;
+        components.sort((a, b) => b.length - a.length);
+        // Keep the largest component; reassign any smaller disconnected component to the neighboring cluster it touches most
+        for (let ci = 1; ci < components.length; ci++) {
+          const comp = components[ci];
+          const touchCounts = new Map<number, number>();
+          for (const nodeIdx of comp) {
+            const nbrs = adjacencyMap[pts[nodeIdx].key] || [];
+            for (const nk of nbrs) {
+              const ni = keyToIdx.get(nk);
+              if (ni === undefined) continue;
+              const otherCluster = assignments[ni];
+              if (otherCluster !== cIdx) {
+                touchCounts.set(otherCluster, (touchCounts.get(otherCluster) || 0) + 1);
+              }
+            }
+          }
+          if (touchCounts.size === 0) continue; // true isolated island
+          let bestTarget = -1;
+          let bestScore = -Infinity;
+          for (const [targetC, touches] of touchCounts.entries()) {
+            const score = touches * 10 - clusterCounts[targetC] * 0.25;
+            if (score > bestScore) {
+              bestScore = score;
+              bestTarget = targetC;
+            }
+          }
+          if (bestTarget !== -1) {
+            for (const nodeIdx of comp) {
+              assignments[nodeIdx] = bestTarget;
+              clusterCounts[cIdx]--;
+              clusterCounts[bestTarget]++;
+            }
+            movedAny = true;
+          }
+        }
+      }
+      if (!movedAny) break;
+    }
+  }
+
   const buckets: Map<number, string[]> = new Map();
   for (let i = 0; i < n; i++) {
     const cIdx = assignments[i];
@@ -836,10 +918,14 @@ export function computeFeatureAreaEquivalentSpan(
     const g = f?.geometry;
     if (!g) continue;
     if (g.type === 'Polygon') {
-      if (g.coordinates[0]) totalArea += ringArea(g.coordinates[0]);
+      if (g.coordinates.length > 0) {
+        totalArea += Math.max(...g.coordinates.map(ringArea));
+      }
     } else if (g.type === 'MultiPolygon') {
       for (const poly of g.coordinates) {
-        if (poly[0]) totalArea += ringArea(poly[0]);
+        if (poly.length > 0) {
+          totalArea += Math.max(...poly.map(ringArea));
+        }
       }
     }
   }

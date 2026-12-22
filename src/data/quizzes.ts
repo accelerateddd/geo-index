@@ -1090,6 +1090,36 @@ function buildUsaCountiesMegaQuiz(): QuizConfig {
   };
 }
 
+function buildAusLgaMegaQuiz(): QuizConfig {
+  const lgaQuizzes = ausLgaQuizzes as unknown as QuizConfig[];
+  const slots: MegaSynthesisSlot[] = lgaQuizzes.map((q) => {
+    const stateName =
+      q.title.replace(/^Australia\s*\((.+?)\):.*$/, '$1').trim() || q.id;
+    return {
+      slotKey: stateName,
+      slotLabel: stateName,
+      defaultQuizId: q.id,
+      candidateQuizIds: [q.id],
+    };
+  });
+  const total = lgaQuizzes.reduce((acc, q) => acc + q.totalItems, 0);
+
+  return {
+    id: 'mega-aus-lga',
+    title: `Mega Quiz: All Australian LGAs (${total})`,
+    category: 'mega',
+    format: 'map-polygon',
+    countryOrRegion: 'Australia',
+    backgroundGeoJsonUrl: '/data/aus-states.geojson',
+    defaultCenter: [-25.5, 134.0],
+    defaultZoom: 4,
+    totalItems: total,
+    tags: ['AUS', 'aus-lga', 'mega-quiz'],
+    isMegaQuiz: true,
+    megaSynthesisSlots: slots,
+  };
+}
+
 function buildSydneySuburbsMegaQuiz(): QuizConfig {
   const suburbQuizzes = sydneySuburbQuizzes as unknown as QuizConfig[];
   const slots: MegaSynthesisSlot[] = suburbQuizzes.map((q) => {
@@ -1127,6 +1157,7 @@ export const MEGA_QUIZZES: QuizConfig[] = [
   ...braMuniMegaQuizzes,
   ...mexMuniMegaQuizzes,
   ...argLocMegaQuizzes,
+  buildAusLgaMegaQuiz(),
   buildSydneySuburbsMegaQuiz(),
 ];
 

@@ -22,7 +22,6 @@ import type {
   DrillModeId,
   GlobalTrackedDefaults,
   QuizAttempt,
-  QuizCategory,
   QuizConfig,
   QuizPlaySettings,
   RevisionDeck,
@@ -66,21 +65,42 @@ type ActiveTab = 'revision' | 'explore' | 'coverage';
 
 const EMPTY_MEGA_OVERRIDES: Record<string, string> = {};
 
-const PRIMARY_TYPE_TAGS = [
-  '1st-level-divisions',
-  '2nd-level-divisions',
-  '3rd-level-divisions',
-  'usa-counties',
-  'aus-lga',
-  'sydney-suburbs',
-  '1st-level-flags',
-  'country-flags',
-  'cities',
-  'world-capitals',
-  'rivers',
-  'special',
-  'mega-quiz',
-];
+type UnifiedIndexGroup =
+  | 'all'
+  | 'adm1'
+  | 'adm2'
+  | 'mega'
+  | 'flags-plates'
+  | 'area-codes'
+  | 'scripts-lang'
+  | 'cities-rivers'
+  | 'misc';
+
+const UNIFIED_SUBFILTERS: Partial<
+  Record<UnifiedIndexGroup, Array<{ id: string; label: string }>>
+> = {
+  adm2: [
+    { id: 'all', label: 'All' },
+    { id: 'usa-counties', label: 'US Counties' },
+    { id: 'bra-municipalities', label: 'Brazil Munis' },
+    { id: 'mex-municipalities', label: 'Mexico Munis' },
+    { id: 'arg-localidades', label: 'Argentina Localidades' },
+    { id: 'aus-lga', label: 'Australia LGAs' },
+    { id: 'sydney-suburbs', label: 'Sydney Suburbs' },
+    { id: 'other-adm2', label: 'Other' },
+  ],
+  'flags-plates': [
+    { id: 'all', label: 'All' },
+    { id: 'country-flags', label: 'Country Flags' },
+    { id: '1st-level-flags', label: 'Subdivision Flags' },
+    { id: 'license-plates', label: 'License Plates' },
+  ],
+  'scripts-lang': [
+    { id: 'all', label: 'All' },
+    { id: 'script-reading', label: 'Script Reading' },
+    { id: 'language-id', label: 'Language ID' },
+  ],
+};
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('explore');
@@ -155,7 +175,8 @@ export function App() {
     initialSettingsOverride?: Partial<QuizPlaySettings>;
   } | null>(null);
 
-  const [selectedCategory, setSelectedCategory] = useState<QuizCategory | 'all'>('all');
+  const [selectedGroup, setSelectedGroup] = useState<UnifiedIndexGroup>('all');
+  const [selectedSubFilter, setSelectedSubFilter] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [verifiedFilter, setVerifiedFilter] = useState<'all' | 'verified' | 'unverified'>('all');
   const [deckFilter, setDeckFilter] = useState<'all' | 'in-decks' | 'not-in-decks'>('all');
@@ -410,7 +431,58 @@ export function App() {
   const filteredExploreQuizzes = useMemo(() => {
     const q = indexSearch.trim().toLowerCase();
     return allQuizzes.filter((quiz) => {
-      if (selectedCategory !== 'all' && quiz.category !== selectedCategory) return false;
+      // Unified structured group filter
+      if (selectedGroup !== 'all') {
+        const isAreaCode = quiz.tags.includes('area-codes');
+        const isScriptOrLang =
+          quiz.format === 'script-reading' || quiz.format === 'language-id';
+        const isFlagOrPlate =
+          quiz.category === 'flags' ||
+          quiz.format === 'flag' ||
+          quiz.tags.includes('license-plates');
+        const isCityOrRiver =
+          quiz.category === 'cities' ||
+          quiz.category === 'landscapes' ||
+          quiz.format === 'special-country-cities';
+
+        if (selectedGroup === 'mega' && !quiz.isMegaQuiz && quiz.category !== 'mega') return false;
+        if (selectedGroup === 'adm1' && (quiz.category !== 'subdivisions' || isAreaCode)) return false;
+        if (selectedGroup === 'adm2' && (quiz.category !== 'niche-subdivisions' || isAreaCode)) return false;
+        if (selectedGroup === 'flags-plates' && !isFlagOrPlate) return false;
+        if (selectedGroup === 'area-codes' && !isAreaCode) return false;
+        if (selectedGroup === 'scripts-lang' && !isScriptOrLang) return false;
+        if (selectedGroup === 'cities-rivers' && !isCityOrRiver) return false;
+        if (
+          selectedGroup === 'misc' &&
+          quiz.category !== 'leisure' &&
+          !(quiz.category === 'special' && !isScriptOrLang && !isCityOrRiver && !isFlagOrPlate)
+        ) {
+          return false;
+        }
+
+        if (selectedSubFilter !== 'all') {
+          if (selectedSubFilter === 'other-adm2') {
+            if (
+              quiz.tags.includes('usa-counties') ||
+              quiz.tags.includes('bra-municipalities') ||
+              quiz.tags.includes('mex-municipalities') ||
+              quiz.tags.includes('arg-localidades') ||
+              quiz.tags.includes('aus-lga') ||
+              quiz.tags.includes('sydney-suburbs')
+            ) {
+              return false;
+            }
+          } else if (selectedSubFilter === 'script-reading') {
+            if (quiz.format !== 'script-reading') return false;
+          } else if (selectedSubFilter === 'language-id') {
+            if (quiz.format !== 'language-id') return false;
+          } else if (selectedSubFilter === 'license-plates') {
+            if (!quiz.tags.includes('license-plates') && !quiz.id.includes('plates')) return false;
+          } else if (!quiz.tags.includes(selectedSubFilter)) {
+            return false;
+          }
+        }
+      }
       if (selectedTag && !quiz.tags.includes(selectedTag)) return false;
       if (verifiedFilter === 'verified' && !quiz.verified) return false;
       if (verifiedFilter === 'unverified' && quiz.verified) return false;
@@ -424,7 +496,16 @@ export function App() {
       }
       return true;
     });
-  }, [allQuizzes, selectedCategory, selectedTag, verifiedFilter, deckFilter, allDeckQuizIds, indexSearch]);
+  }, [
+    allQuizzes,
+    selectedGroup,
+    selectedSubFilter,
+    selectedTag,
+    verifiedFilter,
+    deckFilter,
+    allDeckQuizIds,
+    indexSearch,
+  ]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-slate-950 text-slate-100 font-mono">
@@ -843,25 +924,30 @@ export function App() {
                   {(
                     [
                       { id: 'all', label: `All (${allQuizzes.length})` },
-                      { id: 'subdivisions', label: '1st-Level Divisions' },
-                      { id: 'niche-subdivisions', label: '2nd & 3rd Level' },
-                      { id: 'cities', label: 'Cities' },
-                      { id: 'flags', label: 'Flags' },
-                      { id: 'landscapes', label: 'Landscapes & Rivers' },
-                      { id: 'special', label: 'Special' },
+                      { id: 'adm1', label: '1st-Level' },
+                      { id: 'adm2', label: '2nd & 3rd Level' },
                       { id: 'mega', label: 'Mega Quizzes' },
+                      { id: 'flags-plates', label: 'Flags & Plates' },
+                      { id: 'area-codes', label: 'Area Codes' },
+                      { id: 'scripts-lang', label: 'Scripts & Languages' },
+                      { id: 'cities-rivers', label: 'Cities & Rivers' },
+                      { id: 'misc', label: 'Misc' },
                     ] as const
-                  ).map((cat) => (
+                  ).map((grp) => (
                     <button
-                      key={cat.id}
-                      onClick={() => setSelectedCategory(cat.id)}
+                      key={grp.id}
+                      onClick={() => {
+                        setSelectedGroup(grp.id);
+                        setSelectedSubFilter('all');
+                        setSelectedTag(null);
+                      }}
                       className={`px-2.5 py-1 rounded text-xs font-bold transition cursor-pointer ${
-                        selectedCategory === cat.id
+                        selectedGroup === grp.id
                           ? 'bg-indigo-600 text-white'
                           : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200'
                       }`}
                     >
-                      {cat.label}
+                      {grp.label}
                     </button>
                   ))}
                 </div>
@@ -960,33 +1046,32 @@ export function App() {
                 </div>
               </div>
 
-              {/* Structural Tag Pills */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-slate-800/80">
-                <span className="text-[11px] text-slate-500">Tag Filter:</span>
-                <button
-                  onClick={() => setSelectedTag(null)}
-                  className={`px-2 py-0.5 rounded text-[11px] cursor-pointer ${
-                    selectedTag === null
-                      ? 'bg-slate-700 text-white'
-                      : 'bg-slate-950 text-slate-400 border border-slate-800'
-                  }`}
-                >
-                  All
-                </button>
-                {PRIMARY_TYPE_TAGS.map((tag) => (
-                  <button
-                    key={tag}
-                    onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                    className={`px-2 py-0.5 rounded text-[11px] cursor-pointer ${
-                      selectedTag === tag
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200'
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
+              {/* Contextual Sub-Collection Filter (only shown when a parent group has sub-collections, or when a specific tag is clicked) */}
+              {(UNIFIED_SUBFILTERS[selectedGroup] || selectedTag) && (
+                <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-slate-800/80">
+                  {UNIFIED_SUBFILTERS[selectedGroup]?.map((sub) => (
+                    <button
+                      key={sub.id}
+                      onClick={() => setSelectedSubFilter(sub.id)}
+                      className={`px-2.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
+                        selectedSubFilter === sub.id
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                  {selectedTag && (
+                    <button
+                      onClick={() => setSelectedTag(null)}
+                      className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-indigo-600 text-white cursor-pointer"
+                    >
+                      Tag: {selectedTag} ×
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {indexViewFormat === 'map' ? (

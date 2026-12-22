@@ -88,6 +88,15 @@ import { getQuizFlagIconUrl } from '../utils/flagIcons';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import { FlagVisualRenderer } from './FlagVisualRenderer';
 import { MistakeReviewMapCard } from './MistakeReviewMapCard';
+import {
+  applyPhoneticNumberMapping,
+  computeTypoDiffSegments,
+  DEFAULT_PHONETIC_CONSONANTS,
+  DEFAULT_PHONETIC_VOWELS,
+  loadPhoneticNumberConfig,
+  savePhoneticNumberConfig,
+  type PhoneticNumberConfig,
+} from '../utils/phoneticNumbers';
 import { SpecialCitiesCanvas } from './SpecialCitiesCanvas';
 import { MegaProgressPanel } from './MegaProgressPanel';
 
@@ -142,6 +151,7 @@ interface MegaItemMeta {
 let cachedLakes: GeoJSON.FeatureCollection | null = null;
 let cachedWorldCountries: GeoJSON.FeatureCollection | null = null;
 let cachedWorldRoads: GeoJSON.FeatureCollection | null = null;
+let cachedArgRoads: GeoJSON.FeatureCollection | null = null;
 const globalGeoJsonCache = new Map<string, GeoJSON.FeatureCollection>();
 const globalInflightGeoJson = new Map<string, Promise<GeoJSON.FeatureCollection | null>>();
 
@@ -645,7 +655,13 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const [waterLakes, setWaterLakes] = useState<GeoJSON.FeatureCollection | null>(cachedLakes);
   const [worldRoads, setWorldRoads] = useState<GeoJSON.FeatureCollection | null>(cachedWorldRoads);
+  const [argRoads, setArgRoads] = useState<GeoJSON.FeatureCollection | null>(cachedArgRoads);
   const [roadOverlayLevel, setRoadOverlayLevel] = useState<0 | 1 | 2 | 3>(0);
+  const [phoneticConfig, setPhoneticConfig] = useState<PhoneticNumberConfig>(() =>
+    loadPhoneticNumberConfig()
+  );
+  const [showPhoneticEditor, setShowPhoneticEditor] = useState<boolean>(false);
+  const [lastSkipTypedTarget, setLastSkipTypedTarget] = useState<string | null>(null);
   const [worldCountries, setWorldCountries] = useState<GeoJSON.FeatureCollection | null>(
     cachedWorldCountries
   );
@@ -825,8 +841,20 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         }
       }
     }
+    if (phoneticConfig.mode !== 'off' && geoJsonData) {
+      const prop = quiz.nameProperty || 'name';
+      for (const f of geoJsonData.features) {
+        const nm = String(f.properties?.[prop] || f.properties?.name || '').trim();
+        if (nm && /\d/.test(nm)) {
+          const phon = applyPhoneticNumberMapping(nm, phoneticConfig);
+          if (phon && phon !== nm) {
+            map[nm] = [...(map[nm] || []), phon];
+          }
+        }
+      }
+    }
     return map;
-  }, [quiz, specialCitiesItems]);
+  }, [quiz, specialCitiesItems, nativeNameByItem, phoneticConfig, geoJsonData]);
 
   // Load quiz data (including synthesized Mega Quizzes with incremental slot updates)
   useEffect(() => {
@@ -1297,20 +1325,36 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
   }
 
-  // Lazy-load global major highways GeoJSON only when the user enables the Roads overlay
+  const isArgentinaQuiz =
+    quiz.countryOrRegion === 'Argentina' ||
+    quiz.id.startsWith('arg-') ||
+    quiz.id === 'mega-arg-localidades';
+
+  // Lazy-load Argentina official RN/RP highway shields or global major highways GeoJSON when Roads overlay is enabled
   useEffect(() => {
-    if (roadOverlayLevel === 0 || worldRoads) return;
+    if (roadOverlayLevel === 0) return;
     let cancelled = false;
-    fetchGeoJsonCached('/data/world-major-roads.geojson').then((data) => {
-      if (!cancelled && data) {
-        cachedWorldRoads = data;
-        setWorldRoads(data);
+    if (isArgentinaQuiz) {
+      if (!argRoads) {
+        fetchGeoJsonCached('/data/arg-roads.geojson').then((data) => {
+          if (!cancelled && data) {
+            cachedArgRoads = data;
+            setArgRoads(data);
+          }
+        });
       }
-    });
+    } else if (!worldRoads) {
+      fetchGeoJsonCached('/data/world-major-roads.geojson').then((data) => {
+        if (!cancelled && data) {
+          cachedWorldRoads = data;
+          setWorldRoads(data);
+        }
+      });
+    }
     return () => {
       cancelled = true;
     };
-  }, [roadOverlayLevel, worldRoads]);
+  }, [roadOverlayLevel, isArgentinaQuiz, argRoads, worldRoads]);
 
   // Lazy-load pre-generated Voronoi covering GeoJSON (smooth or exact) when selected on non-mega discontinuous quizzes
   useEffect(() => {
@@ -1372,9 +1416,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   function formatDisplayItemName(itemKey: string): string {
     if (itemKey.startsWith('__DECOY__:')) {
-      return itemKey.slice('__DECOY__:'.length);
+      return applyPhoneticNumberMapping(itemKey.slice('__DECOY__:'.length), phoneticConfig);
     }
-    const baseLabel = !isMegaQuiz
+    const rawBaseLabel = !isMegaQuiz
       ? itemKey
       : (() => {
           const meta = megaItemMetaMap[itemKey];
@@ -1382,6 +1426,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           const isDup = duplicateMegaDisplayNames.has(meta.displayName.trim().toLowerCase());
           return isDup ? `${meta.displayName} (${meta.widerRegion})` : meta.displayName;
         })();
+    const baseLabel = applyPhoneticNumberMapping(rawBaseLabel, phoneticConfig);
     const scriptMode: NativeScriptDisplayMode = settings.nativeScriptMode || 'off';
     if (scriptMode === 'off') return baseLabel;
     const nat = nativeNameByItem[itemKey];
@@ -1492,9 +1537,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   // Exact sub-quiz outlines (State division lines from backgroundGeoJson when available, or dissolved broader region borders)
   const localMajorRoads = useMemo<GeoJSON.FeatureCollection | null>(() => {
-    if (roadOverlayLevel === 0 || !worldRoads || !effectiveGeoJsonData) return null;
+    const srcRoads = isArgentinaQuiz ? argRoads : worldRoads;
+    if (roadOverlayLevel === 0 || !srcRoads || !effectiveGeoJsonData) return null;
     const quizBox = computeFeatureCollectionBBox(effectiveGeoJsonData);
-    const matching = worldRoads.features.filter((f) => {
+    const matching = srcRoads.features.filter((f) => {
       const lvl = Number(f.properties?.lvl ?? 3);
       if (lvl > roadOverlayLevel) return false;
       return bboxesIntersect(quizBox, computeFeaturesBBox([f]), 0.4);
@@ -1502,7 +1548,81 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     return matching.length > 0
       ? { type: 'FeatureCollection', features: matching }
       : null;
-  }, [roadOverlayLevel, worldRoads, effectiveGeoJsonData]);
+  }, [roadOverlayLevel, isArgentinaQuiz, argRoads, worldRoads, effectiveGeoJsonData]);
+
+  // Compute cleanly spaced Google-Maps-style route shield markers along visible major roads
+  const roadShieldMarkers = useMemo<
+    Array<{ id: string; lat: number; lng: number; ref: string; shield: 'white' | 'green' | 'blue'; lvl: number }>
+  >(() => {
+    if (roadOverlayLevel === 0 || !localMajorRoads) return [];
+    const minSpacingDeg = Math.max(0.08, 18 / Math.pow(2, mapZoom));
+    const placed: Array<{ id: string; lat: number; lng: number; ref: string; shield: 'white' | 'green' | 'blue'; lvl: number }> = [];
+    const perRoutePlaced = new Map<string, Array<[number, number]>>();
+
+    // Prioritize L1 white shields before L2 green shields
+    const sorted = [...localMajorRoads.features].sort(
+      (a, b) => Number(a.properties?.lvl ?? 3) - Number(b.properties?.lvl ?? 3)
+    );
+
+    for (let fi = 0; fi < sorted.length; fi++) {
+      const f = sorted[fi];
+      const ref = String(f.properties?.ref || '').trim();
+      if (!ref || ref.length > 8) continue;
+      const lvl = Number(f.properties?.lvl ?? 2);
+      const rawShield = String(f.properties?.shield || (lvl === 1 ? 'white' : 'green'));
+      const shield: 'white' | 'green' | 'blue' =
+        rawShield === 'green' ? 'green' : rawShield === 'blue' ? 'blue' : 'white';
+      const g = f.geometry;
+      if (!g) continue;
+      const lines: number[][][] =
+        g.type === 'LineString'
+          ? [g.coordinates]
+          : g.type === 'MultiLineString'
+          ? g.coordinates
+          : [];
+
+      for (const line of lines) {
+        if (line.length < 2) continue;
+        // Sample midpoint (and quartiles for very long highways)
+        const sampleIndices =
+          line.length > 20
+            ? [Math.floor(line.length * 0.3), Math.floor(line.length * 0.7)]
+            : [Math.floor(line.length * 0.5)];
+
+        for (const sIdx of sampleIndices) {
+          const pt = line[sIdx];
+          if (!pt || pt.length < 2) continue;
+          const [lng, lat] = pt;
+          // Ensure shields don't crowd each other on screen
+          let tooClose = false;
+          for (const existing of placed) {
+            if (Math.hypot(existing.lat - lat, existing.lng - lng) < minSpacingDeg) {
+              tooClose = true;
+              break;
+            }
+          }
+          if (tooClose) continue;
+          // Also avoid repeating the exact same route shield too close together
+          const sameRoutePts = perRoutePlaced.get(`${lvl}-${ref}`) || [];
+          if (sameRoutePts.some(([pLat, pLng]) => Math.hypot(pLat - lat, pLng - lng) < minSpacingDeg * 2.4)) {
+            continue;
+          }
+          sameRoutePts.push([lat, lng]);
+          perRoutePlaced.set(`${lvl}-${ref}`, sameRoutePts);
+          placed.push({
+            id: `shield-${fi}-${sIdx}-${ref}`,
+            lat,
+            lng,
+            ref,
+            shield,
+            lvl,
+          });
+          if (placed.length >= 160) return placed;
+        }
+      }
+    }
+    return placed;
+  }, [roadOverlayLevel, localMajorRoads, mapZoom]);
 
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (backgroundGeoJson && countryOutlineGeoJson && countryOutlineGeoJson.features.length > 1) {
@@ -1651,10 +1771,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         };
       }).filter((c) => c.itemKeys.length > 0);
     }
+    const adjForContiguity =
+      !isFlagQuiz && itemKeys.length <= 650 && Object.keys(featuresByName).length > 0
+        ? computeSpatialNeighborsMap(featureBBoxesByName, subdivisionCentroids, featuresByName)
+        : undefined;
     return partitionIntoRegionalClusters(
       itemKeys,
       subdivisionCentroids,
-      learnClusterCount
+      learnClusterCount,
+      adjForContiguity
     );
   }, [
     settings.mode,
@@ -2399,7 +2524,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
   }
 
-  function markCurrentAsCorrect() {
+  function markCurrentAsCorrect(wasSkipTyped: boolean = false) {
     if (!currentTargetName) return;
     const updatedStatuses: Record<string, RegionStatus> = {
       ...regionStatuses,
@@ -2409,6 +2534,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       },
     };
     setRegionStatuses(updatedStatuses);
+    setLastSkipTypedTarget(wasSkipTyped ? currentTargetName : null);
     setNamedOrderList((prev) =>
       prev.includes(currentTargetName) ? prev : [...prev, currentTargetName]
     );
@@ -2417,6 +2543,37 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
     advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
+  }
+
+  function handleSkipTypingAsCorrect() {
+    if (!currentTargetName || isPaused || isFinished) return;
+    setLastWrongSubmission(null);
+    setLastGeoMistake(null);
+    markCurrentAsCorrect(true);
+    inputRef.current?.focus();
+  }
+
+  function handleMarkSkipTypedAsIncorrect() {
+    if (!lastSkipTypedTarget) return;
+    const targetName = lastSkipTypedTarget;
+    const updatedStatuses: Record<string, RegionStatus> = {
+      ...regionStatuses,
+      [targetName]: {
+        ...regionStatuses[targetName],
+        state: 'missed',
+      },
+    };
+    setRegionStatuses(updatedStatuses);
+    setLastSkipTypedTarget(null);
+    setFeedbackBanner({
+      type: 'missed',
+      text: `Marked ${formatDisplayItemName(targetName)} as INCORRECT`,
+    });
+    if (isFinished) {
+      finishQuiz(updatedStatuses);
+    } else {
+      inputRef.current?.focus();
+    }
   }
 
   function handleSkip() {
@@ -2538,8 +2695,21 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
 
     const clickedStatus = regionStatuses[clickedName]?.state;
-    // Tapping/clicking an already-missed (red), already-correct (green), or finished region pops up its name cleanly on mobile & desktop
-    if (isFinished || clickedStatus === 'missed' || clickedStatus === 'correct') {
+    // In Type / List / Finished modes, tapping an already-missed (red) or correct (green) region flashes its name cleanly.
+    // In active Click mode, ONLY flash without punishing if that region is actually highlighted as done (so clicking a wrong unhighlighted tile ALWAYS punishes you!).
+    const isVisiblyMarkedDoneInClick =
+      effectivePlayMode === 'click-named' &&
+      !isFinished &&
+      ((clickCompletedHighlight === 'all' &&
+        (clickedStatus === 'correct' || clickedStatus === 'missed')) ||
+        (clickCompletedHighlight === 'mistakes' && clickedStatus === 'missed'));
+
+    if (
+      isFinished ||
+      (effectivePlayMode !== 'click-named' &&
+        (clickedStatus === 'missed' || clickedStatus === 'correct')) ||
+      isVisiblyMarkedDoneInClick
+    ) {
       triggerLearnFlashReveal(clickedName, false);
       return;
     }
@@ -2575,8 +2745,6 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       }
       return;
     }
-
-    if (currentStatus === 'correct' || currentStatus === 'missed') return;
 
     const isTargetDecoy = currentTargetName.startsWith('__DECOY__:');
     const maxAttempts = settings.maxClickAttempts ?? 1; // 1 = default strict, 0 = infinite
@@ -3715,7 +3883,38 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         className="h-8 w-auto rounded border border-slate-700 shrink-0"
                       />
                     )}
-                  <span className="truncate">{feedbackBanner.text}</span>
+                  <span className="truncate">
+                    {feedbackBanner.type === 'missed' &&
+                    lastWrongSubmission &&
+                    lastWrongSubmission.typedText !== 'REVEALED'
+                      ? (() => {
+                          const targetLabel = formatDisplayItemName(lastWrongSubmission.targetName);
+                          const diffSegs = computeTypoDiffSegments(
+                            lastWrongSubmission.typedText,
+                            targetLabel
+                          );
+                          if (!diffSegs) return feedbackBanner.text;
+                          return (
+                            <>
+                              Incorrect (&quot;
+                              {diffSegs.map((seg, idx) =>
+                                seg.isWrong ? (
+                                  <strong
+                                    key={idx}
+                                    className="font-black text-white underline decoration-amber-400"
+                                  >
+                                    {seg.text}
+                                  </strong>
+                                ) : (
+                                  <span key={idx}>{seg.text}</span>
+                                )
+                              )}
+                              &quot;) → Answer: {targetLabel}
+                            </>
+                          );
+                        })()
+                      : feedbackBanner.text}
+                  </span>
                 </div>
 
                 {lastWrongSubmission && feedbackBanner.type === 'missed' && (
@@ -3723,12 +3922,20 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     type="button"
                     onClick={handleOverrideTypoAsCorrect}
                     className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer shrink-0"
-                    title="Mark previous answer as correct (identical visual / trivial typo)"
                   >
                     <Undo2 className="w-3 h-3" />
-                    {isFlagQuiz && activeFlagDisplayMode !== 'standard'
-                      ? 'MARK AS CORRECT (IDENTICAL / TYPO)'
-                      : 'MARK AS CORRECT (TYPO)'}
+                    MARK AS CORRECT
+                  </button>
+                )}
+
+                {lastSkipTypedTarget && feedbackBanner.type === 'correct' && (
+                  <button
+                    type="button"
+                    onClick={handleMarkSkipTypedAsIncorrect}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 text-[11px] font-bold cursor-pointer shrink-0"
+                  >
+                    <Undo2 className="w-3 h-3" />
+                    MARK AS INCORRECT
                   </button>
                 )}
               </div>
@@ -3843,31 +4050,27 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       enterKeyHint="send"
                       placeholder={
                         isPaused
-                          ? 'MEGA QUIZ PAUSED — Press RESUME to continue...'
+                          ? 'PAUSED'
                           : isSpecialCitiesQuiz
                           ? specialRevealState
-                            ? 'Press ENTER for next country...'
-                            : 'Guess country from city pattern...'
+                            ? 'Next...'
+                            : 'Country...'
                           : isBlindListAll
-                          ? 'BLIND LIST MODE: Type items, then press SUBMIT when done...'
+                          ? 'Blind list...'
                           : isMegaQuiz &&
                             effectivePlayMode === 'list-all' &&
                             activeMegaDisambiguationMode === 'click-active-region'
                           ? activeSlotStats
-                            ? `Type subdivision in ${activeSlotStats.widerLabel}...`
-                            : 'Click a region on the map first to start naming...'
+                            ? `${activeSlotStats.widerLabel}...`
+                            : 'Click a region first...'
                           : isMegaQuiz && effectivePlayMode === 'list-all'
                           ? pendingAmbiguousMatches && pendingAmbiguousMatches.length > 0
-                            ? `Multiple matches! Type "Name, Wider Region" (e.g. "${inputValue.trim()}, ${
+                            ? `Name, ${
                                 megaItemMetaMap[pendingAmbiguousMatches[0]]?.widerRegion ||
                                 'Region'
-                              }")...`
-                            : 'MEGA LIST MODE: Type any item (or "Name, Wider Region" if shared)...'
-                          : effectivePlayMode === 'list-all'
-                          ? 'LIST MODE: Type any item in any order...'
-                          : settings.typingMatchMode === 'enter-submit'
-                          ? 'Type answer & press ENTER...'
-                          : 'Type answer (auto-match)...'
+                              }...`
+                            : 'Answer...'
+                          : 'Answer...'
                       }
                       autoComplete="off"
                       autoCorrect="off"
@@ -3882,31 +4085,29 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     )}
                   </div>
 
-                  {isSpecialCitiesQuiz && specialRevealState ? (
+                  {isSpecialCitiesQuiz && specialRevealState && (
                     <button
                       type="button"
                       onClick={handleAdvanceFromSpecialReveal}
                       className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
                     >
-                      <span>NEXT [ENTER]</span>
+                      <span>NEXT</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
-                  ) : (
-                    (isSpecialCitiesQuiz ||
-                      settings.typingMatchMode === 'enter-submit' ||
-                      effectivePlayMode === 'list-all') && (
-                      <button
-                        type="button"
-                        onClick={handleEnterSubmit}
-                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer shrink-0"
-                      >
-                        ENTER ↵
-                      </button>
-                    )
                   )}
                 </div>
 
                 <div className="flex items-center gap-1.5">
+                  {effectivePlayMode === 'type-highlighted' && !isSpecialCitiesQuiz && (
+                    <button
+                      type="button"
+                      onClick={handleSkipTypingAsCorrect}
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      SKIP TYPING
+                    </button>
+                  )}
                   {effectivePlayMode !== 'list-all' && (
                     <button
                       type="button"
@@ -3915,7 +4116,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs transition cursor-pointer"
                     >
                       <FastForward className="w-3.5 h-3.5 text-amber-400" />
-                      SKIP [TAB]
+                      SKIP
                     </button>
                   )}
                   <button
@@ -5458,6 +5659,139 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                         </div>
                       )}
 
+                      {/* Global Number → Phonetic Word Converter (for Area Codes & any numeric items) */}
+                      <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-slate-300 font-bold">
+                            Number → Phonetic
+                          </span>
+                          <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                            {(
+                              [
+                                { val: 'off', label: 'Off' },
+                                { val: 'consonant-first', label: 'Consonant First' },
+                                { val: 'vowel-first', label: 'Vowel First' },
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.val}
+                                type="button"
+                                onClick={() => {
+                                  const next: PhoneticNumberConfig = {
+                                    ...phoneticConfig,
+                                    mode: opt.val,
+                                  };
+                                  setPhoneticConfig(next);
+                                  savePhoneticNumberConfig(next);
+                                }}
+                                className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                                  phoneticConfig.mode === opt.val
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {phoneticConfig.mode !== 'off' && (
+                          <div className="space-y-2 pt-2 border-t border-slate-800 text-[11px]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+                              <span>
+                                Preview:{' '}
+                                <strong className="text-emerald-300">
+                                  314 → {applyPhoneticNumberMapping('314', phoneticConfig)}
+                                </strong>
+                                ,{' '}
+                                <strong className="text-emerald-300">
+                                  304 → {applyPhoneticNumberMapping('304', phoneticConfig)}
+                                </strong>
+                                ,{' '}
+                                <strong className="text-emerald-300">
+                                  766 → {applyPhoneticNumberMapping('766', phoneticConfig)}
+                                </strong>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setShowPhoneticEditor((v) => !v)}
+                                className="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-300 font-bold cursor-pointer"
+                              >
+                                {showPhoneticEditor ? 'Hide Mapping' : 'Customize 0–9'}
+                              </button>
+                            </div>
+
+                            {showPhoneticEditor && (
+                              <div className="space-y-2 pt-1">
+                                <div className="grid grid-cols-5 sm:grid-cols-10 gap-1">
+                                  {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+                                    <div
+                                      key={d}
+                                      className="bg-slate-900 border border-slate-800 rounded p-1 space-y-1 text-center"
+                                    >
+                                      <div className="text-[10px] font-bold text-slate-400">{d}</div>
+                                      <input
+                                        type="text"
+                                        value={phoneticConfig.consonants[d] ?? ''}
+                                        onChange={(e) => {
+                                          const next: PhoneticNumberConfig = {
+                                            ...phoneticConfig,
+                                            consonants: {
+                                              ...phoneticConfig.consonants,
+                                              [d]: e.target.value,
+                                            },
+                                          };
+                                          setPhoneticConfig(next);
+                                          savePhoneticNumberConfig(next);
+                                        }}
+                                        title={`Consonant for ${d}`}
+                                        className="w-full text-center bg-slate-950 border border-slate-700 rounded text-[11px] text-amber-300 font-bold py-0.5 outline-none"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={phoneticConfig.vowels[d] ?? ''}
+                                        onChange={(e) => {
+                                          const next: PhoneticNumberConfig = {
+                                            ...phoneticConfig,
+                                            vowels: {
+                                              ...phoneticConfig.vowels,
+                                              [d]: e.target.value,
+                                            },
+                                          };
+                                          setPhoneticConfig(next);
+                                          savePhoneticNumberConfig(next);
+                                        }}
+                                        title={`Vowel for ${d}`}
+                                        className="w-full text-center bg-slate-950 border border-slate-700 rounded text-[11px] text-sky-300 font-bold py-0.5 outline-none"
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                                <div className="flex items-center justify-between text-[10px] text-slate-500">
+                                  <span>Top row: Consonant • Bottom row: Vowel</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const reset: PhoneticNumberConfig = {
+                                        ...phoneticConfig,
+                                        consonants: { ...DEFAULT_PHONETIC_CONSONANTS },
+                                        vowels: { ...DEFAULT_PHONETIC_VOWELS },
+                                      };
+                                      setPhoneticConfig(reset);
+                                      savePhoneticNumberConfig(reset);
+                                    }}
+                                    className="text-rose-300 hover:text-rose-200 underline cursor-pointer"
+                                  >
+                                    Reset Defaults
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
                       {/* 3B. Flag Display Modes & Multi-Select Layered Filters (Type, Click & Learn) */}
                       {isFlagQuiz && settings.mode !== 'list-all' && (
                         <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-3">
@@ -6810,38 +7144,70 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 />
               )}
 
-            {/* Major Highways / Arteries Overlay (Zero Place Names — Pure Road Orientation Geometry) */}
+            {/* Major Highways / Arteries Overlay + Google-Maps-Style White & Green Route Shields */}
             {roadOverlayLevel > 0 && localMajorRoads && (
-              <GeoJSON
-                key={`major-roads-${mapTopologyKey}-lvl-${roadOverlayLevel}`}
-                data={localMajorRoads}
-                interactive={false}
-                style={(feature) => {
-                  const lvl = Number(feature?.properties?.lvl ?? 3);
-                  if (lvl === 1) {
+              <>
+                <GeoJSON
+                  key={`major-roads-${mapTopologyKey}-lvl-${roadOverlayLevel}`}
+                  data={localMajorRoads}
+                  interactive={false}
+                  style={(feature) => {
+                    const lvl = Number(feature?.properties?.lvl ?? 3);
+                    if (lvl === 1) {
+                      return {
+                        color: '#f59e0b',
+                        weight: 2.2,
+                        opacity: 0.85,
+                        fill: false,
+                      };
+                    }
+                    if (lvl === 2) {
+                      return {
+                        color: '#34d399',
+                        weight: 1.4,
+                        opacity: 0.68,
+                        fill: false,
+                      };
+                    }
                     return {
-                      color: '#f59e0b',
-                      weight: 2.1,
-                      opacity: 0.82,
+                      color: '#94a3b8',
+                      weight: 0.9,
+                      opacity: 0.45,
                       fill: false,
                     };
-                  }
-                  if (lvl === 2) {
-                    return {
-                      color: '#fb923c',
-                      weight: 1.35,
-                      opacity: 0.62,
-                      fill: false,
-                    };
-                  }
-                  return {
-                    color: '#94a3b8',
-                    weight: 0.9,
-                    opacity: 0.45,
-                    fill: false,
-                  };
-                }}
-              />
+                  }}
+                />
+                {roadShieldMarkers.map((sh) => {
+                  const bg =
+                    sh.shield === 'green'
+                      ? '#15803d'
+                      : sh.shield === 'blue'
+                      ? '#1d4ed8'
+                      : '#ffffff';
+                  const fg = sh.shield === 'white' ? '#0f172a' : '#ffffff';
+                  const border =
+                    sh.shield === 'green'
+                      ? '#86efac'
+                      : sh.shield === 'blue'
+                      ? '#93c5fd'
+                      : '#334155';
+                  const radius = sh.shield === 'green' ? '2px' : '4px';
+                  const icon = L.divIcon({
+                    className: '',
+                    html: `<div style="display:inline-flex;align-items:center;justify-content:center;padding:0 3px;min-width:16px;height:14px;border-radius:${radius};background:${bg};color:${fg};border:1px solid ${border};font-family:ui-sans-serif,system-ui,sans-serif;font-size:9px;font-weight:800;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,0.65);pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);">${sh.ref}</div>`,
+                    iconSize: [0, 0],
+                    iconAnchor: [0, 0],
+                  });
+                  return (
+                    <Marker
+                      key={sh.id}
+                      position={[sh.lat, sh.lng]}
+                      icon={icon}
+                      interactive={false}
+                    />
+                  );
+                })}
+              </>
             )}
 
             {/* Discontinuous Region Points Mode (e.g. Argentine Localidades Censales as uniform or size-scaled dots) */}
@@ -7161,8 +7527,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     >
                       <Undo2 className="w-3.5 h-3.5" />
                       {isFlagQuiz && activeFlagDisplayMode !== 'standard'
-                        ? 'MARK AS CORRECT (IDENTICAL)'
-                        : 'MARK AS CORRECT (TYPO)'}
+                        ? 'MARK AS CORRECT'
+                        : 'MARK AS CORRECT'}
                     </button>
                   </div>
 
