@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Edit3,
@@ -19,6 +19,7 @@ import type {
   DeckDirection,
   DrillModeId,
   GlobalTrackedDefaults,
+  InProgressDeckReview,
   MapDisplayStyle,
   QuizConfig,
   RevisionDeck,
@@ -26,6 +27,12 @@ import type {
 } from '../types/quiz';
 import { formatTimeAgo } from '../utils/revisionAlgorithm';
 import { getQuizFlagIconUrl } from '../utils/flagIcons';
+import {
+  computeRemainingPartitions,
+  loadQuizChunkMeta,
+  shuffleStrings,
+  type QuizChunkMeta,
+} from '../utils/quizChunking';
 
 interface DecksTabProps {
   decks: RevisionDeck[];
@@ -55,10 +62,20 @@ interface DecksTabProps {
       randomDrillOverride?: Partial<import('../types/quiz').QuizPlaySettings>;
       subset?: string[] | null;
       isMistakeReview?: boolean;
+      chunkSession?: {
+        key: string;
+        splitMode: 'random' | 'regional' | 'natural';
+        orderedItemNames: string[];
+        chunkItemNames: string[];
+        selectedSegmentsCount: number;
+        currentPartitionsN: number;
+      };
       neighborScope?: 'minimal' | 'all';
       minefieldDistanceScoring?: boolean;
     }
   ) => void;
+  inProgressReviews: Record<string, InProgressDeckReview>;
+  onClearInProgressReview: (key: string) => void;
   onResetQuizStatsInDeck: (quizId: string) => void;
   nowTimestamp: number;
 }
@@ -81,6 +98,8 @@ export const DecksTab: React.FC<DecksTabProps> = ({
   isOwnerMode,
   onToggleVerified,
   onStartDeckQuiz,
+  inProgressReviews,
+  onClearInProgressReview,
   onResetQuizStatsInDeck,
   nowTimestamp,
 }) => {
@@ -114,6 +133,144 @@ export const DecksTab: React.FC<DecksTabProps> = ({
 
   const topQuiz = activeFilteredQueue[0] || null;
   const topQuizFlagUrl = topQuiz ? getQuizFlagIconUrl(topQuiz.quiz) : null;
+
+  // Intra-Quiz Chunking State for the Hero ("Next Priority") Quiz
+  const topInProgressKey =
+    topQuiz && activeDeck
+      ? `${activeDeck.id}::${activeDirection}::${topQuiz.quiz.id}`
+      : null;
+  const topInProgress = topInProgressKey
+    ? inProgressReviews[topInProgressKey] || null
+    : null;
+
+  const [topChunkMeta, setTopChunkMeta] = useState<QuizChunkMeta | null>(null);
+  const [chunkSplitMode, setChunkSplitMode] = useState<'random' | 'regional' | 'natural'>(
+    'random'
+  );
+  const [chunkPartitionsN, setChunkPartitionsN] = useState<number>(1);
+  const [chunkSelectedSegments, setChunkSelectedSegments] = useState<number>(1);
+  const [freshOrderedPool, setFreshOrderedPool] = useState<{
+    quizId: string;
+    items: string[];
+  } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!topQuiz) {
+      setTopChunkMeta(null);
+      return;
+    }
+    loadQuizChunkMeta(topQuiz.quiz).then((meta) => {
+      if (!cancelled) setTopChunkMeta(meta);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [topQuiz?.quiz.id]);
+
+  // Sync slider N & splitMode whenever topQuiz or its saved inProgress state changes
+  useEffect(() => {
+    if (!topQuiz) return;
+    if (topInProgress) {
+      setChunkSplitMode(topInProgress.splitMode);
+      setChunkPartitionsN(Math.max(1, topInProgress.remainingPartitionsN));
+      setChunkSelectedSegments(1);
+    } else {
+      setChunkSplitMode('random');
+      setChunkPartitionsN(1);
+      setChunkSelectedSegments(1);
+    }
+  }, [topInProgressKey, topInProgress?.completedItemNames.length, topInProgress?.remainingPartitionsN]);
+
+  // Build frozen ordered item pool for topQuiz
+  const topFullOrderedItems = useMemo(() => {
+    if (!topQuiz) return [];
+    if (topInProgress && topInProgress.orderedItemNames.length > 0) {
+      return topInProgress.orderedItemNames;
+    }
+    const pendingMistakes = topQuiz.pendingMistakeReviewItems;
+    if (pendingMistakes && pendingMistakes.length > 0) {
+      return pendingMistakes;
+    }
+    if (topChunkMeta && topChunkMeta.quizId === topQuiz.quiz.id) {
+      if (freshOrderedPool && freshOrderedPool.quizId === topQuiz.quiz.id) {
+        return freshOrderedPool.items;
+      }
+      return topChunkMeta.itemNames;
+    }
+    return [];
+  }, [topQuiz, topInProgress, topChunkMeta, freshOrderedPool]);
+
+  // Lazily freeze a shuffled order once topChunkMeta loads for a fresh quiz
+  useEffect(() => {
+    if (
+      topQuiz &&
+      !topInProgress &&
+      topChunkMeta &&
+      topChunkMeta.quizId === topQuiz.quiz.id &&
+      freshOrderedPool?.quizId !== topQuiz.quiz.id
+    ) {
+      setFreshOrderedPool({
+        quizId: topQuiz.quiz.id,
+        items: shuffleStrings(topChunkMeta.itemNames),
+      });
+    }
+  }, [topQuiz?.quiz.id, topInProgress, topChunkMeta, freshOrderedPool?.quizId]);
+
+  const topCompletedSet = useMemo(
+    () => new Set(topInProgress?.completedItemNames || []),
+    [topInProgress]
+  );
+
+  const topRemainingItems = useMemo(
+    () => topFullOrderedItems.filter((n) => !topCompletedSet.has(n)),
+    [topFullOrderedItems, topCompletedSet]
+  );
+
+  const maxChunkN = useMemo(() => {
+    if (topRemainingItems.length < 4) return 1;
+    return Math.min(12, Math.max(1, Math.floor(topRemainingItems.length / 2)));
+  }, [topRemainingItems.length]);
+
+  const effectiveChunkN = Math.max(1, Math.min(chunkPartitionsN, maxChunkN));
+
+  const remainingPartitions = useMemo(
+    () =>
+      computeRemainingPartitions(
+        topRemainingItems,
+        effectiveChunkN,
+        chunkSplitMode,
+        topChunkMeta
+      ),
+    [topRemainingItems, effectiveChunkN, chunkSplitMode, topChunkMeta]
+  );
+
+  const safeSelectedSegments = Math.max(
+    1,
+    Math.min(chunkSelectedSegments, Math.max(1, remainingPartitions.length))
+  );
+
+  const selectedChunkItems = useMemo(() => {
+    const out: string[] = [];
+    for (let i = 0; i < safeSelectedSegments && i < remainingPartitions.length; i++) {
+      out.push(...remainingPartitions[i].items);
+    }
+    return out;
+  }, [remainingPartitions, safeSelectedSegments]);
+
+  const naturalPartitionCount =
+    topChunkMeta?.naturalClusters && topChunkMeta.naturalClusters.length >= 2
+      ? topChunkMeta.naturalClusters.length
+      : null;
+  const showNaturalSuggestion =
+    Boolean(naturalPartitionCount) &&
+    topCompletedSet.size === 0 &&
+    !(topQuiz?.pendingMistakeReviewItems && topQuiz.pendingMistakeReviewItems.length > 0) &&
+    chunkSplitMode !== 'natural' &&
+    effectiveChunkN > 1 &&
+    naturalPartitionCount !== null &&
+    naturalPartitionCount <= 25 &&
+    Math.abs(effectiveChunkN - naturalPartitionCount) <= 2;
 
   const unenrolledPool = useMemo(() => {
     const q = poolSearch.trim().toLowerCase();
@@ -442,13 +599,18 @@ export const DecksTab: React.FC<DecksTabProps> = ({
         <>
           {/* Next Priority Hero Card */}
           {topQuiz && activeDeck ? (
-            <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5">
+            <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/40 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-[11px] text-indigo-300 font-bold flex-wrap">
                   <span>NEXT PRIORITY IN "{activeDeck.name.toUpperCase()}"</span>
                   <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40">
                     {activeDirection === 'type' ? 'MAP → NAME (TYPE)' : 'NAME → MAP (CLICK)'}
                   </span>
+                  {topInProgress && topCompletedSet.size > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-extrabold">
+                      IN PROGRESS ({topCompletedSet.size}/{topFullOrderedItems.length})
+                    </span>
+                  )}
                   {topQuiz.pendingMistakeReviewItems &&
                     topQuiz.pendingMistakeReviewItems.length > 0 && (
                       <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-amber-200 font-extrabold">
@@ -464,7 +626,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                       className="w-7 h-5 object-cover rounded border border-slate-700"
                     />
                   )}
-                  <h2 className="text-lg font-black text-white">
+                  <h2 className="text-lg font-black text-white truncate">
                     {topQuiz.quiz.title}
                   </h2>
                 </div>
@@ -503,6 +665,146 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                 </div>
               </div>
 
+              {/* Intra-Quiz Partition / Chunking Controls */}
+              {topFullOrderedItems.length >= 4 && (
+                <div className="w-full lg:w-72 xl:w-80 bg-slate-950/75 border border-slate-800 rounded-lg p-2.5 space-y-2 shrink-0">
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <div className="flex items-center gap-1">
+                      <span className="text-slate-400 font-bold">Split:</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChunkSplitMode('random');
+                          setChunkSelectedSegments(1);
+                        }}
+                        className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
+                          chunkSplitMode === 'random'
+                            ? 'bg-purple-600 text-white'
+                            : 'bg-slate-900 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Random
+                      </button>
+                      {topChunkMeta?.isMapPolygon && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChunkSplitMode('regional');
+                            setChunkSelectedSegments(1);
+                          }}
+                          className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
+                            chunkSplitMode === 'regional'
+                              ? 'bg-purple-600 text-white'
+                              : 'bg-slate-900 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          Regional
+                        </button>
+                      )}
+                      {chunkSplitMode === 'natural' && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
+                          Natural
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-purple-300 font-bold">
+                        N={chunkSplitMode === 'natural' ? remainingPartitions.length : effectiveChunkN}
+                      </span>
+                      <input
+                        type="range"
+                        min={1}
+                        max={maxChunkN}
+                        value={effectiveChunkN}
+                        onChange={(e) => {
+                          const nextN = Number(e.target.value);
+                          if (chunkSplitMode === 'natural') {
+                            setChunkSplitMode('regional');
+                          }
+                          setChunkPartitionsN(nextN);
+                          setChunkSelectedSegments((prev) => Math.max(1, Math.min(prev, nextN)));
+                        }}
+                        className="w-16 accent-purple-500 cursor-pointer"
+                        title="Split remaining items into N chunks"
+                      />
+                      {topInProgress && topInProgressKey && (
+                        <button
+                          type="button"
+                          onClick={() => onClearInProgressReview(topInProgressKey)}
+                          className="text-slate-500 hover:text-rose-400 font-bold cursor-pointer"
+                          title="Reset in-progress chunks"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {showNaturalSuggestion && naturalPartitionCount && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setChunkSplitMode('natural');
+                        setChunkSelectedSegments(1);
+                      }}
+                      className="w-full py-0.5 px-2 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold cursor-pointer text-left"
+                    >
+                      Tip: Use Natural Regions ({naturalPartitionCount}) instead?
+                    </button>
+                  )}
+
+                  {(effectiveChunkN > 1 || topCompletedSet.size > 0 || chunkSplitMode === 'natural') && (
+                    <div className="space-y-1">
+                      <div className="w-full h-4 rounded bg-slate-900 border border-slate-800 overflow-hidden flex gap-px p-px">
+                        {topCompletedSet.size > 0 && (
+                          <div
+                            style={{
+                              width: `${(topCompletedSet.size / Math.max(1, topFullOrderedItems.length)) * 100}%`,
+                            }}
+                            className="h-full bg-emerald-500 rounded-l-sm"
+                            title={`${topCompletedSet.size} completed`}
+                          />
+                        )}
+                        {remainingPartitions.map((part, idx) => {
+                          const isPurple = idx < safeSelectedSegments;
+                          return (
+                            <button
+                              key={`${part.label}-${idx}`}
+                              type="button"
+                              onClick={() => setChunkSelectedSegments(idx + 1)}
+                              style={{
+                                width: `${(part.items.length / Math.max(1, topFullOrderedItems.length)) * 100}%`,
+                              }}
+                              title={`${part.label} — click to take first ${idx + 1} of ${remainingPartitions.length} remaining chunks`}
+                              className={`h-full transition cursor-pointer ${
+                                isPurple
+                                  ? 'bg-purple-500 hover:bg-purple-400'
+                                  : 'bg-slate-800 hover:bg-slate-700'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between text-[10px] text-slate-400">
+                        <span>
+                          Next:{' '}
+                          <strong className="text-purple-300">
+                            {selectedChunkItems.length} items
+                          </strong>{' '}
+                          ({safeSelectedSegments}/{remainingPartitions.length})
+                        </span>
+                        {topCompletedSet.size > 0 && (
+                          <span className="text-emerald-400 font-bold">
+                            {topCompletedSet.size}/{topFullOrderedItems.length} done
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
@@ -511,30 +813,60 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                       topQuiz.pendingMistakeReviewItems &&
                         topQuiz.pendingMistakeReviewItems.length > 0
                     );
-                    onStartDeckQuiz(topQuiz.quiz, {
-                      deckId: activeDeck.id,
-                      direction: activeDirection,
-                      subset: hasPendingMistakes ? topQuiz.pendingMistakeReviewItems : null,
-                      isMistakeReview: hasPendingMistakes,
-                    });
+                    const isChunked =
+                      topFullOrderedItems.length >= 4 &&
+                      (effectiveChunkN > 1 ||
+                        topCompletedSet.size > 0 ||
+                        chunkSplitMode === 'natural');
+                    if (isChunked && topInProgressKey && selectedChunkItems.length > 0) {
+                      onStartDeckQuiz(topQuiz.quiz, {
+                        deckId: activeDeck.id,
+                        direction: activeDirection,
+                        subset: selectedChunkItems,
+                        isMistakeReview: hasPendingMistakes,
+                        chunkSession: {
+                          key: topInProgressKey,
+                          splitMode: chunkSplitMode,
+                          orderedItemNames: topFullOrderedItems,
+                          chunkItemNames: selectedChunkItems,
+                          selectedSegmentsCount: safeSelectedSegments,
+                          currentPartitionsN:
+                            chunkSplitMode === 'natural'
+                              ? remainingPartitions.length
+                              : effectiveChunkN,
+                        },
+                      });
+                    } else {
+                      onStartDeckQuiz(topQuiz.quiz, {
+                        deckId: activeDeck.id,
+                        direction: activeDirection,
+                        subset: hasPendingMistakes ? topQuiz.pendingMistakeReviewItems : null,
+                        isMistakeReview: hasPendingMistakes,
+                      });
+                    }
                   }}
-                  className={`px-5 py-3 rounded-xl text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
-                    topQuiz.pendingMistakeReviewItems &&
-                    topQuiz.pendingMistakeReviewItems.length > 0
+                  className={`px-4 py-2.5 rounded-xl text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-lg ${
+                    effectiveChunkN > 1 || topCompletedSet.size > 0 || chunkSplitMode === 'natural'
+                      ? 'bg-purple-600 hover:bg-purple-500'
+                      : topQuiz.pendingMistakeReviewItems &&
+                        topQuiz.pendingMistakeReviewItems.length > 0
                       ? 'bg-amber-600 hover:bg-amber-500'
                       : 'bg-emerald-600 hover:bg-emerald-500'
                   }`}
                 >
-                  <Play className="w-4 h-4 fill-current" />
+                  <Play className="w-3.5 h-3.5 fill-current" />
                   <span>
-                    {topQuiz.pendingMistakeReviewItems &&
-                    topQuiz.pendingMistakeReviewItems.length > 0
-                      ? `Review Mistakes (${topQuiz.pendingMistakeReviewItems.length})`
+                    {effectiveChunkN > 1 || topCompletedSet.size > 0 || chunkSplitMode === 'natural'
+                      ? `Start (${selectedChunkItems.length})`
+                      : topQuiz.pendingMistakeReviewItems &&
+                        topQuiz.pendingMistakeReviewItems.length > 0
+                      ? `Mistakes (${topQuiz.pendingMistakeReviewItems.length})`
                       : 'Start Review'}
                   </span>
                 </button>
                 {topQuiz.pendingMistakeReviewItems &&
-                  topQuiz.pendingMistakeReviewItems.length > 0 && (
+                  topQuiz.pendingMistakeReviewItems.length > 0 &&
+                  !topInProgress && (
                     <button
                       type="button"
                       onClick={() =>
@@ -545,7 +877,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                           isMistakeReview: false,
                         })
                       }
-                      className="px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                      className="px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
                       title="Run full quiz instead of mistakes only"
                     >
                       Full

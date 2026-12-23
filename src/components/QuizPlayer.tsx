@@ -123,6 +123,8 @@ interface QuizPlayerProps {
   initialSettingsOverride?: Partial<QuizPlaySettings>;
   isUntrackedDrill?: boolean;
   isMistakeReview?: boolean;
+  isChunkedSession?: boolean;
+  nextQueueButtonLabel?: string;
   verifiedIds?: string[];
   isOwnerMode?: boolean;
   onToggleVerified?: (id: string) => void;
@@ -636,6 +638,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   initialSettingsOverride,
   isUntrackedDrill = false,
   isMistakeReview = false,
+  isChunkedSession = false,
+  nextQueueButtonLabel,
   verifiedIds = [],
   isOwnerMode = false,
   onToggleVerified,
@@ -663,6 +667,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [showOptionsPanel, setShowOptionsPanel] = useState<boolean>(false);
+  const [isInternalDrillMissed, setIsInternalDrillMissed] = useState<boolean>(false);
   const [showItemsList, setShowItemsList] = useState<boolean>(false);
   const [showMegaSlotEditor, setShowMegaSlotEditor] = useState<boolean>(false);
   const [showMegaProgressPanel, setShowMegaProgressPanel] = useState<boolean>(false);
@@ -2284,11 +2289,23 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   const isTrackedRun = useMemo(
     () =>
       !isUntrackedDrill &&
-      (!practiceSubset || isMistakeReview) &&
+      !isInternalDrillMissed &&
+      (!practiceSubset || isMistakeReview || isChunkedSession) &&
       settings.mode !== 'learn' &&
       (isMistakeReview ||
+        isChunkedSession ||
         isMatchingTrackedPreset(settings, trackedPreset, isFlagQuiz, isSpecialCitiesQuiz)),
-    [isUntrackedDrill, practiceSubset, isMistakeReview, settings, trackedPreset, isFlagQuiz, isSpecialCitiesQuiz]
+    [
+      isUntrackedDrill,
+      isInternalDrillMissed,
+      practiceSubset,
+      isMistakeReview,
+      isChunkedSession,
+      settings,
+      trackedPreset,
+      isFlagQuiz,
+      isSpecialCitiesQuiz,
+    ]
   );
 
   function advanceOrFinish(
@@ -3399,7 +3416,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         {/* PLAY + PAUSE + PROGRESS + OPTIONS + Map Controls */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
-            onClick={() => startOrRestartQuiz(practiceSubset, hasStarted)}
+            onClick={() => {
+              setIsInternalDrillMissed(false);
+              startOrRestartQuiz(practiceSubset, hasStarted);
+            }}
             className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer"
           >
             <Play className="w-3 h-3 fill-current" />
@@ -4491,7 +4511,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   </>
                 ) : (
                   <button
-                    onClick={() => startOrRestartQuiz(practiceSubset, hasStarted)}
+                    onClick={() => {
+              setIsInternalDrillMissed(false);
+              startOrRestartQuiz(practiceSubset, hasStarted);
+            }}
                     className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" />
@@ -7852,12 +7875,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     onClick={onNextInRevisionQueue}
                     className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition cursor-pointer"
                   >
-                    NEXT IN REVISION QUEUE →
+                    {nextQueueButtonLabel || 'NEXT IN REVISION QUEUE →'}
                   </button>
                 )}
 
                 <button
-                  onClick={() => startOrRestartQuiz(null, true)}
+                  onClick={() => {
+                    setIsInternalDrillMissed(false);
+                    startOrRestartQuiz(null, true);
+                  }}
                   className="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer"
                 >
                   REPEAT FULL
@@ -7879,6 +7905,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                       const missedNames = Object.values(regionStatuses)
                         .filter((s) => s.state === 'missed')
                         .map((s) => s.name);
+                      setIsInternalDrillMissed(true);
                       startOrRestartQuiz(missedNames, true);
                     }}
                     className="flex-1 py-2 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition cursor-pointer"

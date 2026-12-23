@@ -272,6 +272,28 @@ export interface RevisionDeck {
   createdAt: number;
 }
 
+export interface InProgressDeckReview {
+  /** Keyed by `${deckId}::${direction}::${quizId}` */
+  key: string;
+  deckId: string;
+  direction: DeckDirection;
+  quizId: string;
+  splitMode: 'random' | 'regional' | 'natural';
+  /** Frozen shuffled order of all items in this review cycle */
+  orderedItemNames: string[];
+  /** Items completed in earlier chunks */
+  completedItemNames: string[];
+  /** Items missed in earlier chunks */
+  missedItemNames: string[];
+  /** Cumulative seconds spent across earlier chunks */
+  accumulatedSeconds: number;
+  /** Partition count N for remaining items (auto-decrements after each completed chunk) */
+  remainingPartitionsN: number;
+  /** Whether this in-progress review is a belated mistakes-only review */
+  isMistakeReview?: boolean;
+  updatedAt: number;
+}
+
 export interface GlobalTrackedDefaults {
   typeMapStyle: MapDisplayStyle;
   clickMapStyle: MapDisplayStyle;

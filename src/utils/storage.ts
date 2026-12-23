@@ -30,6 +30,7 @@ export interface OwnerRevisionData {
   decks: RevisionDeck[];
   attempts: QuizAttempt[];
   globalTrackedDefaults: GlobalTrackedDefaults;
+  inProgressReviews?: Record<string, import('../types/quiz').InProgressDeckReview>;
 }
 
 export interface GlobalSiteConfig {
@@ -799,4 +800,30 @@ export function clearAttemptsForQuizInDeck(
   });
   localStorage.setItem(ATTEMPTS_STORAGE_KEY, JSON.stringify(next));
   return next;
+}
+
+const IN_PROGRESS_REVIEWS_KEY = 'geo_index_in_progress_deck_reviews_v1';
+
+export function loadInProgressDeckReviews(): Record<
+  string,
+  import('../types/quiz').InProgressDeckReview
+> {
+  try {
+    const raw = localStorage.getItem(IN_PROGRESS_REVIEWS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveInProgressDeckReviews(
+  map: Record<string, import('../types/quiz').InProgressDeckReview>
+): void {
+  try {
+    localStorage.setItem(IN_PROGRESS_REVIEWS_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
 }

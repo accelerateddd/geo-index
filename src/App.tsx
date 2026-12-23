@@ -21,6 +21,8 @@ import type {
   DeckDirection,
   DrillModeId,
   GlobalTrackedDefaults,
+  InProgressDeckReview,
+  MapDisplayStyle,
   QuizAttempt,
   QuizConfig,
   QuizPlaySettings,
@@ -36,6 +38,7 @@ import {
   loadDecks,
   loadEnrolledQuizIds,
   loadGlobalTrackedDefaults,
+  loadInProgressDeckReviews,
   loadOwnerGithubToken,
   loadOwnerUnlocked,
   overwriteAttempts,
@@ -43,6 +46,7 @@ import {
   saveCachedGlobalConfig,
   saveDecks,
   saveGlobalTrackedDefaults,
+  saveInProgressDeckReviews,
   saveOwnerCustomPassword,
   saveOwnerGithubToken,
   saveOwnerUnlocked,
@@ -122,6 +126,9 @@ export function App() {
     useState<DeckDirection>('type');
   const [globalTrackedDefaults, setGlobalTrackedDefaults] =
     useState<GlobalTrackedDefaults>(() => loadGlobalTrackedDefaults());
+  const [inProgressReviews, setInProgressReviews] = useState<
+    Record<string, InProgressDeckReview>
+  >(() => loadInProgressDeckReviews());
 
   const activeDeck = useMemo(
     () => decks.find((d) => d.id === activeDeckId) || decks[0],
@@ -178,6 +185,10 @@ export function App() {
           setGlobalTrackedDefaults(remote.globalTrackedDefaults);
           saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
         }
+        if (remote.inProgressReviews) {
+          setInProgressReviews(remote.inProgressReviews);
+          saveInProgressDeckReviews(remote.inProgressReviews);
+        }
       }
     });
   }, []);
@@ -192,6 +203,15 @@ export function App() {
     drillMode?: DrillModeId;
     isRandomDrill?: boolean;
     isMistakeReview?: boolean;
+    chunkSession?: {
+      key: string;
+      splitMode: 'random' | 'regional' | 'natural';
+      orderedItemNames: string[];
+      chunkItemNames: string[];
+      selectedSegmentsCount: number;
+      currentPartitionsN: number;
+    };
+    sessionNonce?: number;
     initialSettingsOverride?: Partial<QuizPlaySettings>;
   } | null>(null);
 
@@ -222,18 +242,38 @@ export function App() {
 
   const simulatedNow = useMemo(() => Date.now(), [attempts]);
 
-  const revisionQueue = useMemo(
-    () =>
-      buildRevisionQueue(
-        allQuizzes,
-        enrolledIds,
-        attempts,
-        simulatedNow,
-        activeDeck?.id,
-        activeDeckDirection
-      ),
-    [allQuizzes, enrolledIds, attempts, simulatedNow, activeDeck?.id, activeDeckDirection]
-  );
+  const revisionQueue = useMemo(() => {
+    const base = buildRevisionQueue(
+      allQuizzes,
+      enrolledIds,
+      attempts,
+      simulatedNow,
+      activeDeck?.id,
+      activeDeckDirection
+    );
+    if (!activeDeck) return base;
+    // Pin any in-progress chunked quiz for this deck + direction to the top of the queue until fully completed
+    const inProgList: typeof base = [];
+    const restList: typeof base = [];
+    for (const item of base) {
+      const k = `${activeDeck.id}::${activeDeckDirection}::${item.quiz.id}`;
+      const prog = inProgressReviews[k];
+      if (prog && prog.completedItemNames.length > 0) {
+        inProgList.push(item);
+      } else {
+        restList.push(item);
+      }
+    }
+    return [...inProgList, ...restList];
+  }, [
+    allQuizzes,
+    enrolledIds,
+    attempts,
+    simulatedNow,
+    activeDeck?.id,
+    activeDeckDirection,
+    inProgressReviews,
+  ]);
 
   function buildSessionSettingsOverride(opts: {
     direction: DeckDirection;
@@ -297,6 +337,14 @@ export function App() {
       randomDrillOverride?: Partial<QuizPlaySettings>;
       subset?: string[] | null;
       isMistakeReview?: boolean;
+      chunkSession?: {
+        key: string;
+        splitMode: 'random' | 'regional' | 'natural';
+        orderedItemNames: string[];
+        chunkItemNames: string[];
+        selectedSegmentsCount: number;
+        currentPartitionsN: number;
+      };
       neighborScope?: 'minimal' | 'all';
       minefieldDistanceScoring?: boolean;
     }
@@ -311,6 +359,8 @@ export function App() {
       drillMode: opts.drillMode,
       isRandomDrill: opts.isRandomDrill,
       isMistakeReview: opts.isMistakeReview,
+      chunkSession: opts.chunkSession,
+      sessionNonce: Date.now(),
       initialSettingsOverride:
         opts.randomDrillOverride || buildSessionSettingsOverride(opts),
     });
@@ -319,7 +369,8 @@ export function App() {
   function syncOwnerRevisionSnapshot(
     nextDecks: RevisionDeck[],
     nextAttempts: QuizAttempt[],
-    nextDefaults: GlobalTrackedDefaults
+    nextDefaults: GlobalTrackedDefaults,
+    nextInProgress: Record<string, InProgressDeckReview> = inProgressReviews
   ) {
     if (!isOwnerMode) return;
     const nextConfig: GlobalSiteConfig = {
@@ -329,23 +380,106 @@ export function App() {
         decks: nextDecks,
         attempts: nextAttempts,
         globalTrackedDefaults: nextDefaults,
+        inProgressReviews: nextInProgress,
       },
     };
     void publishOrSaveGlobalConfig(nextConfig);
   }
 
+  function handleClearInProgressReview(key: string) {
+    setInProgressReviews((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      saveInProgressDeckReviews(next);
+      syncOwnerRevisionSnapshot(decks, attempts, globalTrackedDefaults, next);
+      return next;
+    });
+  }
+
   function handleQuizComplete(attempt: QuizAttempt) {
+    const isDrill = Boolean(activeQuizSession?.drillMode || activeQuizSession?.isRandomDrill);
+    // Untracked drill attempts never modify deck priority scores
+    if (isDrill) return;
+
+    // Handle chunked / partitioned intra-quiz progress
+    const chunk = activeQuizSession?.chunkSession;
+    if (chunk && activeQuizSession?.deckId) {
+      const existing = inProgressReviews[chunk.key];
+      const ordered = existing?.orderedItemNames || chunk.orderedItemNames;
+      const completedSet = new Set<string>([
+        ...(existing?.completedItemNames || []),
+        ...chunk.chunkItemNames,
+      ]);
+      const missedSet = new Set<string>([
+        ...(existing?.missedItemNames || []),
+        ...attempt.missedRegions,
+      ]);
+      const totalDuration = (existing?.accumulatedSeconds || 0) + attempt.durationSeconds;
+      const remaining = ordered.filter((n) => !completedSet.has(n));
+
+      if (remaining.length > 0) {
+        const nextN = Math.max(1, chunk.currentPartitionsN - chunk.selectedSegmentsCount);
+        const updatedEntry: InProgressDeckReview = {
+          key: chunk.key,
+          deckId: activeQuizSession.deckId,
+          direction:
+            activeQuizSession.direction ||
+            (attempt.mode === 'click-named' ? 'click' : 'type'),
+          quizId: attempt.quizId,
+          splitMode: chunk.splitMode,
+          orderedItemNames: ordered,
+          completedItemNames: Array.from(completedSet),
+          missedItemNames: Array.from(missedSet),
+          accumulatedSeconds: totalDuration,
+          remainingPartitionsN: nextN,
+          isMistakeReview: Boolean(activeQuizSession.isMistakeReview),
+          updatedAt: Date.now(),
+        };
+        const nextMap = { ...inProgressReviews, [chunk.key]: updatedEntry };
+        setInProgressReviews(nextMap);
+        saveInProgressDeckReviews(nextMap);
+        syncOwnerRevisionSnapshot(decks, attempts, globalTrackedDefaults, nextMap);
+        return;
+      }
+
+      // Final chunk finished! Record ONE unified attempt and clear in-progress state
+      const totalCount = Math.max(1, ordered.length);
+      const missedRegions = Array.from(missedSet);
+      const correctCount = Math.max(0, totalCount - missedRegions.length);
+      const unifiedAttempt: QuizAttempt = {
+        ...attempt,
+        deckId: activeQuizSession.deckId,
+        direction:
+          activeQuizSession.direction ||
+          (attempt.mode === 'click-named' ? 'click' : 'type'),
+        isDrill: false,
+        isMistakeReview: Boolean(activeQuizSession.isMistakeReview),
+        correctCount,
+        totalCount,
+        scorePercent: Math.round((correctCount / totalCount) * 100),
+        missedRegions,
+        durationSeconds: Math.max(1, totalDuration),
+      };
+      const updatedAttempts = saveAttempt(unifiedAttempt);
+      setAttempts(updatedAttempts);
+      const nextMap = { ...inProgressReviews };
+      delete nextMap[chunk.key];
+      setInProgressReviews(nextMap);
+      saveInProgressDeckReviews(nextMap);
+      syncOwnerRevisionSnapshot(decks, updatedAttempts, globalTrackedDefaults, nextMap);
+      return;
+    }
+
     const taggedAttempt: QuizAttempt = {
       ...attempt,
       deckId: activeQuizSession?.deckId,
       direction:
         activeQuizSession?.direction ||
         (attempt.mode === 'click-named' ? 'click' : 'type'),
-      isDrill: Boolean(activeQuizSession?.drillMode || activeQuizSession?.isRandomDrill),
+      isDrill: false,
       isMistakeReview: Boolean(activeQuizSession?.isMistakeReview),
     };
-    // Untracked drill attempts never modify deck priority scores
-    if (taggedAttempt.isDrill) return;
     const updated = saveAttempt(taggedAttempt);
     setAttempts(updated);
     syncOwnerRevisionSnapshot(decks, updated, globalTrackedDefaults);
@@ -483,6 +617,10 @@ export function App() {
         if (remote.globalTrackedDefaults) {
           setGlobalTrackedDefaults(remote.globalTrackedDefaults);
           saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
+        }
+        if (remote.inProgressReviews) {
+          setInProgressReviews(remote.inProgressReviews);
+          saveInProgressDeckReviews(remote.inProgressReviews);
         }
       }
       if (pendingCoverageUnlock) {
@@ -904,7 +1042,7 @@ export function App() {
             />
           ) : (
             <QuizPlayer
-              key={`${activeQuizSession.quiz.id}-${activeQuizSession.deckId || 'free'}-${activeQuizSession.drillMode || activeQuizSession.direction || 'default'}-${
+              key={`${activeQuizSession.quiz.id}-${activeQuizSession.deckId || 'free'}-${activeQuizSession.drillMode || activeQuizSession.direction || 'default'}-${activeQuizSession.sessionNonce || 0}-${
                 activeQuizSession.subset ? activeQuizSession.subset.join(',') : 'all'
               }`}
               quiz={
@@ -918,6 +1056,13 @@ export function App() {
                 activeQuizSession.drillMode || activeQuizSession.isRandomDrill
               )}
               isMistakeReview={Boolean(activeQuizSession.isMistakeReview)}
+              isChunkedSession={Boolean(activeQuizSession.chunkSession)}
+              nextQueueButtonLabel={
+                activeQuizSession.chunkSession &&
+                inProgressReviews[activeQuizSession.chunkSession.key]
+                  ? 'BACK TO DECK (NEXT CHUNK READY) →'
+                  : 'NEXT IN DECK →'
+              }
               verifiedIds={verifiedIds}
               isOwnerMode={isOwnerMode}
               onToggleVerified={handleToggleVerified}
@@ -931,7 +1076,19 @@ export function App() {
               onNextInRevisionQueue={
                 activeQuizSession.fromQueue && revisionQueue.length > 0
                   ? () => {
-                      if (activeQuizSession.varietyMode || activeQuizSession.drillMode) {
+                      // If mid-way through a chunked quiz, return to Deck Hero card so user can adjust N or tap next purple segments
+                      if (
+                        activeQuizSession.chunkSession &&
+                        inProgressReviews[activeQuizSession.chunkSession.key]
+                      ) {
+                        setActiveQuizSession(null);
+                        return;
+                      }
+                      if (
+                        activeQuizSession.varietyMode ||
+                        activeQuizSession.drillMode ||
+                        activeQuizSession.isRandomDrill
+                      ) {
                         const pool = revisionQueue.filter(
                           (item) =>
                             !activeQuizSession.drillMode ||
@@ -941,19 +1098,64 @@ export function App() {
                           pool[Math.floor(Math.random() * Math.max(1, pool.length))] ||
                           revisionQueue[0];
                         if (pick) {
+                          const modes = ['type-highlighted', 'click-named', 'list-all'] as const;
+                          const pickedMode = modes[Math.floor(Math.random() * modes.length)];
+                          const typeStyles: MapDisplayStyle[] = [
+                            'all-outlines',
+                            'centroid-dot',
+                            'isolated-shape',
+                            'unit-vectors',
+                            'neighbor-deduction',
+                          ];
+                          const clickStyles: MapDisplayStyle[] = [
+                            'all-outlines',
+                            'minefield-no-outlines',
+                            'gmaps-pinpoint',
+                            'centroid-dot',
+                          ];
+                          const nextOverride: Partial<QuizPlaySettings> =
+                            activeQuizSession.isRandomDrill
+                              ? pickedMode === 'click-named'
+                                ? {
+                                    mode: 'click-named',
+                                    mapDisplayStyle:
+                                      clickStyles[Math.floor(Math.random() * clickStyles.length)],
+                                  }
+                                : pickedMode === 'list-all'
+                                ? { mode: 'list-all', listAllDisplayStyle: 'map-outlines' }
+                                : {
+                                    mode: 'type-highlighted',
+                                    mapDisplayStyle:
+                                      typeStyles[Math.floor(Math.random() * typeStyles.length)],
+                                  }
+                              : activeQuizSession.initialSettingsOverride || {};
                           setActiveQuizSession({
                             ...activeQuizSession,
                             quiz: pick.quiz,
                             subset: null,
+                            chunkSession: undefined,
+                            isMistakeReview: false,
+                            initialSettingsOverride: nextOverride,
+                            sessionNonce: Date.now(),
                           });
                         }
                       } else {
-                        const nextTop = revisionQueue[0];
+                        const nextTop =
+                          revisionQueue.find(
+                            (item) => item.quiz.id !== activeQuizSession.quiz.id
+                          ) || revisionQueue[0];
                         if (nextTop) {
+                          const hasMistakes = Boolean(
+                            nextTop.pendingMistakeReviewItems &&
+                              nextTop.pendingMistakeReviewItems.length > 0
+                          );
                           setActiveQuizSession({
                             ...activeQuizSession,
                             quiz: nextTop.quiz,
-                            subset: null,
+                            subset: hasMistakes ? nextTop.pendingMistakeReviewItems : null,
+                            isMistakeReview: hasMistakes,
+                            chunkSession: undefined,
+                            sessionNonce: Date.now(),
                           });
                         }
                       }
@@ -981,6 +1183,8 @@ export function App() {
             isOwnerMode={isOwnerMode}
             onToggleVerified={handleToggleVerified}
             onStartDeckQuiz={handleStartDeckQuiz}
+            inProgressReviews={inProgressReviews}
+            onClearInProgressReview={handleClearInProgressReview}
             onResetQuizStatsInDeck={handleResetQuizStatsInDeck}
             nowTimestamp={simulatedNow}
           />
