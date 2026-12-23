@@ -122,6 +122,7 @@ interface QuizPlayerProps {
   practiceSubset?: string[] | null;
   initialSettingsOverride?: Partial<QuizPlaySettings>;
   isUntrackedDrill?: boolean;
+  isMistakeReview?: boolean;
   verifiedIds?: string[];
   isOwnerMode?: boolean;
   onToggleVerified?: (id: string) => void;
@@ -477,6 +478,11 @@ const TYPE_GEOMETRY_MODES_INFO: Array<{
     label: 'UNIT_VECTORS',
     shortDesc: 'No shape drawn; shows unit vectors from center to the N closest items.',
   },
+  {
+    id: 'neighbor-deduction',
+    label: 'BORDERING_DIVISIONS',
+    shortDesc: 'Deduce the region from a list of its bordering subdivisions (minimal or all).',
+  },
 ];
 
 const CLICK_GEOMETRY_MODES_INFO: Array<{
@@ -629,6 +635,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   practiceSubset = null,
   initialSettingsOverride,
   isUntrackedDrill = false,
+  isMistakeReview = false,
   verifiedIds = [],
   isOwnerMode = false,
   onToggleVerified,
@@ -739,7 +746,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   const [learnFlashReveals, setLearnFlashReveals] = useState<Record<string, number>>({});
   const [activeLearnClusterIndices, setActiveLearnClusterIndices] = useState<number[]>([]);
   const [learnPartitionMethod, setLearnPartitionMethod] = useState<
-    'equal-count' | 'natural' | 'code1' | 'code2'
+    'equal-count' | 'natural' | 'province' | 'code1' | 'code2'
   >('equal-count');
   const [learnSubPracticeMode, setLearnSubPracticeMode] = useState<
     'flash' | 'type-highlighted' | 'click-named' | 'list-all'
@@ -1554,23 +1561,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }, [geoJsonData, format, quiz.category]);
 
   const countryOutlineGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
-    if (backgroundGeoJson && geoJsonData) {
-      const bbox = computeFeatureCollectionBBox(geoJsonData);
-      const clippedBg = backgroundGeoJson.features.filter((f) =>
-        bboxesIntersect(bbox, computeFeaturesBBox([f]), 2.5)
-      );
-      if (clippedBg.length > 0) {
-        return { type: 'FeatureCollection', features: clippedBg };
-      }
-    }
-    // For polygon quizzes, dissolve the actual quiz dataset into a razor-sharp high-res outer border
-    // instead of falling back to low-res 110m worldCountries!
+    // Prioritize dissolving the actual quiz polygon dataset FIRST so No-Outlines Minefield,
+    // Centroid Dot, and Isolated Outline always get a razor-sharp, true outer-only border
+    // (instead of a lower-res background ADM1 file with internal region borders like Denmark!)
     if (
       format === 'map-polygon' &&
       !isRiverOrLineQuiz &&
       geoJsonData &&
       geoJsonData.features.length > 0 &&
-      geoJsonData.features.length <= 600
+      geoJsonData.features.length <= 1200
     ) {
       const dissolvedOuter = dissolveFeaturesByItemName(
         geoJsonData,
@@ -1578,6 +1577,15 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       );
       if (dissolvedOuter && dissolvedOuter.features.length > 0) {
         return dissolvedOuter;
+      }
+    }
+    if (backgroundGeoJson && geoJsonData) {
+      const bbox = computeFeatureCollectionBBox(geoJsonData);
+      const clippedBg = backgroundGeoJson.features.filter((f) =>
+        bboxesIntersect(bbox, computeFeaturesBBox([f]), 2.5)
+      );
+      if (clippedBg.length > 0) {
+        return { type: 'FeatureCollection', features: clippedBg };
       }
     }
     if (!worldCountries) return null;
@@ -1766,13 +1774,19 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }, [roadOverlayLevel, localMajorRoads, mapZoom, mapViewportBounds]);
 
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
-    if (backgroundGeoJson && countryOutlineGeoJson && countryOutlineGeoJson.features.length > 1) {
-      return countryOutlineGeoJson;
+    if (backgroundGeoJson && geoJsonData) {
+      const bbox = computeFeatureCollectionBBox(geoJsonData);
+      const clippedBg = backgroundGeoJson.features.filter((f) =>
+        bboxesIntersect(bbox, computeFeaturesBBox([f]), 2.5)
+      );
+      if (clippedBg.length > 1) {
+        return { type: 'FeatureCollection', features: clippedBg };
+      }
     }
     const derived = computeBroaderRegionBordersGeoJson(effectiveGeoJsonData);
     if (derived) return derived;
     return backgroundGeoJson ? countryOutlineGeoJson : null;
-  }, [effectiveGeoJsonData, backgroundGeoJson, countryOutlineGeoJson]);
+  }, [effectiveGeoJsonData, backgroundGeoJson, geoJsonData, countryOutlineGeoJson]);
 
   const featuresByName = useMemo(() => {
     const map: Record<string, GeoJSON.Feature[]> = {};
@@ -1855,7 +1869,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       const p = feats?.[0]?.properties || {};
       const regionHint =
         p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || undefined;
-      if (regionHint && String(regionHint).trim().toLowerCase() !== name.toLowerCase()) {
+      if (regionHint && String(regionHint).trim()) {
         naturalGroupByItem[name] = String(regionHint).trim();
         countWithGroup++;
       }
@@ -1884,6 +1898,29 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     };
   }, [subdivisionCentroids, featuresByName, code1PartitionInfo, code2PartitionInfo, maxAreaCodeDigits]);
 
+  // Secondary Natural Partition by Province (e.g. Chile Communes have both `region` (16) and `province` (56))
+  const provincePartitionInfo = useMemo(() => {
+    const itemKeys = Object.keys(subdivisionCentroids);
+    if (itemKeys.length < 3) return null;
+    const provByItem: Record<string, string> = {};
+    let countWithProv = 0;
+    for (const name of itemKeys) {
+      const p = featuresByName[name]?.[0]?.properties || {};
+      const prov = p.province ? String(p.province).trim() : '';
+      if (prov) {
+        provByItem[name] = prov;
+        countWithProv++;
+      }
+    }
+    if (countWithProv < itemKeys.length * 0.5) return null;
+    const clusters = partitionByNaturalGroup(itemKeys, subdivisionCentroids, provByItem);
+    if (clusters.length < 2 || clusters.length >= itemKeys.length) return null;
+    return {
+      label: `Provinces (${clusters.length})`,
+      clusters,
+    };
+  }, [subdivisionCentroids, featuresByName]);
+
   const featureBBoxesByName = useMemo(() => {
     const boxes: Record<string, ReturnType<typeof computeFeaturesBBox>> = {};
     for (const [name, feats] of Object.entries(featuresByName)) {
@@ -1904,6 +1941,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
     if (learnPartitionMethod === 'natural' && naturalPartitionInfo) {
       return naturalPartitionInfo.clusters;
+    }
+    if (learnPartitionMethod === 'province' && provincePartitionInfo) {
+      return provincePartitionInfo.clusters;
     }
     if (learnClusterCount <= 1) return [];
     const itemKeys = Object.keys(subdivisionCentroids);
@@ -1935,6 +1975,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     settings.mode,
     learnPartitionMethod,
     naturalPartitionInfo,
+    provincePartitionInfo,
     code1PartitionInfo,
     code2PartitionInfo,
     learnClusterCount,
@@ -2242,10 +2283,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
   const isTrackedRun = useMemo(
     () =>
-      !practiceSubset &&
+      !isUntrackedDrill &&
+      (!practiceSubset || isMistakeReview) &&
       settings.mode !== 'learn' &&
-      isMatchingTrackedPreset(settings, trackedPreset, isFlagQuiz, isSpecialCitiesQuiz),
-    [practiceSubset, settings, trackedPreset, isFlagQuiz, isSpecialCitiesQuiz]
+      (isMistakeReview ||
+        isMatchingTrackedPreset(settings, trackedPreset, isFlagQuiz, isSpecialCitiesQuiz)),
+    [isUntrackedDrill, practiceSubset, isMistakeReview, settings, trackedPreset, isFlagQuiz, isSpecialCitiesQuiz]
   );
 
   function advanceOrFinish(
@@ -2915,6 +2958,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
           },
         };
         setRegionStatuses(updatedStatuses);
+        setLastWrongSubmission({
+          targetName: currentTargetName,
+          typedText: clickedName,
+        });
         setFeedbackBanner({
           type: 'missed',
           text: isTargetDecoy
@@ -3711,13 +3758,14 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 <BookOpen className="w-3 h-3" />
                 Learn Mode
               </span>
-              {(naturalPartitionInfo || code1PartitionInfo || code2PartitionInfo) && (
+              {(naturalPartitionInfo || provincePartitionInfo || code1PartitionInfo || code2PartitionInfo) && (
                 <select
                   value={learnPartitionMethod}
                   onChange={(e) => {
                     const nextMethod = e.target.value as
                       | 'equal-count'
                       | 'natural'
+                      | 'province'
                       | 'code1'
                       | 'code2';
                     setLearnPartitionMethod(nextMethod);
@@ -3737,6 +3785,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   )}
                   {naturalPartitionInfo && (
                     <option value="natural">{naturalPartitionInfo.label}</option>
+                  )}
+                  {provincePartitionInfo && (
+                    <option value="province">{provincePartitionInfo.label}</option>
                   )}
                 </select>
               )}
@@ -3945,6 +3996,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     )}
                   <span className="truncate">
                     {feedbackBanner.type === 'missed' &&
+                    effectivePlayMode !== 'click-named' &&
                     lastWrongSubmission &&
                     lastWrongSubmission.typedText !== 'REVEALED'
                       ? (() => {
@@ -5395,6 +5447,44 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                                   }
                                   className="w-28 accent-indigo-500 cursor-pointer"
                                 />
+                              </div>
+                            )}
+
+                            {settings.mapDisplayStyle === 'neighbor-deduction' && (
+                              <div className="flex items-center gap-1.5 bg-slate-900 px-2 py-1 rounded border border-indigo-500/40 text-[11px]">
+                                <span className="text-indigo-300 font-bold">BORDERS:</span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      neighborDeductionScope: 'minimal',
+                                    }))
+                                  }
+                                  className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                                    (settings.neighborDeductionScope || 'minimal') === 'minimal'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  Minimal
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      neighborDeductionScope: 'all',
+                                    }))
+                                  }
+                                  className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                                    settings.neighborDeductionScope === 'all'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  All
+                                </button>
                               </div>
                             )}
                           </div>

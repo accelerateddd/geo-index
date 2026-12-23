@@ -799,6 +799,37 @@ const SCRIPT_AND_LANGUAGE_QUIZZES: QuizConfig[] = [
   },
 ];
 
+const CHILE_SUBDIVISION_QUIZZES: QuizConfig[] = [
+  {
+    id: 'cl-provinces',
+    title: 'Chile: Provinces (56)',
+    category: 'niche-subdivisions',
+    format: 'map-polygon',
+    countryOrRegion: 'Chile',
+    geoJsonUrl: '/data/cl-provinces.geojson',
+    backgroundGeoJsonUrl: '/data/adm1/chl.geojson',
+    nameProperty: 'name',
+    defaultCenter: [-35.7, -71.5],
+    defaultZoom: 4,
+    totalItems: 56,
+    tags: ['CHL', 'SOUTH_AMERICA', '2nd-level-divisions'],
+  },
+  {
+    id: 'cl-communes',
+    title: 'Chile: Communes / Municipalities (345)',
+    category: 'niche-subdivisions',
+    format: 'map-polygon',
+    countryOrRegion: 'Chile',
+    geoJsonUrl: '/data/cl-communes.geojson',
+    backgroundGeoJsonUrl: '/data/adm1/chl.geojson',
+    nameProperty: 'name',
+    defaultCenter: [-35.7, -71.5],
+    defaultZoom: 4,
+    totalItems: 345,
+    tags: ['CHL', 'SOUTH_AMERICA', '3rd-level-divisions'],
+  },
+];
+
 const usaCountySeatAll = usaCountySeatQuizzes as unknown as QuizConfig[];
 const usaCountySeatStateQuizzes = usaCountySeatAll.filter((q) => !q.isMegaQuiz);
 const usaCountySeatMegaQuizzes = usaCountySeatAll.filter((q) => q.isMegaQuiz);
@@ -806,6 +837,7 @@ const usaCountySeatMegaQuizzes = usaCountySeatAll.filter((q) => q.isMegaQuiz);
 const BASE_QUIZZES: QuizConfig[] = [
   ...CORE_QUIZZES,
   ...SCRIPT_AND_LANGUAGE_QUIZZES,
+  ...CHILE_SUBDIVISION_QUIZZES,
   PERIODIC_TABLE_QUIZ,
   NORTHERN_IRELAND_COUNTIES_QUIZ,
   ...(usPlatesQuiz as unknown as QuizConfig[]),

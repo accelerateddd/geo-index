@@ -25,9 +25,18 @@ const MEGA_PROGRESS_PREFIX = 'geoquiz_mega_progress_v1_';
 const IDB_NAME = 'geoquiz_db';
 const IDB_STORE = 'geojson_store';
 
+export interface OwnerRevisionData {
+  updatedAt: number;
+  decks: RevisionDeck[];
+  attempts: QuizAttempt[];
+  globalTrackedDefaults: GlobalTrackedDefaults;
+}
+
 export interface GlobalSiteConfig {
   verifiedQuizIds: string[];
   megaQuizDefaultOverrides: Record<string, Record<string, string>>;
+  /** Owner-only synced decks & revision history (persisted via Owner login + GitHub/local sync) */
+  ownerRevisionData?: OwnerRevisionData;
 }
 
 const DEFAULT_GLOBAL_CONFIG: GlobalSiteConfig = {
@@ -225,6 +234,7 @@ export function loadCachedGlobalConfig(): GlobalSiteConfig {
         : DEFAULT_GLOBAL_CONFIG.verifiedQuizIds,
       megaQuizDefaultOverrides:
         parsed.megaQuizDefaultOverrides || DEFAULT_GLOBAL_CONFIG.megaQuizDefaultOverrides,
+      ownerRevisionData: parsed.ownerRevisionData,
     };
   } catch {
     return DEFAULT_GLOBAL_CONFIG;
@@ -249,12 +259,21 @@ export async function fetchLiveGlobalConfig(): Promise<GlobalSiteConfig> {
         ...(remote.verifiedQuizIds || []),
         ...(hasLocalCache ? local.verifiedQuizIds : []),
       ]);
+      const remoteOwnerRev = remote.ownerRevisionData;
+      const localOwnerRev = hasLocalCache ? local.ownerRevisionData : undefined;
+      const chosenOwnerRev =
+        remoteOwnerRev && localOwnerRev
+          ? remoteOwnerRev.updatedAt >= localOwnerRev.updatedAt
+            ? remoteOwnerRev
+            : localOwnerRev
+          : remoteOwnerRev || localOwnerRev;
       const merged: GlobalSiteConfig = {
         verifiedQuizIds: Array.from(verifiedSet),
         megaQuizDefaultOverrides: {
           ...(remote.megaQuizDefaultOverrides || {}),
           ...(hasLocalCache ? local.megaQuizDefaultOverrides : {}),
         },
+        ...(chosenOwnerRev ? { ownerRevisionData: chosenOwnerRev } : {}),
       };
       saveCachedGlobalConfig(merged);
       return merged;

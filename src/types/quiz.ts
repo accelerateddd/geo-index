@@ -286,6 +286,8 @@ export interface QuizAttempt {
   direction?: DeckDirection;
   /** Untracked drill attempts never affect deck priority scores */
   isDrill?: boolean;
+  /** True when this tracked attempt was a belated mistakes-only review */
+  isMistakeReview?: boolean;
   timestamp: number; // ms since epoch
   scorePercent: number; // 0 - 100
   correctCount: number;
@@ -329,4 +331,6 @@ export interface RevisionQueueItem {
   stabilityDays?: number | null;
   /** Error-weighted Difficulty D in [1, 10] */
   difficultyScore?: number | null;
+  /** Non-empty when the last tracked full run had mistakes — triggers a belated mistakes-only review on the next cycle */
+  pendingMistakeReviewItems?: string[];
 }

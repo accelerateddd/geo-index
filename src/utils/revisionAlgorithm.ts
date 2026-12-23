@@ -307,7 +307,22 @@ export function buildRevisionQueue(
     .filter((q) => enrolledSet.has(q.id))
     .map((quiz) => {
       const stats = computeQuizStats(quiz.id, scopedAttempts);
-      return evaluateRevisionItem(quiz, stats, now);
+      const item = evaluateRevisionItem(quiz, stats, now);
+      // Belated Mistake Review cycle: if the most recent tracked attempt for this quiz
+      // was a full run with mistakes, the next review drills ONLY those mistakes.
+      // If it was flawless (0 mistakes) or already a mistake review, next review is a normal full run.
+      const quizScoped = scopedAttempts
+        .filter((a) => a.quizId === quiz.id)
+        .sort((a, b) => a.timestamp - b.timestamp);
+      const lastAttempt = quizScoped[quizScoped.length - 1];
+      if (
+        lastAttempt &&
+        !lastAttempt.isMistakeReview &&
+        lastAttempt.missedRegions.length > 0
+      ) {
+        item.pendingMistakeReviewItems = [...lastAttempt.missedRegions];
+      }
+      return item;
     })
     .sort((a, b) => {
       if (b.priorityScore !== a.priorityScore) {

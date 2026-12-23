@@ -18,7 +18,7 @@ export const DEFAULT_PHONETIC_VOWELS: Record<string, string> = {
 };
 
 export const DEFAULT_PHONETIC_CONSONANTS: Record<string, string> = {
-  '0': 'r',
+  '0': 'm',
   '1': 't',
   '2': 'p',
   '3': 's',
@@ -37,13 +37,32 @@ export function loadPhoneticNumberConfig(): PhoneticNumberConfig {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const mergedConsonants: Record<string, string> = {
+        ...DEFAULT_PHONETIC_CONSONANTS,
+        ...(parsed.consonants || {}),
+      };
+      // Migrate untouched legacy default (0 -> r) to the new default (0 -> m)
+      const isLegacyDefault =
+        mergedConsonants['0'] === 'r' &&
+        mergedConsonants['1'] === 't' &&
+        mergedConsonants['2'] === 'p' &&
+        mergedConsonants['3'] === 's' &&
+        mergedConsonants['4'] === 'd' &&
+        mergedConsonants['5'] === 'f' &&
+        mergedConsonants['6'] === 'g' &&
+        mergedConsonants['7'] === 'k' &&
+        mergedConsonants['8'] === 'l' &&
+        mergedConsonants['9'] === 'n';
+      if (isLegacyDefault) {
+        mergedConsonants['0'] = 'm';
+      }
       return {
         mode:
           parsed.mode === 'consonant-first' || parsed.mode === 'vowel-first'
             ? parsed.mode
             : 'off',
         vowels: { ...DEFAULT_PHONETIC_VOWELS, ...(parsed.vowels || {}) },
-        consonants: { ...DEFAULT_PHONETIC_CONSONANTS, ...(parsed.consonants || {}) },
+        consonants: mergedConsonants,
       };
     }
   } catch {

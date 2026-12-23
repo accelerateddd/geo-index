@@ -38,6 +38,7 @@ import {
   loadGlobalTrackedDefaults,
   loadOwnerGithubToken,
   loadOwnerUnlocked,
+  overwriteAttempts,
   saveAttempt,
   saveCachedGlobalConfig,
   saveDecks,
@@ -163,6 +164,21 @@ export function App() {
   useEffect(() => {
     fetchLiveGlobalConfig().then((cfg) => {
       setGlobalConfig(cfg);
+      if (loadOwnerUnlocked() && cfg.ownerRevisionData) {
+        const remote = cfg.ownerRevisionData;
+        if (Array.isArray(remote.decks) && remote.decks.length > 0) {
+          setDecks(remote.decks);
+          saveDecks(remote.decks);
+        }
+        if (Array.isArray(remote.attempts) && remote.attempts.length > 0) {
+          setAttempts(remote.attempts);
+          overwriteAttempts(remote.attempts);
+        }
+        if (remote.globalTrackedDefaults) {
+          setGlobalTrackedDefaults(remote.globalTrackedDefaults);
+          saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
+        }
+      }
     });
   }, []);
 
@@ -174,6 +190,8 @@ export function App() {
     direction?: DeckDirection;
     varietyMode?: boolean;
     drillMode?: DrillModeId;
+    isRandomDrill?: boolean;
+    isMistakeReview?: boolean;
     initialSettingsOverride?: Partial<QuizPlaySettings>;
   } | null>(null);
 
@@ -275,20 +293,45 @@ export function App() {
       direction: DeckDirection;
       varietyMode?: boolean;
       drillMode?: DrillModeId;
+      isRandomDrill?: boolean;
+      randomDrillOverride?: Partial<QuizPlaySettings>;
+      subset?: string[] | null;
+      isMistakeReview?: boolean;
       neighborScope?: 'minimal' | 'all';
       minefieldDistanceScoring?: boolean;
     }
   ) {
     setActiveQuizSession({
       quiz,
-      subset: null,
+      subset: opts.subset ?? null,
       fromQueue: true,
       deckId: opts.deckId,
       direction: opts.direction,
       varietyMode: opts.varietyMode,
       drillMode: opts.drillMode,
-      initialSettingsOverride: buildSessionSettingsOverride(opts),
+      isRandomDrill: opts.isRandomDrill,
+      isMistakeReview: opts.isMistakeReview,
+      initialSettingsOverride:
+        opts.randomDrillOverride || buildSessionSettingsOverride(opts),
     });
+  }
+
+  function syncOwnerRevisionSnapshot(
+    nextDecks: RevisionDeck[],
+    nextAttempts: QuizAttempt[],
+    nextDefaults: GlobalTrackedDefaults
+  ) {
+    if (!isOwnerMode) return;
+    const nextConfig: GlobalSiteConfig = {
+      ...globalConfig,
+      ownerRevisionData: {
+        updatedAt: Date.now(),
+        decks: nextDecks,
+        attempts: nextAttempts,
+        globalTrackedDefaults: nextDefaults,
+      },
+    };
+    void publishOrSaveGlobalConfig(nextConfig);
   }
 
   function handleQuizComplete(attempt: QuizAttempt) {
@@ -298,12 +341,14 @@ export function App() {
       direction:
         activeQuizSession?.direction ||
         (attempt.mode === 'click-named' ? 'click' : 'type'),
-      isDrill: Boolean(activeQuizSession?.drillMode),
+      isDrill: Boolean(activeQuizSession?.drillMode || activeQuizSession?.isRandomDrill),
+      isMistakeReview: Boolean(activeQuizSession?.isMistakeReview),
     };
     // Untracked drill attempts never modify deck priority scores
     if (taggedAttempt.isDrill) return;
     const updated = saveAttempt(taggedAttempt);
     setAttempts(updated);
+    syncOwnerRevisionSnapshot(decks, updated, globalTrackedDefaults);
   }
 
   function handleToggleQuizInDeck(deckId: string, quizId: string) {
@@ -319,6 +364,7 @@ export function App() {
         };
       });
       saveDecks(next);
+      syncOwnerRevisionSnapshot(next, attempts, globalTrackedDefaults);
       return next;
     });
   }
@@ -333,6 +379,7 @@ export function App() {
     setDecks((prev) => {
       const next = [...prev, newDeck];
       saveDecks(next);
+      syncOwnerRevisionSnapshot(next, attempts, globalTrackedDefaults);
       return next;
     });
     setActiveDeckId(newDeck.id);
@@ -342,6 +389,7 @@ export function App() {
     setDecks((prev) => {
       const next = prev.map((d) => (d.id === deckId ? { ...d, name } : d));
       saveDecks(next);
+      syncOwnerRevisionSnapshot(next, attempts, globalTrackedDefaults);
       return next;
     });
   }
@@ -354,6 +402,7 @@ export function App() {
       if (activeDeckId === deckId) {
         setActiveDeckId(next[0].id);
       }
+      syncOwnerRevisionSnapshot(next, attempts, globalTrackedDefaults);
       return next;
     });
   }
@@ -361,6 +410,7 @@ export function App() {
   function handleChangeGlobalTrackedDefaults(next: GlobalTrackedDefaults) {
     setGlobalTrackedDefaults(next);
     saveGlobalTrackedDefaults(next);
+    syncOwnerRevisionSnapshot(decks, attempts, next);
   }
 
   function handleResetQuizStatsInDeck(quizId: string) {
@@ -370,6 +420,7 @@ export function App() {
       activeDeckDirection
     );
     setAttempts(updated);
+    syncOwnerRevisionSnapshot(decks, updated, globalTrackedDefaults);
   }
 
   async function publishOrSaveGlobalConfig(nextConfig: GlobalSiteConfig) {
@@ -419,6 +470,21 @@ export function App() {
       saveOwnerUnlocked(true);
       setOwnerPasswordInput('');
       setOwnerPasswordError(null);
+      if (globalConfig.ownerRevisionData) {
+        const remote = globalConfig.ownerRevisionData;
+        if (Array.isArray(remote.decks) && remote.decks.length > 0) {
+          setDecks(remote.decks);
+          saveDecks(remote.decks);
+        }
+        if (Array.isArray(remote.attempts) && remote.attempts.length > 0) {
+          setAttempts(remote.attempts);
+          overwriteAttempts(remote.attempts);
+        }
+        if (remote.globalTrackedDefaults) {
+          setGlobalTrackedDefaults(remote.globalTrackedDefaults);
+          saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
+        }
+      }
       if (pendingCoverageUnlock) {
         setPendingCoverageUnlock(false);
         setActiveQuizSession(null);
@@ -721,25 +787,36 @@ export function App() {
                   set global default sub-quizzes on Mega Quizzes.
                 </p>
 
-                <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+                <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800 gap-2">
                   <div>
                     <div className="font-bold text-emerald-300">OWNER SESSION UNLOCKED</div>
                     <div className="text-[11px] text-slate-500">
-                      All global changes save locally and sync on updates
+                      Decks, revision history &amp; verified data sync automatically when unlocked
                     </div>
                   </div>
-                  <button
-                    onClick={() => {
-                      setIsOwnerMode(false);
-                      saveOwnerUnlocked(false);
-                      if (activeTab === 'coverage') {
-                        setActiveTab('explore');
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        syncOwnerRevisionSnapshot(decks, attempts, globalTrackedDefaults)
                       }
-                    }}
-                    className="px-3 py-1.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 font-bold cursor-pointer"
-                  >
-                    LOCK SESSION
-                  </button>
+                      className="px-2.5 py-1.5 rounded bg-indigo-600/25 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-600/40 font-bold cursor-pointer"
+                    >
+                      SYNC NOW
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsOwnerMode(false);
+                        saveOwnerUnlocked(false);
+                        if (activeTab === 'coverage') {
+                          setActiveTab('explore');
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 font-bold cursor-pointer"
+                    >
+                      LOCK
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5 pt-1 border-t border-slate-800">
@@ -837,7 +914,10 @@ export function App() {
               allQuizzes={allQuizzes}
               practiceSubset={activeQuizSession.subset}
               initialSettingsOverride={activeQuizSession.initialSettingsOverride}
-              isUntrackedDrill={Boolean(activeQuizSession.drillMode)}
+              isUntrackedDrill={Boolean(
+                activeQuizSession.drillMode || activeQuizSession.isRandomDrill
+              )}
+              isMistakeReview={Boolean(activeQuizSession.isMistakeReview)}
               verifiedIds={verifiedIds}
               isOwnerMode={isOwnerMode}
               onToggleVerified={handleToggleVerified}
