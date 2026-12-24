@@ -105,6 +105,8 @@ export interface QuizPlaySettings {
   clickDecoyRatio?: number;
   /** Which completed regions remain highlighted in Click mode: 'last' (default), 'none', 'mistakes', or 'all' */
   clickCompletedHighlight?: 'last' | 'none' | 'mistakes' | 'all';
+  /** In Click mode, split grouped multi-code items (e.g. "404 / 678 / 470") into individual prompts that each click the parent polygon */
+  clickSplitGroupedTerms?: boolean;
   /** Auto-reset zoom back out after each click in Google Map Pinpoint mode */
   pinpointResetZoom?: boolean;
   /** Use Google Map Pinpoint distance-based scoring for No-Outlines Minefield */

@@ -599,7 +599,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
         <>
           {/* Next Priority Hero Card */}
           {topQuiz && activeDeck ? (
-            <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/40 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/40 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-[11px] text-indigo-300 font-bold flex-wrap">
                   <span>NEXT PRIORITY IN "{activeDeck.name.toUpperCase()}"</span>
@@ -665,9 +665,45 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                 </div>
               </div>
 
-              {/* Intra-Quiz Partition / Chunking Controls */}
+              {/* Intra-Quiz Partition / Chunking Controls (Fixed-width layout so slider never shifts while dragging) */}
               {topFullOrderedItems.length >= 4 && (
                 <div className="w-full lg:w-72 xl:w-80 bg-slate-950/75 border border-slate-800 rounded-lg p-2.5 space-y-2 shrink-0">
+                  {/* Dedicated fixed slider row at the top so its X/Y coordinates never shift */}
+                  <div className="flex items-center gap-2 text-[10px]">
+                    <span className="text-purple-300 font-bold w-9 shrink-0 tabular-nums">
+                      N={chunkSplitMode === 'natural' ? remainingPartitions.length : effectiveChunkN}
+                    </span>
+                    <input
+                      type="range"
+                      min={1}
+                      max={maxChunkN}
+                      value={effectiveChunkN}
+                      onChange={(e) => {
+                        const nextN = Number(e.target.value);
+                        if (chunkSplitMode === 'natural') {
+                          setChunkSplitMode('regional');
+                        }
+                        setChunkPartitionsN(nextN);
+                        setChunkSelectedSegments((prev) => Math.max(1, Math.min(prev, nextN)));
+                      }}
+                      className="flex-1 min-w-0 accent-purple-500 cursor-pointer"
+                      title="Split remaining items into N chunks"
+                    />
+                    <div className="w-4 shrink-0 flex justify-end">
+                      {topInProgress && topInProgressKey && (
+                        <button
+                          type="button"
+                          onClick={() => onClearInProgressReview(topInProgressKey)}
+                          className="text-slate-500 hover:text-rose-400 font-bold cursor-pointer"
+                          title="Reset in-progress chunks"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Mode row below slider */}
                   <div className="flex items-center justify-between gap-2 text-[10px]">
                     <div className="flex items-center gap-1">
                       <span className="text-slate-400 font-bold">Split:</span>
@@ -707,38 +743,11 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                         </span>
                       )}
                     </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-purple-300 font-bold">
-                        N={chunkSplitMode === 'natural' ? remainingPartitions.length : effectiveChunkN}
+                    {topCompletedSet.size > 0 && (
+                      <span className="text-emerald-400 font-bold tabular-nums">
+                        {topCompletedSet.size}/{topFullOrderedItems.length} done
                       </span>
-                      <input
-                        type="range"
-                        min={1}
-                        max={maxChunkN}
-                        value={effectiveChunkN}
-                        onChange={(e) => {
-                          const nextN = Number(e.target.value);
-                          if (chunkSplitMode === 'natural') {
-                            setChunkSplitMode('regional');
-                          }
-                          setChunkPartitionsN(nextN);
-                          setChunkSelectedSegments((prev) => Math.max(1, Math.min(prev, nextN)));
-                        }}
-                        className="w-16 accent-purple-500 cursor-pointer"
-                        title="Split remaining items into N chunks"
-                      />
-                      {topInProgress && topInProgressKey && (
-                        <button
-                          type="button"
-                          onClick={() => onClearInProgressReview(topInProgressKey)}
-                          className="text-slate-500 hover:text-rose-400 font-bold cursor-pointer"
-                          title="Reset in-progress chunks"
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
+                    )}
                   </div>
 
                   {showNaturalSuggestion && naturalPartitionCount && (
@@ -786,7 +795,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                           );
                         })}
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <div className="flex items-center justify-between text-[10px] text-slate-400 tabular-nums">
                         <span>
                           Next:{' '}
                           <strong className="text-purple-300">
@@ -794,11 +803,6 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                           </strong>{' '}
                           ({safeSelectedSegments}/{remainingPartitions.length})
                         </span>
-                        {topCompletedSet.size > 0 && (
-                          <span className="text-emerald-400 font-bold">
-                            {topCompletedSet.size}/{topFullOrderedItems.length} done
-                          </span>
-                        )}
                       </div>
                     </div>
                   )}
@@ -845,7 +849,7 @@ export const DecksTab: React.FC<DecksTabProps> = ({
                       });
                     }
                   }}
-                  className={`px-4 py-2.5 rounded-xl text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-lg ${
+                  className={`w-36 py-2.5 rounded-xl text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer shadow-lg tabular-nums ${
                     effectiveChunkN > 1 || topCompletedSet.size > 0 || chunkSplitMode === 'natural'
                       ? 'bg-purple-600 hover:bg-purple-500'
                       : topQuiz.pendingMistakeReviewItems &&

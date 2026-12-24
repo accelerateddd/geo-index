@@ -1145,7 +1145,9 @@ export function computeBroaderRegionBordersGeoJson(
   const byGroup = new Map<string, GeoJSON.Feature[]>();
   for (const f of fc.features) {
     const p = f.properties || {};
-    const group = String(p.slotKey || p.widerRegion || p.region || '').trim();
+    const group = String(
+      p.slotKey || p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || ''
+    ).trim();
     if (!group) continue;
     let list = byGroup.get(group);
     if (!list) {

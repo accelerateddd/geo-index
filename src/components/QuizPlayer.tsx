@@ -114,6 +114,39 @@ function generateRandomPreviewNumbers(): [string, string, string] {
   const gen = () => String(Math.floor(100 + Math.random() * 900));
   return [gen(), gen(), gen()];
 }
+
+const TERM_KEY_PREFIX = '__TERM__:';
+
+function splitGroupedItemTerms(itemName: string): string[] {
+  const trimmed = itemName.trim();
+  if (!trimmed) return [];
+  if (trimmed.includes('/')) {
+    const parts = trimmed
+      .split('/')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length > 1) return parts;
+  }
+  if (/^\d+(\s+\d+)+$/.test(trimmed)) {
+    return trimmed.split(/\s+/).filter(Boolean);
+  }
+  return [trimmed];
+}
+
+function makeTermKey(term: string, parentKey: string): string {
+  return `${TERM_KEY_PREFIX}${term}::${parentKey}`;
+}
+
+function parseTermKey(key: string): { term: string; parentKey: string } | null {
+  if (!key.startsWith(TERM_KEY_PREFIX)) return null;
+  const rest = key.slice(TERM_KEY_PREFIX.length);
+  const sepIdx = rest.indexOf('::');
+  if (sepIdx === -1) return null;
+  return {
+    term: rest.slice(0, sepIdx),
+    parentKey: rest.slice(sepIdx + 2),
+  };
+}
 import { MegaProgressPanel } from './MegaProgressPanel';
 
 interface QuizPlayerProps {
@@ -1543,6 +1576,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     if (itemKey.startsWith('__DECOY__:')) {
       return applyPhoneticNumberMapping(itemKey.slice('__DECOY__:'.length), phoneticConfig);
     }
+    const parsedTerm = parseTermKey(itemKey);
+    if (parsedTerm) {
+      return applyPhoneticNumberMapping(parsedTerm.term, phoneticConfig);
+    }
     const rawBaseLabel = !isMegaQuiz
       ? getTypedTargetName(itemKey)
       : (() => {
@@ -1779,6 +1816,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   }, [roadOverlayLevel, localMajorRoads, mapZoom, mapViewportBounds]);
 
   const subQuizOutlinesGeoJson = useMemo<GeoJSON.FeatureCollection | null>(() => {
+    // Prioritize dissolving the quiz's OWN granular polygons by their parent region property FIRST
+    // so higher-level borders (e.g. Chile Regions on Chile Communes) align 100% with the subdivision data!
+    if (
+      effectiveGeoJsonData &&
+      effectiveGeoJsonData.features.length > 0 &&
+      effectiveGeoJsonData.features.length <= 1500
+    ) {
+      const derived = computeBroaderRegionBordersGeoJson(effectiveGeoJsonData);
+      if (derived && derived.features.length > 1) return derived;
+    }
     if (backgroundGeoJson && geoJsonData) {
       const bbox = computeFeatureCollectionBBox(geoJsonData);
       const clippedBg = backgroundGeoJson.features.filter((f) =>
@@ -1788,8 +1835,8 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         return { type: 'FeatureCollection', features: clippedBg };
       }
     }
-    const derived = computeBroaderRegionBordersGeoJson(effectiveGeoJsonData);
-    if (derived) return derived;
+    const derivedFallback = computeBroaderRegionBordersGeoJson(effectiveGeoJsonData);
+    if (derivedFallback) return derivedFallback;
     return backgroundGeoJson ? countryOutlineGeoJson : null;
   }, [effectiveGeoJsonData, backgroundGeoJson, geoJsonData, countryOutlineGeoJson]);
 
@@ -2041,7 +2088,17 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         ? allNames.filter((n) => subset.includes(n))
         : allNames;
 
-    const shuffled = [...activeNames];
+    // Optional Click mode "Drill by Individual Terms": split grouped multi-code items (e.g. "404 / 678 / 470")
+    // into individual queue prompts that each require clicking the parent polygon.
+    const expandedNames =
+      settings.mode === 'click-named' && settings.clickSplitGroupedTerms
+        ? activeNames.flatMap((name) => {
+            const terms = splitGroupedItemTerms(name);
+            return terms.length > 1 ? terms.map((t) => makeTermKey(t, name)) : [name];
+          })
+        : activeNames;
+
+    const shuffled = [...expandedNames];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -2054,10 +2111,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       decoyRatio > 0
         ? generatePlausibleDecoys(
             activeNames,
-            Math.max(1, Math.round(activeNames.length * decoyRatio))
+            Math.max(1, Math.round(expandedNames.length * decoyRatio))
           )
         : [];
-    const queueNames = [...activeNames, ...decoyNames];
+    const queueNames = [...expandedNames, ...decoyNames];
     const shuffledWithDecoys = [...queueNames];
     for (let i = shuffledWithDecoys.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2954,10 +3011,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
 
     const isTargetDecoy = currentTargetName.startsWith('__DECOY__:');
+    const parsedTargetTerm = parseTermKey(currentTargetName);
+    const targetParentKey = parsedTargetTerm ? parsedTargetTerm.parentKey : currentTargetName;
     const maxAttempts = settings.maxClickAttempts ?? 1; // 1 = default strict, 0 = infinite
 
-    if (!isTargetDecoy && clickedName === currentTargetName) {
-      setLastClickedRegionName(currentTargetName);
+    if (!isTargetDecoy && clickedName === targetParentKey) {
+      setLastClickedRegionName(targetParentKey);
       markCurrentAsCorrect();
     } else {
       const prevAttempts = regionStatuses[currentTargetName]?.attempts || 0;
@@ -2965,7 +3024,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       const isOutOfAttempts = maxAttempts > 0 && nextAttempts >= maxAttempts;
 
       if (isOutOfAttempts) {
-        setLastClickedRegionName(currentTargetName);
+        setLastClickedRegionName(targetParentKey);
         const updatedStatuses: Record<string, RegionStatus> = {
           ...regionStatuses,
           [currentTargetName]: {
@@ -2985,7 +3044,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             ? `${formatDisplayItemName(currentTargetName)} was a DECOY (not on map)`
             : `Selected ${formatDisplayItemName(clickedName)} (target: ${formatDisplayItemName(
                 currentTargetName
-              )})`,
+              )}${parsedTargetTerm ? ` — ${applyPhoneticNumberMapping(targetParentKey, phoneticConfig)}` : ''})`,
         });
         const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
         advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
@@ -3234,7 +3293,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     ) {
       return;
     }
-    const feats = featuresByName[currentTargetName] || [];
+    const parsedTargetTerm = parseTermKey(currentTargetName);
+    const targetParentKey = parsedTargetTerm ? parsedTargetTerm.parentKey : currentTargetName;
+    const feats = featuresByName[targetParentKey] || [];
     let minKm = Infinity;
     for (const f of feats) {
       const d = computeDistanceToFeatureKm(lat, lng, f);
@@ -5555,6 +5616,50 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                             CLICK OPTIONS
                           </div>
 
+                          {Object.keys(featuresByName).some(
+                            (k) => splitGroupedItemTerms(k).length > 1
+                          ) && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                              <span className="text-xs text-slate-300 font-bold">
+                                Drill by Individual Terms
+                              </span>
+                              <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      clickSplitGroupedTerms: false,
+                                    }))
+                                  }
+                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                    !settings.clickSplitGroupedTerms
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  Grouped
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSettings((s) => ({
+                                      ...s,
+                                      clickSplitGroupedTerms: true,
+                                    }))
+                                  }
+                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                    settings.clickSplitGroupedTerms
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  Individual
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs text-slate-300 font-bold">
                               Max Click Attempts
@@ -6992,8 +7097,25 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
                   if (!feature) return {};
                   const regionName = getFeatureName(feature);
-                  const isExcludedFromSession = regionStatuses[regionName] === undefined;
-                  const status = regionStatuses[regionName]?.state;
+                  const directStatus = regionStatuses[regionName]?.state;
+                  let status = directStatus;
+                  if (
+                    !status &&
+                    settings.mode === 'click-named' &&
+                    settings.clickSplitGroupedTerms
+                  ) {
+                    let anyCorrect = false;
+                    let anyMissed = false;
+                    const suffix = `::${regionName}`;
+                    for (const [k, st] of Object.entries(regionStatuses)) {
+                      if (k.startsWith(TERM_KEY_PREFIX) && k.endsWith(suffix)) {
+                        if (st.state === 'missed') anyMissed = true;
+                        else if (st.state === 'correct') anyCorrect = true;
+                      }
+                    }
+                    status = anyMissed ? 'missed' : anyCorrect ? 'correct' : 'pending';
+                  }
+                  const isExcludedFromSession = status === undefined;
                   const isFlashed = Boolean(learnFlashReveals[regionName]);
                   const isTarget =
                     hasStarted &&
