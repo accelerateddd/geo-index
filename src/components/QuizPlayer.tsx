@@ -2794,7 +2794,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       prev.includes(currentTargetName) ? prev : [...prev, currentTargetName]
     );
     setNamedTimestamps((prev) => ({ ...prev, [currentTargetName]: elapsedSeconds }));
-    setFeedbackBanner({ type: 'correct', text: formatDisplayItemName(currentTargetName) });
+    const parsedCorrectTerm = parseTermKey(currentTargetName);
+    setFeedbackBanner({
+      type: 'correct',
+      text: parsedCorrectTerm
+        ? `${formatDisplayItemName(currentTargetName)} (${applyPhoneticNumberMapping(
+            parsedCorrectTerm.parentKey,
+            phoneticConfig
+          )})`
+        : formatDisplayItemName(currentTargetName),
+    });
 
     const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
     advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
@@ -2854,6 +2863,13 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     }
 
     if (!currentTargetName) return;
+    const parsedRevealTerm = parseTermKey(currentTargetName);
+    const revealParentKey = parsedRevealTerm
+      ? parsedRevealTerm.parentKey
+      : currentTargetName;
+    if (effectivePlayMode === 'click-named') {
+      setLastClickedRegionName(revealParentKey);
+    }
     const updatedStatuses: Record<string, RegionStatus> = {
       ...regionStatuses,
       [currentTargetName]: {
@@ -2881,7 +2897,12 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     setFeedbackBanner({
       type: 'missed',
-      text: `Missed: ${formatDisplayItemName(currentTargetName)}`,
+      text: parsedRevealTerm
+        ? `Missed: ${formatDisplayItemName(currentTargetName)} (${applyPhoneticNumberMapping(
+            revealParentKey,
+            phoneticConfig
+          )})`
+        : `Missed: ${formatDisplayItemName(currentTargetName)}`,
     });
 
     const nextQueue = queue.filter((_, idx) => idx !== currentIndex);

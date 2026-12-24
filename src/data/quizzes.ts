@@ -1220,7 +1220,22 @@ export const MEGA_QUIZZES: QuizConfig[] = [
   buildSydneySuburbsMegaQuiz(),
 ];
 
+function standardizeQuizTitle(q: QuizConfig): QuizConfig {
+  // Remove redundant trailing "(count)" since the UI already displays [totalItems]
+  let title = q.title.replace(/\s*\(\d+\)\s*$/, '').trim();
+  const isMega = Boolean(q.isMegaQuiz || q.category === 'mega');
+  if (isMega) {
+    // Standardize all Mega Quiz titles to start with "Mega Quiz: "
+    if (!/^Mega Quiz:\s*/i.test(title)) {
+      title = `Mega Quiz: ${title}`;
+    } else {
+      title = title.replace(/^Mega Quiz:\s*/i, 'Mega Quiz: ');
+    }
+  }
+  return title === q.title ? q : { ...q, title };
+}
+
 export const BUILT_IN_QUIZZES: QuizConfig[] = [
   ...MEGA_QUIZZES,
   ...BASE_QUIZZES,
-];
+].map(standardizeQuizTitle);

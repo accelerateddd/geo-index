@@ -228,8 +228,10 @@ export const DecksTab: React.FC<DecksTabProps> = ({
   );
 
   const maxChunkN = useMemo(() => {
-    if (topRemainingItems.length < 4) return 1;
-    return Math.min(12, Math.max(1, Math.floor(topRemainingItems.length / 2)));
+    const rem = topRemainingItems.length;
+    if (rem < 4) return 1;
+    const targetCap = Math.max(10, Math.ceil(rem / 40));
+    return Math.min(targetCap, Math.floor(rem / 2));
   }, [topRemainingItems.length]);
 
   const effectiveChunkN = Math.max(1, Math.min(chunkPartitionsN, maxChunkN));
