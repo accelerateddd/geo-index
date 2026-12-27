@@ -107,6 +107,8 @@ export interface QuizPlaySettings {
   clickCompletedHighlight?: 'last' | 'none' | 'mistakes' | 'all';
   /** In Click mode, split grouped multi-code items (e.g. "404 / 678 / 470") into individual prompts that each click the parent polygon */
   clickSplitGroupedTerms?: boolean;
+  /** When clickSplitGroupedTerms is true and a term appears in multiple polygons (e.g. 878 in 412/878 & 724/878): 'all' (default) waits for all matching polygons; 'any' accepts any one */
+  clickIndividualTermMatch?: 'all' | 'any';
   /** Auto-reset zoom back out after each click in Google Map Pinpoint mode */
   pinpointResetZoom?: boolean;
   /** Use Google Map Pinpoint distance-based scoring for No-Outlines Minefield */
@@ -136,6 +138,8 @@ export interface QuizPlaySettings {
   randomNativeFont?: boolean;
   /** Include parent/higher-level division in item names when natural partitions exist (e.g. "Kota Pekanbaru, Riau") */
   includeParentRegion?: boolean;
+  /** Whether to show full parent region name or customizable 2-letter abbreviation when includeParentRegion is on */
+  parentRegionFormat?: 'full' | 'abbrev';
   /** Selected digit prefix level for Area Code quizzes (1 = 1st digit e.g. 9s, 2 = 2 digits, 3 = 3 digits) */
   areaCodeDigitLevel?: 1 | 2 | 3;
 }

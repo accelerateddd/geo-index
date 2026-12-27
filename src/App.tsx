@@ -168,27 +168,59 @@ export function App() {
   );
   const [syncStatusMsg, setSyncStatusMsg] = useState<string | null>(null);
 
+  function hydrateFromOwnerRevisionData(
+    remote: NonNullable<GlobalSiteConfig['ownerRevisionData']>
+  ) {
+    if (Array.isArray(remote.decks) && remote.decks.length > 0) {
+      setDecks(remote.decks);
+      saveDecks(remote.decks);
+    }
+    if (Array.isArray(remote.attempts) && remote.attempts.length > 0) {
+      setAttempts(remote.attempts);
+      overwriteAttempts(remote.attempts);
+    }
+    if (remote.globalTrackedDefaults) {
+      setGlobalTrackedDefaults(remote.globalTrackedDefaults);
+      saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
+    }
+    if (remote.inProgressReviews) {
+      setInProgressReviews(remote.inProgressReviews);
+      saveInProgressDeckReviews(remote.inProgressReviews);
+    }
+    if (remote.phoneticConfig) {
+      try {
+        localStorage.setItem(
+          'geo_index_phonetic_number_config_v1',
+          JSON.stringify(remote.phoneticConfig)
+        );
+      } catch {
+        // ignore
+      }
+    }
+    if (remote.parentAbbrevs) {
+      try {
+        localStorage.setItem(
+          'geo_index_parent_abbrevs_v1',
+          JSON.stringify(remote.parentAbbrevs)
+        );
+      } catch {
+        // ignore
+      }
+    }
+    if (typeof remote.coverageNotesRaw === 'string') {
+      try {
+        localStorage.setItem('geo_index_coverage_notes_v1', remote.coverageNotesRaw);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   useEffect(() => {
     fetchLiveGlobalConfig().then((cfg) => {
       setGlobalConfig(cfg);
       if (loadOwnerUnlocked() && cfg.ownerRevisionData) {
-        const remote = cfg.ownerRevisionData;
-        if (Array.isArray(remote.decks) && remote.decks.length > 0) {
-          setDecks(remote.decks);
-          saveDecks(remote.decks);
-        }
-        if (Array.isArray(remote.attempts) && remote.attempts.length > 0) {
-          setAttempts(remote.attempts);
-          overwriteAttempts(remote.attempts);
-        }
-        if (remote.globalTrackedDefaults) {
-          setGlobalTrackedDefaults(remote.globalTrackedDefaults);
-          saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
-        }
-        if (remote.inProgressReviews) {
-          setInProgressReviews(remote.inProgressReviews);
-          saveInProgressDeckReviews(remote.inProgressReviews);
-        }
+        hydrateFromOwnerRevisionData(cfg.ownerRevisionData);
       }
     });
   }, []);
@@ -373,6 +405,18 @@ export function App() {
     nextInProgress: Record<string, InProgressDeckReview> = inProgressReviews
   ) {
     if (!isOwnerMode) return;
+    let phoneticConfig: unknown = undefined;
+    let parentAbbrevs: Record<string, string> | undefined = undefined;
+    let coverageNotesRaw: string | null = null;
+    try {
+      const pRaw = localStorage.getItem('geo_index_phonetic_number_config_v1');
+      if (pRaw) phoneticConfig = JSON.parse(pRaw);
+      const aRaw = localStorage.getItem('geo_index_parent_abbrevs_v1');
+      if (aRaw) parentAbbrevs = JSON.parse(aRaw);
+      coverageNotesRaw = localStorage.getItem('geo_index_coverage_notes_v1');
+    } catch {
+      // ignore
+    }
     const nextConfig: GlobalSiteConfig = {
       ...globalConfig,
       ownerRevisionData: {
@@ -381,6 +425,9 @@ export function App() {
         attempts: nextAttempts,
         globalTrackedDefaults: nextDefaults,
         inProgressReviews: nextInProgress,
+        phoneticConfig,
+        parentAbbrevs,
+        coverageNotesRaw,
       },
     };
     void publishOrSaveGlobalConfig(nextConfig);
@@ -605,24 +652,15 @@ export function App() {
       setOwnerPasswordInput('');
       setOwnerPasswordError(null);
       if (globalConfig.ownerRevisionData) {
-        const remote = globalConfig.ownerRevisionData;
-        if (Array.isArray(remote.decks) && remote.decks.length > 0) {
-          setDecks(remote.decks);
-          saveDecks(remote.decks);
-        }
-        if (Array.isArray(remote.attempts) && remote.attempts.length > 0) {
-          setAttempts(remote.attempts);
-          overwriteAttempts(remote.attempts);
-        }
-        if (remote.globalTrackedDefaults) {
-          setGlobalTrackedDefaults(remote.globalTrackedDefaults);
-          saveGlobalTrackedDefaults(remote.globalTrackedDefaults);
-        }
-        if (remote.inProgressReviews) {
-          setInProgressReviews(remote.inProgressReviews);
-          saveInProgressDeckReviews(remote.inProgressReviews);
-        }
+        hydrateFromOwnerRevisionData(globalConfig.ownerRevisionData);
       }
+      // Also pull freshest cloud snapshot immediately on unlock
+      fetchLiveGlobalConfig(Boolean(loadOwnerGithubToken())).then((cfg) => {
+        setGlobalConfig(cfg);
+        if (cfg.ownerRevisionData) {
+          hydrateFromOwnerRevisionData(cfg.ownerRevisionData);
+        }
+      });
       if (pendingCoverageUnlock) {
         setPendingCoverageUnlock(false);
         setActiveQuizSession(null);
@@ -925,14 +963,34 @@ export function App() {
                   set global default sub-quizzes on Mega Quizzes.
                 </p>
 
-                <div className="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800 gap-2">
+                <div className="flex flex-wrap items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800 gap-2">
                   <div>
                     <div className="font-bold text-emerald-300">OWNER SESSION UNLOCKED</div>
-                    <div className="text-[11px] text-slate-500">
-                      Decks, revision history &amp; verified data sync automatically when unlocked
+                    <div className="text-[11px] text-slate-400">
+                      {ownerTokenInput.trim()
+                        ? 'Cloud sync active (GitHub PAT set) — syncs decks, attempts, chunks, phonetic & notes'
+                        : 'Local only — paste a GitHub PAT below on both laptop & phone to sync across devices'}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setSyncStatusMsg('Pulling latest owner data from cloud...');
+                        const cfg = await fetchLiveGlobalConfig(Boolean(ownerTokenInput.trim()));
+                        setGlobalConfig(cfg);
+                        if (cfg.ownerRevisionData) {
+                          hydrateFromOwnerRevisionData(cfg.ownerRevisionData);
+                          setSyncStatusMsg('Pulled latest decks & revision history from cloud!');
+                        } else {
+                          setSyncStatusMsg('No cloud revision data found yet — click PUSH first.');
+                        }
+                        setTimeout(() => setSyncStatusMsg(null), 3500);
+                      }}
+                      className="px-2.5 py-1.5 rounded bg-emerald-600/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-600/35 font-bold cursor-pointer"
+                    >
+                      PULL
+                    </button>
                     <button
                       type="button"
                       onClick={() =>
@@ -940,7 +998,7 @@ export function App() {
                       }
                       className="px-2.5 py-1.5 rounded bg-indigo-600/25 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-600/40 font-bold cursor-pointer"
                     >
-                      SYNC NOW
+                      PUSH
                     </button>
                     <button
                       onClick={() => {

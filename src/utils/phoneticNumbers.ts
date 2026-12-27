@@ -114,27 +114,61 @@ export interface TypoDiffSegment {
   isWrong: boolean;
 }
 
-/**
- * Computes character-level Levenshtein alignment between the user's typed text and the expected answer.
- * Marks substituted or extra (inserted) characters in `typed` as `isWrong: true` so they can be bolded.
- * Returns null if the typed string is completely different from the expected answer (edit distance > 45%).
- */
-export function computeTypoDiffSegments(
-  typed: string,
-  expected: string
-): TypoDiffSegment[] | null {
-  const a = typed.trim();
-  const b = expected.trim();
-  if (!a || !b) return null;
+function normalizeForTypoCompare(str: string, altNordic: boolean = false): string {
+  return str
+    .toLowerCase()
+    .replace(/æ/g, 'ae')
+    .replace(/œ/g, 'oe')
+    .replace(/ø/g, altNordic ? 'oe' : 'o')
+    .replace(/å/g, altNordic ? 'aa' : 'a')
+    .replace(/ß/g, 'ss')
+    .replace(/ð/g, 'd')
+    .replace(/þ/g, 'th')
+    .replace(/ł/g, 'l')
+    .replace(/đ/g, 'd')
+    .replace(/['’`´ʻʼ\-]/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
-  const al = a.toLowerCase();
-  const bl = b.toLowerCase();
+/**
+ * Normalizes each character of `typed` into its acceptable Latin ASCII equivalent while tracking
+ * which original index in `typed` produced each normalized character, so acceptable substitutes
+ * (e.g. `ae` for `æ`, `o`/`oe` for `ø`, `a` for `á`/`å`) are NEVER highlighted as typos!
+ */
+function buildTypedNormMap(typed: string): { norm: string; origIndices: number[] } {
+  let norm = '';
+  const origIndices: number[] = [];
+  for (let idx = 0; idx < typed.length; idx++) {
+    const ch = typed[idx];
+    const mapped = ch
+      .toLowerCase()
+      .replace(/æ/g, 'ae')
+      .replace(/œ/g, 'oe')
+      .replace(/ø/g, 'o')
+      .replace(/ß/g, 'ss')
+      .replace(/ð/g, 'd')
+      .replace(/þ/g, 'th')
+      .replace(/ł/g, 'l')
+      .replace(/đ/g, 'd')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    for (let k = 0; k < mapped.length; k++) {
+      norm += mapped[k];
+      origIndices.push(idx);
+    }
+  }
+  return { norm, origIndices };
+}
+
+function alignNormStrings(
+  al: string,
+  bl: string
+): { dist: number; wrongNormFlags: boolean[] } {
   const m = al.length;
   const n = bl.length;
-
-  // Avoid noisy bolding on very short or totally unrelated guesses
-  if (n < 3) return null;
-
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
   for (let i = 0; i <= m; i++) dp[i][0] = i;
   for (let j = 0; j <= n; j++) dp[0][j] = j;
@@ -143,11 +177,10 @@ export function computeTypoDiffSegments(
     for (let j = 1; j <= n; j++) {
       const cost = al[i - 1] === bl[j - 1] ? 0 : 1;
       dp[i][j] = Math.min(
-        dp[i - 1][j] + 1, // deletion from typed (extra char in typed)
-        dp[i][j - 1] + 1, // insertion into typed (missing char in typed)
-        dp[i - 1][j - 1] + cost // match or substitution
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
       );
-      // Damerau transposition (swapped adjacent chars)
       if (
         i > 1 &&
         j > 1 &&
@@ -159,13 +192,7 @@ export function computeTypoDiffSegments(
     }
   }
 
-  const dist = dp[m][n];
-  if (dist === 0 || dist > Math.max(2, Math.floor(n * 0.45))) {
-    return null;
-  }
-
-  // Backtrack to tag each character of `a` as wrong or matching
-  const wrongFlags = new Array<boolean>(m).fill(false);
+  const wrongNormFlags = new Array<boolean>(m).fill(false);
   let i = m;
   let j = n;
   while (i > 0 || j > 0) {
@@ -176,23 +203,63 @@ export function computeTypoDiffSegments(
       al[i - 2] === bl[j - 1] &&
       dp[i][j] === dp[i - 2][j - 2] + 1
     ) {
-      wrongFlags[i - 1] = true;
-      wrongFlags[i - 2] = true;
+      wrongNormFlags[i - 1] = true;
+      wrongNormFlags[i - 2] = true;
       i -= 2;
       j -= 2;
     } else if (i > 0 && j > 0 && al[i - 1] === bl[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
-      wrongFlags[i - 1] = false;
+      wrongNormFlags[i - 1] = false;
       i--;
       j--;
     } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
-      wrongFlags[i - 1] = true;
+      wrongNormFlags[i - 1] = true;
       i--;
       j--;
     } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
-      wrongFlags[i - 1] = true;
+      wrongNormFlags[i - 1] = true;
       i--;
     } else {
       j--;
+    }
+  }
+  return { dist: dp[m][n], wrongNormFlags };
+}
+
+/**
+ * Computes character-level Levenshtein alignment between the user's typed text and the expected answer,
+ * ignoring acceptable diacritic/ligature substitutes (e.g. `ae` for `æ`, `o`/`oe` for `ø`, `aa`/`a` for `å`).
+ * Marks only genuinely wrong or extra characters in `typed` as `isWrong: true`.
+ */
+export function computeTypoDiffSegments(
+  typed: string,
+  expected: string
+): TypoDiffSegment[] | null {
+  const a = typed.trim();
+  const b = expected.trim();
+  if (!a || !b) return null;
+
+  const { norm: al, origIndices } = buildTypedNormMap(a);
+  const bl1 = normalizeForTypoCompare(b, false);
+  const bl2 = normalizeForTypoCompare(b, true);
+  if (bl1.length < 3) return null;
+
+  const res1 = alignNormStrings(al, bl1);
+  const best =
+    bl2 !== bl1
+      ? (() => {
+          const res2 = alignNormStrings(al, bl2);
+          return res2.dist < res1.dist ? { ...res2, targetLen: bl2.length } : { ...res1, targetLen: bl1.length };
+        })()
+      : { ...res1, targetLen: bl1.length };
+
+  if (best.dist === 0 || best.dist > Math.max(2, Math.floor(best.targetLen * 0.45))) {
+    return null;
+  }
+
+  const wrongFlags = new Array<boolean>(a.length).fill(false);
+  for (let ni = 0; ni < best.wrongNormFlags.length; ni++) {
+    if (best.wrongNormFlags[ni]) {
+      wrongFlags[origIndices[ni]] = true;
     }
   }
 
@@ -200,7 +267,7 @@ export function computeTypoDiffSegments(
   const segments: TypoDiffSegment[] = [];
   let curText = '';
   let curWrong = wrongFlags[0] ?? false;
-  for (let k = 0; k < m; k++) {
+  for (let k = 0; k < a.length; k++) {
     if (wrongFlags[k] !== curWrong && curText) {
       segments.push({ text: curText, isWrong: curWrong });
       curText = '';

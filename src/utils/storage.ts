@@ -31,6 +31,9 @@ export interface OwnerRevisionData {
   attempts: QuizAttempt[];
   globalTrackedDefaults: GlobalTrackedDefaults;
   inProgressReviews?: Record<string, import('../types/quiz').InProgressDeckReview>;
+  phoneticConfig?: unknown;
+  parentAbbrevs?: Record<string, string>;
+  coverageNotesRaw?: string | null;
 }
 
 export interface GlobalSiteConfig {
@@ -246,42 +249,75 @@ export function saveCachedGlobalConfig(cfg: GlobalSiteConfig): void {
   localStorage.setItem(GLOBAL_CONFIG_CACHE_KEY, JSON.stringify(cfg));
 }
 
-export async function fetchLiveGlobalConfig(): Promise<GlobalSiteConfig> {
-  try {
-    const res = await fetch(resolveAssetUrl('/data/global-config.json'), {
-      cache: 'no-cache',
-    });
-    if (res.ok) {
-      const remote = (await res.json()) as Partial<GlobalSiteConfig>;
-      const local = loadCachedGlobalConfig();
-      // Always merge local owner verified changes so local changes are preserved and pushed on updates
-      const hasLocalCache = localStorage.getItem(GLOBAL_CONFIG_CACHE_KEY) !== null;
-      const verifiedSet = new Set<string>([
-        ...(remote.verifiedQuizIds || []),
-        ...(hasLocalCache ? local.verifiedQuizIds : []),
-      ]);
-      const remoteOwnerRev = remote.ownerRevisionData;
-      const localOwnerRev = hasLocalCache ? local.ownerRevisionData : undefined;
-      const chosenOwnerRev =
-        remoteOwnerRev && localOwnerRev
-          ? remoteOwnerRev.updatedAt >= localOwnerRev.updatedAt
-            ? remoteOwnerRev
-            : localOwnerRev
-          : remoteOwnerRev || localOwnerRev;
-      const merged: GlobalSiteConfig = {
-        verifiedQuizIds: Array.from(verifiedSet),
-        megaQuizDefaultOverrides: {
-          ...(remote.megaQuizDefaultOverrides || {}),
-          ...(hasLocalCache ? local.megaQuizDefaultOverrides : {}),
+export async function fetchLiveGlobalConfig(forceGithubApi: boolean = false): Promise<GlobalSiteConfig> {
+  let remote: Partial<GlobalSiteConfig> | null = null;
+  const token = loadOwnerGithubToken();
+
+  // When an Owner GitHub PAT is configured, fetch directly from GitHub Contents API
+  // so laptop <-> phone sync is instantaneous (0s, bypassing GitHub Pages CDN caching!)
+  if (token) {
+    try {
+      const apiUrl =
+        'https://api.github.com/repos/accelerateddd/geo-index/contents/public/data/global-config.json';
+      const ghRes = await fetch(apiUrl, {
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
         },
-        ...(chosenOwnerRev ? { ownerRevisionData: chosenOwnerRev } : {}),
-      };
-      saveCachedGlobalConfig(merged);
-      return merged;
+      });
+      if (ghRes.ok) {
+        const meta = await ghRes.json();
+        if (meta?.content) {
+          const decoded = decodeURIComponent(escape(atob(String(meta.content).replace(/\s+/g, ''))));
+          remote = JSON.parse(decoded) as Partial<GlobalSiteConfig>;
+        }
+      }
+    } catch {
+      // fall through to static JSON
     }
-  } catch {
-    // ignore offline error
   }
+
+  if (!remote && !forceGithubApi) {
+    try {
+      const res = await fetch(resolveAssetUrl('/data/global-config.json'), {
+        cache: 'no-cache',
+      });
+      if (res.ok) {
+        remote = (await res.json()) as Partial<GlobalSiteConfig>;
+      }
+    } catch {
+      // ignore offline error
+    }
+  }
+
+  if (remote) {
+    const local = loadCachedGlobalConfig();
+    const hasLocalCache = localStorage.getItem(GLOBAL_CONFIG_CACHE_KEY) !== null;
+    const verifiedSet = new Set<string>([
+      ...(remote.verifiedQuizIds || []),
+      ...(hasLocalCache ? local.verifiedQuizIds : []),
+    ]);
+    const remoteOwnerRev = remote.ownerRevisionData;
+    const localOwnerRev = hasLocalCache ? local.ownerRevisionData : undefined;
+    const chosenOwnerRev =
+      remoteOwnerRev && localOwnerRev
+        ? remoteOwnerRev.updatedAt >= localOwnerRev.updatedAt
+          ? remoteOwnerRev
+          : localOwnerRev
+        : remoteOwnerRev || localOwnerRev;
+    const merged: GlobalSiteConfig = {
+      verifiedQuizIds: Array.from(verifiedSet),
+      megaQuizDefaultOverrides: {
+        ...(remote.megaQuizDefaultOverrides || {}),
+        ...(hasLocalCache ? local.megaQuizDefaultOverrides : {}),
+      },
+      ...(chosenOwnerRev ? { ownerRevisionData: chosenOwnerRev } : {}),
+    };
+    saveCachedGlobalConfig(merged);
+    return merged;
+  }
+
   return loadCachedGlobalConfig();
 }
 

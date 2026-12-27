@@ -98,6 +98,11 @@ import {
 } from '../utils/phoneticNumbers';
 import { PhoneticPracticeModal } from './PhoneticPracticeModal';
 import { SpecialCitiesCanvas } from './SpecialCitiesCanvas';
+import {
+  buildParentAbbrevMap,
+  loadCustomParentAbbrevs,
+  saveCustomParentAbbrevs,
+} from '../utils/parentAbbrevs';
 
 const NATIVE_SCRIPT_RANDOM_FONTS: Array<{ name: string; family: string; italic?: boolean }> = [
   { name: 'Clean Sans', family: 'ui-sans-serif, system-ui, sans-serif' },
@@ -133,18 +138,25 @@ function splitGroupedItemTerms(itemName: string): string[] {
   return [trimmed];
 }
 
-function makeTermKey(term: string, parentKey: string): string {
-  return `${TERM_KEY_PREFIX}${term}::${parentKey}`;
+function makeTermKey(term: string, parentKeys: string[]): string {
+  return `${TERM_KEY_PREFIX}${term}::${parentKeys.join('|||')}`;
 }
 
-function parseTermKey(key: string): { term: string; parentKey: string } | null {
+function parseTermKey(
+  key: string
+): { term: string; parentKey: string; parentKeys: string[] } | null {
   if (!key.startsWith(TERM_KEY_PREFIX)) return null;
   const rest = key.slice(TERM_KEY_PREFIX.length);
   const sepIdx = rest.indexOf('::');
   if (sepIdx === -1) return null;
+  const parentKeys = rest
+    .slice(sepIdx + 2)
+    .split('|||')
+    .filter(Boolean);
   return {
     term: rest.slice(0, sepIdx),
-    parentKey: rest.slice(sepIdx + 2),
+    parentKey: parentKeys[0] || '',
+    parentKeys,
   };
 }
 import { MegaProgressPanel } from './MegaProgressPanel';
@@ -745,6 +757,11 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   );
   const [showPhoneticEditor, setShowPhoneticEditor] = useState<boolean>(false);
   const [showPhoneticPractice, setShowPhoneticPractice] = useState<boolean>(false);
+  const [customParentAbbrevs, setCustomParentAbbrevs] = useState<Record<string, string>>(() =>
+    loadCustomParentAbbrevs()
+  );
+  const [showParentAbbrevEditor, setShowParentAbbrevEditor] = useState<boolean>(false);
+  const [clickedMultiTermParents, setClickedMultiTermParents] = useState<string[]>([]);
   const [phoneticPreviewNums, setPhoneticPreviewNums] = useState<[string, string, string]>(() =>
     generateRandomPreviewNumbers()
   );
@@ -797,8 +814,10 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     lat: number;
     lng: number;
     targetName: string;
+    targetParentKeys: string[];
     distKm: number;
     score: number;
+    isRevealed?: boolean;
   } | null>(null);
 
   const [inputValue, setInputValue] = useState('');
@@ -1559,6 +1578,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     if (!regionHint) return null;
     const clean = String(regionHint).trim();
     if (!clean || clean.toLowerCase() === itemKey.trim().toLowerCase()) return null;
+    if (settings.parentRegionFormat === 'abbrev') {
+      return parentAbbrevMap[clean] || clean;
+    }
     return clean;
   }
 
@@ -1852,6 +1874,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     return map;
   }, [effectiveGeoJsonData, format, quiz.nameProperty, isMegaQuiz, activeDigitLevel]);
 
+  const parentAbbrevMap = useMemo(() => {
+    const parents: string[] = [];
+    for (const feats of Object.values(featuresByName)) {
+      const p = feats?.[0]?.properties || {};
+      const hint = p.widerRegion || p.region || p.state_name || p.admin1 || p.lga || undefined;
+      if (hint && String(hint).trim()) parents.push(String(hint).trim());
+    }
+    return buildParentAbbrevMap(parents, customParentAbbrevs);
+  }, [featuresByName, customParentAbbrevs]);
+
   const subdivisionCentroids = useMemo(() => {
     const map: Record<string, [number, number]> = {};
     if (format === 'map-point' && quiz.cityItems) {
@@ -2089,13 +2121,30 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
         : allNames;
 
     // Optional Click mode "Drill by Individual Terms": split grouped multi-code items (e.g. "404 / 678 / 470")
-    // into individual queue prompts that each require clicking the parent polygon.
+    // into deduplicated individual term prompts mapped to ALL parent polygons that contain that term
+    // (e.g. "878" -> ["412 / 878", "724 / 878"]).
     const expandedNames =
       settings.mode === 'click-named' && settings.clickSplitGroupedTerms
-        ? activeNames.flatMap((name) => {
-            const terms = splitGroupedItemTerms(name);
-            return terms.length > 1 ? terms.map((t) => makeTermKey(t, name)) : [name];
-          })
+        ? (() => {
+            const termToParents = new Map<string, string[]>();
+            for (const name of activeNames) {
+              const terms = splitGroupedItemTerms(name);
+              for (const t of terms) {
+                const list = termToParents.get(t) || [];
+                if (!list.includes(name)) list.push(name);
+                termToParents.set(t, list);
+              }
+            }
+            const out: string[] = [];
+            for (const [term, parents] of termToParents.entries()) {
+              if (parents.length === 1 && parents[0] === term) {
+                out.push(term);
+              } else {
+                out.push(makeTermKey(term, parents));
+              }
+            }
+            return out;
+          })()
         : activeNames;
 
     const shuffled = [...expandedNames];
@@ -2372,6 +2421,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     preventAutoFinish: boolean = false
   ) {
     setSpecialRevealState(null);
+    setClickedMultiTermParents([]);
     if (nextQueue.length === 0 && !preventAutoFinish) {
       finishQuiz(nextStatuses);
     } else {
@@ -2798,10 +2848,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     setFeedbackBanner({
       type: 'correct',
       text: parsedCorrectTerm
-        ? `${formatDisplayItemName(currentTargetName)} (${applyPhoneticNumberMapping(
-            parsedCorrectTerm.parentKey,
-            phoneticConfig
-          )})`
+        ? `${formatDisplayItemName(currentTargetName)} (${parsedCorrectTerm.parentKeys
+            .map((pk) => applyPhoneticNumberMapping(pk, phoneticConfig))
+            .join(' & ')})`
         : formatDisplayItemName(currentTargetName),
     });
 
@@ -2864,11 +2913,24 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     if (!currentTargetName) return;
     const parsedRevealTerm = parseTermKey(currentTargetName);
-    const revealParentKey = parsedRevealTerm
-      ? parsedRevealTerm.parentKey
-      : currentTargetName;
+    const revealParentKeys = parsedRevealTerm
+      ? parsedRevealTerm.parentKeys
+      : [currentTargetName];
+    const revealParentKey = revealParentKeys[0] || currentTargetName;
     if (effectivePlayMode === 'click-named') {
       setLastClickedRegionName(revealParentKey);
+      if (isDistancePinpointActive) {
+        const c = subdivisionCentroids[revealParentKey] || [0, 0];
+        setLastPinpointResult({
+          lat: c[0],
+          lng: c[1],
+          targetName: currentTargetName,
+          targetParentKeys: revealParentKeys,
+          distKm: 0,
+          score: 0,
+          isRevealed: true,
+        });
+      }
     }
     const updatedStatuses: Record<string, RegionStatus> = {
       ...regionStatuses,
@@ -2898,10 +2960,9 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
     setFeedbackBanner({
       type: 'missed',
       text: parsedRevealTerm
-        ? `Missed: ${formatDisplayItemName(currentTargetName)} (${applyPhoneticNumberMapping(
-            revealParentKey,
-            phoneticConfig
-          )})`
+        ? `Missed: ${formatDisplayItemName(currentTargetName)} (${revealParentKeys
+            .map((pk) => applyPhoneticNumberMapping(pk, phoneticConfig))
+            .join(' & ')})`
         : `Missed: ${formatDisplayItemName(currentTargetName)}`,
     });
 
@@ -3033,11 +3094,29 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
     const isTargetDecoy = currentTargetName.startsWith('__DECOY__:');
     const parsedTargetTerm = parseTermKey(currentTargetName);
-    const targetParentKey = parsedTargetTerm ? parsedTargetTerm.parentKey : currentTargetName;
+    const targetParentKeys = parsedTargetTerm
+      ? parsedTargetTerm.parentKeys
+      : [currentTargetName];
+    const targetParentKey = targetParentKeys[0] || currentTargetName;
+    const matchMode = settings.clickIndividualTermMatch || 'all';
     const maxAttempts = settings.maxClickAttempts ?? 1; // 1 = default strict, 0 = infinite
 
-    if (!isTargetDecoy && clickedName === targetParentKey) {
-      setLastClickedRegionName(targetParentKey);
+    if (!isTargetDecoy && targetParentKeys.includes(clickedName)) {
+      if (targetParentKeys.length > 1 && matchMode === 'all') {
+        const nextClicked = clickedMultiTermParents.includes(clickedName)
+          ? clickedMultiTermParents
+          : [...clickedMultiTermParents, clickedName];
+        setLastClickedRegionName(clickedName);
+        if (nextClicked.length < targetParentKeys.length) {
+          setClickedMultiTermParents(nextClicked);
+          setFeedbackBanner({
+            type: 'correct',
+            text: `${formatDisplayItemName(currentTargetName)}: ${nextClicked.length}/${targetParentKeys.length} regions clicked`,
+          });
+          return;
+        }
+      }
+      setLastClickedRegionName(clickedName);
       markCurrentAsCorrect();
     } else {
       const prevAttempts = regionStatuses[currentTargetName]?.attempts || 0;
@@ -3065,7 +3144,13 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             ? `${formatDisplayItemName(currentTargetName)} was a DECOY (not on map)`
             : `Selected ${formatDisplayItemName(clickedName)} (target: ${formatDisplayItemName(
                 currentTargetName
-              )}${parsedTargetTerm ? ` — ${applyPhoneticNumberMapping(targetParentKey, phoneticConfig)}` : ''})`,
+              )}${
+                parsedTargetTerm
+                  ? ` — ${targetParentKeys
+                      .map((pk) => applyPhoneticNumberMapping(pk, phoneticConfig))
+                      .join(' & ')}`
+                  : ''
+              })`,
         });
         const nextQueue = queue.filter((_, idx) => idx !== currentIndex);
         advanceOrFinish(nextQueue, updatedStatuses, currentIndex);
@@ -3315,12 +3400,16 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       return;
     }
     const parsedTargetTerm = parseTermKey(currentTargetName);
-    const targetParentKey = parsedTargetTerm ? parsedTargetTerm.parentKey : currentTargetName;
-    const feats = featuresByName[targetParentKey] || [];
+    const targetParentKeys = parsedTargetTerm
+      ? parsedTargetTerm.parentKeys
+      : [currentTargetName];
     let minKm = Infinity;
-    for (const f of feats) {
-      const d = computeDistanceToFeatureKm(lat, lng, f);
-      if (d < minKm) minKm = d;
+    for (const pk of targetParentKeys) {
+      const feats = featuresByName[pk] || [];
+      for (const f of feats) {
+        const d = computeDistanceToFeatureKm(lat, lng, f);
+        if (d < minKm) minKm = d;
+      }
     }
     const bbox = effectiveGeoJsonData
       ? computeFeatureCollectionBBox(effectiveGeoJsonData)
@@ -3343,6 +3432,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
       lat,
       lng,
       targetName: currentTargetName,
+      targetParentKeys,
       distKm: minKm,
       score,
     });
@@ -3412,7 +3502,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
   // Topology key: ONLY changes when the underlying GeoJSON geometry or interactivity changes (avoids destroying & rebuilding 3,600+ polygons on every click/answer!)
   const mapTopologyKey = `${quiz.id}-${quiz.filterValue || 'all'}-${effectiveGeoJsonData?.features.length ?? 0}-${settings.discontinuousDisplayMode || 'polygons'}-${settings.voronoiStyle || 'smooth'}-${settings.voronoiConformBorders !== false}-${Boolean(voronoiGeoJsonData)}-${Boolean(smoothVoronoiGeoJsonData)}-${activeDigitLevel ?? 'max'}-${JSON.stringify(slotOverrides)}-${Boolean(isDistancePinpointActive)}-${showHydroOverlay}`;
 
-  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${clickCompletedHighlight}-${lastClickedRegionName || 'none'}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
+  const mapLayerSyncKey = `${quiz.id}-${quiz.filterValue || 'all'}-${currentIndex}-${answeredCount}-${effectivePlayMode}-${settings.mapDisplayStyle}-${clickCompletedHighlight}-${lastClickedRegionName || 'none'}-${clickedMultiTermParents.join(',') || 'none'}-${lastPinpointResult?.targetName || 'none'}-${Boolean(lastPinpointResult?.isRevealed)}-${Boolean(settings.isolateTargetInCountry)}-${Boolean(settings.showDisjointHalos)}-${settings.nativeScriptMode || 'off'}-${activeListAllDisplayStyle}-${Boolean(settings.listAllShowOuterBorder ?? true)}-${hasStarted}-${showHydroOverlay}-${quizBaseTileLayer}-${activeDigitLevel ?? 'max'}-${activeLearnClusterIndices.join(',') || 'all'}-${learnPartitionMethod}-${activeSlotKey ?? 'none'}-${JSON.stringify(slotOverrides)}-${Object.keys(regionStatuses).length}`;
 
   const subdivisionStyleFnRef = useRef<((feature?: GeoJSON.Feature) => L.PathOptions) | null>(null);
 
@@ -5640,44 +5730,87 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                           {Object.keys(featuresByName).some(
                             (k) => splitGroupedItemTerms(k).length > 1
                           ) && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
-                              <span className="text-xs text-slate-300 font-bold">
-                                Drill by Individual Terms
-                              </span>
-                              <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setSettings((s) => ({
-                                      ...s,
-                                      clickSplitGroupedTerms: false,
-                                    }))
-                                  }
-                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
-                                    !settings.clickSplitGroupedTerms
-                                      ? 'bg-indigo-600 text-white'
-                                      : 'text-slate-400 hover:text-white'
-                                  }`}
-                                >
-                                  Grouped
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setSettings((s) => ({
-                                      ...s,
-                                      clickSplitGroupedTerms: true,
-                                    }))
-                                  }
-                                  className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
-                                    settings.clickSplitGroupedTerms
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'text-slate-400 hover:text-white'
-                                  }`}
-                                >
-                                  Individual
-                                </button>
+                            <div className="space-y-2 pb-2 border-b border-slate-800">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs text-slate-300 font-bold">
+                                  Drill by Individual Terms
+                                </span>
+                                <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        clickSplitGroupedTerms: false,
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                      !settings.clickSplitGroupedTerms
+                                        ? 'bg-indigo-600 text-white'
+                                        : 'text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    Grouped
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setSettings((s) => ({
+                                        ...s,
+                                        clickSplitGroupedTerms: true,
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                                      settings.clickSplitGroupedTerms
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'text-slate-400 hover:text-white'
+                                    }`}
+                                  >
+                                    Individual
+                                  </button>
+                                </div>
                               </div>
+                              {settings.clickSplitGroupedTerms && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                  <span className="text-slate-400 font-bold">
+                                    Shared Overlay Term Match
+                                  </span>
+                                  <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setSettings((s) => ({
+                                          ...s,
+                                          clickIndividualTermMatch: 'all',
+                                        }))
+                                      }
+                                      className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                                        (settings.clickIndividualTermMatch || 'all') === 'all'
+                                          ? 'bg-indigo-600 text-white'
+                                          : 'text-slate-400 hover:text-white'
+                                      }`}
+                                    >
+                                      Click All
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setSettings((s) => ({
+                                          ...s,
+                                          clickIndividualTermMatch: 'any',
+                                        }))
+                                      }
+                                      className={`px-2 py-0.5 rounded font-bold cursor-pointer ${
+                                        settings.clickIndividualTermMatch === 'any'
+                                          ? 'bg-emerald-600 text-white'
+                                          : 'text-slate-400 hover:text-white'
+                                      }`}
+                                    >
+                                      Click Any
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           )}
 
@@ -5984,38 +6117,110 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
 
                       {/* Optional Include Parent / Higher Division Option (when natural regions exist) */}
                       {naturalPartitionInfo && !isMegaQuiz && (
-                        <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs text-slate-300 font-bold">
-                            Include Parent Region (Name, Region)
-                          </span>
-                          <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSettings((s) => ({ ...s, includeParentRegion: false }))
-                              }
-                              className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
-                                !settings.includeParentRegion
-                                  ? 'bg-indigo-600 text-white'
-                                  : 'text-slate-400 hover:text-white'
-                              }`}
-                            >
-                              Off
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSettings((s) => ({ ...s, includeParentRegion: true }))
-                              }
-                              className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
-                                settings.includeParentRegion
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'text-slate-400 hover:text-white'
-                              }`}
-                            >
-                              On
-                            </button>
+                        <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-slate-300 font-bold">
+                              Include Parent Region
+                            </span>
+                            <div className="inline-flex rounded bg-slate-900 border border-slate-800 p-0.5 text-[11px]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSettings((s) => ({ ...s, includeParentRegion: false }))
+                                }
+                                className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                                  !settings.includeParentRegion
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                Off
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSettings((s) => ({
+                                    ...s,
+                                    includeParentRegion: true,
+                                    parentRegionFormat: 'full',
+                                  }))
+                                }
+                                className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                                  settings.includeParentRegion &&
+                                  (settings.parentRegionFormat || 'full') === 'full'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                Full
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSettings((s) => ({
+                                    ...s,
+                                    includeParentRegion: true,
+                                    parentRegionFormat: 'abbrev',
+                                  }))
+                                }
+                                className={`px-2 py-1 rounded font-bold cursor-pointer ${
+                                  settings.includeParentRegion &&
+                                  settings.parentRegionFormat === 'abbrev'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'text-slate-400 hover:text-white'
+                                }`}
+                              >
+                                Abbrev
+                              </button>
+                            </div>
                           </div>
+
+                          {settings.includeParentRegion &&
+                            settings.parentRegionFormat === 'abbrev' && (
+                              <div className="space-y-2 pt-2 border-t border-slate-800 text-[11px]">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-slate-400">
+                                    Auto 2-letter abbreviations (editable)
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowParentAbbrevEditor((v) => !v)}
+                                    className="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-300 font-bold cursor-pointer"
+                                  >
+                                    {showParentAbbrevEditor
+                                      ? 'Hide Abbrevs'
+                                      : 'Customize Abbrevs'}
+                                  </button>
+                                </div>
+                                {showParentAbbrevEditor && (
+                                  <div className="max-h-44 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-1.5 pr-1">
+                                    {Object.entries(parentAbbrevMap).map(([reg, abbr]) => (
+                                      <div
+                                        key={reg}
+                                        className="flex items-center justify-between gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1"
+                                      >
+                                        <span className="text-[10px] text-slate-300 truncate" title={reg}>
+                                          {reg}
+                                        </span>
+                                        <input
+                                          type="text"
+                                          value={customParentAbbrevs[reg] ?? abbr}
+                                          onChange={(e) => {
+                                            const next = {
+                                              ...customParentAbbrevs,
+                                              [reg]: e.target.value.toUpperCase(),
+                                            };
+                                            setCustomParentAbbrevs(next);
+                                            saveCustomParentAbbrevs(next);
+                                          }}
+                                          className="w-11 text-center bg-slate-950 border border-slate-700 rounded text-[10px] text-amber-300 font-bold py-0.5 outline-none shrink-0"
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                         </div>
                       )}
 
@@ -7068,16 +7273,18 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   const hasBaseTiles = quizBaseTileLayer !== 'none';
                   if (isDistancePinpointActive) {
                     const rn = feature ? getFeatureName(feature) : '';
-                    const isJustRevealed = lastPinpointResult?.targetName === rn;
+                    const isJustRevealed = Boolean(
+                      lastPinpointResult?.targetParentKeys?.includes(rn)
+                    );
                     if (isJustRevealed) {
+                      const isRev = Boolean(lastPinpointResult?.isRevealed);
+                      const isGood = !isRev && (lastPinpointResult?.score ?? 0) >= 60;
                       return {
                         stroke: true,
                         fill: true,
-                        fillColor:
-                          lastPinpointResult!.score >= 60 ? '#22c55e' : '#f59e0b',
+                        fillColor: isRev ? '#f43f5e' : isGood ? '#22c55e' : '#f59e0b',
                         fillOpacity: 0.35,
-                        color:
-                          lastPinpointResult!.score >= 60 ? '#4ade80' : '#fbbf24',
+                        color: isRev ? '#fda4af' : isGood ? '#4ade80' : '#fbbf24',
                         weight: 2.5,
                       };
                     }
@@ -7136,6 +7343,20 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                     }
                     status = anyMissed ? 'missed' : anyCorrect ? 'correct' : 'pending';
                   }
+                  const isPartialMultiTermHit =
+                    effectivePlayMode === 'click-named' &&
+                    clickedMultiTermParents.includes(regionName);
+                  if (isPartialMultiTermHit) {
+                    return {
+                      stroke: true,
+                      fill: true,
+                      fillColor: '#10b981',
+                      fillOpacity: hasBaseTiles ? 0.52 : 0.72,
+                      color: '#6ee7b7',
+                      weight: 1.8,
+                    };
+                  }
+
                   const isExcludedFromSession = status === undefined;
                   const isFlashed = Boolean(learnFlashReveals[regionName]);
                   const isTarget =
@@ -7520,6 +7741,7 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
             {seatBoundariesGeoJson &&
               settings.mapDisplayStyle !== 'centroid-dot' &&
               settings.mapDisplayStyle !== 'minefield-no-outlines' &&
+              settings.mapDisplayStyle !== 'gmaps-pinpoint' &&
               !isSingleOutlineInCountry && (
                 <GeoJSON
                   key={`seat-boundaries-${quiz.id}-${mapTopologyKey}`}
@@ -7535,11 +7757,13 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                 />
               )}
 
-            {/* Exact Sub-Quiz Outlines (States in US Counties / Area Codes, Countries in World Subdivisions, LGAs in Sydney Suburbs, Regions) */}
+            {/* Exact Sub-Quiz Outlines (hidden in No-Outlines Minefield & Google Map Pinpoint so internal outlines never leak!) */}
             {Boolean(settings.showBroaderRegionBorders) &&
               !isRiverOrLineQuiz &&
               subQuizOutlinesGeoJson &&
               settings.mapDisplayStyle !== 'centroid-dot' &&
+              settings.mapDisplayStyle !== 'minefield-no-outlines' &&
+              settings.mapDisplayStyle !== 'gmaps-pinpoint' &&
               !isSingleOutlineInCountry && (
                 <GeoJSON
                   key={`broader-region-borders-${mapTopologyKey}-${quizBaseTileLayer}-${Boolean(
@@ -7925,6 +8149,22 @@ export const QuizPlayer: React.FC<QuizPlayerProps> = ({
                   </div>
                 </div>
               </div>
+
+              {lastSkipTypedTarget && (
+                <div className="flex items-center justify-between gap-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 text-xs">
+                  <span className="text-emerald-200">
+                    Skipped typing:{' '}
+                    <strong>{formatDisplayItemName(lastSkipTypedTarget)}</strong>
+                  </span>
+                  <button
+                    onClick={handleMarkSkipTypedAsIncorrect}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 font-bold cursor-pointer shrink-0"
+                  >
+                    <XCircle className="w-3.5 h-3.5" />
+                    MARK AS INCORRECT
+                  </button>
+                </div>
+              )}
 
               {lastWrongSubmission && (
                 <div className="flex flex-col gap-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-xs">
